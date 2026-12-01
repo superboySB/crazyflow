@@ -1,6 +1,6 @@
 """Seeded obstacle maps and analytical solid geometry for batched ToF sensing.
 
-The primitive sizes and Poisson separation match CrazyRL's map generator. Mesh
+Uniform reference maps retain CrazyRL's primitive sizes and Poisson separation. Mesh
 triangles and a CPU KD-tree are replaced by exact primitive intersections and
 surface distance queries, so training never copies a batch to the CPU.
 """
@@ -31,6 +31,9 @@ class Scene:
     floor: float = 0.01
     ceiling: float = 2.0
     free_counts: jax.Array | None = None
+    obstacle_min_distances: jax.Array | None = None
+    density_grid: jax.Array | None = None
+    map_size: float = 16.0
 
 
 def _poisson(rng: np.random.Generator, size: float, separation: float, count: int) -> np.ndarray:
@@ -57,6 +60,48 @@ def _poisson(rng: np.random.Generator, size: float, separation: float, count: in
         if not found:
             active.pop(slot)
     return np.array(points) - size / 2
+
+
+def _density_at_numpy(points: np.ndarray, grid: np.ndarray, size: float) -> np.ndarray:
+    cells = np.clip(
+        ((np.asarray(points)[..., :2] / size + 0.5) * len(grid)).astype(int), 0, len(grid) - 1
+    )
+    return grid[cells[..., 0], cells[..., 1]]
+
+
+def _mixed_columns(
+    rng: np.random.Generator, size: float, width: float, grid: np.ndarray
+) -> np.ndarray:
+    """Thin a dense Poisson proposal using both neighboring regions' radii.
+
+    The symmetric maximum prevents sparse/dense cell boundaries from admitting
+    pairs that violate the larger requested separation. This runs only at map
+    construction; the trainer sees ordinary fixed, padded primitive arrays.
+    """
+    proposals = _poisson(rng, size, width + float(grid.min()), 1024)
+    rng.shuffle(proposals)
+    accepted, radii = [], []
+    for point in proposals:
+        radius = width + float(_density_at_numpy(point, grid, size))
+        if accepted and np.any(
+            np.linalg.norm(np.asarray(accepted) - point, axis=-1) < np.maximum(radii, radius)
+        ):
+            continue
+        accepted.append(point)
+        radii.append(radius)
+    return np.asarray(accepted)
+
+
+def density_levels(scene: Scene, map_id: jax.Array, pos: jax.Array, distances: tuple) -> jax.Array:
+    """Look up the current spatial density on device, including boundary clamping."""
+    if scene.density_grid is None:
+        spacing = scene.obstacle_min_distances[map_id]
+    else:
+        side = scene.density_grid.shape[1]
+        size = scene.map_size
+        cells = jnp.clip(((pos[..., :2] / size + 0.5) * side).astype(jnp.int32), 0, side - 1)
+        spacing = scene.density_grid[map_id, cells[:, 0], cells[:, 1]]
+    return jnp.argmin(jnp.abs(spacing[:, None] - jnp.asarray(distances)), axis=-1)
 
 
 def _numpy_distance(
@@ -88,18 +133,48 @@ def _numpy_distance(
 
 
 def build_scene(cfg: EnvConfig, device: jax.Device) -> Scene:
-    """Generate seeded CPU maps and transfer their compact geometry to the device."""
+    """Generate geometry once, then gather only each world's map on the device.
+
+    Uniform pools have independent maps at every spacing; mixed pools contain
+    every spacing in spatial cells of each map. All maps share one padded object
+    axis: resetting into another map neither
+    changes array shapes nor invalidates the compiled rollout. The bank itself
+    is compact (map, object, ...), rather than replicated for all environments.
+    """
     rng = np.random.default_rng(cfg.map_seed)
+    distances = (
+        np.repeat(cfg.map_pool_distances, cfg.maps_per_level)
+        if cfg.map_mode == "fixed_pool"
+        else np.full(cfg.num_maps, cfg.obstacle_min_distance)
+    )
+    mixed = cfg.map_layout == "mixed"
+    density_grids = []
     maps = []
-    for _ in range(cfg.num_maps):
-        xy = _poisson(rng, cfg.map_size, cfg.obstacle_size_max + cfg.obstacle_min_distance, 1024)
+    for separation in distances:
+        grid = None
+        if mixed:
+            # Every individual map contains every density, plus random repeats;
+            # a shuffle changes both adjacency and layout across the fixed bank.
+            levels = np.asarray(cfg.map_pool_distances)
+            cells = np.concatenate(
+                [levels, rng.choice(levels, cfg.map_density_grid**2 - len(levels))]
+            )
+            rng.shuffle(cells)
+            grid = cells.reshape(cfg.map_density_grid, cfg.map_density_grid)
+            density_grids.append(grid)
+        xy = (
+            _mixed_columns(rng, cfg.map_size, cfg.obstacle_size_max, grid)
+            if mixed
+            else _poisson(rng, cfg.map_size, cfg.obstacle_size_max + separation, 1024)
+        )
         centers, sizes, kinds, rotations = [], [], [], []
         for x, y in xy:
             width, length = rng.uniform(cfg.obstacle_size_min, cfg.obstacle_size_max, 2)
             height = rng.uniform(2.4, 2.5)
             kind = int(rng.integers(2))
             radius = (width + length) / 4
-            centers.append([x, y, height / 2])
+            base = 0.05 if cfg.geometry_variant == "crazyrl" else 0.0
+            centers.append([x, y, height / 2 + base])
             sizes.append(
                 [width / 2, length / 2, height / 2] if kind == 0 else [radius, radius, height / 2]
             )
@@ -120,14 +195,25 @@ def build_scene(cfg: EnvConfig, device: jax.Device) -> Scene:
         rng.shuffle(cells)
 
         def add(point: np.ndarray) -> None:
-            cell = tuple((point / cfg.obstacle_min_distance).astype(int))
+            if mixed:
+                spacing = float(_density_at_numpy(point, density_grids[-1], cfg.map_size))
+                if floaters:
+                    others = np.asarray(floaters)
+                    other_spacing = _density_at_numpy(others, density_grids[-1], cfg.map_size)
+                    if np.any(
+                        np.linalg.norm(others - point, axis=-1)
+                        < 2 * np.maximum(spacing, other_spacing)
+                    ):
+                        return
+                floaters.append(point)
+                return
+            cell = tuple((point / separation).astype(int))
             for dx in (-1, 0, 1):
                 for dy in (-1, 0, 1):
                     for dz in (-1, 0, 1):
                         neighbors = grid.get((cell[0] + dx, cell[1] + dy, cell[2] + dz), [])
                         if any(
-                            np.linalg.norm(point - other) < cfg.obstacle_min_distance * 2
-                            for other in neighbors
+                            np.linalg.norm(point - other) < separation * 2 for other in neighbors
                         ):
                             return
             floaters.append(point)
@@ -145,10 +231,15 @@ def build_scene(cfg: EnvConfig, device: jax.Device) -> Scene:
         for point in floaters:
             size = rng.uniform(cfg.floater_size_min, cfg.floater_size_max)
             kind = int(rng.integers(3))
+            rotation = Rotation.random(random_state=rng).as_matrix()
+            # Isaac's trimesh cone has its base at local z=0, rather than at
+            # -height/2. Keep the analytic cone centered by shifting its center.
+            if kind == 2 and cfg.geometry_variant == "crazyrl":
+                point = point + rotation[:, 2] * (size / 2)
             centers.append(point)
             sizes.append([size / 2, size / 4, size / 4] if kind == 0 else [size / 2] * 3)
             kinds.append(kind)
-            rotations.append(Rotation.random(random_state=rng).as_matrix())
+            rotations.append(rotation)
         arrays = [np.asarray(x, dtype=np.float32) for x in (centers, sizes, rotations)]
         centers, sizes, rotations = arrays
         kinds = np.asarray(kinds, dtype=np.int32)
@@ -162,11 +253,18 @@ def build_scene(cfg: EnvConfig, device: jax.Device) -> Scene:
         candidates = candidates[
             rng.choice(len(candidates), min(len(candidates), 20000), replace=False)
         ]
-        distances = _numpy_distance(candidates, centers, sizes, kinds, rotations)
-        free_indices = np.flatnonzero(distances >= 0)
+        # Startup-only CPU geometry queries are chunked to avoid a temporary
+        # candidate x obstacle x xyz allocation for the entire free-point grid.
+        clearances = np.concatenate(
+            [
+                _numpy_distance(chunk, centers, sizes, kinds, rotations)
+                for chunk in np.array_split(candidates, max(1, len(candidates) // 2048))
+            ]
+        )
+        free_indices = np.flatnonzero(clearances >= 0)
         if len(free_indices) > 10000:
             free_indices = rng.choice(free_indices, 10000, replace=False)
-        free = candidates[free_indices[distances[free_indices] >= cfg.spawn_clearance]]
+        free = candidates[free_indices[clearances[free_indices] >= cfg.spawn_clearance]]
         if not len(free):
             raise ValueError("Map generation produced no legal spawn points")
         free_count = len(free)
@@ -209,6 +307,11 @@ def build_scene(cfg: EnvConfig, device: jax.Device) -> Scene:
         put(np.stack([m[4] for m in maps]).astype(np.float32)),
         np.array([m[5] for m in maps]),
         free_counts=put(np.array([m[6] for m in maps], np.int32)),
+        obstacle_min_distances=put(
+            np.asarray([grid.mean() for grid in density_grids] if mixed else distances, np.float32)
+        ),
+        density_grid=put(np.asarray(density_grids, np.float32)) if mixed else None,
+        map_size=cfg.map_size,
     )
 
 
@@ -288,6 +391,48 @@ def primitive_distances(
         jnp.where((kind == 1)[..., None], cylinder_closest, cone_closest),
     )
     return distance, closest - local
+
+
+def body_support_collision(
+    scene: Scene, pos: jax.Array, body_rotation: jax.Array, map_id: jax.Array
+) -> jax.Array:
+    """Conservatively test the rotated .15 x .15 x .045 m reference body box.
+
+    Each convex primitive contributes its own closest-surface normal and signed
+    center distance d. The box support h(n) determines the test d <= h(n).
+    A separating tangent plane proves nonintersection when d > h(n); otherwise
+    the test can report false positives near curved surfaces or corners. This
+    is not GJK or an exact box/primitive intersection test. Every primitive is
+    checked, since the nearest primitive need not be the first one the box hits.
+    The same support test is exact for the six room boundary planes. It models
+    geometry only, not PhysX contact offsets, forces or collision response.
+    """
+    center, size = scene.centers[map_id], scene.half_sizes[map_id]
+    rotation, kind = scene.rotations[map_id], scene.kinds[map_id]
+    local = jnp.einsum("nkji,nkj->nki", rotation, pos[:, None] - center)
+    distance, local_vec = primitive_distances(local, size, kind)
+    world_vec = jnp.einsum("nkij,nkj->nki", rotation, local_vec)
+    normal = world_vec / jnp.maximum(jnp.linalg.norm(world_vec, axis=-1, keepdims=True), 1e-8)
+    normal_body = jnp.einsum("nji,nkj->nki", body_rotation, normal)
+    half_size = jnp.array([0.075, 0.075, 0.0225], dtype=pos.dtype)
+    support = jnp.sum(jnp.abs(normal_body) * half_size, axis=-1)
+    primitive_collision = jnp.any(distance <= support, axis=-1)
+
+    # Projection of the oriented body box onto each world coordinate axis.
+    extent = jnp.einsum("nij,j->ni", jnp.abs(body_rotation), half_size)
+    boundary_d = jnp.stack(
+        [
+            pos[:, 2] - scene.floor,
+            scene.ceiling - pos[:, 2],
+            scene.room_half_size - pos[:, 0],
+            scene.room_half_size + pos[:, 0],
+            scene.room_half_size - pos[:, 1],
+            scene.room_half_size + pos[:, 1],
+        ],
+        -1,
+    )
+    boundary_support = extent[:, [2, 2, 0, 0, 1, 1]]
+    return primitive_collision | jnp.any(boundary_d <= boundary_support, axis=-1)
 
 
 def nearest_obstacle(

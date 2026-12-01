@@ -4,10 +4,11 @@
 an auto-reset state and pre-reset terminal observations for PPO time-limit
 bootstrapping. Simulation outputs are stopped at the autodiff boundary.
 
-Parity is defined by CrazyRL/e2e_drone/tasks/baseline/quad_baseline_env.py:
-344 actor inputs, 434 critic inputs, raw Gaussian actions, the static_goals
-reward, 15 Hz policy, 150 Hz physics and the same sensor/physical noise laws.
-Crazyflow retains its own official first-principles drone/motor parameters.
+The CrazyRL interface remains 344 actor inputs, 434 critic inputs and four
+attitude/thrust actions at 15 Hz, with 150 Hz physics and the same ToF packets.
+Current training uses the native Crazyflow motor plant, a fixed mixed-density
+map pool and five navigation rewards. Explicit legacy profiles retain old
+checkpoint inference and the earlier direct-wrench adaptation.
 """
 
 from __future__ import annotations
@@ -30,10 +31,18 @@ from crazyflow.control.transform import motor_force2rotor_vel
 from crazyflow.dynamics import Dynamics
 from crazyflow.sim import Sim
 from crazyflow.sim.data import SimData, SimState
-from crazyflow.sim.integration import Integrator
+from crazyflow.sim.integration import Integrator, symplectic_euler
 from crazyflow.sim.sim import clip_rotor_vel_cmd
 from crazyflow.tof.config import EnvConfig
-from crazyflow.tof.scene import Scene, build_scene, nearest_obstacle, raycast
+from crazyflow.tof.dynamics import MAX_THRUST, controller_wrench, wrench_dynamics
+from crazyflow.tof.rewards import reward_terms
+from crazyflow.tof.scene import (
+    Scene,
+    body_support_collision,
+    build_scene,
+    nearest_obstacle,
+    raycast,
+)
 
 
 @struct.dataclass
@@ -66,6 +75,14 @@ class EnvState:
 
 
 @struct.dataclass
+class ReferenceEnvState(EnvState):
+    # Reference DirectRLEnv checks dones before reward/observation update these
+    # flags. A separate type preserves the historical native checkpoint tree.
+    reference_success: jax.Array
+    reference_instability: jax.Array
+
+
+@struct.dataclass
 class StepResult:
     reward: jax.Array
     done: jax.Array
@@ -83,82 +100,15 @@ class StepResult:
     terminal_vel: jax.Array
     terminal_distance: jax.Array
     reward_components: jax.Array
+    # Physical endpoint rates before autoreset; optional for lightweight test envs.
+    terminal_gyro: jax.Array | None = None
+    terminal_obstacle_distance: jax.Array | None = None
 
 
 def squash_action(raw_action: jax.Array) -> jax.Array:
     """Apply the reference tanh and collective-thrust channel mapping."""
     action = jnp.tanh(raw_action)
     return action.at[..., 3].set((action[..., 3] + 1) * 0.5)
-
-
-def huber(value: jax.Array, delta: float) -> jax.Array:
-    """Compute the reference quadratic-to-linear penalty with unit slope."""
-    value = jnp.abs(value)
-    return jnp.where(value <= delta, 0.5 * value**2 / delta, value - 0.5 * delta)
-
-
-def reward_terms(
-    cfg: EnvConfig,
-    pos: jax.Array,
-    previous_pos: jax.Array,
-    quat: jax.Array,
-    vel_b: jax.Array,
-    action: jax.Array,
-    previous_action: jax.Array,
-    goal: jax.Array,
-    desired_speed_init: jax.Array,
-    obstacle_distance: jax.Array,
-    collision: jax.Array,
-    success: jax.Array,
-) -> tuple[jax.Array, jax.Array, jax.Array]:
-    """The eleven nonzero-capable CrazyRL static_goals terms, before weighting."""
-    relative = goal - pos
-    distance = jnp.linalg.norm(relative, axis=-1)
-    delta = jnp.linalg.norm(goal - previous_pos, axis=-1) - distance
-    forward = Rotation.from_quat(quat).as_matrix()[:, :2, 0]
-    forward /= jnp.linalg.norm(forward, axis=-1, keepdims=True) + 1e-6
-    goal_dir = relative[:, :2] / (jnp.linalg.norm(relative[:, :2], axis=-1, keepdims=True) + 1e-6)
-    slowdown = jnp.clip(distance, 0, 1)
-    yaw = (jnp.sum(forward * goal_dir, -1) - 1) * slowdown
-    yaw = jnp.where(distance < 0.2, 0, yaw)
-    speed = jnp.linalg.norm(vel_b, axis=-1)
-    desired_speed = desired_speed_init * slowdown
-    misalignment = speed * (1 - jnp.clip(vel_b[:, 0] / jnp.maximum(speed, 1e-6), -1, 1))
-    excess = -jnp.minimum(jnp.expm1(jnp.clip((speed - desired_speed) * 5, 0, 20)), 5)
-    clearance = -jnp.expm1(5 * jnp.maximum(0.5 - obstacle_distance, 0))
-    components = jnp.stack(
-        [
-            jnp.minimum(delta, 0.01),
-            yaw,
-            -jnp.linalg.norm(action, axis=-1),
-            -jnp.linalg.norm(action - previous_action, axis=-1),
-            -huber(misalignment, 0.2),
-            excess,
-            2 * jnp.exp(-5 * jnp.abs(speed - desired_speed)),
-            -huber(pos[:, 2] - goal[:, 2], 0.3),
-            -collision.astype(jnp.float32),
-            clearance,
-            success.astype(jnp.float32),
-        ],
-        -1,
-    )
-    weights = jnp.array(
-        [
-            cfg.reward_distance,
-            cfg.reward_yaw,
-            cfg.reward_action,
-            cfg.reward_action_change,
-            cfg.reward_velocity_direction,
-            cfg.reward_speed_excess,
-            cfg.reward_speed_match,
-            cfg.reward_height,
-            cfg.reward_collision,
-            cfg.reward_esdf,
-            cfg.reward_success,
-        ],
-        jnp.float32,
-    )
-    return jnp.sum(components * weights, -1), components * weights, desired_speed
 
 
 class ToFEnv:
@@ -175,8 +125,9 @@ class ToFEnv:
         self._active_map = min(1, cfg.num_maps - 1)
         self._map_changes = []
         self._generation = 0
-        # CrazyRL samples this ONCE at construction. It changes controller
-        # inertia and the wind-force multiplier, not the actual plant mass.
+        # Sample controller uncertainty once, independently of episode resets.
+        # It changes feed-forward inertia and the wind-force multiplier, not
+        # the plant mass. The native profile rebases it to the actual mass below.
         mass_key = jax.device_put(jax.random.PRNGKey(cfg.map_seed + 7919), self.device)
         ratio = (
             1
@@ -185,6 +136,7 @@ class ToFEnv:
             * cfg.domain_randomization
         )
         self.controller_mass = 0.049 * ratio
+        self._controller_mass_ratio = ratio
         # Construct the official simulator once. Only its small functional SimData
         # is expanded: training does not allocate n_worlds copies of MJX scene data.
         sim = Sim(
@@ -254,8 +206,31 @@ class ToFEnv:
                 upper=jax.device_put(jnp.asarray(rpm_max), self.device),
                 dynamics=Dynamics.first_principles,
             )
+        if cfg.dynamics_profile == "crazyrl_wrench":
+            inertia = jnp.diag(jnp.array(cfg.crazyrl_inertia, device=self.device))
+            sim.data = sim.data.replace(
+                params=sim.data.params.replace(
+                    mass=jnp.array([cfg.crazyrl_mass], device=self.device),
+                    J=inertia,
+                    J_inv=jnp.linalg.inv(inertia),
+                )
+            )
+            # Use Crazyflow's supported pipeline extension rather than changing
+            # its global dynamics tables or the parameter-identification model.
+            sim.step_pipeline["integration"] = partial(
+                symplectic_euler,
+                deriv_fn=partial(
+                    wrench_dynamics,
+                    com=jnp.array(cfg.crazyrl_com, device=self.device),
+                    angular_damping=cfg.crazyrl_angular_damping,
+                ),
+            )
+            # Native RPM clipping/floor snapping are not part of this plant.
+            # Collision is detected at every physics tick by the task itself.
+            del sim.step_pipeline["clip_rotor_vel_cmd"]
+            del sim.step_pipeline["clip_floor_pos"]
         self.nominal_params = sim.data.params
-        if self._physical_override is None:
+        if self._physical_override is None and cfg.dynamics_profile == "native":
             from crazyflow.dynamics import load_params
 
             values = load_params(Dynamics.first_principles, cfg.drone)
@@ -280,12 +255,14 @@ class ToFEnv:
             ),
         )
         self._sim_step = sim.build_step_fn()
-        # Controller physical constants reproduce CrazyRL controller.py exactly;
-        # motor mixing is performed with the actual Crazyflow motor convention.
+        # Preserve CrazyRL's physical policy command range. Motor allocation
+        # follows Crazyflow's convention; native feed-forward uses its plant J.
         omega_max = 24000 * math.pi / 30
         self.reference_max_thrust = 1.358 * (
             9.96063125e-8 * omega_max**2 - 2.55003087e-5 * omega_max + 5.84422691e-3
         )
+        if cfg.dynamics_profile == "crazyrl_wrench":
+            self.reference_max_thrust = float(MAX_THRUST)
         p = self.nominal_params
         mixing = np.asarray(p.mixing_matrix)
         arm = float(np.asarray(p.L)[0])
@@ -295,7 +272,16 @@ class ToFEnv:
         self.allocation_inverse = jax.device_put(
             jnp.asarray(np.linalg.inv(allocation), jnp.float32), self.device
         )
+        self.controller_mass_nominal = 0.049
         self.controller_inertia = jnp.array([2.16e-5, 2.16e-5, 4.33e-5], device=self.device)
+        if cfg.dynamics_profile == "native" and cfg.native_controller_profile == "native":
+            # Keep the policy's physical command ranges and controller gains,
+            # while matching feed-forward inertia and wind force to the native
+            # (or identified) plant. Missing profile fields retain old models'
+            # 49 g reference controller exactly.
+            self.controller_mass_nominal = float(self.nominal_params.mass[0])
+            self.controller_mass = self.controller_mass_nominal * self._controller_mass_ratio
+            self.controller_inertia = self.nominal_params.J
         pixel = (np.arange(8) + 0.5 - 4) * cfg.camera_aperture / (8 * cfg.camera_focal_length)
         u, v = np.meshgrid(pixel, pixel, indexing="xy")
         front = np.stack([np.ones_like(u), -u, -v], -1).reshape(64, 3)
@@ -307,10 +293,18 @@ class ToFEnv:
         self.reset = jax.jit(self._reset)
         self.step = jax.jit(self._step)
 
-    def _reset(self, key: jax.Array) -> EnvState:
+    def _reset(self, key: jax.Array, *, observe: bool = True) -> EnvState:
         cfg, n = self.cfg, self.num_envs
         keys = jax.random.split(key, 8)
-        map_id = jnp.full((n,), self._active_map, jnp.int32)
+        if cfg.map_mode == "fixed_pool":
+            # Each episode independently explores every density, without host
+            # synchronization or geometry changes. Equal maps/level gives a
+            # uniform level distribution; old checkpoint RNG remains intact.
+            map_id = jax.random.randint(
+                jax.random.fold_in(keys[0], 0x4D4150), (n,), 0, self.scene.centers.shape[0]
+            )
+        else:
+            map_id = jnp.full((n,), self._active_map, jnp.int32)
         free_count = (
             self.scene.free_counts[map_id]
             if self.scene.free_counts is not None
@@ -375,7 +369,13 @@ class ToFEnv:
             jnp.array(0, jnp.int32),
             jnp.array(0, jnp.int32),
         )
-        return self._observe(state)
+        if cfg.dynamics_profile == "crazyrl_wrench":
+            state = ReferenceEnvState(
+                **state.__dict__,
+                reference_success=jnp.zeros((n,), bool),
+                reference_instability=jnp.zeros((n,), bool),
+            )
+        return self._observe(state) if observe else state
 
     def _controller(self, sim: SimData, action: jax.Array) -> jax.Array:
         quat = sim.states.quat[:, 0]
@@ -385,8 +385,15 @@ class ToFEnv:
         rates = 20 * error - 0.5 * omega[:, :2]
         desired = jnp.concatenate([rates, action[:, 2:3] * (jnp.pi / 1.5)], -1)
         angular_acc = jnp.array([20.0, 20.0, 15.0]) * (desired - omega)
-        inertia = self.controller_inertia[None] * (self.controller_mass / 0.049)[:, None]
-        torque = inertia * angular_acc + jnp.cross(omega, inertia * omega)
+        ratio = self.controller_mass / self.controller_mass_nominal
+        if self.cfg.native_controller_profile == "native":
+            inertia = self.controller_inertia[None] * ratio[:, None, None]
+            inertia_acc = jnp.einsum("nij,nj->ni", inertia, angular_acc)
+            momentum = jnp.einsum("nij,nj->ni", inertia, omega)
+            torque = inertia_acc + jnp.cross(omega, momentum)
+        else:
+            inertia = self.controller_inertia[None] * ratio[:, None]
+            torque = inertia * angular_acc + jnp.cross(omega, inertia * omega)
         wrench = jnp.concatenate([jnp.zeros((self.num_envs, 1)), torque], -1)
         differential = wrench @ self.allocation_inverse.T
         collective = action[:, 3:4] * self.reference_max_thrust / 4
@@ -414,23 +421,46 @@ class ToFEnv:
             key, sample = jax.random.split(key)
             buffer = jnp.concatenate([buffer[:, 1:], action[:, None]], 1)
             delayed = buffer[:, 0]
-            rpm = self._controller(sim, delayed)
             wind = alpha * wind + sigma * jax.random.normal(sample, wind.shape)
             eta = jnp.maximum(eta * (1 - state.degradation_rate), cfg.thrust_min_effectiveness)
-            p = self.nominal_params
-            rotor = sim.states.rotor_vel[:, 0]
-            coeff = p.rpm2thrust
-            total = jnp.sum(coeff[..., 0] + coeff[..., 1] * rotor + coeff[..., 2] * rotor**2, -1)
-            rotation = Rotation.from_quat(sim.states.quat[:, 0]).as_matrix()
-            thrust_error = rotation[:, :, 2] * ((eta - 1) * total)[:, None]
-            force = wind * self.controller_mass[:, None] + thrust_error
-            sim = sim.replace(
-                controls=sim.controls.replace(rotor_vel=rpm),
-                states=sim.states.replace(force=force[:, None]),
-            )
+            if cfg.dynamics_profile == "crazyrl_wrench":
+                force_body, torque_body = controller_wrench(
+                    sim.states.quat[:, 0], sim.states.ang_vel[:, 0], delayed, self.controller_mass
+                )
+                rotation = Rotation.from_quat(sim.states.quat[:, 0]).as_matrix()
+                # Reference efficiency affects collective force, never torque.
+                force = jnp.einsum("nij,nj->ni", rotation, force_body * eta[:, None])
+                force += wind * self.controller_mass[:, None]
+                torque = jnp.einsum("nij,nj->ni", rotation, torque_body)
+                sim = sim.replace(
+                    states=sim.states.replace(force=force[:, None], torque=torque[:, None])
+                )
+            else:
+                rpm = self._controller(sim, delayed)
+                p = self.nominal_params
+                rotor = sim.states.rotor_vel[:, 0]
+                coeff = p.rpm2thrust
+                total = jnp.sum(
+                    coeff[..., 0] + coeff[..., 1] * rotor + coeff[..., 2] * rotor**2, -1
+                )
+                rotation = Rotation.from_quat(sim.states.quat[:, 0]).as_matrix()
+                thrust_error = rotation[:, :, 2] * ((eta - 1) * total)[:, None]
+                force = wind * self.controller_mass[:, None] + thrust_error
+                sim = sim.replace(
+                    controls=sim.controls.replace(rotor_vel=rpm),
+                    states=sim.states.replace(force=force[:, None]),
+                )
             sim = self._sim_step(sim, n_steps=1)
-            distance, _ = nearest_obstacle(self.scene, sim.states.pos[:, 0], state.map_id)
-            collision |= distance < cfg.drone_radius
+            if cfg.collision_shape == "body_support":
+                collision |= body_support_collision(
+                    self.scene,
+                    sim.states.pos[:, 0],
+                    Rotation.from_quat(sim.states.quat[:, 0]).as_matrix(),
+                    state.map_id,
+                )
+            else:
+                distance, _ = nearest_obstacle(self.scene, sim.states.pos[:, 0], state.map_id)
+                collision |= distance < cfg.drone_radius
             return (sim, buffer, wind, eta, key, collision, wind_sum + wind), None
 
         initial = (
@@ -455,8 +485,8 @@ class ToFEnv:
             key=key,
         ), collision
 
-    def _observe(self, state: EnvState) -> EnvState:
-        cfg, n = self.cfg, self.num_envs
+    def _observe(self, state: EnvState, invalid_rate: jax.Array | None = None) -> EnvState:
+        cfg, n = self.cfg, state.goal.shape[0]
         keys = jax.random.split(state.key, 12)
         pos, quat = state.sim.states.pos[:, 0], state.sim.states.quat[:, 0]
         rotation = Rotation.from_quat(quat).as_matrix()
@@ -465,9 +495,10 @@ class ToFEnv:
         sensed = raycast(self.scene, origins, directions, state.map_id, cfg.camera_max_distance)
         depth, auxiliary = sensed[:, :64], sensed[:, 64:]
         # One invalid probability is drawn per observation update in CrazyRL.
-        invalid_rate = (
-            jax.random.uniform(keys[0], ()) * cfg.depth_invalid_rate_max * cfg.observation_noise
-        )
+        if invalid_rate is None:
+            invalid_rate = (
+                jax.random.uniform(keys[0], ()) * cfg.depth_invalid_rate_max * cfg.observation_noise
+            )
         invalid = jax.random.uniform(keys[1], depth.shape) < invalid_rate
         policy_depth = jnp.where(invalid, cfg.camera_max_distance, depth)
         vel_b = jnp.einsum("nji,nj->ni", rotation, state.sim.states.vel[:, 0])
@@ -535,6 +566,69 @@ class ToFEnv:
             auxiliary_depth=auxiliary,
         )
 
+    def _observe_resets(
+        self, fresh: EnvState, done: jax.Array, invalid_rate: jax.Array
+    ) -> EnvState:
+        """Render only completed worlds, in fixed GPU blocks without host reads.
+
+        The full pre-reset sensor pass still supplies terminal observations.
+        Most steps reset a small fraction of the batch: compact indices avoid
+        repeating that pass for every surviving world. Dropped padded indices
+        cannot overwrite a real world in the last partial block. Observation
+        noise remains independent, with one invalid-depth probability shared
+        across the whole policy frame.
+        """
+        n, block = self.num_envs, min(self.num_envs, 64)
+        count = jnp.sum(done.astype(jnp.int32))
+        indices = jnp.nonzero(done, size=n, fill_value=n)[0]
+        indices = jnp.pad(indices, (0, (-n) % block), constant_values=n)
+        observation_fields = (
+            "actor_history",
+            "critic_history",
+            "obs",
+            "critic_obs",
+            "depth",
+            "auxiliary_depth",
+        )
+        global_fields = {
+            "sim",
+            "key",
+            "recent_outcomes",
+            "outcome_cursor",
+            "episode_count",
+            "map_reset_batches",
+        }
+        world_fields = tuple(
+            name for name in fresh.__dataclass_fields__ if name not in global_fields
+        )
+
+        def observe_block(carry: tuple[jax.Array, EnvState]) -> tuple[jax.Array, EnvState]:
+            offset, result = carry
+            selected = jax.lax.dynamic_slice_in_dim(indices, offset, block)
+            safe = jnp.minimum(selected, n - 1)
+            subset = fresh.replace(
+                sim=fresh.sim.replace(
+                    states=jax.tree.map(lambda value: value[safe], fresh.sim.states)
+                ),
+                key=jax.random.fold_in(fresh.key, offset),
+                **{name: getattr(fresh, name)[safe] for name in world_fields},
+            )
+            observed = self._observe(subset, invalid_rate=invalid_rate)
+            result = result.replace(
+                **{
+                    name: getattr(result, name)
+                    .at[selected]
+                    .set(getattr(observed, name), mode="drop")
+                    for name in observation_fields
+                }
+            )
+            return offset + block, result
+
+        _, result = jax.lax.while_loop(
+            lambda carry: carry[0] < count, observe_block, (jnp.array(0, jnp.int32), fresh)
+        )
+        return result
+
     def _step(self, state: EnvState, raw_action: jax.Array) -> tuple[EnvState, StepResult]:
         cfg = self.cfg
         raw_action = jax.lax.stop_gradient(raw_action)
@@ -551,9 +645,24 @@ class ToFEnv:
             jnp.linalg.norm(vel_b, axis=-1) < cfg.hover_speed
         )
         hold = jnp.where(hover, state.hover_counter + cfg.dt, 0)
-        success = hover & (hold >= cfg.hover_hold_seconds)
+        reached = hover & (hold >= cfg.hover_hold_seconds)
+        if cfg.dynamics_profile == "crazyrl_wrench":
+            # _get_dones sees the flag from the preceding reward update. The
+            # newly reached goal is rewarded once and terminates next step.
+            reward_success = reached & ~state.reference_success
+            success = state.reference_success | reward_success
+            hold = jnp.where(success, 0, hold)
+        else:
+            reward_success = success = reached
         finite = jnp.all(jnp.isfinite(jnp.concatenate([pos, quat, vel, gyro], -1)), -1)
         instability = ~finite | jnp.any(jnp.abs(gyro) > 3.14 * 2 * 20, -1)
+        reward_failure = collision
+        if cfg.reward_profile == "navigation":
+            # An unstable vehicle is a failed episode, and physical failure
+            # takes priority over reaching the goal on the same policy step.
+            reward_failure = collision | instability
+            reward_success = reward_success & ~reward_failure
+            success = success & ~reward_failure
         reward, components, desired = reward_terms(
             cfg,
             pos,
@@ -565,38 +674,59 @@ class ToFEnv:
             state.goal,
             state.desired_speed_init,
             distance,
-            collision,
-            success,
+            reward_failure,
+            reward_success,
+        )
+        if cfg.reward_profile == "navigation":
+            failed_components = jnp.zeros_like(components).at[:, -1].set(-cfg.reward_terminal)
+            components = jnp.where(finite[:, None], components, failed_components)
+            reward = jnp.sum(components, axis=-1)
+        terminal_penalty = (
+            cfg.reward_terminal if cfg.reward_profile == "navigation" else cfg.reward_collision
+        )
+        terminal_bonus = (
+            cfg.reward_terminal if cfg.reward_profile == "navigation" else cfg.reward_success
         )
         reward = jnp.nan_to_num(
-            reward,
-            nan=-cfg.reward_collision,
-            neginf=-cfg.reward_collision,
-            posinf=cfg.reward_success,
+            reward, nan=-terminal_penalty, neginf=-terminal_penalty, posinf=terminal_bonus
         )
         steps = state.steps + 1
-        truncated = steps >= cfg.max_episode_steps
-        terminated = success | collision | instability
+        if cfg.dynamics_profile == "crazyrl_wrench":
+            truncated = steps >= cfg.max_episode_steps - 1
+            terminated = state.reference_success | collision | state.reference_instability
+        else:
+            truncated = steps >= cfg.max_episode_steps
+            terminated = success | collision | instability
         done = terminated | truncated
         episode_return = state.episode_return + reward
         completions = jnp.sum(done.astype(jnp.int32))
-        rank = jnp.cumsum(done.astype(jnp.int32)) - 1
-        keep = done & (rank >= completions - 100)
-        slots = jnp.where(keep, (state.outcome_cursor + rank) % 100, 100)
-        outcomes = state.recent_outcomes.at[slots].set(success.astype(jnp.float32), mode="drop")
-        state = self._observe(
-            state.replace(
-                last_action=action,
-                desired_speed=desired,
-                steps=steps,
-                episode_return=episode_return,
-                hover_counter=hold,
-                recent_outcomes=outcomes,
-                outcome_cursor=(state.outcome_cursor + completions) % 100,
-                episode_count=state.episode_count + completions,
-                map_reset_batches=state.map_reset_batches + jnp.any(done).astype(jnp.int32),
-            )
+        if cfg.map_mode == "fixed_pool":
+            outcomes, cursor = state.recent_outcomes, state.outcome_cursor
+            reset_batches = state.map_reset_batches
+        else:
+            rank = jnp.cumsum(done.astype(jnp.int32)) - 1
+            keep = done & (rank >= completions - 100)
+            slots = jnp.where(keep, (state.outcome_cursor + rank) % 100, 100)
+            outcomes = state.recent_outcomes.at[slots].set(success.astype(jnp.float32), mode="drop")
+            cursor = (state.outcome_cursor + completions) % 100
+            reset_batches = state.map_reset_batches + jnp.any(done).astype(jnp.int32)
+        updated = state.replace(
+            last_action=action,
+            desired_speed=desired,
+            steps=steps,
+            episode_return=episode_return,
+            hover_counter=hold,
+            recent_outcomes=outcomes,
+            outcome_cursor=cursor,
+            episode_count=state.episode_count + completions,
+            map_reset_batches=reset_batches,
         )
+        if cfg.dynamics_profile == "crazyrl_wrench":
+            updated = updated.replace(
+                reference_success=success,
+                reference_instability=state.reference_instability | instability,
+            )
+        state = self._observe(updated)
         result = StepResult(
             reward,
             done,
@@ -604,7 +734,11 @@ class ToFEnv:
             truncated,
             success,
             collision,
-            instability,
+            (
+                state.reference_instability | instability
+                if cfg.dynamics_profile == "crazyrl_wrench"
+                else instability
+            ),
             episode_return,
             steps,
             state.obs,
@@ -614,12 +748,35 @@ class ToFEnv:
             vel,
             goal_distance,
             components,
+            gyro,
+            distance,
         )
 
         # A conditional batch reset avoids expensive raycasts on every regular step.
         def reset_done(current: EnvState) -> EnvState:
             key, reset_key = jax.random.split(current.key)
-            fresh = self._reset(reset_key)
+            fresh = self._reset(reset_key, observe=cfg.map_mode != "fixed_pool")
+            if cfg.map_mode == "fixed_pool":
+                invalid_key = jax.random.split(updated.key, 12)[0]
+                invalid_rate = (
+                    jax.random.uniform(invalid_key, ())
+                    * cfg.depth_invalid_rate_max
+                    * cfg.observation_noise
+                )
+                fresh = self._observe_resets(fresh, done, invalid_rate)
+            if cfg.dynamics_profile == "crazyrl_wrench":
+                # Reference _reset_idx does not clear the shared delay deque or
+                # wind_acc_log; its wind generator itself is reset to zero.
+                history = fresh.critic_history.at[:, -1, 34:37].set(current.wind_mean * 30)
+                offset = (cfg.history_length - 1) * 37 + 34
+                fresh = fresh.replace(
+                    action_buffer=current.action_buffer,
+                    wind_mean=current.wind_mean,
+                    critic_history=history,
+                    critic_obs=fresh.critic_obs.at[:, offset : offset + 3].set(
+                        current.wind_mean * 30
+                    ),
+                )
 
             def select(old: jax.Array, new: jax.Array) -> jax.Array:
                 if old.ndim > 0 and old.shape[0] == self.num_envs:
@@ -671,6 +828,13 @@ class ToFEnv:
             self.scene.floor,
             self.scene.ceiling,
             self.scene.free_counts.at[index].set(replacement.free_counts[0]),
+            (
+                self.scene.obstacle_min_distances.at[index].set(
+                    replacement.obstacle_min_distances[0]
+                )
+                if self.scene.obstacle_min_distances is not None
+                else None
+            ),
         )
 
     def maybe_regenerate(self, state: EnvState) -> tuple[EnvState, bool]:
@@ -682,6 +846,10 @@ class ToFEnv:
         boundaries. An occupied inactive map is never overwritten.
         """
         cfg = self.cfg
+        if cfg.map_mode == "fixed_pool":
+            # This static branch must precede all int/bool(device_array) calls:
+            # the normal training path never synchronizes to maintain maps.
+            return state, False
         if cfg.num_maps < 2 or int(state.map_reset_batches) < cfg.map_generation_reset_batches:
             return state, False
         success_rate = float(

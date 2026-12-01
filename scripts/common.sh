@@ -137,20 +137,20 @@ cf_checkpoint_to_container() {
   local path=$1
   case "$path" in
     /outputs|/outputs/*) cf_to_container "$path"; return ;;
-    /opt/crazyflow/models/*) path="$CF_ROOT/${path#/opt/crazyflow/}" ;;
+    /opt/crazyflow/assets/trained_policies/*) path="$CF_ROOT/${path#/opt/crazyflow/}" ;;
     /*) ;;
     *) path="$CF_ROOT/$path" ;;
   esac
   path=$(realpath -m -- "$path")
   case "$path" in
-    "$CF_ROOT/models/"*)
+    "$CF_ROOT/assets/trained_policies/"*)
       [[ -s $path ]] || cf_die "模型不存在：$path"
       printf '/opt/crazyflow/%s\n' "${path#"$CF_ROOT/"}" ;;
     *) cf_to_container "$path" ;;
   esac
 }
 cf_bundled_policy() {
-  cf_checkpoint_to_container "$CF_ROOT/models/crazyflow/policy.npz"
+  cf_checkpoint_to_container "$CF_ROOT/assets/trained_policies/crazyflow/policy.npz"
 }
 cf_default_checkpoint() {
   if [[ -s $CF_OUTPUTS/.latest-policy ]]; then

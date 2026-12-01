@@ -50,6 +50,7 @@ def main() -> None:
             actor,
             moments,
             jnp.asarray(data["logstd"]),
+            std=jnp.asarray(data["std"]) if "std" in data else None,
             source_npz_path=args.checkpoint,
         )
     print(

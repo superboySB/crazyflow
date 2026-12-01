@@ -31,8 +31,9 @@ dependencies = [
     "matplotlib",
     "PyYAML==6.0.4",
     # Official CPU wheel index: https://download.pytorch.org/whl/cpu
-    # Serialization only; PPO, autodiff and simulation remain entirely in JAX.
+    # CPU serialization and asynchronous TensorBoard logging; training stays in JAX.
     "torch==2.7.0+cpu",
+    "tensorboard==2.21.0",
 ]
 
 [project.optional-dependencies]
@@ -53,7 +54,7 @@ version = { attr = "crazyflow.__version__" }
 "share/crazyflow/assets" = ["assets/scene.xml"]
 "share/crazyflow/assets/drones" = ["assets/drones/*.xml"]
 "share/crazyflow/assets/drones/assets/cf21B" = ["assets/drones/assets/cf21B/*.stl"]
-"share/crazyflow/config" = ["config/*.yaml", "config/*.json", "config/*.toml", "config/README.md"]
+"share/crazyflow/config" = ["config/*.yaml", "config/*.toml", "config/README.md"]
 "share/crazyflow/config/dynamics" = ["config/dynamics/params.toml"]
 "share/crazyflow/config/dynamics/first_principles" = ["config/dynamics/first_principles/params.toml"]
 "share/crazyflow/config/dynamics/so_rpy" = ["config/dynamics/so_rpy/params.toml"]
@@ -62,9 +63,12 @@ version = { attr = "crazyflow.__version__" }
 "share/crazyflow/config/control/mellinger" = ["config/control/mellinger/params.toml"]
 "share/crazyflow/docs" = ["docs/*.md"]
 "share/crazyflow/docs/crazyflow_experiments_sysid" = ["docs/crazyflow_experiments_sysid/README.md", "docs/crazyflow_experiments_sysid/LICENSE", "docs/crazyflow_experiments_sysid/provenance.json"]
-"share/crazyflow/examples/identification" = ["examples/identification/*.md", "examples/identification/*.csv", "examples/identification/*.json"]
+"share/crazyflow/docs/identification/examples" = ["docs/identification/examples/*.md", "docs/identification/examples/*.csv", "docs/identification/examples/*.json"]
 
-"share/crazyflow/models/crazyflow" = ["models/crazyflow/policy.npz", "models/crazyflow/policy.pt"]
+"share/crazyflow/assets/trained_policies" = ["assets/trained_policies/README.md"]
+"share/crazyflow/assets/trained_policies/crazyflow" = ["assets/trained_policies/crazyflow/README.md", "assets/trained_policies/crazyflow/source.json", "assets/trained_policies/crazyflow/policy.npz", "assets/trained_policies/crazyflow/policy.pt"]
+"share/crazyflow/assets/trained_policies/baseline" = ["assets/trained_policies/baseline/README.md", "assets/trained_policies/baseline/agent.yaml", "assets/trained_policies/baseline/env.yaml", "assets/trained_policies/baseline/model_36825.pt"]
+"share/crazyflow/assets/trained_policies/baseline/evidence" = ["assets/trained_policies/baseline/evidence/*.json", "assets/trained_policies/baseline/evidence/*.csv", "assets/trained_policies/baseline/evidence/*.png"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -148,7 +148,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libusb-1.0-0 &&
 
 # The task, dynamics, USD assets and baseline checkpoint are shipped by this repo.
 COPY sim2sim/ /workspace/crazyflow/sim2sim/
-COPY models/ /workspace/crazyflow/models/
+COPY assets/trained_policies/ /workspace/crazyflow/assets/trained_policies/
 
 WORKDIR /workspace/crazyflow
 ENTRYPOINT ["/bin/bash"]

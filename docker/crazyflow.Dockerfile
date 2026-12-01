@@ -34,8 +34,6 @@ RUN mkdir -p /usr/share/glvnd/egl_vendor.d \
 COPY pyproject.toml README.md LICENSE ./
 COPY docs ./docs
 COPY config ./config
-COPY examples ./examples
-COPY models/crazyflow ./models/crazyflow
 COPY assets ./assets
 COPY crazyrl ./crazyrl
 COPY scripts ./scripts

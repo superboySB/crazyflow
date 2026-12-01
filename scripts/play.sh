@@ -19,7 +19,7 @@ done
 if [[ " ${args[*]} " == *" --help "* || " ${args[*]} " == *" -h "* ]]; then
   cf_ensure_image
   cf_container_cpu python -m crazyflow.tof.play --help
-  printf '\n%s\n' '使用 --checkpoint models/crazyflow/policy.npz 或 outputs/<run>/policy.npz 选择模型；--device auto|gpu|cpu 选择设备。 --evaluation DIR 回放该目录的 trajectories.npz。'
+  printf '\n%s\n' '使用 --checkpoint assets/trained_policies/crazyflow/policy.npz 或 outputs/<run>/policy.npz 选择模型；--device auto|gpu|cpu 选择设备。 --evaluation DIR 回放该目录的 trajectories.npz。'
   exit
 fi
 if [[ -n "$checkpoint" ]]; then

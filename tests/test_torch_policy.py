@@ -144,5 +144,5 @@ def test_invalid_exports_rejected_before_runner_changes(
 
 def test_original_baseline_is_delegated_to_native_loader() -> None:
     """The real bundled baseline remains outside the marked-export loading branch."""
-    path = Path(__file__).resolve().parents[1] / "models/baseline/model_36825.pt"
+    path = Path(__file__).resolve().parents[1] / "assets/trained_policies/baseline/model_36825.pt"
     assert loader.read_crazyflow_checkpoint(path) is None

@@ -23,7 +23,7 @@
       "reason": "Portability only: resolve the adjacent packaged USD assets; remove environment/external-directory search fallbacks. No asset bytes, dynamics or task calculations change."
     },
     {
-      "path": "models/baseline/env.yaml",
+      "path": "assets/trained_policies/baseline/env.yaml",
       "upstream_sha256": "921c858bc499de884750a8b706145fc7af570826821f38c66630e2d08c9178d4",
       "current_sha256": "bcec4a27fd258143d94514e375c9e3ee49b3ac86cccd0cd2a89e9969e5f98f29",
       "reason": "Portability only: saved robot USD path now points to this repository packaged assets. All other saved environment parameters are unchanged."
@@ -37,21 +37,21 @@
     {
       "path": "docker/sim2sim.Dockerfile",
       "upstream_sha256": "683d5b165c4a2499bee97745bfd2ea50cfe63a7acba4ab762e778c97fe4e037c",
-      "current_sha256": "c1c54e628498796676d248979f95db79abfb7cfdc77fa1eba6c148b8b1616eea",
-      "reason": "One independent recipe builds directly from Isaac Sim4.5, keeps the pinned IsaacLab/RSL stack, adds libusb, and packages local task/assets/both models; removes external-project image, mount and compatibility symlinks."
+      "current_sha256": "a7af30561ca03b246b8bf318a2b91b0afd0f651f36f16ec600bbc4f30baf8cfa",
+      "reason": "Independent pinned Isaac evaluation recipe; packages the unchanged local task/assets and policies under assets/trained_policies. Only the COPY destination changed during repository cleanup; task, dynamics and baseline weights are unchanged."
     }
   ],
   "files": [
     {
       "destination": "docker/sim2sim.Dockerfile",
-      "sha256": "c1c54e628498796676d248979f95db79abfb7cfdc77fa1eba6c148b8b1616eea",
-      "bytes": 5754,
+      "sha256": "a7af30561ca03b246b8bf318a2b91b0afd0f651f36f16ec600bbc4f30baf8cfa",
+      "bytes": 5788,
       "kind": "local_recipe",
       "upstream_path": "docker/simulation.dockerfile",
       "upstream_sha256": "683d5b165c4a2499bee97745bfd2ea50cfe63a7acba4ab762e778c97fe4e037c"
     },
     {
-      "destination": "models/baseline/agent.yaml",
+      "destination": "assets/trained_policies/baseline/agent.yaml",
       "sha256": "2415c673e8c194383dd84f57ab76a0d1760a543135a32ead0fc0ee3938a3f9e4",
       "bytes": 939,
       "kind": "upstream",
@@ -59,7 +59,7 @@
       "upstream_sha256": "2415c673e8c194383dd84f57ab76a0d1760a543135a32ead0fc0ee3938a3f9e4"
     },
     {
-      "destination": "models/baseline/env.yaml",
+      "destination": "assets/trained_policies/baseline/env.yaml",
       "sha256": "bcec4a27fd258143d94514e375c9e3ee49b3ac86cccd0cd2a89e9969e5f98f29",
       "bytes": 18928,
       "kind": "upstream",
@@ -67,7 +67,7 @@
       "upstream_sha256": "921c858bc499de884750a8b706145fc7af570826821f38c66630e2d08c9178d4"
     },
     {
-      "destination": "models/baseline/model_36825.pt",
+      "destination": "assets/trained_policies/baseline/model_36825.pt",
       "sha256": "7c3ecc53bf468989789b1deee0c3efd6856438604aa5b0f19e35693527d15cc3",
       "bytes": 5004055,
       "kind": "upstream",

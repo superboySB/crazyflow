@@ -1,0 +1,159 @@
+{
+  "model": "Crazyflow native ToF PPO, evaluated ESDF/speed v1 snapshot",
+  "saved_iteration": 12750,
+  "environment_interactions": 3133440000,
+  "parallel_environments": 2048,
+  "rollout_steps": 120,
+  "training_wall_seconds": 10812.003967827186,
+  "training_gpu": "NVIDIA RTX PRO 5000 72GB Blackwell",
+  "observed_training_process_peak_memory_mib": 1782,
+  "memory_measurement": "NVML training-owned compute process; approximately 1.74 GiB. Baseline GPU memory was not measured.",
+  "initialization": "Random seed 42; no baseline weights or trajectories loaded for learning.",
+  "normalization": {
+    "own_online_observations_only": true,
+    "count": 100001792,
+    "freeze_target": 100000000
+  },
+  "physics": {
+    "model": "cf21B_500 / native RPM / RK4",
+    "mass_kg": 0.0434,
+    "policy_hz": 15,
+    "physics_hz": 150
+  },
+  "reward_revision": "esdf_speed_v1",
+  "reward_speed_cost": "e=(speed-v0*clip(distance,0,1))/v0; -0.75*where(e>0,e,e^2)",
+  "training_config_note": "The bundled policy uses v1. config/training.yaml is the current v2 recipe and does not claim to reproduce this exact snapshot.",
+  "interface": {
+    "actor_inputs": 344,
+    "critic_inputs": 434,
+    "raw_actions": 4,
+    "hidden_dims": [
+      256,
+      256,
+      128,
+      64
+    ],
+    "activation": "elu",
+    "actor_parameters": 195524,
+    "critic_parameters": 218369,
+    "tanh_once_in_environment": true
+  },
+  "files": {
+    "policy.npz": {
+      "bytes": 737863,
+      "sha256": "aa22c24446581c9c65ce025b0337b5faa0e01d29345bfd289b3bcb12d941a5bc"
+    },
+    "policy.pt": {
+      "bytes": 1687221,
+      "sha256": "08427d6300d1cdec733c9050c7ebb1021ef59df0dee1c20f42fcbc47b46813d2"
+    }
+  },
+  "export": "Same trained actor, critic and independent normalizers in both formats. JAX/Optax optimizer state is excluded from deployment assets.",
+  "evaluation": {
+    "native": {
+      "map_seeds": [
+        20261211,
+        20261212
+      ],
+      "episodes": 512,
+      "successes": 495,
+      "collisions": 17
+    },
+    "isaac": [
+      {
+        "group": "previous_maps",
+        "episodes_per_policy": 160,
+        "crazyflow_successes": 152,
+        "baseline_successes": 155,
+        "seeds": [
+          {
+            "seed": 42,
+            "episodes_per_policy": 32,
+            "initial_scene_sha256": "335e2762914080b46d410e7038ed8f26d0c19ea191fcff1729715d18f1509355",
+            "baseline_successes": 31,
+            "baseline_collisions": 1,
+            "crazyflow_successes": 31,
+            "crazyflow_collisions": 1
+          },
+          {
+            "seed": 43,
+            "episodes_per_policy": 32,
+            "initial_scene_sha256": "552a8fe96b4ff63d61d62a68ce738d67e62e0401680dc749a0b31f896b0014cf",
+            "baseline_successes": 31,
+            "baseline_collisions": 1,
+            "crazyflow_successes": 32,
+            "crazyflow_collisions": 0
+          },
+          {
+            "seed": 44,
+            "episodes_per_policy": 32,
+            "initial_scene_sha256": "afd9ca744f2a9f2af54440a4918d16899ff508177dab9d9b44cc58632b899851",
+            "baseline_successes": 31,
+            "baseline_collisions": 1,
+            "crazyflow_successes": 30,
+            "crazyflow_collisions": 2
+          },
+          {
+            "seed": 45,
+            "episodes_per_policy": 32,
+            "initial_scene_sha256": "d4c5683daf58d9ee1c59b7eb984cd3770e2589f935e7ca46b895259d25146c51",
+            "baseline_successes": 31,
+            "baseline_collisions": 1,
+            "crazyflow_successes": 30,
+            "crazyflow_collisions": 2
+          },
+          {
+            "seed": 46,
+            "episodes_per_policy": 32,
+            "initial_scene_sha256": "1cc1fc087b69f9a89625c72f2899375e79845c00f31e9b29db7e7c944b894dca",
+            "baseline_successes": 31,
+            "baseline_collisions": 1,
+            "crazyflow_successes": 29,
+            "crazyflow_collisions": 3
+          }
+        ]
+      },
+      {
+        "group": "new_maps",
+        "episodes_per_policy": 96,
+        "crazyflow_successes": 91,
+        "baseline_successes": 95,
+        "seeds": [
+          {
+            "seed": 14201,
+            "episodes_per_policy": 32,
+            "initial_scene_sha256": "c0e5651befaf6f7185aec32cd5048a9d9d20d390fb1adfe2c7eb931c7ec8d2f1",
+            "baseline_successes": 32,
+            "baseline_collisions": 0,
+            "crazyflow_successes": 32,
+            "crazyflow_collisions": 0
+          },
+          {
+            "seed": 14202,
+            "episodes_per_policy": 32,
+            "initial_scene_sha256": "fd934e670235807d5469472cda78aadd2eefbc1d822cb58a0a38ad230c799aee",
+            "baseline_successes": 32,
+            "baseline_collisions": 0,
+            "crazyflow_successes": 30,
+            "crazyflow_collisions": 2
+          },
+          {
+            "seed": 14203,
+            "episodes_per_policy": 32,
+            "initial_scene_sha256": "768010f285f83b413da407c40c60ade584e890820ecfb0459629429b59826cd8",
+            "baseline_successes": 31,
+            "baseline_collisions": 1,
+            "crazyflow_successes": 29,
+            "crazyflow_collisions": 3
+          }
+        ]
+      }
+    ]
+  },
+  "comparison_limits": [
+    "Isaac task/config/dynamics remained original and paired initial scenes match.",
+    "Default Isaac evaluation starts at 1.5 m obstacle spacing; this is not the 0.4 m curriculum endpoint.",
+    "Seeds 42–46 were previously inspected; seeds 14201–14203 were additional held-out layouts.",
+    "Hardware, sample budgets, dynamics and curriculum differ from the baseline training. This is not a controlled same-budget speed benchmark."
+  ]
+}

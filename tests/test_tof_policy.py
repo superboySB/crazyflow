@@ -191,7 +191,85 @@ def test_torch_export_preserves_native_weights_normalizers_and_raw_outputs(
         )
 
 
-def test_training_savepoints_keep_npz_and_torch_snapshots_paired(tmp_path: Path) -> None:
+@pytest.mark.parametrize("corruption", ["weight", "normalizer"])
+def test_export_validation_rejects_mapping_errors(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, corruption: str
+) -> None:
+    """A forgiving raw roundoff bound must never accept changed serialized tensors."""
+    from crazyflow.tof import policy
+
+    actor = MLP((8,))
+    params = actor.init(jax.random.PRNGKey(19), jnp.zeros((1, 8)))
+    validate = policy._validate_actor_export
+
+    def corrupt(*args: object) -> dict[str, float]:
+        model, normalizer = args[3], args[4]
+        if corruption == "weight":
+            model["actor.0.weight"][0, 0] += 0.1
+        else:
+            normalizer["_std"] *= 2
+        return validate(*args)
+
+    monkeypatch.setattr(policy, "_validate_actor_export", corrupt)
+    with pytest.raises(policy.PolicyExportError, match="policy validation failed"):
+        policy.export_torch_policy(
+            tmp_path / "policy.pt",
+            {"hidden_dims": [8], "obs_dim": 8},
+            params,
+            Moments.create(8),
+            jnp.zeros(4),
+        )
+    assert not (tmp_path / "policy.pt").exists()
+
+
+@pytest.mark.parametrize("perturbation", [3.3e-5, 3e-4])
+def test_export_accepts_bounded_float32_cancellation_but_checks_actual_actions(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, perturbation: float
+) -> None:
+    """A valid 3.3e-5 cancellation error near zero must not stop a trained run."""
+    from crazyflow.tof import policy
+
+    actor = MLP(())
+    params = unfreeze(actor.init(jax.random.PRNGKey(190), jnp.zeros((1, 344))))
+    kernel = params["params"]["layer_0"]["kernel"] * 1000
+    probe = np.random.default_rng(0).normal(size=(32, 344)).astype(np.float32)
+    bias = -(jnp.asarray(probe[:1]) @ kernel)[0]
+    params["params"]["layer_0"] = {"kernel": kernel, "bias": bias}
+    validate = policy._validate_actor_export
+
+    def perturb(*args: object) -> dict[str, float]:
+        layers = args[-1]
+        layers = (layers[0].at[0, 0].add(perturbation),)
+        return validate(*args[:-1], layers)
+
+    monkeypatch.setattr(policy, "_validate_actor_export", perturb)
+    if perturbation > 1e-4:
+        with pytest.raises(policy.PolicyExportError, match="tanh action mismatch"):
+            policy.export_torch_policy(
+                tmp_path / "policy.pt",
+                {"hidden_dims": [], "obs_dim": 344},
+                params,
+                Moments.create(344),
+                jnp.zeros(4),
+            )
+        assert not (tmp_path / "policy.pt").exists()
+        return
+    meta = policy.export_torch_policy(
+        tmp_path / "policy.pt",
+        {"hidden_dims": [], "obs_dim": 344},
+        params,
+        Moments.create(344),
+        jnp.zeros(4),
+    )
+    assert meta["export_max_abs_error"] > 2e-5
+    assert meta["export_max_float64_error"] < 1e-10
+    assert meta["export_max_tanh_action_error"] < 1e-4
+
+
+@pytest.mark.parametrize("export_failure", ["none", "first", "final"])
+def test_training_savepoints_keep_npz_and_torch_snapshots_paired(
+    tmp_path: Path, export_failure: str
+) -> None:
     """Two real CPU PPO saves must produce corresponding latest and snapshot files."""
     import torch
 
@@ -206,6 +284,7 @@ def test_training_savepoints_keep_npz_and_torch_snapshots_paired(tmp_path: Path)
   hidden_dims: [16, 8]
   seed: 471
   save_interval: 1
+  keep_policy_history: true
 environment:
   num_maps: 1
   domain_randomization: false
@@ -213,16 +292,25 @@ environment:
 """
     )
     output = tmp_path / "trained"
+    injection = f"""
+import sys
+from crazyflow.tof import train
+from crazyflow.tof.policy import PolicyExportError
+original = train.save_policy_pair
+calls = 0
+def export(*args, **kwargs):
+    global calls
+    calls += 1
+    mode = {export_failure!r}
+    if (mode == 'first' and calls == 1) or (mode == 'final' and calls == 2):
+        raise PolicyExportError('injected numerical parity failure')
+    return original(*args, **kwargs)
+train.save_policy_pair = export
+sys.argv = ['train', *sys.argv[1:]]
+train.main()
+"""
     result = subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "crazyflow.tof.train",
-            "--config",
-            str(config),
-            "--output",
-            str(output),
-        ],
+        [sys.executable, "-c", injection, "--config", str(config), "--output", str(output)],
         env=os.environ
         | {
             "JAX_PLATFORMS": "cpu",
@@ -237,12 +325,29 @@ environment:
         check=False,
     )
     assert result.returncode == 0, result.stdout + result.stderr
-    assert (output / "checkpoint.msgpack").is_file()
-    for stem, iteration in (
-        ("policy", 2),
-        ("policies/policy_000001", 1),
-        ("policies/policy_000002", 2),
-    ):
+    from flax import serialization
+
+    checkpoint = serialization.msgpack_restore((output / "checkpoint.msgpack").read_bytes())
+    assert checkpoint["iteration"] == 2
+    report = json.loads((output / "result.json").read_text())
+    assert report["export_validation_failures"] == (export_failure != "none")
+    assert report["policy_export"]["status"] == ("failed" if export_failure == "final" else "ok")
+    assert len((output / "training.jsonl").read_text().splitlines()) == 2
+    if export_failure != "none":
+        event = json.loads((output / "events.jsonl").read_text())
+        assert event["event"] == "policy_export_failed"
+        assert event["checkpoint_iteration"] == (1 if export_failure == "first" else 2)
+    latest_iteration = 1 if export_failure == "final" else 2
+    stems = [("policy", latest_iteration)]
+    for iteration in (1, 2):
+        failed = (export_failure == "first" and iteration == 1) or (
+            export_failure == "final" and iteration == 2
+        )
+        if failed:
+            assert not (output / "policies" / f"policy_{iteration:06d}.npz").exists()
+        else:
+            stems.append((f"policies/policy_{iteration:06d}", iteration))
+    for stem, iteration in stems:
         npz, pt = output / f"{stem}.npz", output / f"{stem}.pt"
         assert npz.is_file() and pt.is_file()
         payload = torch.load(pt, map_location="cpu", weights_only=True)
@@ -286,3 +391,49 @@ def test_failed_torch_export_keeps_the_previous_pair(
     assert (tmp_path / "policy.npz").read_bytes() == b"previous-npz"
     assert (tmp_path / "policy.pt").read_bytes() == b"previous-pt"
     assert sorted(path.name for path in tmp_path.iterdir()) == ["policy.npz", "policy.pt"]
+
+
+def test_checkpoint_io_failure_is_fatal_and_never_runs_export(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Disk failures must never be mistaken for recoverable numerical parity errors."""
+    from crazyflow.tof.train import save_training_snapshot
+
+    checkpoint = tmp_path / "checkpoint.msgpack"
+    checkpoint.write_bytes(b"previous-checkpoint")
+
+    def disk_full(*_args: object, **_kwargs: object) -> None:
+        raise OSError("injected disk full")
+
+    def forbidden_export() -> None:
+        pytest.fail("export ran without a durable checkpoint")
+
+    monkeypatch.setattr(type(checkpoint), "write_bytes", disk_full)
+    with pytest.raises(OSError, match="disk full"):
+        save_training_snapshot(tmp_path, 2, 128, {"iteration": 2}, forbidden_export)
+    assert checkpoint.read_bytes() == b"previous-checkpoint"
+
+
+def test_checkpoint_is_durable_before_a_recoverable_export_failure(tmp_path: Path) -> None:
+    """A parity failure leaves a new resumable checkpoint and old paired deploy files."""
+    from flax import serialization
+
+    from crazyflow.tof.policy import PolicyExportError
+    from crazyflow.tof.train import save_training_snapshot
+
+    np.savez(tmp_path / "policy.npz", metadata=json.dumps({"iteration": 1}))
+    (tmp_path / "policy.pt").write_bytes(b"previous-pt")
+    old_npz = (tmp_path / "policy.npz").read_bytes()
+
+    def fail_export() -> None:
+        saved = serialization.msgpack_restore((tmp_path / "checkpoint.msgpack").read_bytes())
+        assert saved["iteration"] == 2
+        raise PolicyExportError("injected parity failure")
+
+    status = save_training_snapshot(tmp_path, 2, 128, {"iteration": 2}, fail_export)
+    assert status["status"] == "failed"
+    assert status["checkpoint_iteration"] == 2
+    assert status["policy_iteration"] == 1
+    assert (tmp_path / "policy.npz").read_bytes() == old_npz
+    assert (tmp_path / "policy.pt").read_bytes() == b"previous-pt"
+    assert json.loads((tmp_path / "export-status.json").read_text()) == status

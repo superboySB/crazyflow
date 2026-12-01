@@ -1,8 +1,8 @@
 # cf21B_500 离线参数辨识
 
-默认执行 `./crazyrl train` 使用官方参数，不需要实飞日志。本手册说明测量、拟合与独立验证流程。辨识工具不连接飞机、不采集数据、不自动把拟合结果用于训练。
+本手册保留 Crazyflow 原生机型的测量、拟合与独立验证流程，配置入口为 [`config/training.yaml`](../config/training.yaml)。默认避障训练使用这套未辨识的原生动力学；辨识工具不连接飞机、不采集数据、不自动把拟合结果用于训练。
 
-本任务使用 Crazyflow first_principles 的 RPM 电机和刚体模型，以及参考 CrazyRL 的姿态/角速度 PD。物理参数、控制器、传感器噪声是独立的配置；`config/controller.toml` 为原有 Mellinger 模板，不能作为此任务 PD 的参数文件。质量、惯量、推力曲线、转子响应和阻力的默认来源在 `config/dynamics/first_principles/params.toml`。单位为 SI，机械转速为 RPM，机体轴 FLU、世界轴 ENU，四元数 xyzw。
+本教程针对 Crazyflow `first_principles` 的原生 RPM 电机和刚体模型。物理参数、控制器、传感器噪声是独立配置；`config/controller.toml` 为原有 Mellinger 模板。质量、惯量、推力曲线、转子响应和阻力的默认来源在 [`config/dynamics/first_principles/params.toml`](../config/dynamics/first_principles/params.toml) 的 `[cf21B_500]`；[`config/vehicle.toml`](../config/vehicle.toml) 是同一默认机型的可读物理表。单位为 SI，机械转速为 RPM，机体轴 FLU、世界轴 ENU，四元数 xyzw。默认避障使用原生 RPM 模型，姿态控制器的质量/惯量读取同一物理表；CrazyRL 观测和动作接口保持不变。
 
 **一份包含所需观测和充分激励的日志可以用于参数拟合；它本身不提供独立验证，也不能识别本文涉及的全部物理量。** 当前官方 `sys_id_translation`、`sys_id_rotation` 的 `data_validation=None`，低层 `crazyflow.identify fit --validation` 可省略。验证数据只在得到拟合参数之后计算预测误差/作图，不参加参数优化。`identify_physics` 的各 `--*-validation` 也可省略。
 
@@ -101,7 +101,13 @@ motor,rpm,thrust_n,torque_nm
 
 再核对控制器参数的全部字段与真实固件、执行器饱和和姿态阶跃响应。当前工具不自动调姿态增益、不测全部 J、不自动辨识转子惯量/风，也不校准 N→固件驱动。更换电机后，应分别核对第一性原理物理参数与控制器参数中的曲线、反扭矩与推力的比值、电机力臂和混控，不能只改物理质量。
 
-在 `config/training.yaml` 的 `environment.model_params_path` 填 `/outputs/measurements/physical.toml`，再运行 `./crazyrl train`。默认保持为 null，使用官方 cf21B_500 参数。当前参考 PD 控制器保留 CrazyRL 数值，不读取 Mellinger 模板；物理辨识不会自动重调控制器。
+在 `config/training.yaml` 保持 `environment.dynamics_profile: native`，将 `environment.model_params_path` 填为 `/outputs/measurements/physical.toml`，再执行：
+
+```bash
+./crazyrl train --device gpu --config config/training.yaml --output outputs/identified-tof
+```
+
+`model_params_path` 保持 null 时使用官方 cf21B_500 参数。当前姿态 PD 控制器保留原控制增益，前馈质量/惯量读取原生或显式加载的辨识物理表，不读取 Mellinger 模板；物理辨识不会自动重调控制增益。RPM、阻力等辨识表只用于 `native` 动力学，不能作为 Isaac 直接施力模型的参数表。
 
 ## 2. 闭环阻力/姿态诊断：另一套日志和另一种输出
 
@@ -169,6 +175,6 @@ docker run --rm --init --user "$(id -u):$(id -g)" -e JAX_PLATFORMS=cpu \
 
 这两套中的 train/valid 都是**合成估计/验证数据，不是真实实飞，更不是 PPO 的训练数据集**。seed 1 改变激励相位，用来检查 seed 0 得到的参数在另一激励下的预测；仍是同一已知模型与参数，不能称为跨物理或硬件迁移验证。CSV 来源在同名 JSON 的 `synthetic`、`known_parameters` 等字段中，NPZ 还内嵌标记；物理清单保留未确认实测的标记，仅合成路径允许导出。
 
-[示例目录](../examples/identification/README.md)保留两份闭环 CSV 和来源 JSON，可直接查看列名、单位与真值。默认的低层 `identify synthetic` 仍是无阻力/滞后的 `so_rpy` 数据，不能冒充这份匹配例子。没有任何真实测量时，应保留官方默认来源，不能把合成例子的质量、J 或曲线称为实测。
+[示例目录](identification/examples/README.md)保留两份闭环 CSV 和来源 JSON，可直接查看列名、单位与真值。默认的低层 `identify synthetic` 仍是无阻力/滞后的 `so_rpy` 数据，不能冒充这份匹配例子。没有任何真实测量时，应保留官方默认来源，不能把合成例子的质量、J 或曲线称为实测。
 
 [官方系统辨识 README 原文](crazyflow_experiments_sysid/README.md)逐字保留固定版本的上游文档，来源版本和 SHA256 见同目录的 [provenance.json](crazyflow_experiments_sysid/provenance.json)。其中的相对路径、安装说明和命令属于上游仓库的独立 ROS2/Pixi 环境，不是本项目 Docker 的直接命令；本项目入口以 `./crazyrl identify --help` 为准。上游 `lol_sysid.py` 的变量 `rpms` 实际来自归一化电机指令，且含 Jzz 比例假设，不能直接改名当作机械 RPM 或独立惯量测量。本手册的参数与单位说明对应本项目的加载器和辨识接口。

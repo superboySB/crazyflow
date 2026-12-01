@@ -1,0 +1,115 @@
+{
+  "native": {
+    "kind": "recorded native physics trajectories rendered in MuJoCo, not independent MuJoCo dynamics",
+    "map_seed": 20261211,
+    "reset_seed": 64123,
+    "checkpoint_sha256": "aa22c24446581c9c65ce025b0337b5faa0e01d29345bfd289b3bcb12d941a5bc",
+    "training_updates": 12750,
+    "training_samples": 3133440000,
+    "source_initial_sha256": "5811f42881c7dfecaf7a4a2936c5295eb4a9adad6e9ebfff2fa95fdd69383afc",
+    "source_trace_sha256": "aee004362308c6cd815ed9bde623b2e5eae9a5c188c708899523e9f3e0464b7f",
+    "dt_s": 0.06666666666666667,
+    "playback_speed": 1,
+    "visual_changes": "Only obstacle opacity reduced to 0.26. Completed panels hold terminal pose. No trajectory smoothing/interpolation; nearest recorded pose at 10fps. ToF is clean geometry replay, not noisy policy input.",
+    "episodes": [
+      {
+        "episode": 0,
+        "map_id": 24,
+        "outcome": "success",
+        "policy_steps": 191,
+        "duration_s": 12.733333333333333
+      },
+      {
+        "episode": 12,
+        "map_id": 17,
+        "outcome": "success",
+        "policy_steps": 118,
+        "duration_s": 7.866666666666666
+      },
+      {
+        "episode": 39,
+        "map_id": 18,
+        "outcome": "collision",
+        "policy_steps": 137,
+        "duration_s": 9.133333333333333
+      }
+    ],
+    "model_archive_path": "assets/trained_policies/crazyflow/policy.npz"
+  },
+  "isaac": {
+    "kind": "Top-down 2D replay of original Isaac Sim physical rollout logs, not a capture of Isaac GUI",
+    "scope": "Separate measurement-only trace invocation of frozen task; illustrative, not pooled into official reported suite. One shared success and one student failure are shown.",
+    "seed": 42,
+    "dt_s": 0.06666666666666667,
+    "playback_speed": 1,
+    "trace_sha256": {
+      "baseline": "0e44fbc90ecff4a32ccdf1412453022b021873ef06ee1a1ff22f2fcc54581b31",
+      "crazyflow": "cab7b58fbb825f47db1bb8fb27784da132cef070ba72c9102c040a54aed914b7"
+    },
+    "episodes": [
+      {
+        "actor": "baseline",
+        "episode": 0,
+        "steps": 150,
+        "duration_s": 10.0,
+        "outcome": "success"
+      },
+      {
+        "actor": "crazyflow",
+        "episode": 0,
+        "steps": 109,
+        "duration_s": 7.266666666666667,
+        "outcome": "success"
+      },
+      {
+        "actor": "baseline",
+        "episode": 4,
+        "steps": 297,
+        "duration_s": 19.8,
+        "outcome": "success"
+      },
+      {
+        "actor": "crazyflow",
+        "episode": 4,
+        "steps": 268,
+        "duration_s": 17.866666666666667,
+        "outcome": "collision"
+      }
+    ],
+    "checkpoint_sha256": {
+      "baseline": "7c3ecc53bf468989789b1deee0c3efd6856438604aa5b0f19e35693527d15cc3",
+      "crazyflow": "08427d6300d1cdec733c9050c7ebb1021ef59df0dee1c20f42fcbc47b46813d2"
+    },
+    "model_archive_paths": {
+      "baseline": "assets/trained_policies/baseline/model_36825.pt",
+      "crazyflow": "assets/trained_policies/crazyflow/policy.pt"
+    }
+  },
+  "files": {
+    "crazyflow-mujoco.png": {
+      "bytes": 275172,
+      "sha256": "5e46c765fb2044c531f2d02f5db7dcef92fa0516c188480729fb9d06ccbd25d5"
+    },
+    "isaac-paired-rollouts.mp4": {
+      "bytes": 192417,
+      "sha256": "c1fc1f1b35e1780ff0a1c9a6727ffc041786cce1343f987e2981b2aacf989b11"
+    },
+    "crazyflow-mujoco.mp4": {
+      "bytes": 3675384,
+      "sha256": "face5dd2347718cb2be0a557f45bd139eeefbc5a5cd51b23d7fe63df3d8da129"
+    },
+    "isaac-paired-rollouts.png": {
+      "bytes": 46351,
+      "sha256": "2f2cbca32fd44ca041d415349f70310c51a8fc852f1aa20c2f68d68b8bb30ef9"
+    },
+    "isaac-paired-rollouts.gif": {
+      "bytes": 514768,
+      "sha256": "6502bc81723cf0cdf655436a7173803880c696fa833c7f02c199a8bb33de8cb8"
+    },
+    "crazyflow-mujoco.gif": {
+      "bytes": 7242859,
+      "sha256": "13bbe642aa700b5d5f36dcfb69307a376e4753334cb053408145ebb217d57425"
+    }
+  },
+  "media_note": "Illustrative cases selected to include both success and failure. Use the paired multi-seed aggregate for success rates; these clips are not a statistical evaluation."
+}

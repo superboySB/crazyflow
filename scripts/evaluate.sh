@@ -15,7 +15,7 @@ done
 if [[ " ${args[*]} " == *" --help "* || " ${args[*]} " == *" -h "* ]]; then
   cf_ensure_image
   cf_container_cpu python -m crazyflow.tof.evaluate --help
-  printf '\n%s\n' '使用 --checkpoint models/crazyflow/policy.npz 或 outputs/<run>/policy.npz 选择模型；--device auto|gpu|cpu 选择设备。'
+  printf '\n%s\n' '使用 --checkpoint assets/trained_policies/crazyflow/policy.npz 或 outputs/<run>/policy.npz 选择模型；--device auto|gpu|cpu 选择设备。'
   exit
 fi
 checkpoint=${checkpoint:-$(cf_default_checkpoint)}

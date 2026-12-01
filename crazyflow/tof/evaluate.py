@@ -211,6 +211,15 @@ def rollout(
             )
         ),
     }
+    map_distances = getattr(env.scene, "obstacle_min_distances", None)
+    if getattr(env.scene, "density_grid", None) is not None:
+        trajectory["scene_density_grid"] = np.asarray(jax.device_get(env.scene.density_grid))
+        trajectory["scene_map_size"] = np.asarray(env.scene.map_size)
+    if map_distances is not None:
+        trajectory["scene_obstacle_min_distances"] = np.asarray(jax.device_get(map_distances))
+        trajectory["initial_obstacle_min_distances"] = trajectory["scene_obstacle_min_distances"][
+            np.asarray(initial.map_id)
+        ]
     if record_trajectories and action_history:
         trajectory["actions"] = np.stack(action_history)
         trajectory["front_depth_m"] = np.stack(depths)
@@ -254,7 +263,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def load_actor_environment(args: argparse.Namespace) -> tuple[Callable, ToFEnv, dict[str, Any]]:
     """Construct an evaluator from the exported task and actor metadata."""
-    from crazyflow.tof.config import EnvConfig, env_config, load_config
+    from crazyflow.tof.config import checkpoint_env_config, env_config, load_config
     from crazyflow.tof.env import ToFEnv
     from crazyflow.tof.policy import act, load_policy
 
@@ -263,7 +272,7 @@ def load_actor_environment(args: argparse.Namespace) -> tuple[Callable, ToFEnv, 
         loaded = load_config(args.config)
         cfg = env_config(loaded.get("environment", {}))
     else:
-        cfg = EnvConfig(**metadata["env_config"])
+        cfg = checkpoint_env_config(metadata["env_config"])
     if args.map_seed is not None:
         cfg = replace(cfg, map_seed=args.map_seed)
     env = ToFEnv(cfg, num_envs=args.episodes, device=args.device)

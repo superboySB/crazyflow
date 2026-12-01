@@ -7,7 +7,7 @@ case "$command_name" in
   setup|train|identify|evaluate|play)
     exec "$project_dir/scripts/$command_name.sh" "$@"
     ;;
-  capacity) exec python3 "$project_dir/scripts/capacity.py" "$@" ;;
+  tensorboard) exec python3 "$project_dir/scripts/tensorboard.py" "$@" ;;
   sim2sim) exec python3 "$project_dir/sim2sim/run.py" "$@" ;;
   help|-h|--help)
     cat <<'HELP'
@@ -18,7 +18,7 @@ case "$command_name" in
   evaluate    用 Crazyflow 评测最近正式模型，暂无训练时使用内置最佳模型
   play        实时 MuJoCo 避障与 ToF 面板，支持 reset（--headless 导出轨迹）
 
-  capacity    实测多环境 PPO 吞吐与显存（GPU）
+  tensorboard 查看本地训练曲线（默认端口 6007，独立 CPU 容器）
   sim2sim     独立 Isaac 镜像评测/播放 baseline 和新模型
 
 每步可加 --help 查看选项。无需激活 Python 或保留终端变量。

@@ -1,168 +1,133 @@
-# dani-crazyrl：Crazyflow / JAX PPO 的 ToF 避障
+# dani-crazyrl：Crazyflow / JAX PPO ToF 避障
 
-本分支用 Crazyflow 训练 CrazyRL baseline 的 ToF 避障任务，PPO、物理和并行 rollout 使用 JAX/Flax/Optax。MuJoCo 显示真实 Crazyflow 闭环轨迹；Isaac Sim 使用独立镜像评测现成策略，不在其中重新训练。
+使用 Crazyflow 原生动力学与 JAX GPU 并行训练，无课程学习。保留 CrazyRL 的 state、姿态 action、ToF 与决策频率接口；MuJoCo 用于闭环可视化，独立 Isaac Sim 容器用于与官方 baseline 配对评测。所有必要代码、资产和权重均在本仓库。
 
-以下命令从项目根目录运行。宿主需要 Docker；GPU 运行另需 NVIDIA 驱动与 NVIDIA Container Toolkit。训练与 Isaac 镜像分别为 `crazyflow:dani-crazyrl`、`crazyflow:dani-crazyrl-eval`，对应 `docker/crazyflow.Dockerfile`、`docker/sim2sim.Dockerfile`。
+以下命令从项目根目录执行，每个代码框对应一步操作。
 
-仓库提供已选 Crazyflow 策略的 NPZ/PT 和官方 baseline PT。保留策略的 PT 为 actor-only 推理导出；新训练同时导出实际 actor/critic 及各自归一化。结构、来源和哈希见 [模型目录](models/README.md)。
+## 1. 配置 Docker
 
-## 1. 配置 Crazyflow 镜像
+宿主需要 Docker、NVIDIA 驱动与 NVIDIA Container Toolkit。构建训练、辨识和 MuJoCo 镜像，并检查 JAX GPU：
 
 ```bash
 ./crazyrl setup --device gpu
 ```
 
-此命令构建训练、辨识和 MuJoCo 共用的镜像，并检查实际 JAX 设备。无 GPU 时可明确使用 `--device cpu`。
-
-## 2. 检查训练与双格式导出
-
-```bash
-./crazyrl train --smoke --device gpu --config config/training.yaml --output outputs/smoke
-```
-
-smoke 执行短 PPO 训练并保存文件，不代表策略已经学会避障。训练始终在 JAX 中完成，Torch 只在 CPU 上序列化 PT。
-
-## 3. 可选：参数辨识
-
-没有实测数据时跳过本步。默认使用官方 CF21B `first_principles / cf21B_500`，质量 **0.0434 kg**，不自动采用示例辨识值。需要实测时先创建数据模板：
-
-```bash
-./crazyrl identify init --directory outputs/measurements
-```
-
-采集独立的训练与验证数据后，按 [参数辨识手册](docs/identification.md) 运行 flight/rotor/static 等工具。实测物理表通过 YAML 的 `environment.model_params_path` 指定容器内路径，例如 `/outputs/measurements/physical.toml`；默认保持 null。
-
-## 4. 测量 GPU 并行容量
-
-```bash
-./crazyrl capacity --config config/training.yaml --output outputs/capacity
-```
-
-每档运行真实 rollout 和 PPO 更新，并采样显存；默认保护线为 9.5 GiB。RTX 4070 Ti SUPER 短测 **2,048 环境最快，约 434k transitions/s**；12,288 环境虽能运行，吞吐更低。2,048 环境的完整训练更快，但未观察到策略质量收益，不能按最大容量选默认值。数据与限制见 [训练研究](reports/training-study/README.md)。
-
-## 5. 正式训练
-
-```bash
-./crazyrl train --device gpu --config config/training.yaml --output outputs/my-tof
-```
-
-当前默认是 `rsl_aligned`、**1,024 环境 / 32 minibatches / 1,000 更新**，对应实际测试过的 A 配方、122.88M PPO transitions。RTX 4070 Ti SUPER 完整调用约 **11.24 分钟**，这是探索预算的实测时间，不保证训练结果超过仓库保留策略；配置以 [`training.yaml`](config/training.yaml) 为准。
-
-每次保存同时生成同一策略的两种导出：
-
-| 文件 | 用途 |
-| --- | --- |
-| `outputs/my-tof/policy.npz` | 原生 JAX 推理、Crazyflow 评测和 MuJoCo |
-| `outputs/my-tof/policy.pt` | 真正的 Torch/RSL 文件，供 Isaac Sim 推理 |
-| `outputs/my-tof/checkpoint.msgpack` | 完整 Agent、Optax、RNG 和环境状态，用于恢复 JAX PPO |
-
-新训练的 PT 包含实际可用的 actor、critic 和各自归一化；现有保留模型的 PT 是 actor 与 actor 归一化的推理导出。继续训练使用 `checkpoint.msgpack`，部署 PT 不用于恢复 Optax。配置、曲线和日志也写入此运行目录；`outputs/` 中间产物不进入 Git。
-
-## 6. Crazyflow 留出评测
-
-明确选择自己训练的 NPZ，在新地图上运行：
-
-```bash
-./crazyrl evaluate --checkpoint outputs/my-tof/policy.npz --episodes 256 --seed 14001 --map-seed 14001 --output outputs/my-evaluation
-```
-
-`--seed` 改变初态与测量随机数，`--map-seed` 另外生成地图；其余物理使用模型冻结配置。评测按每个世界的首个回合统计，失败保留在分母，保存汇总、逐回合 CSV 和轨迹。截短用的 `--max-steps` 不作为完整策略成绩。
-
-## 7. MuJoCo 实时交互
-
-```bash
-./crazyrl play --checkpoint outputs/my-tof/policy.npz
-```
-
-直接查看仓库保留的现有模型时，明确使用它的路径：
-
-```bash
-./crazyrl play --checkpoint models/crazyflow/policy.npz
-```
-
-JAX 逐步运行策略与 Crazyflow 物理，回合结束自动继续。右侧显示前方 **8×8 深度数值/热图**，以及左、右、后、下 ToF，单位 m。
-
-| 控制 | 功能 |
-| --- | --- |
-| `R` / Reset | 同组地图重新采样初态和目标 |
-| `Backspace` | 连随机状态一起精确重开当前回合 |
-| `Space` / Pause | 暂停与继续 |
-| `C` / Camera；`F` | 切换跟随/全景/FPV；回到跟随 |
-| `T` | 切换干净测距与 actor 实际收到的带噪声输入 |
-| 鼠标左键、右键、滚轮 | 旋转、平移、缩放 |
-| `+`、`-`；`Esc` | 调速；关闭 |
-
-导出实际闭环轨迹视频：
-
-```bash
-./crazyrl play --checkpoint outputs/my-tof/policy.npz --headless --output outputs/avoidance.mp4
-```
-
-MuJoCo 负责显示，不是另一套评测动力学。已保存的轨迹可用 `--evaluation` 精确回放，交互验收见 [现有模型说明](models/crazyflow/README.md)。
-
-## 8. 构建独立 Isaac 镜像
+构建独立的 Isaac 评测镜像：
 
 ```bash
 ./crazyrl sim2sim build
 ```
 
-评测任务、控制/动力学与必要 USD 在 `sim2sim/reference/`，官方权重在 `models/baseline/model_36825.pt`，不依赖其他项目目录。
+两套镜像分别为 `crazyflow:dani-crazyrl`、`crazyflow:dani-crazyrl-eval`，配置位于 [`docker/`](docker/)。
 
-## 9. 与官方 baseline 配对比较
+## 2. 参数辨识（可选）
 
-使用同次训练导出的 PT：
+**当前训练和随仓库提供的 Crazyflow 策略均未做实机参数辨识。** 默认采用 dani 的原生 `cf21B_500`：质量 43.4 g、原生惯量、RPM 电机响应和阻力。参数来源是 [`params.toml` 的 `[cf21B_500]`](config/dynamics/first_principles/params.toml)，可读物理表在 [`config/vehicle.toml`](config/vehicle.toml)。
+
+后续有实测数据时，先生成测量与日志模板：
+
+```bash
+./crazyrl identify init --directory outputs/measurements
+```
+
+完成装机测量并准备独立的训练、验证日志后，按[辨识教程](docs/identification.md)拟合，例如满足可忽略阻力的采样条件时：
+
+```bash
+./crazyrl identify flight --directory outputs/measurements --negligible-drag
+```
+
+验证拟合结果后，将训练配置的 `environment.model_params_path` 从 `null` 改为 `/outputs/measurements/physical.toml`。辨识不自动修改训练参数或重调控制器；[完整样例](docs/identification/examples/README.md)保留在 `docs/`。
+
+## 3. 训练
+
+唯一训练入口配置为 [`config/training.yaml`](config/training.yaml)，与当前云端运行使用相同的训练设置：
+
+```bash
+./crazyrl train --device gpu --config config/training.yaml --output outputs/my-tof
+```
+
+默认 **2048 环境 × 120 步 rollout，16 minibatches，5 epochs**；每 minibatch 15,360 样本，总计 20,312 次更新、4,991,877,120 次交互。28 张固定地图的每张图内混合七档障碍密度，GPU reset 随机选图；无课程、无周期重建。网络从随机初始化开始，只使用自身采样更新归一化。
+
+当前奖励版本为 `esdf_brake_v2`，含进展、速度/朝向、ESDF 净空、动作平滑和终止五组。仓库预训练模型来自已评测的上一版 `esdf_speed_v1`；**下方成绩不代表尚在训练的 v2**。接口、公式、终止与随机化范围见[任务设计](docs/task-design.md)。
+
+同规模完整 PPO 实测约 29 万样本/秒，默认预算按吞吐约 4.8 小时，含编译、保存和波动建议预留 **6–7 小时**；具体取决于 GPU。
+
+| 训练产物 | 用途 |
+| --- | --- |
+| `outputs/my-tof/policy.npz` | JAX 推理、Crazyflow 评测与 MuJoCo |
+| `outputs/my-tof/policy.pt` | 同次导出的 Torch actor/critic 及归一化，用于 Isaac 推理 |
+| `outputs/my-tof/checkpoint.msgpack` | 完整 JAX PPO 状态，用于恢复训练 |
+
+查看训练曲线：
+
+```bash
+./crazyrl tensorboard --logdir outputs/my-tof --port 6007
+```
+
+打开 [localhost:6007](http://localhost:6007)。默认每 10 秒异步写入，横轴为**不乘环境数的策略步数**，训练终点 2,437,440。重点看成功/碰撞、各密度采样、超速近障、动作变化及计算检查；含云端连接方法的[指标说明](docs/tensorboard.md)。
+
+## 4. Crazyflow 评测与 MuJoCo 推理
+
+在新地图运行自己训练的模型，统计 256 个完整首回合：
+
+```bash
+./crazyrl evaluate --checkpoint outputs/my-tof/policy.npz --episodes 256 --seed 14001 --map-seed 14001 --output outputs/my-evaluation
+```
+
+打开交互 GUI：
+
+```bash
+./crazyrl play --checkpoint outputs/my-tof/policy.npz
+```
+
+查看仓库附带的已评测模型：
+
+```bash
+./crazyrl play --checkpoint assets/trained_policies/crazyflow/policy.npz
+```
+
+`R` 重新采样回合，`Backspace` 精确重开，`Space` 暂停，`C` 切换相机，`T` 切换干净/带噪 ToF。右侧显示前方 8×8 深度及左、右、后、下测距。JAX 运行策略与物理，MuJoCo 负责显示。
+
+下面是附带模型三个真实回合的 MuJoCo 渲染，含两次成功和一次碰撞；视频测距由记录姿态重算用于显示。([MP4](assets/media/crazyflow-mujoco.mp4))
+
+![Crazyflow 模型的三个 MuJoCo 回合](assets/media/crazyflow-mujoco.gif)
+
+## 5. Isaac Sim 配对评测
+
+使用同次训练导出的 PT，自动与仓库中的官方 baseline 比较：
 
 ```bash
 ./crazyrl sim2sim compare --policy outputs/my-tof/policy.pt --num-envs 32 --seed 42 --output outputs/sim2sim/my-tof-seed42
 ```
 
-`compare` 自动加载官方 baseline，再加载指定策略；仅接受相同初始场景哈希，每个环境各统计首个回合。正式比较应重复多个种子，并保留全部失败。训练物理与预算不同，场景配对不表示两个策略经历逐时刻相同的随机噪声。
+评测使用 [`sim2sim/reference/`](sim2sim/reference/) 内冻结的 CrazyRL 原生任务、动力学和资产，保留其默认配置；不载入本训练的地图或奖励。两策略核验初始场景哈希，每环境统计首回合，失败保留在分母。正式结论应重复多个地图种子。
 
-## 10. Isaac 模型播放
-
-播放自己训练的 PT：
+在 Isaac GUI 加载自己的模型：
 
 ```bash
-./crazyrl sim2sim play --policy outputs/my-tof/policy.pt --gui --num-envs 8 --max-steps 450
+./crazyrl sim2sim play --policy outputs/my-tof/policy.pt --gui --num-envs 8
 ```
 
-播放原官方权重：
+加载原始 baseline：
 
 ```bash
-./crazyrl sim2sim play --policy models/baseline/model_36825.pt --gui --num-envs 8 --max-steps 450
+./crazyrl sim2sim play --policy assets/trained_policies/baseline/model_36825.pt --gui --num-envs 8
 ```
 
-## 11. 查看官方历史 TensorBoard
+当前附带 Crazyflow 模型在 RTX PRO 5000 72GB 上训练约 **3.0 小时**，观测到训练进程峰值显存 **1782 MiB（约 1.74 GiB）**。实际评测结果：
 
-```bash
-./crazyrl sim2sim tensorboard --port 6006
-```
+| 完整回合评测 | Crazyflow | CrazyRL baseline |
+| --- | --- | --- |
+| Crazyflow 两张新地图 | 495/512（96.68%） | — |
+| Isaac 配对，种子 42–46 | 152/160（95.00%） | 155/160（96.88%） |
+| Isaac 新留出，种子 14201–14203 | 91/96（94.79%） | 95/96（98.96%） |
 
-访问 `http://127.0.0.1:6006`。它读取 `outputs/sim2sim/tensorboard/` 中的官方历史事件；新克隆需先按 [baseline 归档说明](models/baseline/README.md) 恢复忽略文件。原 baseline 使用 PyTorch/RSL，TensorBoard 是日志工具，并非 TensorFlow 训练；本分支的新训练使用 JAX。
+成功率已接近 baseline，但仍有更多碰撞。Baseline 使用 Isaac Lab、26,000 环境和课程，其检查点对应历史日志累计约 **203 小时**；本模型以较小训练规模和较短耗时取得上述结果。Baseline 原始显存与硬件记录不完整，不能据此计算显存节省倍数或作同硬件效率结论。Isaac 共八张共享地图，默认起始障碍间距 1.5 m，成绩不代表最密集课程终点。
 
-## 结果与详细说明
+下面为同场景的**真实 Isaac 轨迹顶视回放**，含双方成功和 Crazyflow 碰撞案例，非 GUI 录屏。([MP4](assets/media/isaac-paired-rollouts.mp4))
 
-最新 Isaac 配对留出（种子 431–435）中，保留策略为 **141/160（88.125%）**，官方 baseline 为 **157/160（98.125%）**。新训练及预算续训均未通过替换门槛，没有证明迁移性能提升，最终保留旧 NPZ/PT。
+![Isaac 配对评测轨迹回放](assets/media/isaac-paired-rollouts.gif)
 
-完整训练、不同种子的历史结果和模型选择依据见 [训练研究](reports/training-study/README.md)。
+部署模型统一位于 [`assets/trained_policies/`](assets/trained_policies/README.md)，包含[本模型训练说明](assets/trained_policies/crazyflow/README.md)与[baseline 来源、配置及曲线](assets/trained_policies/baseline/README.md)。新模型评测后，将同次导出的 `policy.npz`、`policy.pt` 成对替换到 `assets/trained_policies/crazyflow/`；完整 checkpoint、日志和分析记录留在 Git 忽略的 `outputs/`。
 
-- [任务接口、动作单位、奖励、ToF 与随机化](docs/tof-parity.md)
-- [现有 Crazyflow 模型与验收](models/crazyflow/README.md)
-- [官方 baseline 来源、配置、全部历史资产和训练日志](models/baseline/README.md)
-- [GPU 容量、训练研究与模型选择](reports/training-study/README.md)
-- [历史训练与配对评测记录](reports/README.md)
-
-## 项目结构
-
-| 目录 | 内容 |
-| --- | --- |
-| `crazyflow/tof/` | ToF 任务、JAX PPO、导出和可视化 |
-| `config/`、`docker/`、`scripts/` | 配置、两套镜像和命令入口 |
-| `models/` | 保留策略、baseline 和来源说明 |
-| `sim2sim/` | Isaac 评测入口及冻结的参考任务与资产 |
-| `docs/`、`reports/`、`tests/` | 使用手册、可追溯结果和测试 |
-| `outputs/` | 本地运行产物与原始归档，Git 忽略 |
-
-## 许可证与来源
-
-Crazyflow 核心沿用 [MIT 许可证](LICENSE)。打包的 CrazyRL 参考文件保留其 [GPLv3 许可证](sim2sim/reference/LICENSE)，来源和文件哈希见 [provenance.json](sim2sim/provenance.json)。参数辨识参考文档的来源与许可证保留在 [docs/crazyflow_experiments_sysid/](docs/crazyflow_experiments_sysid/)。
+Crazyflow 核心沿用 [MIT](LICENSE)；打包的 CrazyRL 参考代码保留 [GPLv3](sim2sim/reference/LICENSE) 与[来源哈希](sim2sim/provenance.json)。[辨识参考资料](docs/crazyflow_experiments_sysid/)保留原许可证。

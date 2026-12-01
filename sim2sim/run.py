@@ -14,8 +14,8 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 IMAGE = os.environ.get("CRAZYFLOW_EVAL_IMAGE", "crazyflow:dani-crazyrl-eval")
-BASELINE = ROOT / "models/baseline/model_36825.pt"
-CRAZYFLOW = ROOT / "models/crazyflow/policy.pt"
+BASELINE = ROOT / "assets/trained_policies/baseline/model_36825.pt"
+CRAZYFLOW = ROOT / "assets/trained_policies/crazyflow/policy.pt"
 ISAAC_PYTHON = "/workspace/isaaclab/_isaac_sim/python.sh"
 
 
@@ -172,7 +172,9 @@ def evaluate(
     ]
     if not args.gui:
         command += ["--headless"]
-    command += ["env.enable_difficulty_curriculum=False", "env.debug_vis=False", *extra]
+    # Keep the registered CrazyRL task defaults, including its curriculum.
+    # The candidate checkpoint supplies weights and normalization only.
+    command += extra
     run(command, output, policy)
     summaries = list(output.glob("*.summary.json"))
     if len(summaries) != 1:
@@ -208,7 +210,7 @@ def main() -> None:
         evaluate(args, extra)
     elif args.mode == "compare":
         if args.policy == "baseline":
-            parser.error("compare requires --policy models/crazyflow/policy.pt")
+            parser.error("compare requires --policy assets/trained_policies/crazyflow/policy.pt")
         if args.episodes != 1:
             parser.error(
                 "Fair paired comparison uses one episode per environment "
@@ -277,7 +279,6 @@ def main() -> None:
             "--skip_export",
             "--max_steps",
             str(args.max_steps),
-            "env.enable_difficulty_curriculum=False",
             "env.debug_vis=False",
             "env.viewer.eye=[12.0,1.6,16.0]",
             "env.viewer.lookat=[0.0,12.8,1.0]",
