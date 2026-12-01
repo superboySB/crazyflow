@@ -1,8 +1,8 @@
 """Navigation rewards evaluated entirely inside the batched JAX rollout.
 
 The navigation objective has five weighted components. Positive distance progress
-is capped by desired speed; a one-sided speed cost permits cautious slowing and
-grows quadratically above the target. ESDF proximity and command regularization support
+is capped by desired speed; a scalar speed loss treats overspeed linearly and
+underspeed quadratically. ESDF proximity and command regularization support
 obstacle avoidance without curriculum. All calculations stay on the rollout device.
 """
 
@@ -66,19 +66,17 @@ def navigation_smooth_terms(
 def navigation_speed_terms(
     cfg: EnvConfig, distance: jax.Array, speed: jax.Array, desired_speed_init: jax.Array
 ) -> tuple[jax.Array, jax.Array, jax.Array]:
-    """Return target speed, diagnostic relative error and one-sided speed cost.
+    """Return the unchanged target-speed signal, relative error and speed cost.
 
-    Keep the observation target and relative-error diagnostic unchanged. Charge
-    only physical overspeed in m/s: a nonzero initial slope discourages small
-    excess, with a quadratic tail and no capped-cost shortcut at high speed.
-    Slowing or waiting has no speed cost; progress and terminal rewards guide
-    navigation, while ESDF still penalizes remaining close to obstacles.
+    Normalize by the positive reset speed, never by the target that approaches
+    zero at the goal. Linear overspeed has a nonzero right slope at the target;
+    quadratic underspeed permits cautious slowing. Turning at the target speed
+    incurs no speed cost; distance progress and heading encourage goal direction.
     """
     desired = desired_speed_init * jnp.clip(distance, 0, 1)
     scale = jnp.maximum(desired_speed_init, cfg.desired_speed_min)
     error = (speed - desired) / scale
-    excess = jnp.maximum(speed - desired, 0)
-    loss = excess * (1 + excess)
+    loss = jnp.where(error > 0, error, error**2)
     return desired, error, -cfg.reward_tracking * loss
 
 

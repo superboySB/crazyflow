@@ -67,6 +67,7 @@ version = { attr = "crazyflow.__version__" }
 
 "share/crazyflow/assets/trained_policies" = ["assets/trained_policies/README.md"]
 "share/crazyflow/assets/trained_policies/crazyflow" = ["assets/trained_policies/crazyflow/README.md", "assets/trained_policies/crazyflow/source.json", "assets/trained_policies/crazyflow/policy.npz", "assets/trained_policies/crazyflow/policy.pt"]
+"share/crazyflow/assets/trained_policies/crazyflow/tensorboard" = ["assets/trained_policies/crazyflow/tensorboard/events.out.tfevents.v1-12750"]
 "share/crazyflow/assets/trained_policies/baseline" = ["assets/trained_policies/baseline/README.md", "assets/trained_policies/baseline/agent.yaml", "assets/trained_policies/baseline/env.yaml", "assets/trained_policies/baseline/model_36825.pt"]
 "share/crazyflow/assets/trained_policies/baseline/evidence" = ["assets/trained_policies/baseline/evidence/*.json", "assets/trained_policies/baseline/evidence/*.csv", "assets/trained_policies/baseline/evidence/*.png"]
 

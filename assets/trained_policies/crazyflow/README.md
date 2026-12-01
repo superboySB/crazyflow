@@ -1,6 +1,6 @@
 # Crazyflow ToF 策略
 
-本目录保存上轮已评测的 `esdf_speed_v1` 策略：`policy.npz` 为原生 JAX 文件，`policy.pt` 为同一模型的 Torch actor/critic 与各自归一化导出。它们用于推理；恢复 Optax 训练需要输出目录中的完整 `checkpoint.msgpack`。
+本目录保存已评测的约 3 小时 `esdf_speed_v1` 策略及其原始训练曲线：`policy.npz` 为原生 JAX 文件，`policy.pt` 为同一模型的 Torch actor/critic 与各自归一化导出。它们用于推理；恢复 Optax 训练需要输出目录中的完整 `checkpoint.msgpack`。
 
 ## 训练来源
 
@@ -16,7 +16,9 @@
 | 归一化 | 仅自身在线采样，约一亿样本后冻结 |
 | 资源 | RTX PRO 5000 72GB；约 3.0 小时；观测训练进程峰值 1782 MiB |
 
-此版本速度项为 `e=(speed−target_speed)/reset_speed`、`−0.75×where(e>0,e,e²)`。其余奖励组为进展、ESDF 净空、动作平滑与终止。当前 [`config/training.yaml`](../../../config/training.yaml) 已采用 `esdf_brake_v2` 改善超速制动，不能用它逐位复现本快照。当前接口与随机化见[设计文档](../../../docs/task-design.md)。
+此版本速度项为 `e=(speed−target_speed)/reset_speed`、`−0.75×where(e>0,e,e²)`。其余奖励组为进展、ESDF 净空、动作平滑与终止。默认 [`config/training.yaml`](../../../config/training.yaml) 已恢复此版本的完整奖励、动力学、随机化与 PPO 设置，并将预算设为本快照的保存进度。原运行计划上限为 20,312 次更新，附带模型取自第 12,750 次更新；这里复现的是该保存进度。相同配置不保证跨硬件、依赖版本的逐位结果。当前接口与随机化见[设计文档](../../../docs/task-design.md)。
+
+原始 TensorBoard 事件位于 [`tensorboard/`](tensorboard/)，截止本模型的保存进度，保留总交互样本横轴；本地新训练日志使用每环境累计策略步。查看命令与两种横轴的区别见 [TensorBoard](../../../docs/tensorboard.md)。
 
 ## 完整回合评测
 

@@ -33,8 +33,12 @@ def main() -> None:
             subprocess.run(["docker", "rm", "-f", name], check=True)
         return
     logdir = args.logdir.resolve()
-    logdir.relative_to(ROOT / "outputs")
-    logdir.mkdir(parents=True, exist_ok=True)
+    outputs = ROOT / "outputs"
+    bundled = ROOT / "assets/trained_policies/crazyflow/tensorboard"
+    if logdir.is_relative_to(outputs):
+        logdir.mkdir(parents=True, exist_ok=True)
+    elif not logdir.is_relative_to(bundled) or not logdir.is_dir():
+        parser.error("logdir must be under outputs/ or the bundled Crazyflow tensorboard/")
     if existing:
         mounted = {m["Destination"]: m["Source"] for m in existing["Mounts"]}
         if mounted.get("/logs") != str(logdir):

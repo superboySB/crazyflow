@@ -1,6 +1,6 @@
 # dani-crazyrl：Crazyflow / JAX PPO ToF 避障
 
-使用 Crazyflow 原生动力学与 JAX GPU 并行训练，无课程学习。保留 CrazyRL 的 state、姿态 action、ToF 与决策频率接口；MuJoCo 用于闭环可视化，独立 Isaac Sim 容器用于与官方 baseline 配对评测。所有必要代码、资产和权重均在本仓库。
+使用 Crazyflow 原生动力学与 JAX GPU 并行训练，无课程学习。保留 [CrazyRL](https://github.com/superboySB/CrazyRL/tree/reimplement-20261127) 的 state、姿态 action、ToF 与决策频率接口；MuJoCo 用于闭环可视化，独立 Isaac Sim 容器用于与官方 baseline 配对评测。所有必要代码、资产和权重均在本仓库。
 
 以下命令从项目根目录执行，每个代码框对应一步操作。
 
@@ -40,17 +40,17 @@
 
 ## 3. 训练
 
-唯一训练入口配置为 [`config/training.yaml`](config/training.yaml)，与当前云端运行使用相同的训练设置：
+唯一训练入口为 [`config/training.yaml`](config/training.yaml)，已恢复为下方约 3 小时模型使用的奖励与训练设置：
 
 ```bash
 ./crazyrl train --device gpu --config config/training.yaml --output outputs/my-tof
 ```
 
-默认 **2048 环境 × 120 步 rollout，16 minibatches，5 epochs**；每 minibatch 15,360 样本，总计 20,312 次更新、4,991,877,120 次交互。28 张固定地图的每张图内混合七档障碍密度，GPU reset 随机选图；无课程、无周期重建。网络从随机初始化开始，只使用自身采样更新归一化。
+默认 **2048 环境 × 120 步 rollout，16 minibatches，5 epochs**；每 minibatch 15,360 样本，默认训练到附带模型的保存进度：**12,750 次更新、3,133,440,000 次交互**。28 张固定地图的每张图内混合七档障碍密度，GPU reset 随机选图；无课程、无周期重建。网络从随机初始化开始，只使用自身采样更新归一化。
 
-当前奖励版本为 `esdf_brake_v2`，含进展、速度/朝向、ESDF 净空、动作平滑和终止五组。仓库预训练模型来自已评测的上一版 `esdf_speed_v1`；**下方成绩不代表尚在训练的 v2**。接口、公式、终止与随机化范围见[任务设计](docs/task-design.md)。
+奖励版本为 `esdf_speed_v1`，含进展、速度/朝向、ESDF 净空、动作平滑和终止五组，与附带预训练模型一致。接口、公式、终止与随机化范围见[任务设计](docs/task-design.md)。
 
-同规模完整 PPO 实测约 29 万样本/秒，默认预算按吞吐约 4.8 小时，含编译、保存和波动建议预留 **6–7 小时**；具体取决于 GPU。
+同规模完整 PPO 实测约 29 万样本/秒；RTX PRO 5000 72GB 上达到该保存进度实测约 **3 小时**，其他 GPU 耗时不同。原运行预算更长，附带的是第 12,750 次更新保存的模型；默认配置已将终点设在这里。相同配置用于复现实验设置，不保证跨硬件、依赖版本逐位相同。
 
 | 训练产物 | 用途 |
 | --- | --- |
@@ -64,7 +64,15 @@
 ./crazyrl tensorboard --logdir outputs/my-tof --port 6007
 ```
 
-打开 [localhost:6007](http://localhost:6007)。默认每 10 秒异步写入，横轴为**不乘环境数的策略步数**，训练终点 2,437,440。重点看成功/碰撞、各密度采样、超速近障、动作变化及计算检查；含云端连接方法的[指标说明](docs/tensorboard.md)。
+打开 [localhost:6007](http://localhost:6007)。默认每 10 秒异步写入，横轴为**不乘环境数的策略步数**，训练终点 1,530,000。重点看成功/碰撞、各密度采样、超速近障、动作变化及计算检查，见[指标说明](docs/tensorboard.md)。
+
+查看附带模型的原始训练曲线：
+
+```bash
+./crazyrl tensorboard --logdir assets/trained_policies/crazyflow/tensorboard --port 6007
+```
+
+附带日志保留模型保存进度之前的原始记录，横轴为总交互样本；新训练使用上面的每环境策略步横轴，不能直接按横轴数值对齐。监控需手动启动，结束后用 `./crazyrl tensorboard --stop --port 6007` 释放端口。
 
 ## 4. Crazyflow 评测与 MuJoCo 推理
 
@@ -88,7 +96,7 @@
 
 `R` 重新采样回合，`Backspace` 精确重开，`Space` 暂停，`C` 切换相机，`T` 切换干净/带噪 ToF。右侧显示前方 8×8 深度及左、右、后、下测距。JAX 运行策略与物理，MuJoCo 负责显示。
 
-下面是附带模型三个真实回合的 MuJoCo 渲染，含两次成功和一次碰撞；视频测距由记录姿态重算用于显示。([MP4](assets/media/crazyflow-mujoco.mp4))
+下面是附带的第 12,750 次更新模型三个真实回合的 MuJoCo 渲染，含两次成功和一次碰撞；视频测距由记录姿态重算用于显示。([MP4](assets/media/crazyflow-mujoco.mp4))
 
 ![Crazyflow 模型的三个 MuJoCo 回合](assets/media/crazyflow-mujoco.gif)
 
@@ -128,6 +136,6 @@
 
 ![Isaac 配对评测轨迹回放](assets/media/isaac-paired-rollouts.gif)
 
-部署模型统一位于 [`assets/trained_policies/`](assets/trained_policies/README.md)，包含[本模型训练说明](assets/trained_policies/crazyflow/README.md)与[baseline 来源、配置及曲线](assets/trained_policies/baseline/README.md)。新模型评测后，将同次导出的 `policy.npz`、`policy.pt` 成对替换到 `assets/trained_policies/crazyflow/`；完整 checkpoint、日志和分析记录留在 Git 忽略的 `outputs/`。
+部署模型统一位于 [`assets/trained_policies/`](assets/trained_policies/README.md)，包含[本模型训练说明](assets/trained_policies/crazyflow/README.md)与[baseline 来源、配置及曲线](assets/trained_policies/baseline/README.md)。新模型评测后，将同次导出的 `policy.npz`、`policy.pt` 成对替换到 `assets/trained_policies/crazyflow/`；该模型的原始 TensorBoard 曲线随模型保存；其他完整 checkpoint、中间日志和分析记录留在 Git 忽略的 `outputs/`。
 
 Crazyflow 核心沿用 [MIT](LICENSE)；打包的 CrazyRL 参考代码保留 [GPLv3](sim2sim/reference/LICENSE) 与[来源哈希](sim2sim/provenance.json)。[辨识参考资料](docs/crazyflow_experiments_sysid/)保留原许可证。

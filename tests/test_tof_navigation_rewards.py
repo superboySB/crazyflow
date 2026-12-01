@@ -49,13 +49,13 @@ def test_progress_caps_only_forward_motion_and_keeps_full_retreat_cost():
         assert components.shape == (1, 5)
 
 
-def test_scalar_tracking_permits_turns_and_conservative_waiting():
+def test_scalar_tracking_permits_turns_and_penalizes_waiting():
     costs = []
     for velocity in [[1, 0, 0], [0, 0, 0], [0, 1, 0], [-1, 0, 0]]:
         _, terms, _ = navigation_reward_terms(**arguments(vel_b=jnp.array([velocity])))
         costs.append(float(terms[0, 1]))
     assert costs[0] == costs[2] == costs[3] == 0
-    assert costs[1] == 0
+    assert costs[1] == -0.75
     # Goal progress, rather than an extra lateral-speed penalty, ranks travel
     # direction. A necessary turn at the correct speed has no tracking cost.
     for pos, expected_sign in [([0.03, 0, 1], 1), ([-0.03, 0, 1], -1)]:
@@ -80,32 +80,33 @@ def test_tracking_uses_world_velocity_and_slows_down_at_goal():
     np.testing.assert_allclose(speed, [0])
 
 
-def test_speed_loss_permits_braking_and_has_no_flat_overspeed_tail():
-    cfg = EnvConfig(reward_profile="navigation", reward_tracking=3.0)
+def test_speed_loss_matches_the_selected_three_hour_model():
+    cfg = EnvConfig(reward_profile="navigation")
     speeds = jnp.array([0.0, 0.5, 1.0, 1.5, 2.0])
     desired, error, cost = navigation_speed_terms(cfg, jnp.ones(5) * 5, speeds, jnp.ones(5))
     np.testing.assert_allclose(desired, 1)
     np.testing.assert_allclose(error, [-1, -0.5, 0, 0.5, 1])
-    np.testing.assert_allclose(cost, [0, 0, 0, -2.25, -6])
+    np.testing.assert_allclose(cost, [-0.75, -0.1875, 0, -0.375, -0.75])
     # The observation target vanishes at the goal, but its normalizing scale
     # remains the positive initial command. No division by near-zero distance.
     _, error, cost = navigation_speed_terms(cfg, jnp.zeros(1), jnp.ones(1), jnp.ones(1))
     np.testing.assert_allclose(error, 1)
-    np.testing.assert_allclose(cost, -6)
+    np.testing.assert_allclose(cost, -0.75)
 
 
 @pytest.mark.parametrize("initial", [0.5, 1.0, 1.5])
-def test_speed_cost_uses_physical_excess_not_initial_command_scale(initial: float):
+def test_speed_cost_normalizes_by_the_positive_reset_command(initial: float):
     cfg = EnvConfig(reward_profile="navigation")
     _, _, cost = navigation_speed_terms(
         cfg, jnp.full(4, 5.0), initial + jnp.array([-0.1, 0.0, 0.1, 0.2]), jnp.full(4, initial)
     )
-    np.testing.assert_allclose(cost, [0, 0, -0.33, -0.72], atol=1e-6)
+    error = np.array([-0.1, 0, 0.1, 0.2]) / initial
+    np.testing.assert_allclose(cost, -0.75 * np.where(error > 0, error, error**2), atol=1e-6)
 
 
 @pytest.mark.parametrize("target", [0.5, 1.0, 1.5])
 def test_sparse_straight_step_reward_is_maximal_at_commanded_speed(target: float):
-    cfg = EnvConfig(reward_profile="navigation", reward_tracking=3.0)
+    cfg = EnvConfig(reward_profile="navigation")
     values = []
     for ratio in [0.0, 0.5, 1.0, 1.5, 2.0, 3.0]:
         velocity = target * ratio
@@ -253,10 +254,34 @@ def test_old_navigation_reward_metadata_warns_without_changing_plant_or_actor_co
         restored = checkpoint_env_config(old)
     assert restored.observation_size == 344 and restored.critic_observation_size == 434
     assert restored.drone == old["drone"] and restored.policy_hz == old["policy_hz"]
-    assert restored.reward_tracking == 3.0
+    assert restored.reward_tracking == 0.75
     assert restored.reward_clearance == 0.1 and restored.reward_clearance_distance == 0.5
     assert restored.reward_action == 0.05 and restored.reward_heading == 0.5
     assert old["reward_clearance"] == 4 and "reward_revision" not in old
+
+
+def test_selected_model_keeps_all_reward_settings_without_migration():
+    selected = EnvConfig(
+        reward_profile="navigation",
+        reward_revision="esdf_speed_v1",
+        reward_tracking=0.75,
+        reward_action=0.05,
+        reward_heading=0.5,
+    )
+    assert checkpoint_env_config(selected.to_dict()) == selected
+
+
+def test_discarded_v2_checkpoint_warns_and_uses_the_restored_speed_objective():
+    discarded = EnvConfig(reward_profile="navigation").to_dict() | {
+        "reward_revision": "esdf_brake_v2",
+        "reward_tracking": 3.0,
+    }
+    with pytest.warns(UserWarning, match="esdf_speed_v1"):
+        restored = checkpoint_env_config(discarded)
+    assert restored.reward_revision == "esdf_speed_v1"
+    assert restored.reward_tracking == 0.75
+    assert restored.reward_action == 0.05 and restored.reward_heading == 0.5
+    assert restored.observation_size == 344 and restored.critic_observation_size == 434
 
 
 def test_legacy_checkpoint_keeps_its_reward_weights():
@@ -315,7 +340,7 @@ def test_closed_motion_has_no_progress_profit_and_waiting_has_no_bonus():
     assert np.sum(collected, axis=0)[0] <= 1e-6
     assert np.sum(collected) < 0
     waiting, terms, _ = navigation_reward_terms(**arguments())
-    assert waiting[0] == 0 and not np.any(np.asarray(terms) > 0)
+    assert waiting[0] == -0.75 and not np.any(np.asarray(terms) > 0)
 
 
 def test_slow_forward_fast_retreat_cannot_exploit_a_symmetric_progress_cap():

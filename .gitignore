@@ -17,6 +17,7 @@ saves/
 # Generated training logs, TensorBoard events and videos.
 *.log
 events.out.tfevents.*
+!assets/trained_policies/crazyflow/tensorboard/events.out.tfevents.v1-12750
 *.mp4
 !assets/media/crazyflow-mujoco.mp4
 !assets/media/isaac-paired-rollouts.mp4

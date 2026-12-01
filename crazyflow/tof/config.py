@@ -12,7 +12,7 @@ from typing import Any
 
 import yaml
 
-NAVIGATION_REWARD_REVISION = "esdf_brake_v2"
+NAVIGATION_REWARD_REVISION = "esdf_speed_v1"
 
 
 @dataclass(frozen=True)
@@ -95,7 +95,7 @@ class EnvConfig:
     reward_profile: str = "legacy"
     reward_revision: str = NAVIGATION_REWARD_REVISION
     reward_progress: float = 4.0
-    reward_tracking: float = 3.0
+    reward_tracking: float = 0.75
     reward_clearance: float = 0.1
     reward_smooth: float = 0.15
     reward_terminal: float = 80.0
@@ -258,7 +258,7 @@ def checkpoint_env_config(values: dict[str, Any]) -> EnvConfig:
     ):
         warnings.warn(
             "Historical navigation rewards changed; evaluation returns are re-scored with "
-            "the current default ESDF/speed weights. Policy inference is unchanged.",
+            "the current esdf_speed_v1 weights. Policy inference is unchanged.",
             UserWarning,
             stacklevel=2,
         )

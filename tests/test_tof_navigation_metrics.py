@@ -310,13 +310,13 @@ def test_navigation_real_event_preserves_environment_steps_and_values(
 
 
 def test_default_training_endpoint_is_policy_steps_not_parallel_transitions() -> None:
-    """The unchanged 20,312 updates stop at 2,437,440 on the new TensorBoard axis."""
+    """The selected 12,750-update budget stops at 1,530,000 policy steps."""
     config = load_config(Path(__file__).resolve().parents[1] / "config/training.yaml")["training"]
     record = row(
         config["iterations"], num_envs=config["num_envs"]["gpu"], num_steps=config["num_steps"]
     )
-    assert record["environment_steps"] == 2_437_440
-    assert record["transitions"] == 4_991_877_120
+    assert record["environment_steps"] == 1_530_000
+    assert record["transitions"] == 3_133_440_000
     assert record["transitions"] == record["environment_steps"] * config["num_envs"]["gpu"]
 
 

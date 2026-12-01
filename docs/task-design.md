@@ -62,19 +62,19 @@ Roll/pitch 是角度，yaw 是角速度。原始四维输出全零时，油门�
 
 ## 五组奖励
 
-当前定义为 `navigation / esdf_brake_v2`。设目标距离为 `d`，当前速度模长 `s=||v||`，回合初始期望速度为 `v0`，`u=v0×clip(d,0,1)`，`x=max(s−u,0)`，`dt=1/15`。`c` 是参考点到最近解析表面的有符号距离，包含墙、地板和顶板，不减机体半径。`q=[roll,pitch,yaw,2×thrust−1]` 为映射到共同范围的无量纲动作。
+当前定义为 `navigation / esdf_speed_v1`，与附带约 3 小时模型一致。设目标距离为 `d`，当前速度模长 `s=‖v‖`，回合初始期望速度为 `v0`，`u=v0×clip(d,0,1)`，`e=(s−u)/v0`，`dt=1/15`。`c` 是参考点到最近解析表面的有符号距离，包含墙、地板和顶板，不减机体半径。`q=[roll,pitch,yaw,2×thrust−1]` 为映射到共同范围的无量纲动作。
 
 | 组 | 已加权的每决策步奖励 |
 |---|---|
 | `progress` | `4×min(d_previous−d,u×dt)`；正进展封顶，完整保留倒退成本 |
-| `tracking` | `−3×x×(1+x)−0.5×dt×heading_error`；允许低于目标速度避障 |
+| `tracking` | `−0.75×where(e>0,e,e²)−0.5×dt×heading_error`；超速线性成本，低速平方成本 |
 | `clearance` | `−0.1×expm1(5×clip(0.5−c,0,0.5))×max(1,s/v0)` |
-| `smooth` | `−0.15×||q−q_previous||₂−0.05×(roll²+pitch²+4×yaw²)` |
+| `smooth` | `−0.15×‖q−q_previous‖₂−0.05×(roll²+pitch²+4×yaw²)` |
 | `terminal` | 成功 `+80`，碰撞/失稳 `−80`，失败优先 |
 
-`heading_error=(1−cos水平朝向误差)×clip(水平目标距离,0,1)`。除 heading 外不乘 dt；超速成本不封顶，推力只惩罚变化，不惩罚悬停幅值；没有 yaw 饱和终止。正进展单边封顶使闭合距离循环不能获利。ESDF 复用 GPU 解析距离，不做 CPU KDTree 查询；距离指数在穿透时饱和，但风险因子仍随速度增长。
+`heading_error=(1−cos水平朝向误差)×clip(水平目标距离,0,1)`。除 heading 外不乘 dt；相对速度成本不封顶，推力只惩罚变化，不惩罚悬停幅值；没有 yaw 饱和终止。正进展单边封顶使闭合距离循环不能获利。ESDF 复用 GPU 解析距离，不做 CPU KDTree 查询；距离指数在穿透时饱和，但风险因子仍随速度增长。
 
-权重和形状经真实 baseline/student rollout 逐步重打分与反事实检查，没有用轨迹修改 state 归一化或进行模仿学习。奖励偏好检查不能替代闭环评测，也不是安全保证。仓库预训练策略来自上一版 `esdf_speed_v1`，当前 `v2` 仍在训练；旧模型推理不变，本地奖励重打分会采用当前定义并提示，因此不同奖励版本的历史 return 不宜直接比较。
+权重和形状经真实 baseline/student rollout 逐步重打分与反事实检查，没有用轨迹修改 state 归一化或进行模仿学习。奖励偏好检查不能替代闭环评测，也不是安全保证。仓库预训练策略和默认训练配置均使用本节定义；不同奖励版本的历史 return 不宜直接比较。
 
 ## Termination 与 PPO
 
@@ -84,7 +84,7 @@ PPO 使用 `SimData`、functional `build_step_fn`、`jax.jit`、`lax.scan` 和�
 
 当前为 2048 环境×120 步、16 minibatches（每批 15,360 样本）、5 epochs；ELU `[256,256,128,64]`，γ=0.99、GAE=0.95、clip=0.2、entropy=0.005、学习率 5e−4、自适应 KL=0.01、Adam ε=1e−8、梯度范数≤1。直接优化 Gaussian std，更新后投影至 [0.05,1]；这一约束不同于 baseline。自身在线观测归一化约一亿样本后冻结，actor/critic 从随机初始化开始。
 
-总预算为 20,312 次更新、**4,991,877,120 交互样本**；TensorBoard 横轴为不乘并行环境数的 **2,437,440 策略步**。首次、每 250 轮、约每 120 秒或结束时保存完整 `checkpoint.msgpack`，再校验并发布配对 `policy.npz` / `policy.pt`。指标定义和导出异常检查见 [TensorBoard](tensorboard.md)。
+默认预算为 12,750 次更新、**3,133,440,000 交互样本**，对应附带模型的保存进度；原运行的计划上限更长。新训练 TensorBoard 横轴为不乘并行环境数的 **1,530,000 策略步**；附带原始日志保留总交互样本横轴。首次、每 250 轮、约每 120 秒或结束时保存完整 `checkpoint.msgpack`，再校验并发布配对 `policy.npz` / `policy.pt`。指标定义和导出异常检查见 [TensorBoard](tensorboard.md)。
 
 ## 与 Isaac baseline 的边界
 

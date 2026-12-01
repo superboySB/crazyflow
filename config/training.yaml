@@ -1,5 +1,6 @@
 # Native Crazyflow dynamics, fixed mixed-density maps, compact navigation reward.
-# Budget: 4,991,877,120 transitions; 2,437,440 policy steps per environment.
+# Budget: 3,133,440,000 transitions; 1,530,000 policy steps per environment.
+# Matches the selected 3-hour checkpoint at update 12,750 of the original run.
 # Selected on GPU6 from 2048/4096/8192/16384 equal-sample trials: 2048.
 # 15,360 samples/minibatch. Parameter identification is optional and disabled by default.
 training:
@@ -10,8 +11,8 @@ training:
   action_std_min: 0.05
   action_std_max: 1.0
   init_at_random_episode_length: true
-  iterations: 20312
-  max_transitions: 4991877120
+  iterations: 12750
+  max_transitions: 3133440000
   num_envs:
     gpu: 2048
     cpu: 32
@@ -81,9 +82,9 @@ environment:
   hover_distance: 0.5
   hover_speed: 0.5
   reward_profile: navigation
-  reward_revision: esdf_brake_v2
+  reward_revision: esdf_speed_v1
   reward_progress: 4.0
-  reward_tracking: 3.0  # x=max(speed-target,0) m/s; cost=-3*x*(1+x), no underspeed cost
+  reward_tracking: 0.75  # e=(speed-target)/reset_speed; cost=-0.75*where(e>0,e,e^2)
   reward_clearance: 0.1  # ESDF shape times max(1, actual_speed/reset_speed), per decision
   reward_smooth: 0.15  # per-decision L2 delta in the shared [-1, 1] command range
   reward_action: 0.05  # roll^2 + pitch^2 + 4*yaw^2; no collective magnitude

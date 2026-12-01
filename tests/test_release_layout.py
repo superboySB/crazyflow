@@ -29,6 +29,14 @@ def test_only_selected_policy_and_official_baseline_are_shipped():
     assert source_hash == deployed["crazyflow/policy.npz"], (
         "Crazyflow NPZ/PT must come from the same export; replace both files together."
     )
+    source = json.loads((model_root / "crazyflow/source.json").read_text())
+    for name, record in source["files"].items():
+        path = model_root / "crazyflow" / name
+        assert path.stat().st_size == record["bytes"]
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == record["sha256"]
+    assert [path.name for path in (model_root / "crazyflow/tensorboard").iterdir()] == [
+        "events.out.tfevents.v1-12750"
+    ]
 
 
 def test_bundled_policy_launch_does_not_create_another_model(tmp_path: Path):

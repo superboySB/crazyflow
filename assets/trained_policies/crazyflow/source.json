@@ -22,7 +22,7 @@
   },
   "reward_revision": "esdf_speed_v1",
   "reward_speed_cost": "e=(speed-v0*clip(distance,0,1))/v0; -0.75*where(e>0,e,e^2)",
-  "training_config_note": "The bundled policy uses v1. config/training.yaml is the current v2 recipe and does not claim to reproduce this exact snapshot.",
+  "training_config_note": "config/training.yaml restores the esdf_speed_v1 reward and the same seed-42 native-physics PPO settings used by this snapshot, with the released run limit set to 12,750 updates / 3,133,440,000 interactions. The original run limit was 20,312 updates; shortening this stop condition does not alter the training algorithm or any of the first 12,750 updates. Exact floating-point trajectories may differ across GPU/JAX versions.",
   "interface": {
     "actor_inputs": 344,
     "critic_inputs": 434,
@@ -46,6 +46,10 @@
     "policy.pt": {
       "bytes": 1687221,
       "sha256": "08427d6300d1cdec733c9050c7ebb1021ef59df0dee1c20f42fcbc47b46813d2"
+    },
+    "tensorboard/events.out.tfevents.v1-12750": {
+      "bytes": 3397631,
+      "sha256": "c5f3f9c158d9ae6b2a6bba3a0bdc1f9f2190cbb45e5814a7e4b510dd48572096"
     }
   },
   "export": "Same trained actor, critic and independent normalizers in both formats. JAX/Optax optimizer state is excluded from deployment assets.",
@@ -155,5 +159,30 @@
     "Default Isaac evaluation starts at 1.5 m obstacle spacing; this is not the 0.4 m curriculum endpoint.",
     "Seeds 42–46 were previously inspected; seeds 14201–14203 were additional held-out layouts.",
     "Hardware, sample budgets, dynamics and curriculum differ from the baseline training. This is not a controlled same-budget speed benchmark."
-  ]
+  ],
+  "tensorboard": {
+    "path": "tensorboard/events.out.tfevents.v1-12750",
+    "downloaded_from": "tencent-231:/diff/dzp_is_sb/projects/crazyflow_native_esdf_20261201_gpu6/evaluation-snapshots/esdf-20261201-2107/tensorboard/events.out.tfevents.1796119610.be5ebbec59b8.498.0",
+    "source_bytes": 3411155,
+    "source_sha256": "f0dc9248beec18c014d579770e842c1d227240b0061caaa7a25883e59ce60636",
+    "source_max_step": 3145236480,
+    "selection": "Byte-for-byte prefix of complete TFRecord records with Event.step <= 3,133,440,000. Initial step-0 configuration/custom-scalar metadata is retained. No event reserialization, scalar changes, smoothing, interpolation, or axis conversion.",
+    "source_records": 53322,
+    "retained_records": 53110,
+    "omitted_records": 212,
+    "cutoff_environment_interactions": 3133440000,
+    "max_logged_scalar_step": 3132702720,
+    "scalar_log_interval_seconds": 10,
+    "axis": "Aggregate environment interactions (num_envs * policy steps), as recorded by this historical run. New training logs use per-environment policy steps; do not overlay axes without explicit conversion.",
+    "tag_count_including_metadata": 56,
+    "all_numeric_scalars_finite": true
+  },
+  "model_download": {
+    "source": "tencent-231:/diff/dzp_is_sb/projects/crazyflow_native_esdf_20261201_gpu6/evaluation-snapshots/esdf-20261201-2107",
+    "verification": "Both deployment weights were downloaded again from the immutable iteration-12750 snapshot and matched the already evaluated local SHA-256 values."
+  },
+  "original_run_iteration_limit": 20312,
+  "original_run_interaction_limit": 4991877120,
+  "released_config_iterations": 12750,
+  "released_config_interaction_limit": 3133440000
 }
