@@ -1,0 +1,1286 @@
+{
+  "archive_path": "outputs/appo-validation-20261204/rejected-round1-20261204.zip",
+  "archive_sha256": "9a7efd37e778aef7790a31a0478528872a37fe8920edb40ab8aa000f8c8f3b17",
+  "archive_bytes": 29513876,
+  "entry_count": 193,
+  "content_alias_count": 19,
+  "all_payload_sha256_verified": true,
+  "all_aliases_resolvable_and_sha256_verified": true,
+  "prior_archive_all94_retained": true,
+  "entries": [
+    {
+      "entry": "evidence-index.json",
+      "original_path": "Generated internal index",
+      "bytes": 31412,
+      "sha256": "8a98a45cc6fc593530c68a42e8402df77c734631d781c805e82df84c82435269"
+    },
+    {
+      "entry": "old-training-source/crazyflow/tof/__init__.py",
+      "original_path": "outputs/verification-20261204/source.tar.gz!crazyflow/tof/__init__.py",
+      "bytes": 201,
+      "sha256": "a8f76ed4a0bcada5177565ca818321e7a4cc5c8b6317ba8bbb47ce68d5ecc4b9"
+    },
+    {
+      "entry": "old-training-source/crazyflow/tof/dynamics.py",
+      "original_path": "outputs/verification-20261204/source.tar.gz!crazyflow/tof/dynamics.py",
+      "bytes": 5422,
+      "sha256": "48e176d291f675b790e43fc7cce36f03eec36bb379a7dca74e55111b67d2d412"
+    },
+    {
+      "entry": "old-training-source/crazyflow/tof/env.py",
+      "original_path": "outputs/verification-20261204/source.tar.gz!crazyflow/tof/env.py",
+      "bytes": 42582,
+      "sha256": "31b41d5cb015db314fd2c7f32fdb8652891ee4c83dce10d1c69a8099ca1ae3be"
+    },
+    {
+      "entry": "old-training-source/crazyflow/tof/evaluate.py",
+      "original_path": "outputs/verification-20261204/source.tar.gz!crazyflow/tof/evaluate.py",
+      "bytes": 13375,
+      "sha256": "84dbfa3f41863df0964095507d07c6c6b88bb3ba66e9a5b44ab7167a03c3af10"
+    },
+    {
+      "entry": "old-training-source/crazyflow/tof/export.py",
+      "original_path": "outputs/verification-20261204/source.tar.gz!crazyflow/tof/export.py",
+      "bytes": 2490,
+      "sha256": "fa6b0177c14a367cfa284d1a5982bf27038ab9966e40f191c88f86bb319f5b91"
+    },
+    {
+      "entry": "old-training-source/crazyflow/tof/logging.py",
+      "original_path": "outputs/verification-20261204/source.tar.gz!crazyflow/tof/logging.py",
+      "bytes": 25424,
+      "sha256": "eee6d95f3a9f4709a43d5df6b7acf509d7207c3b0ccbc10555aaa6fd1f62261b"
+    },
+    {
+      "entry": "old-training-source/crazyflow/tof/play.py",
+      "original_path": "outputs/verification-20261204/source.tar.gz!crazyflow/tof/play.py",
+      "bytes": 51682,
+      "sha256": "eb19fd005e1363d80c71047f967255d643de6d5b810caea366766a4493a358d5"
+    },
+    {
+      "entry": "old-training-source/crazyflow/tof/policy.py",
+      "original_path": "outputs/verification-20261204/source.tar.gz!crazyflow/tof/policy.py",
+      "bytes": 19043,
+      "sha256": "d80286368eb760713d7e449fb8dfc9b5fa1995b78cae4dfbe92901ab8861f4a2"
+    },
+    {
+      "entry": "old-training-source/crazyflow/tof/rewards.py",
+      "original_path": "outputs/verification-20261204/source.tar.gz!crazyflow/tof/rewards.py",
+      "bytes": 9097,
+      "sha256": "f70f5ce74c93b64424b62f9c7ac6de5120f6c3e88d2897675e44f3018fe10f93"
+    },
+    {
+      "entry": "old-training-source/crazyflow/tof/runtime.py",
+      "original_path": "outputs/verification-20261204/source.tar.gz!crazyflow/tof/runtime.py",
+      "bytes": 34706,
+      "sha256": "a4a7e2238a3bb76e735c0196f99904dd3036ff50cd779f945952a31a821056cf"
+    },
+    {
+      "entry": "old-training-source/crazyflow/tof/scene.py",
+      "original_path": "outputs/verification-20261204/source.tar.gz!crazyflow/tof/scene.py",
+      "bytes": 24843,
+      "sha256": "af7a9157992fe127db1bb4323469e0f876c331d9bc78d22340f3e85d1f06baaf"
+    },
+    {
+      "entry": "old-training-source/crazyflow/tof/staging.py",
+      "original_path": "outputs/verification-20261204/source.tar.gz!crazyflow/tof/staging.py",
+      "bytes": 8069,
+      "sha256": "cd5605a9dec1ad31c626287f0f5ec3eefea387847a4e49cb113ee5b26919d017"
+    },
+    {
+      "entry": "old-training-source/crazyflow/tof/train.py",
+      "original_path": "outputs/verification-20261204/source.tar.gz!crazyflow/tof/train.py",
+      "bytes": 34452,
+      "sha256": "d4a782f4a7733c599f561516021d47b38d1ea6f46be711b8a7d9862105c5dda5"
+    },
+    {
+      "entry": "old-training-source/crazyrl",
+      "original_path": "outputs/verification-20261204/source.tar.gz!crazyrl",
+      "bytes": 1266,
+      "sha256": "0c44b6dc761533ce6ad1133ae149c86ffe2b5c72dca3cf60b1a59d8214ec07a4"
+    },
+    {
+      "entry": "old-training-source/docker/entrypoint.sh",
+      "original_path": "outputs/verification-20261204/source.tar.gz!docker/entrypoint.sh",
+      "bytes": 263,
+      "sha256": "cde00433380b55e146463c288dbf6709af923ccf10e551d5d881f6ca4e3bfb1f"
+    },
+    {
+      "entry": "old-training-source/pyproject.toml",
+      "original_path": "outputs/verification-20261204/source.tar.gz!pyproject.toml",
+      "bytes": 5593,
+      "sha256": "5e932752fb81e7bfafc3623e3796c821303e533561a4c542c5710218aab90790"
+    },
+    {
+      "entry": "old-training-source/scripts/common.sh",
+      "original_path": "outputs/verification-20261204/source.tar.gz!scripts/common.sh",
+      "bytes": 8434,
+      "sha256": "9efca0241aee2299e9ec6059ec97388325e6de1cab85b0d04b1b58b26669059c"
+    },
+    {
+      "entry": "old-training-source/scripts/compare_training.py",
+      "original_path": "outputs/verification-20261204/source.tar.gz!scripts/compare_training.py",
+      "bytes": 15656,
+      "sha256": "1d53000f28d3512a4caf5ff2bc97ab5dabea998c437a17266487bc31b4e1d2e4"
+    },
+    {
+      "entry": "old-training-source/scripts/evaluate.sh",
+      "original_path": "outputs/verification-20261204/source.tar.gz!scripts/evaluate.sh",
+      "bytes": 1451,
+      "sha256": "90c908d65acf370a8b216ac7dcd96e7c59440b55b9aa10a75cb79ca6d29374e0"
+    },
+    {
+      "entry": "old-training-source/scripts/guard_gpu.py",
+      "original_path": "outputs/verification-20261204/source.tar.gz!scripts/guard_gpu.py",
+      "bytes": 6364,
+      "sha256": "539416b014c165e45719439e0ac4f0228b9641ed8d117b8fc26ed158f385ed45"
+    },
+    {
+      "entry": "old-training-source/scripts/identify.sh",
+      "original_path": "outputs/verification-20261204/source.tar.gz!scripts/identify.sh",
+      "bytes": 12958,
+      "sha256": "fccca736d141f331c1fd103eff1f96087e1d03a58a8cdeb26883fb0b3387ca4d"
+    },
+    {
+      "entry": "old-training-source/scripts/play.sh",
+      "original_path": "outputs/verification-20261204/source.tar.gz!scripts/play.sh",
+      "bytes": 2022,
+      "sha256": "6409a774dcf37cbda3b6f9474d967e43220d30dec985bf4c31b0482a2489d1c3"
+    },
+    {
+      "entry": "old-training-source/scripts/repair_appo_axis.py",
+      "original_path": "outputs/verification-20261204/source.tar.gz!scripts/repair_appo_axis.py",
+      "bytes": 13343,
+      "sha256": "b5047d6b726c32254823412d9176a59b8f82d740104ea264b09daedb5216223b"
+    },
+    {
+      "entry": "old-training-source/scripts/setup.sh",
+      "original_path": "outputs/verification-20261204/source.tar.gz!scripts/setup.sh",
+      "bytes": 604,
+      "sha256": "16b8a27fd418e6c6fe0412a6839304f63e48283cca46871bbe45c7a71b026df0"
+    },
+    {
+      "entry": "old-training-source/scripts/tensorboard.py",
+      "original_path": "outputs/verification-20261204/source.tar.gz!scripts/tensorboard.py",
+      "bytes": 3159,
+      "sha256": "90c125b6b9f768203603eb7b3b2f584583d2a7667bb12e2f89763a0658a4cd85"
+    },
+    {
+      "entry": "old-training-source/scripts/train.sh",
+      "original_path": "outputs/verification-20261204/source.tar.gz!scripts/train.sh",
+      "bytes": 1441,
+      "sha256": "6d3939a9b9d4bdb567f1bf914aca91a8e72576a5deb0b46721e7ca138e61592f"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/candidate-validation/fresh-lambda095-seed42.json",
+      "original_path": "outputs/appo-validation-20261204/candidate-validation/fresh-lambda095-seed42.json",
+      "bytes": 1747,
+      "sha256": "ef0cfb132b2bde79a44b904e312630f8957e1b6e32d9266afddf6c847a4761b7"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/candidate-validation/fresh-lambda100-seed42.json",
+      "original_path": "outputs/appo-validation-20261204/candidate-validation/fresh-lambda100-seed42.json",
+      "bytes": 1739,
+      "sha256": "80d3fb37dc51ba9fc1eadb4e6fecd432a2c48cbcedbbfaeb2eddd7386f37189e"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/candidate-validation/fresh-lambda100-seed43.json",
+      "original_path": "outputs/appo-validation-20261204/candidate-validation/fresh-lambda100-seed43.json",
+      "bytes": 1748,
+      "sha256": "472b5ddb1b13347f7404ca0ae67a3dc8af6998db1c46bb27533bba5325c6cf26"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/choose_candidate.py",
+      "original_path": "outputs/appo-validation-20261204/choose_candidate.py",
+      "bytes": 4235,
+      "sha256": "bf5130fb2cdebf60ac42c34c29fb26f1f655a2d4bae5bd6c4a949c2879e8cdd7"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/seed_42/inference-audit.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/seed_42/inference-audit.json",
+      "bytes": 628,
+      "sha256": "a99bdbc9c609ac72ceefd04e792e2dcc243f361a067e0349bf3147fa94e1ddb1"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/seed_42/initial_scene.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/seed_42/initial_scene.json",
+      "bytes": 18813,
+      "sha256": "5a4ac8e93124f25f7efda6f197a5421b50583652cf8154e81adfdac23f006a46"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/seed_42/invocation.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/seed_42/invocation.json",
+      "bytes": 2660,
+      "sha256": "d139ea2edb1a61c664f3e0e8599dc19dfbd7b10acde893fdbd174c3744e0c649"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/seed_42/policy.environment.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/seed_42/policy.environment.json",
+      "bytes": 22778,
+      "sha256": "4e42ecd05f46fb340f2d313dc75ab39605d5d62b4202b42af91322ace3c4afcc"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/seed_42/policy.episodes.csv",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/seed_42/policy.episodes.csv",
+      "bytes": 4659,
+      "sha256": "8e814b30d26f97e76964d417cf976920f3b3039d6d2fe64630cffe3feb45d69c"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/seed_42/policy.summary.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/seed_42/policy.summary.json",
+      "bytes": 2869,
+      "sha256": "8909ffdac896e991a7c3f59a14ff391ed1fc18ca2c28152eb2aceb96970a6fe6"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/seed_42/success.csv",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/seed_42/success.csv",
+      "bytes": 25,
+      "sha256": "b2e91821876ab86e6308e4314cf763c0a5a44d2b8c2be771d24d7962f2e87d97"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/seed_43/inference-audit.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/seed_43/inference-audit.json",
+      "bytes": 629,
+      "sha256": "c073478195b202d82be991c8500d6a99d0bc551154f609ec8566d9dd1d82095b"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/seed_43/initial_scene.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/seed_43/initial_scene.json",
+      "bytes": 18841,
+      "sha256": "c7411fd5f57f7ce0090d68fed5c6a07bb3ddc3a8bf18b5afa9c5255b225fea2c"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/seed_43/invocation.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/seed_43/invocation.json",
+      "bytes": 2660,
+      "sha256": "ce863aa8db072ec00861870386768c20f019153f119de22c748acd1f19607a75"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/seed_43/policy.environment.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/seed_43/policy.environment.json",
+      "bytes": 22778,
+      "sha256": "24bb843d65ff0cab65c86c4d8776440253ba75c1091413d3ce60760a955d977a"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/seed_43/policy.episodes.csv",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/seed_43/policy.episodes.csv",
+      "bytes": 4684,
+      "sha256": "443ec4143e354075a6af123833c48f6bbb6f642c026e44302eb5c7e285e962a7"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/seed_43/policy.summary.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/seed_43/policy.summary.json",
+      "bytes": 2869,
+      "sha256": "7434a62ead6f834cb9b1eb92780cbddf1392d5a2f5ef2f45f8e3d3089047c383"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/seed_43/success.csv",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/seed_43/success.csv",
+      "bytes": 29,
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/summary-enrichment.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/summary-enrichment.json",
+      "bytes": 557,
+      "sha256": "77ce941d63d498a88ae71dcbfc91a3847eecd7d75792d95852348deb5fa888bb"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/summary.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/summary.json",
+      "bytes": 2332,
+      "sha256": "72bece1f377963e648d9da3f6e311e5104579cf83d663784804678d871f82230"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/summary.original.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda095-seed42/summary.original.json",
+      "bytes": 1808,
+      "sha256": "b90cfc98cba2d4bbed85cb74e5de317fb5064a5860d8e0b1f358142d6be46477"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/seed_42/inference-audit.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/seed_42/inference-audit.json",
+      "bytes": 625,
+      "sha256": "a59a59e1a704ee9ebba20bdf3247ffd26ca1f3a46e83bd3f3148837faf8923fd"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/seed_42/initial_scene.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/seed_42/initial_scene.json",
+      "bytes": 18813,
+      "sha256": "5a4ac8e93124f25f7efda6f197a5421b50583652cf8154e81adfdac23f006a46"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/seed_42/invocation.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/seed_42/invocation.json",
+      "bytes": 2661,
+      "sha256": "1debd04d8c74b7211e50ab19f7b6ee49e53c708366bf5f963dac48d5d101755a"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/seed_42/policy.environment.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/seed_42/policy.environment.json",
+      "bytes": 22778,
+      "sha256": "4e42ecd05f46fb340f2d313dc75ab39605d5d62b4202b42af91322ace3c4afcc"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/seed_42/policy.episodes.csv",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/seed_42/policy.episodes.csv",
+      "bytes": 4807,
+      "sha256": "57548fd1422f3b40bc6f4175593966c4dff3c4f49dd09219163cb7e7419c05ba"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/seed_42/policy.summary.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/seed_42/policy.summary.json",
+      "bytes": 2874,
+      "sha256": "7626281c91f14d0a9734514d258e4cf7e4a4e6ab89ff96216edfc41d67541abc"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/seed_42/success.csv",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/seed_42/success.csv",
+      "bytes": 25,
+      "sha256": "3f9f5be25cdea52a8b185bad085bf4bb25fa0629fc78eef4a2b7f5b0652c75ce"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/seed_43/inference-audit.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/seed_43/inference-audit.json",
+      "bytes": 623,
+      "sha256": "cf205ef20fc6bac780c346297954d1b83cd1bde60e7232d72a718986ce13e896"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/seed_43/initial_scene.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/seed_43/initial_scene.json",
+      "bytes": 18841,
+      "sha256": "c7411fd5f57f7ce0090d68fed5c6a07bb3ddc3a8bf18b5afa9c5255b225fea2c"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/seed_43/invocation.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/seed_43/invocation.json",
+      "bytes": 2660,
+      "sha256": "aac5588766c1f7495cbcc7a56f9fc61c86102ef8734653ceea6015be30866759"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/seed_43/policy.environment.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/seed_43/policy.environment.json",
+      "bytes": 22778,
+      "sha256": "24bb843d65ff0cab65c86c4d8776440253ba75c1091413d3ce60760a955d977a"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/seed_43/policy.episodes.csv",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/seed_43/policy.episodes.csv",
+      "bytes": 4742,
+      "sha256": "db1f5251dd3f2e8f7b1435f2ff76783e92ced8e27ab79986fb4deadacc4b1663"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/seed_43/policy.summary.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/seed_43/policy.summary.json",
+      "bytes": 2854,
+      "sha256": "9a2b513f5e7c1cbfd7786f07e85da206ae5d81464b184210c07987d18c08e9bf"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/seed_43/success.csv",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/seed_43/success.csv",
+      "bytes": 25,
+      "sha256": "3f9f5be25cdea52a8b185bad085bf4bb25fa0629fc78eef4a2b7f5b0652c75ce"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/summary-enrichment.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/summary-enrichment.json",
+      "bytes": 553,
+      "sha256": "2b9df517f3f22af3a0e5c57883aa44b1d768c1474337dd42417d048c94084571"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/summary.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/summary.json",
+      "bytes": 2326,
+      "sha256": "a78d36d00f18dea3147010e63aad3c507ebedc0229439d8f7be5c9c83382f858"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/summary.original.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed42/summary.original.json",
+      "bytes": 1806,
+      "sha256": "33973b5b7aea2b64f568ffb1836cc70e3c9e78770ff00ca36ef28bbf3da593a8"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/seed_42/inference-audit.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/seed_42/inference-audit.json",
+      "bytes": 628,
+      "sha256": "f773396cf31e8eb19c1a65ae4513586ded41fd991288393dcb104cedc156a9e7"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/seed_42/initial_scene.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/seed_42/initial_scene.json",
+      "bytes": 18813,
+      "sha256": "5a4ac8e93124f25f7efda6f197a5421b50583652cf8154e81adfdac23f006a46"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/seed_42/invocation.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/seed_42/invocation.json",
+      "bytes": 2660,
+      "sha256": "654a24f06411e73b2a2c602c472828d6cad7094e1989302feccb5c63b1048cdf"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/seed_42/policy.environment.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/seed_42/policy.environment.json",
+      "bytes": 22778,
+      "sha256": "4e42ecd05f46fb340f2d313dc75ab39605d5d62b4202b42af91322ace3c4afcc"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/seed_42/policy.episodes.csv",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/seed_42/policy.episodes.csv",
+      "bytes": 4737,
+      "sha256": "1e313f441ca310e8bb5a400a56a9011ded2aaef795c2760d52e0eb799633da67"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/seed_42/policy.summary.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/seed_42/policy.summary.json",
+      "bytes": 2900,
+      "sha256": "98335754b4eab67a566fff77c00308a3729cd880d820b472758cb87df496ee14"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/seed_42/success.csv",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/seed_42/success.csv",
+      "bytes": 29,
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/seed_43/inference-audit.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/seed_43/inference-audit.json",
+      "bytes": 629,
+      "sha256": "31c2334782d6b8f7127f347b5526359b99ed68412c28b998476e4a6453e4bcb5"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/seed_43/initial_scene.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/seed_43/initial_scene.json",
+      "bytes": 18841,
+      "sha256": "c7411fd5f57f7ce0090d68fed5c6a07bb3ddc3a8bf18b5afa9c5255b225fea2c"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/seed_43/invocation.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/seed_43/invocation.json",
+      "bytes": 2661,
+      "sha256": "da162e8376042567d588dde76ba302a08d1cf26b6add33a1bcbdb7ad7fc2ff54"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/seed_43/policy.environment.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/seed_43/policy.environment.json",
+      "bytes": 22778,
+      "sha256": "24bb843d65ff0cab65c86c4d8776440253ba75c1091413d3ce60760a955d977a"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/seed_43/policy.episodes.csv",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/seed_43/policy.episodes.csv",
+      "bytes": 4718,
+      "sha256": "1e578b8d4fb661ddec4533f1b08f80d2dff433a06be43479df25e40a89bb1ad8"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/seed_43/policy.summary.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/seed_43/policy.summary.json",
+      "bytes": 2869,
+      "sha256": "8151f71eb6d60e6d034254bbda5d3d3d462d869f575b15b0d856138da9e1a39f"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/seed_43/success.csv",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/seed_43/success.csv",
+      "bytes": 28,
+      "sha256": "1f4bb6d0915f0bc0b4d6a9e49b923e6cc5093b8ed479b080343d758afd473c1e"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/summary-enrichment.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/summary-enrichment.json",
+      "bytes": 558,
+      "sha256": "9c1aed2fff7d73ffffe8d916ea0106082483c5a3c5462bdc9b06fa52cb8411f1"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/summary.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/summary.json",
+      "bytes": 2333,
+      "sha256": "325b9781aa61c75f3ea5591de46f15a4b638711b240f39a47b0d5d0cd63688eb"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/summary.original.json",
+      "original_path": "outputs/appo-validation-20261204/development/fresh-lambda100-seed43/summary.original.json",
+      "bytes": 1808,
+      "sha256": "7bf1b793ea9429908a3e611520fbad2029fa6772cc00205271d8c37e8cd6cb84"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/evaluation_probe.py",
+      "original_path": "outputs/appo-validation-20261204/evaluation_probe.py",
+      "bytes": 3327,
+      "sha256": "1b405188702fe56eff9f941980bba7d0232f5e656fcf98427aae26ad3c0a0e10"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/protocol-clarification.json",
+      "original_path": "outputs/appo-validation-20261204/protocol-clarification.json",
+      "bytes": 1551,
+      "sha256": "0d2b01a4daeedfd715d73bebeb4561c3834c1b593ee365f4b049045fd87939d2"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/protocol.json",
+      "original_path": "outputs/appo-validation-20261204/protocol.json",
+      "bytes": 6184,
+      "sha256": "7ac177b046821e8f899a83c0738dd8ab56a448a338c2bb27ec28c24eabcda396"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/round-suspended.json",
+      "original_path": "outputs/appo-validation-20261204/round-suspended.json",
+      "bytes": 1607,
+      "sha256": "e6479ae7bd2e4ab07fd88aa4b155cc2d89acea088c0d59b2fd9bdba06c194844"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/round2/fixed-reference-reuse-audit.json",
+      "original_path": "outputs/appo-validation-20261204/round2/fixed-reference-reuse-audit.json",
+      "bytes": 21594,
+      "sha256": "6540718e298bdc8effdac1bdb748a6b76f8bbc10ecd6affcb5f40f72a435b15d"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/round2/protocol-amendment.json",
+      "original_path": "outputs/appo-validation-20261204/round2/protocol-amendment.json",
+      "bytes": 8526,
+      "sha256": "02e882e8ed52e0f86a7546ade03f528fc72166b1a31e6e4ce26cfab0471821bc"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/run_development_gate.py",
+      "original_path": "outputs/appo-validation-20261204/run_development_gate.py",
+      "bytes": 7007,
+      "sha256": "116e86a24a73192b2262cd676b83e922320008336958ab2c98e6e668d91893ee"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/run_reserved_candidate.py",
+      "original_path": "outputs/appo-validation-20261204/run_reserved_candidate.py",
+      "bytes": 11417,
+      "sha256": "c781e3dd6e338da85d2bdf983943d0a3c8bba9ee99987624f2cff686f3c18ecb"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/selection-ranking-appendix.json",
+      "original_path": "outputs/appo-validation-20261204/selection-ranking-appendix.json",
+      "bytes": 2741,
+      "sha256": "e05d662651532ad88254f3d041fdd114dda3310db7c4f8a2bcb3a5c25b15b12e"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/suspended-round-7e3/choose_candidate.py.before-suspension",
+      "original_path": "outputs/appo-validation-20261204/suspended-round-7e3/choose_candidate.py.before-suspension",
+      "bytes": 3997,
+      "sha256": "cdde0e00cba28ada91da9b0b9b2eeb24819c807e06c6183db284382ed336d303"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/suspended-round-7e3/diagnosis-index.json",
+      "original_path": "outputs/appo-validation-20261204/suspended-round-7e3/diagnosis-index.json",
+      "bytes": 446,
+      "sha256": "39c099b538ecebf5af0e6da091502bd34315d32cb82949e031edd05237b39c1e"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/suspended-round-7e3/quality-summary.json",
+      "original_path": "outputs/appo-validation-20261204/suspended-round-7e3/quality-summary.json",
+      "bytes": 7383,
+      "sha256": "07c91820358906e67737fd24a8d352e545bc9c978e056bdb9eabc727ad6f79b8"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/suspended-round-7e3/run_reserved_candidate.py.before-suspension",
+      "original_path": "outputs/appo-validation-20261204/suspended-round-7e3/run_reserved_candidate.py.before-suspension",
+      "bytes": 11179,
+      "sha256": "703f7ba27077040667e2b59044516fcac0e0eebbf1f1ee51049c9a68b13706d9"
+    },
+    {
+      "entry": "outputs/appo-validation-20261204/validate_candidate.py",
+      "original_path": "outputs/appo-validation-20261204/validate_candidate.py",
+      "bytes": 7032,
+      "sha256": "c36122c4ae7df88ed921648e3fc667ae838dfa8b126a3eb85700cb82f6a91526"
+    },
+    {
+      "entry": "outputs/verification-20261204/AUDIT-TOOLS.md",
+      "original_path": "outputs/verification-20261204/AUDIT-TOOLS.md",
+      "bytes": 5860,
+      "sha256": "18483643c017c086a906054d68ffb422056df689f771c7160614e7c90c13d38f"
+    },
+    {
+      "entry": "outputs/verification-20261204/EVIDENCE-README.md",
+      "original_path": "outputs/verification-20261204/EVIDENCE-README.md",
+      "bytes": 2988,
+      "sha256": "70cd36bf03dcec9a57d9543de02c0c2b90da0ee3dff0a8d8aaee71785c12910d"
+    },
+    {
+      "entry": "outputs/verification-20261204/appo-source-7e3ce4.py",
+      "original_path": "outputs/verification-20261204/appo-source-7e3ce4.py",
+      "bytes": 28493,
+      "sha256": "bc5c3c1d819d42dd22f986af7c265f12edddf68f5f36007b2e97864da3541685"
+    },
+    {
+      "entry": "outputs/verification-20261204/audit-matrix.example.json",
+      "original_path": "outputs/verification-20261204/audit-matrix.example.json",
+      "bytes": 2278,
+      "sha256": "553b0635771fb340987b10ce50a0ef8c55297cbf6f9394bbf9c38c45b69a85ae"
+    },
+    {
+      "entry": "outputs/verification-20261204/audit-matrix.json",
+      "original_path": "outputs/verification-20261204/audit-matrix.json",
+      "bytes": 3383,
+      "sha256": "8a1ca0a1057f66b0963f61897209044f23330a53e1e10de3efde945f2f0b2e47"
+    },
+    {
+      "entry": "outputs/verification-20261204/audit-self-test.json",
+      "original_path": "outputs/verification-20261204/audit-self-test.json",
+      "bytes": 815,
+      "sha256": "c5adb9432c00c6d23ffe107781f210923abfaf312e0c7fb7d0ed488c072b2954"
+    },
+    {
+      "entry": "outputs/verification-20261204/audit-self-test.log",
+      "original_path": "outputs/verification-20261204/audit-self-test.log",
+      "bytes": 731,
+      "sha256": "4a247536e702f864b9a85e1dd14198bfb2c0b22594507d25e4df045e54727cf6"
+    },
+    {
+      "entry": "outputs/verification-20261204/audit_self_test.py",
+      "original_path": "outputs/verification-20261204/audit_self_test.py",
+      "bytes": 5311,
+      "sha256": "8afa41b7f3637229ed7adf090a0eab06afb68d006e00324489aa3e4a36ef904e"
+    },
+    {
+      "entry": "outputs/verification-20261204/audit_training.py",
+      "original_path": "outputs/verification-20261204/audit_training.py",
+      "bytes": 27499,
+      "sha256": "00193e7fe3e866f54715647b01cb3124906a44f2e295741912e492ed3590a566"
+    },
+    {
+      "entry": "outputs/verification-20261204/collect_training.py",
+      "original_path": "outputs/verification-20261204/collect_training.py",
+      "bytes": 6173,
+      "sha256": "600a57f80d5f451f93cfc9c2771c8ab6ea5da192ed88a867d5386f8fb458132d"
+    },
+    {
+      "entry": "outputs/verification-20261204/collection-all-four-result.json",
+      "original_path": "outputs/verification-20261204/collection-all-four-result.json",
+      "bytes": 572,
+      "sha256": "fa00e2bab3d854bee3e0ee62a969f25a2a5699cf49b142276be4b790f3cbe4e8"
+    },
+    {
+      "entry": "outputs/verification-20261204/collection-fresh-lambda095-seed42-result.json",
+      "original_path": "outputs/verification-20261204/collection-fresh-lambda095-seed42-result.json",
+      "bytes": 494,
+      "sha256": "41cb740cab56cd9b7c6a8fe6a6b9b62bda9d8507562ce11b90d9f975170cc4ad"
+    },
+    {
+      "entry": "outputs/verification-20261204/collection-fresh-lambda100-seed42-result.json",
+      "original_path": "outputs/verification-20261204/collection-fresh-lambda100-seed42-result.json",
+      "bytes": 494,
+      "sha256": "d4d7dc8bedb0cb7be726648fa312d988daddb2bc2cc0b5b993c834505241ed43"
+    },
+    {
+      "entry": "outputs/verification-20261204/collection-fresh-lambda100-seed43-result.json",
+      "original_path": "outputs/verification-20261204/collection-fresh-lambda100-seed43-result.json",
+      "bytes": 494,
+      "sha256": "c77043ade91894f2b17e7511d1dffbef04671d7242673c1682ffa6b1e1057a6b"
+    },
+    {
+      "entry": "outputs/verification-20261204/coordinator.py",
+      "original_path": "outputs/verification-20261204/coordinator.py",
+      "bytes": 7806,
+      "sha256": "584527b2ccde37f973c4f284e0238f7557ec1f1b6994dd5a225049a769aba705"
+    },
+    {
+      "entry": "outputs/verification-20261204/cpu-audit-final.log",
+      "original_path": "outputs/verification-20261204/cpu-audit-final.log",
+      "bytes": 28603,
+      "sha256": "b8e6ed447b9fc28d16fb350829574f75702643f8ba44f1f7167d5d75ce577eaf"
+    },
+    {
+      "entry": "outputs/verification-20261204/cpu-audit-seed43.log",
+      "original_path": "outputs/verification-20261204/cpu-audit-seed43.log",
+      "bytes": 6785,
+      "sha256": "3c5b62940fd7846a54c7b08d504138c70420b0b77357858d2d412549d62c609b"
+    },
+    {
+      "entry": "outputs/verification-20261204/frozen-config.py",
+      "original_path": "outputs/verification-20261204/frozen-config.py",
+      "bytes": 12554,
+      "sha256": "49b571133ee35a73dbcdf01c2c390bc9599f101eca8c3f35ff73ad8cfe342fdb"
+    },
+    {
+      "entry": "outputs/verification-20261204/frozen-training.yaml",
+      "original_path": "outputs/verification-20261204/frozen-training.yaml",
+      "bytes": 3067,
+      "sha256": "78e2d952e8ab39dd488124e3afdfa281360d7e2585c646affee6674d12c3b430"
+    },
+    {
+      "entry": "outputs/verification-20261204/kl-core-initial-tests.log",
+      "original_path": "outputs/verification-20261204/kl-core-initial-tests.log",
+      "bytes": 100,
+      "sha256": "e3ac9cc3c0cbac931f570de6e71f9d38c3c5b7a7dccaffcf12c9c7aab5ceae9c"
+    },
+    {
+      "entry": "outputs/verification-20261204/kl-old-source-regression.log",
+      "original_path": "outputs/verification-20261204/kl-old-source-regression.log",
+      "bytes": 2963,
+      "sha256": "f4e20f2c725beaa09b671f9a7ca44974e2637d9682982b608abdfc987d1e2670"
+    },
+    {
+      "entry": "outputs/verification-20261204/package_training_evidence.py",
+      "original_path": "outputs/verification-20261204/package_training_evidence.py",
+      "bytes": 4760,
+      "sha256": "8fd9b6df8bb2a89444dd8a15ec58c6dc1b66137fe092ba3ded86d605778c9966"
+    },
+    {
+      "entry": "outputs/verification-20261204/quality-diagnosis-7e3ce4.json",
+      "original_path": "outputs/verification-20261204/quality-diagnosis-7e3ce4.json",
+      "bytes": 99140,
+      "sha256": "737e6fb91e940fde3a513f85b479bea60224925a255e66af02f89975a924d861"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/collection-all-four.json",
+      "original_path": "outputs/verification-20261204/remote/collection-all-four.json",
+      "bytes": 15478,
+      "sha256": "93c907e10d7116e43447a133c401d0c3b7851f06ab768533b4dfb01550553b56"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/collection-fresh-lambda095-seed42.json",
+      "original_path": "outputs/verification-20261204/remote/collection-fresh-lambda095-seed42.json",
+      "bytes": 6559,
+      "sha256": "c8b04670cc91f6423e6e6a9962c915f6b2b213d7f8a1a135724335dcb7b77bc7"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/collection-fresh-lambda100-seed42.json",
+      "original_path": "outputs/verification-20261204/remote/collection-fresh-lambda100-seed42.json",
+      "bytes": 6559,
+      "sha256": "46387c1fd204db77084e6fbad1437d87186e1bf07fa3185e28c60f8afc73d721"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/collection-fresh-lambda100-seed43.json",
+      "original_path": "outputs/verification-20261204/remote/collection-fresh-lambda100-seed43.json",
+      "bytes": 6416,
+      "sha256": "60a109d0a6ea9b2dcc19b054c1e308b12c9ce33c1da0d286243074eddc1f2480"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/coordinator.log",
+      "original_path": "outputs/verification-20261204/remote/coordinator.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/device-evidence/fresh-lambda095-seed42-physical-gpu.json",
+      "original_path": "outputs/verification-20261204/remote/device-evidence/fresh-lambda095-seed42-physical-gpu.json",
+      "bytes": 232,
+      "sha256": "2e4e202770026eb1e8c46c178f4b6985f480f094b104652109db2307283e5c95"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/device-evidence/fresh-lambda095-seed42-running.json",
+      "original_path": "outputs/verification-20261204/remote/device-evidence/fresh-lambda095-seed42-running.json",
+      "bytes": 7291,
+      "sha256": "162dd721ec513cac8ccdabcf10b38ff3af7dac7c0b9fee5826245eb2bdddb507"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/device-evidence/fresh-lambda100-seed42-physical-gpu.json",
+      "original_path": "outputs/verification-20261204/remote/device-evidence/fresh-lambda100-seed42-physical-gpu.json",
+      "bytes": 232,
+      "sha256": "72cdb07df27e71a2522566b04fc617edadb8eebe06f29ed51652f24028dfee5d"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/device-evidence/fresh-lambda100-seed42-running.json",
+      "original_path": "outputs/verification-20261204/remote/device-evidence/fresh-lambda100-seed42-running.json",
+      "bytes": 7269,
+      "sha256": "06eceb2a95854ab806d95b2580ae59a1fdec4f6e65743536dd6d4b6b419e3540"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/device-evidence/fresh-lambda100-seed43-physical-gpu.json",
+      "original_path": "outputs/verification-20261204/remote/device-evidence/fresh-lambda100-seed43-physical-gpu.json",
+      "bytes": 232,
+      "sha256": "a955f44996271ce3a07f182d28b360b7a6a2c0f051108938c1c0752f4392c6ef"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/device-evidence/fresh-lambda100-seed43-running.json",
+      "original_path": "outputs/verification-20261204/remote/device-evidence/fresh-lambda100-seed43-running.json",
+      "bytes": 7268,
+      "sha256": "4257087fa67ca16449d8ecdd974ca3a62d0f48da7c3b5719b1ef92f26f2fcfe6"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/device-evidence/resume-lambda100-seed42-physical-gpu.json",
+      "original_path": "outputs/verification-20261204/remote/device-evidence/resume-lambda100-seed42-physical-gpu.json",
+      "bytes": 232,
+      "sha256": "adc76e61590446125b8e5c6d705c898cad8adb043d54a674401d3b42bcf6b5d6"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/device-evidence/resume-lambda100-seed42-resumed-running.json",
+      "original_path": "outputs/verification-20261204/remote/device-evidence/resume-lambda100-seed42-resumed-running.json",
+      "bytes": 9933,
+      "sha256": "bf9dd02528f83f12e2a80406bf24d0f7160986526e6b26d86f652bf5d1d70d9d"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/device-evidence/resume-lambda100-seed42-running.json",
+      "original_path": "outputs/verification-20261204/remote/device-evidence/resume-lambda100-seed42-running.json",
+      "bytes": 7343,
+      "sha256": "53b87165591a525c909f7645479e85dffb57f05ec7fb419899f23ef40387847c"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/docker-die-events.jsonl",
+      "original_path": "outputs/verification-20261204/remote/docker-die-events.jsonl",
+      "bytes": 4973,
+      "sha256": "af20d690f9fd0f7e4077270ed68bffeb708de7adcd37855e8e7c155799204880"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/fresh-lambda095-seed42.log",
+      "original_path": "outputs/verification-20261204/remote/fresh-lambda095-seed42.log",
+      "bytes": 17840407,
+      "sha256": "565160cdff00e6567e75c0bf5c10d8a90f4cc2777cc8684447d7a2b62d319d7f"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/fresh-lambda100-seed42.log",
+      "original_path": "outputs/verification-20261204/remote/fresh-lambda100-seed42.log",
+      "bytes": 17883118,
+      "sha256": "c1240b64e445e6deb572b8bb9e6b42ed113996c5cbac78d63a1771473246586e"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/fresh-lambda100-seed43.log",
+      "original_path": "outputs/verification-20261204/remote/fresh-lambda100-seed43.log",
+      "bytes": 17786456,
+      "sha256": "ee8c4966a3a88d3657bdbfd5b9772fa6567d99bc77deb35eb53c2bbc72cd6a10"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/matrix.json",
+      "original_path": "outputs/verification-20261204/remote/matrix.json",
+      "bytes": 695,
+      "sha256": "3f0f2e89562ceef85c015e112f5c1aa8623ae969b0ae032fcea76962f39ec28c"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/offline.Dockerfile",
+      "original_path": "outputs/verification-20261204/remote/offline.Dockerfile",
+      "bytes": 157,
+      "sha256": "9b1f41bf07a535083d96e26b2415b8a5fed59a1090fe86ed5490a3e0b0597026"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/resume-finished.json",
+      "original_path": "outputs/verification-20261204/remote/resume-finished.json",
+      "bytes": 21971,
+      "sha256": "508cbff74530f46a81fae11e066dd3344320dea32655479c19f8acc8fa255c3f"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/resume-lambda100-seed42-resume.log",
+      "original_path": "outputs/verification-20261204/remote/resume-lambda100-seed42-resume.log",
+      "bytes": 16474690,
+      "sha256": "d224eae0c1a8a6f727bacc07bfd7226e73b078a750235c3632b99ec91b544106"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/resume-lambda100-seed42.log",
+      "original_path": "outputs/verification-20261204/remote/resume-lambda100-seed42.log",
+      "bytes": 1307245,
+      "sha256": "e36b3f30703ee7f509f9f66c8b842348844e6e8e608d06219d0de2fe17f9ff1c"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/resume-launch.json",
+      "original_path": "outputs/verification-20261204/remote/resume-launch.json",
+      "bytes": 1711,
+      "sha256": "4b61be04f4fe8624c3c2e4dc3aca5e2d990f7c9527723dc8ebbcc60a36c280eb"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/resume-ready.json",
+      "original_path": "outputs/verification-20261204/remote/resume-ready.json",
+      "bytes": 17643,
+      "sha256": "9d08e3b9ac28b45c06d4cc574c6f1bd85bfed2cd288450e636d785065321867e"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/fresh-lambda095-seed42/config.json",
+      "original_path": "outputs/verification-20261204/remote/runs/fresh-lambda095-seed42/config.json",
+      "bytes": 15254,
+      "sha256": "fca2ce1f4694798e72d0a6e11146efc9dbf9be5a15eb094a7501c14a49a75e62"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/fresh-lambda095-seed42/events.jsonl",
+      "original_path": "outputs/verification-20261204/remote/runs/fresh-lambda095-seed42/events.jsonl",
+      "bytes": 147,
+      "sha256": "d078c3873ed0bc25e346af500ac8c049a4a7a7d5c15fdafe85edcea97325fcb0"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/fresh-lambda095-seed42/export-status.json",
+      "original_path": "outputs/verification-20261204/remote/runs/fresh-lambda095-seed42/export-status.json",
+      "bytes": 140,
+      "sha256": "0b0a39252eb4c3ee41c4342be8df504a62e5f82b97664ebc78cd63c99458696a"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/fresh-lambda095-seed42/gpu-memory.json",
+      "original_path": "outputs/verification-20261204/remote/runs/fresh-lambda095-seed42/gpu-memory.json",
+      "bytes": 1346,
+      "sha256": "4ae93ae4e8ec3587a9048a3b3ebba44559100d97fbb4f4e1db1e07f9a7d89799"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/fresh-lambda095-seed42/result.json",
+      "original_path": "outputs/verification-20261204/remote/runs/fresh-lambda095-seed42/result.json",
+      "bytes": 15814,
+      "sha256": "bd0b83383667dc99706d62418c18e318ef7caaa8af0846251a81d2a62e498173"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/fresh-lambda095-seed42/tensorboard/axis.json",
+      "original_path": "outputs/verification-20261204/remote/runs/fresh-lambda095-seed42/tensorboard/axis.json",
+      "bytes": 35,
+      "sha256": "be2f23e6d249cfd961b596d0ea42b5b7c810c14046e1e848b875042a745899ae"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/fresh-lambda095-seed42/tensorboard/events.out.tfevents.1796318497.996a3dd3ff83.490.0",
+      "original_path": "outputs/verification-20261204/remote/runs/fresh-lambda095-seed42/tensorboard/events.out.tfevents.1796318497.996a3dd3ff83.490.0",
+      "bytes": 1587744,
+      "sha256": "6d0787af5bdc165e726ec5813bd5fb9cb0501527a84090be7903ac3d70ff99d7"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/fresh-lambda095-seed42/training.jsonl",
+      "original_path": "outputs/verification-20261204/remote/runs/fresh-lambda095-seed42/training.jsonl",
+      "bytes": 17840040,
+      "sha256": "056e68e72c37eb33ef78d32610d62362b414cacd38851d0e3ac973e10dd96a96"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed42/config.json",
+      "original_path": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed42/config.json",
+      "bytes": 15253,
+      "sha256": "cee978d1f7529880f34cd9ad695559be411fe62b163d9cccc4edf189d677d689"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed42/export-status.json",
+      "original_path": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed42/export-status.json",
+      "bytes": 140,
+      "sha256": "f6cb28114d200233b6483fea29c28e3ebd1377cece141ca1e1ba701f0d8ff0c5"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed42/gpu-memory.json",
+      "original_path": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed42/gpu-memory.json",
+      "bytes": 1335,
+      "sha256": "ea1885c6147eddfe26d27629618bdce42b41850164ce125bbb65e3d704ec5fd8"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed42/result.json",
+      "original_path": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed42/result.json",
+      "bytes": 15815,
+      "sha256": "2bbeb3db22e66d46028325abdd962af88b764e4737f31d07d03e9aee87270514"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed42/tensorboard/events.out.tfevents.1796318498.74ce3542e601.499.0",
+      "original_path": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed42/tensorboard/events.out.tfevents.1796318498.74ce3542e601.499.0",
+      "bytes": 1518993,
+      "sha256": "71075c94eb317a4a622f6101d8d6f00098d3583f43e2de83f9eae02978a29ba1"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed42/training.jsonl",
+      "original_path": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed42/training.jsonl",
+      "bytes": 17804964,
+      "sha256": "ecf939ca474a21a9f7c06b380ce119b7ddf1eeb6c3caad01b9802001a19d92c1"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed43/config.json",
+      "original_path": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed43/config.json",
+      "bytes": 15253,
+      "sha256": "48463230c80fd7f520785f461ab37cf0d2f4faaac59b8ff78d25a6b4af3c8e3f"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed43/export-status.json",
+      "original_path": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed43/export-status.json",
+      "bytes": 140,
+      "sha256": "0b0a39252eb4c3ee41c4342be8df504a62e5f82b97664ebc78cd63c99458696a"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed43/gpu-memory.json",
+      "original_path": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed43/gpu-memory.json",
+      "bytes": 1334,
+      "sha256": "85bdc22212238e06dbba37da4e6525ae2b36405b659d8d8345d8065ae6163486"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed43/result.json",
+      "original_path": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed43/result.json",
+      "bytes": 15813,
+      "sha256": "75f4ef1a31ab0f9ee73b68baeefb5c95b4079151d6e7be793c5612103a2bdd81"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed43/tensorboard/events.out.tfevents.1796318497.66b719b0d859.496.0",
+      "original_path": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed43/tensorboard/events.out.tfevents.1796318497.66b719b0d859.496.0",
+      "bytes": 1487743,
+      "sha256": "0f57a007cebf8d2e87f8a8b46b81ccf371e37dbaaf8189e45ef25efcdf6f8694"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed43/training.jsonl",
+      "original_path": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed43/training.jsonl",
+      "bytes": 17786089,
+      "sha256": "3edd155b1bb0215a20733535c259a2c8344e86ad82279043ba915e0f093b51b8"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/resume-cut/config.json",
+      "original_path": "outputs/verification-20261204/remote/runs/resume-cut/config.json",
+      "bytes": 15253,
+      "sha256": "cee978d1f7529880f34cd9ad695559be411fe62b163d9cccc4edf189d677d689"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/resume-cut/cut-manifest.json",
+      "original_path": "outputs/verification-20261204/remote/runs/resume-cut/cut-manifest.json",
+      "bytes": 1020,
+      "sha256": "a68d938884896b1892f771a83fdeb6d1e175295e23351e27f61f486e37d9f52a"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/resume-cut/gpu-memory.json",
+      "original_path": "outputs/verification-20261204/remote/runs/resume-cut/gpu-memory.json",
+      "bytes": 1333,
+      "sha256": "6c947bd659509d11ce8d8dcf4e3887ecb0f55bfa2741fd08ded08b7a466729f8"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/resume-cut/result.json",
+      "original_path": "outputs/verification-20261204/remote/runs/resume-cut/result.json",
+      "bytes": 15804,
+      "sha256": "1835363a437da8b8a671651edde06e4ad5f651b39497c220a01582cc98915b37"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/resume-cut/training.jsonl",
+      "original_path": "outputs/verification-20261204/remote/runs/resume-cut/training.jsonl",
+      "bytes": 1306461,
+      "sha256": "efdcbf3ded4653cf50fbe59d7b4cc9297de3f0cbec477a13b679703125ccf8d0"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/resume-lambda100-seed42/config.json",
+      "original_path": "outputs/verification-20261204/remote/runs/resume-lambda100-seed42/config.json",
+      "bytes": 15253,
+      "sha256": "cee978d1f7529880f34cd9ad695559be411fe62b163d9cccc4edf189d677d689"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/resume-lambda100-seed42/events.jsonl",
+      "original_path": "outputs/verification-20261204/remote/runs/resume-lambda100-seed42/events.jsonl",
+      "bytes": 359,
+      "sha256": "67837707f7048e3db9cadb7c9df54feafecca2abb53c7c52a337576ca5dbda24"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/resume-lambda100-seed42/export-status.json",
+      "original_path": "outputs/verification-20261204/remote/runs/resume-lambda100-seed42/export-status.json",
+      "bytes": 140,
+      "sha256": "0b0a39252eb4c3ee41c4342be8df504a62e5f82b97664ebc78cd63c99458696a"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/resume-lambda100-seed42/gpu-memory.json",
+      "original_path": "outputs/verification-20261204/remote/runs/resume-lambda100-seed42/gpu-memory.json",
+      "bytes": 1587,
+      "sha256": "f53dc80c58d0b31111f361484bf380561a1c26d717965ed6111428e6b3474872"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/resume-lambda100-seed42/result.json",
+      "original_path": "outputs/verification-20261204/remote/runs/resume-lambda100-seed42/result.json",
+      "bytes": 15811,
+      "sha256": "da97d04f5916587d2104620fd262657e2a90128c95d9b5cbdda82654ae62b16f"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/resume-lambda100-seed42/resume-proof.json",
+      "original_path": "outputs/verification-20261204/remote/runs/resume-lambda100-seed42/resume-proof.json",
+      "bytes": 3126,
+      "sha256": "b207852a0b7c494fc9ab4e426dc0305b6656f01235851f9b280510623983e333"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/resume-lambda100-seed42/tensorboard/events.out.tfevents.1796318497.cd1555e0d409.491.0",
+      "original_path": "outputs/verification-20261204/remote/runs/resume-lambda100-seed42/tensorboard/events.out.tfevents.1796318497.cd1555e0d409.491.0",
+      "bytes": 150243,
+      "sha256": "d71e8271157385d54e69cbc9f0fa337d2568315d0d5fced757d2fdaaf47b8cb0"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/resume-lambda100-seed42/tensorboard/events.out.tfevents.1796318827.bb62447df894.494.0",
+      "original_path": "outputs/verification-20261204/remote/runs/resume-lambda100-seed42/tensorboard/events.out.tfevents.1796318827.bb62447df894.494.0",
+      "bytes": 1376620,
+      "sha256": "21d27f989b7cf7767b0b9c039253ba4df49ca82f72db5e94fd6d6907e988e8dd"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/runs/resume-lambda100-seed42/training.jsonl",
+      "original_path": "outputs/verification-20261204/remote/runs/resume-lambda100-seed42/training.jsonl",
+      "bytes": 17780957,
+      "sha256": "b965abe93b13fa4611f7cc84b21463d429904d7415ad47420f34574ceed53182"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/setup-fallback.json",
+      "original_path": "outputs/verification-20261204/remote/setup-fallback.json",
+      "bytes": 358,
+      "sha256": "0069a85c44e3a1b0a80beea3e4d90054c3e94855e768267ad2be111314236995"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/setup-registry-attempt.log",
+      "original_path": "outputs/verification-20261204/remote/setup-registry-attempt.log",
+      "bytes": 1126,
+      "sha256": "d86c4c17cb2f68376636c5ad3fc91b738afa58e8c57cbc53fa1a93ca84fe16c5"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/setup.log",
+      "original_path": "outputs/verification-20261204/remote/setup.log",
+      "bytes": 3443,
+      "sha256": "52f04a3920b02f26de15d66f4a626d4569cb3445e91bdd834e13981dfca382ff"
+    },
+    {
+      "entry": "outputs/verification-20261204/remote/state.json",
+      "original_path": "outputs/verification-20261204/remote/state.json",
+      "bytes": 79309,
+      "sha256": "ccc54f14ac70a05c5f24536872cc20443dfa6866a5c3f23fb7f8faa7879c72be"
+    },
+    {
+      "entry": "outputs/verification-20261204/resume_coordinator.py",
+      "original_path": "outputs/verification-20261204/resume_coordinator.py",
+      "bytes": 2821,
+      "sha256": "ed31e34bcf3d295a4677f57fb9c36ce54b01f1bbcca8b008df454dfff76de830"
+    },
+    {
+      "entry": "outputs/verification-20261204/resume_probe.executed.py",
+      "original_path": "outputs/verification-20261204/resume_probe.executed.py",
+      "bytes": 6713,
+      "sha256": "0e6f06d0fd436ad1a9d330348e317407fa8729612806eb5aef99cd1ce5b2d45e"
+    },
+    {
+      "entry": "outputs/verification-20261204/resume_probe.py",
+      "original_path": "outputs/verification-20261204/resume_probe.py",
+      "bytes": 7110,
+      "sha256": "189d791bc3226d91fa9f9102802b5106e87a5452c94aa904aa3cfd456124fe6d"
+    },
+    {
+      "entry": "outputs/verification-20261204/rsl-interop-complete-launch.log",
+      "original_path": "outputs/verification-20261204/rsl-interop-complete-launch.log",
+      "bytes": 2454,
+      "sha256": "a31bbe09753f7b75c9497955d2255ceb33fdf854c9ca6fa0740512a5599b5fde"
+    },
+    {
+      "entry": "outputs/verification-20261204/rsl-interop-launch.log",
+      "original_path": "outputs/verification-20261204/rsl-interop-launch.log",
+      "bytes": 4045,
+      "sha256": "cd3a0582fea5cedb3f2e8fcfa218741b1729b0787d7a047bb3aca6d16d31850b"
+    },
+    {
+      "entry": "outputs/verification-20261204/run_rsl_interop.py",
+      "original_path": "outputs/verification-20261204/run_rsl_interop.py",
+      "bytes": 3167,
+      "sha256": "0290b1f633b71dfe8885f19063aeacea7b11e6fe0cfb8c0cb84b85de1e3c4da5"
+    },
+    {
+      "entry": "outputs/verification-20261204/source-manifest.json",
+      "original_path": "outputs/verification-20261204/source-manifest.json",
+      "bytes": 74492,
+      "sha256": "91912dc90f5a84732668685eb6c341a99e5f93b3b4326dc12672137de8a77f0a"
+    },
+    {
+      "entry": "outputs/verification-20261204/tools-validation.json",
+      "original_path": "outputs/verification-20261204/tools-validation.json",
+      "bytes": 4778,
+      "sha256": "070a384c8f08b384e546a1beefff674d15fc3309c2b083877dac1c7beeb7ffd3"
+    },
+    {
+      "entry": "outputs/verification-20261204/training-audit-execution.json",
+      "original_path": "outputs/verification-20261204/training-audit-execution.json",
+      "bytes": 2106,
+      "sha256": "6a5d67541dce3eb58c2a378baa40bab8334d1a4203494962d5143c78a130ba26"
+    },
+    {
+      "entry": "outputs/verification-20261204/training-audit.json",
+      "original_path": "outputs/verification-20261204/training-audit.json",
+      "bytes": 28505,
+      "sha256": "bd1ea922580dfa61f6785ead5e619b3cfd36462d9db7079bd472ffefe8d6f561"
+    },
+    {
+      "entry": "rejected-round1-index.json",
+      "original_path": "Generated publication index",
+      "bytes": 67681,
+      "sha256": "96457577471287bbea13c916da375dafa394f5dbef2bc32edb3a068217cf53fc"
+    }
+  ],
+  "aliases": {
+    "outputs/verification-20261204/remote/coordinator.py": {
+      "stored_entry": "outputs/verification-20261204/coordinator.py",
+      "original_path": "outputs/verification-20261204/remote/coordinator.py",
+      "sha256": "584527b2ccde37f973c4f284e0238f7557ec1f1b6994dd5a225049a769aba705",
+      "bytes": 7806
+    },
+    "outputs/verification-20261204/remote/resume-coordinator.log": {
+      "stored_entry": "outputs/verification-20261204/remote/coordinator.log",
+      "original_path": "outputs/verification-20261204/remote/resume-coordinator.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "outputs/verification-20261204/remote/resume_coordinator.py": {
+      "stored_entry": "outputs/verification-20261204/resume_coordinator.py",
+      "original_path": "outputs/verification-20261204/remote/resume_coordinator.py",
+      "sha256": "ed31e34bcf3d295a4677f57fb9c36ce54b01f1bbcca8b008df454dfff76de830",
+      "bytes": 2821
+    },
+    "outputs/verification-20261204/remote/runs/fresh-lambda095-seed42/metadata/config-000000-7e3ce462094b.json": {
+      "stored_entry": "outputs/verification-20261204/remote/runs/fresh-lambda095-seed42/config.json",
+      "original_path": "outputs/verification-20261204/remote/runs/fresh-lambda095-seed42/metadata/config-000000-7e3ce462094b.json",
+      "sha256": "fca2ce1f4694798e72d0a6e11146efc9dbf9be5a15eb094a7501c14a49a75e62",
+      "bytes": 15254
+    },
+    "outputs/verification-20261204/remote/runs/fresh-lambda100-seed42/events.jsonl": {
+      "stored_entry": "outputs/verification-20261204/remote/runs/fresh-lambda095-seed42/events.jsonl",
+      "original_path": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed42/events.jsonl",
+      "sha256": "d078c3873ed0bc25e346af500ac8c049a4a7a7d5c15fdafe85edcea97325fcb0",
+      "bytes": 147
+    },
+    "outputs/verification-20261204/remote/runs/fresh-lambda100-seed42/metadata/config-000000-7e3ce462094b.json": {
+      "stored_entry": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed42/config.json",
+      "original_path": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed42/metadata/config-000000-7e3ce462094b.json",
+      "sha256": "cee978d1f7529880f34cd9ad695559be411fe62b163d9cccc4edf189d677d689",
+      "bytes": 15253
+    },
+    "outputs/verification-20261204/remote/runs/fresh-lambda100-seed42/tensorboard/axis.json": {
+      "stored_entry": "outputs/verification-20261204/remote/runs/fresh-lambda095-seed42/tensorboard/axis.json",
+      "original_path": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed42/tensorboard/axis.json",
+      "sha256": "be2f23e6d249cfd961b596d0ea42b5b7c810c14046e1e848b875042a745899ae",
+      "bytes": 35
+    },
+    "outputs/verification-20261204/remote/runs/fresh-lambda100-seed43/events.jsonl": {
+      "stored_entry": "outputs/verification-20261204/remote/runs/fresh-lambda095-seed42/events.jsonl",
+      "original_path": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed43/events.jsonl",
+      "sha256": "d078c3873ed0bc25e346af500ac8c049a4a7a7d5c15fdafe85edcea97325fcb0",
+      "bytes": 147
+    },
+    "outputs/verification-20261204/remote/runs/fresh-lambda100-seed43/metadata/config-000000-7e3ce462094b.json": {
+      "stored_entry": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed43/config.json",
+      "original_path": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed43/metadata/config-000000-7e3ce462094b.json",
+      "sha256": "48463230c80fd7f520785f461ab37cf0d2f4faaac59b8ff78d25a6b4af3c8e3f",
+      "bytes": 15253
+    },
+    "outputs/verification-20261204/remote/runs/fresh-lambda100-seed43/tensorboard/axis.json": {
+      "stored_entry": "outputs/verification-20261204/remote/runs/fresh-lambda095-seed42/tensorboard/axis.json",
+      "original_path": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed43/tensorboard/axis.json",
+      "sha256": "be2f23e6d249cfd961b596d0ea42b5b7c810c14046e1e848b875042a745899ae",
+      "bytes": 35
+    },
+    "outputs/verification-20261204/remote/runs/resume-cut/events.jsonl": {
+      "stored_entry": "outputs/verification-20261204/remote/runs/fresh-lambda095-seed42/events.jsonl",
+      "original_path": "outputs/verification-20261204/remote/runs/resume-cut/events.jsonl",
+      "sha256": "d078c3873ed0bc25e346af500ac8c049a4a7a7d5c15fdafe85edcea97325fcb0",
+      "bytes": 147
+    },
+    "outputs/verification-20261204/remote/runs/resume-lambda100-seed42/metadata/config-000000-7e3ce462094b.json": {
+      "stored_entry": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed42/config.json",
+      "original_path": "outputs/verification-20261204/remote/runs/resume-lambda100-seed42/metadata/config-000000-7e3ce462094b.json",
+      "sha256": "cee978d1f7529880f34cd9ad695559be411fe62b163d9cccc4edf189d677d689",
+      "bytes": 15253
+    },
+    "outputs/verification-20261204/remote/runs/resume-lambda100-seed42/metadata/config-000250-7e3ce462094b.json": {
+      "stored_entry": "outputs/verification-20261204/remote/runs/fresh-lambda100-seed42/config.json",
+      "original_path": "outputs/verification-20261204/remote/runs/resume-lambda100-seed42/metadata/config-000250-7e3ce462094b.json",
+      "sha256": "cee978d1f7529880f34cd9ad695559be411fe62b163d9cccc4edf189d677d689",
+      "bytes": 15253
+    },
+    "outputs/verification-20261204/remote/runs/resume-lambda100-seed42/tensorboard/axis.json": {
+      "stored_entry": "outputs/verification-20261204/remote/runs/fresh-lambda095-seed42/tensorboard/axis.json",
+      "original_path": "outputs/verification-20261204/remote/runs/resume-lambda100-seed42/tensorboard/axis.json",
+      "sha256": "be2f23e6d249cfd961b596d0ea42b5b7c810c14046e1e848b875042a745899ae",
+      "bytes": 35
+    },
+    "outputs/verification-20261204/remote/runs/resume_probe.py": {
+      "stored_entry": "outputs/verification-20261204/resume_probe.executed.py",
+      "original_path": "outputs/verification-20261204/remote/runs/resume_probe.py",
+      "sha256": "0e6f06d0fd436ad1a9d330348e317407fa8729612806eb5aef99cd1ce5b2d45e",
+      "bytes": 6713
+    },
+    "outputs/verification-20261204/remote/source-manifest.json": {
+      "stored_entry": "outputs/verification-20261204/source-manifest.json",
+      "original_path": "outputs/verification-20261204/remote/source-manifest.json",
+      "sha256": "91912dc90f5a84732668685eb6c341a99e5f93b3b4326dc12672137de8a77f0a",
+      "bytes": 74492
+    },
+    "old-training-source/config/training.yaml": {
+      "stored_entry": "outputs/verification-20261204/frozen-training.yaml",
+      "original_path": "outputs/verification-20261204/source.tar.gz!config/training.yaml",
+      "sha256": "78e2d952e8ab39dd488124e3afdfa281360d7e2585c646affee6674d12c3b430",
+      "bytes": 3067
+    },
+    "old-training-source/crazyflow/tof/appo.py": {
+      "stored_entry": "outputs/verification-20261204/appo-source-7e3ce4.py",
+      "original_path": "outputs/verification-20261204/source.tar.gz!crazyflow/tof/appo.py",
+      "sha256": "bc5c3c1d819d42dd22f986af7c265f12edddf68f5f36007b2e97864da3541685",
+      "bytes": 28493
+    },
+    "old-training-source/crazyflow/tof/config.py": {
+      "stored_entry": "outputs/verification-20261204/frozen-config.py",
+      "original_path": "outputs/verification-20261204/source.tar.gz!crazyflow/tof/config.py",
+      "sha256": "49b571133ee35a73dbcdf01c2c390bc9599f101eca8c3f35ff73ad8cfe342fdb",
+      "bytes": 12554
+    }
+  }
+}

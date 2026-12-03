@@ -1,4 +1,8 @@
-"""Differential CPU checks against Torch PPO, without drone physics or GPU."""
+"""Preserved action, sampling and export contracts from the RSL reference.
+
+Exact synchronous PPO update/resume tests were removed with that trainer;
+independent APPO update and safety oracles are in test_tof_appo.py.
+"""
 
 from __future__ import annotations
 
@@ -10,7 +14,7 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
-from flax import serialization, struct
+from flax import struct
 
 from crazyflow.tof.policy import Moments, save_policy_pair
 from crazyflow.tof.train import (
@@ -18,7 +22,6 @@ from crazyflow.tof.train import (
     invariant_training_config,
     make_agent,
     make_rollout,
-    make_update,
     normalization_timing,
     ppo_semantics,
     randomize_initial_episode_lengths,
@@ -147,98 +150,6 @@ def test_rollout_counts_latched_success_only_on_done_and_reduces_weighted_reward
     np.testing.assert_array_equal(result.reward_components.mean(axis=0), np.arange(11) * 2.5)
 
 
-def test_reference_ppo_matches_torch_direct_std_adam_and_shared_epoch_permutation() -> None:
-    """Compare all updated parameters to an independent pinned-RSL-style oracle."""
-    import torch
-
-    torch.set_num_threads(1)
-    cfg, env = config(), ToyEnv()
-    agent, actor, critic = make_agent(79, 2, 3, cfg)
-    rollout = make_rollout(env, actor, critic, cfg)(agent, env.reset())
-    tr = jax.device_get(rollout.transitions)
-
-    def tensor(value: Any, *, grad: bool = False) -> Any:
-        return torch.tensor(np.array(value), dtype=torch.float32, requires_grad=grad)
-
-    parameters = {
-        name: {
-            key: tensor(value, grad=True)
-            for key, value in agent.train.params[name]["params"]["layer_0"].items()
-        }
-        for name in ("actor", "critic")
-    }
-    std = tensor(agent.train.params["std"], grad=True)
-    all_parameters = [*parameters["actor"].values(), *parameters["critic"].values(), std]
-    optimizer = torch.optim.Adam(all_parameters, lr=cfg["learning_rate"])
-    # Independent reverse GAE recurrence; all toy transitions are nonterminal.
-    advantage = np.zeros_like(tr.values)
-    carry = np.zeros(env.num_envs, dtype=np.float32)
-    for index in range(cfg["num_steps"] - 1, -1, -1):
-        delta = tr.rewards[index] + cfg["gamma"] * tr.next_values[index] - tr.values[index]
-        carry = delta + cfg["gamma"] * cfg["gae_lambda"] * carry
-        advantage[index] = carry
-    returns = tensor((advantage + tr.values).reshape(-1))
-    adv = tensor(advantage.reshape(-1))
-    adv = (adv - adv.mean()) / (adv.std() + 1e-8)
-    obs = tensor(tr.obs.reshape(-1, 2))
-    critic_obs = tensor(tr.critic_obs.reshape(-1, 3))
-    actions = tensor(tr.actions.reshape(-1, 4))
-    old_logprob = tensor(tr.logprob.reshape(-1))
-    old_value = tensor(tr.values.reshape(-1))
-    old_mean = tensor(tr.means.reshape(-1, 4))
-    old_std = std.detach().clone()
-    _, shuffle_key = jax.random.split(rollout.rng)
-    indices = np.array(jax.random.permutation(shuffle_key, 8), copy=True).reshape(2, 4)
-    lr = cfg["learning_rate"]
-    for _ in range(cfg["update_epochs"]):
-        for ids in indices:
-            mean = obs[ids] @ parameters["actor"]["kernel"] + parameters["actor"]["bias"]
-            value = (
-                critic_obs[ids] @ parameters["critic"]["kernel"] + parameters["critic"]["bias"]
-            ).squeeze(-1)
-            dist = torch.distributions.Normal(mean, std.expand_as(mean))
-            logprob = dist.log_prob(actions[ids]).sum(-1)
-            with torch.no_grad():
-                kl = (
-                    (
-                        torch.log(std / old_std + 1e-5)
-                        + (old_std.square() + (old_mean[ids] - mean).square()) / (2 * std.square())
-                        - 0.5
-                    )
-                    .sum(-1)
-                    .mean()
-                    .item()
-                )
-                if kl > 0.02:
-                    lr = max(1e-5, lr / 1.5)
-                elif 0 < kl < 0.005:
-                    lr = min(1e-2, lr * 1.5)
-                optimizer.param_groups[0]["lr"] = lr
-            ratio = (logprob - old_logprob[ids]).exp()
-            policy_loss = torch.maximum(-adv[ids] * ratio, -adv[ids] * ratio.clamp(0.8, 1.2)).mean()
-            clipped_value = old_value[ids] + (value - old_value[ids]).clamp(-0.2, 0.2)
-            value_loss = torch.maximum(
-                (value - returns[ids]).square(), (clipped_value - returns[ids]).square()
-            ).mean()
-            loss = policy_loss + value_loss - 0.005 * dist.entropy().sum(-1).mean()
-            optimizer.zero_grad()
-            loss.backward()
-            torch.nn.utils.clip_grad_norm_(all_parameters, 1.0)
-            optimizer.step()
-    actual, _, metrics = make_update(env, actor, critic, cfg)(agent, env.reset())
-    for name in ("actor", "critic"):
-        for key, expected in parameters[name].items():
-            np.testing.assert_allclose(
-                actual.train.params[name]["params"]["layer_0"][key],
-                expected.detach().numpy(),
-                rtol=4e-5,
-                atol=8e-7,
-            )
-    np.testing.assert_allclose(actual.train.params["std"], std.detach().numpy(), atol=8e-7)
-    np.testing.assert_allclose(metrics["lr"], lr, rtol=2e-6)
-    assert int(actual.train.step) == 4
-
-
 def test_random_initial_episode_lengths_only_change_counters() -> None:
     """Initial offsets stay in range without adding interactions or changing inputs."""
     state = ToyEnv.reset()
@@ -248,22 +159,6 @@ def test_random_initial_episode_lengths_only_change_counters() -> None:
     assert np.all(np.asarray(randomized.steps) >= 0)
     assert np.all(np.asarray(randomized.steps) < 1200)
     assert np.any(np.asarray(randomized.steps) != 0)
-
-
-def test_reference_msgpack_resume_reproduces_next_update(tmp_path: Path) -> None:
-    """Direct std and online moments survive a complete toy-state restore."""
-    cfg, env = config(), ToyEnv(timeout=True)
-    agent, actor, critic = make_agent(41, 2, 3, cfg)
-    update = make_update(env, actor, critic, cfg)
-    agent, state, _ = update(agent, env.reset())
-    path = tmp_path / "toy.msgpack"
-    path.write_bytes(serialization.to_bytes((agent, state)))
-    template, restored_actor, restored_critic = make_agent(41, 2, 3, cfg)
-    restored = serialization.from_bytes((template, env.reset()), path.read_bytes())
-    expected = update(agent, state)
-    actual = make_update(env, restored_actor, restored_critic, cfg)(*restored)
-    for actual_leaf, expected_leaf in zip(jax.tree.leaves(actual), jax.tree.leaves(expected)):
-        np.testing.assert_array_equal(actual_leaf, expected_leaf)
 
 
 def test_direct_std_npz_and_torch_export_preserve_unclipped_scales(tmp_path: Path) -> None:

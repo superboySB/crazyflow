@@ -1,0 +1,1042 @@
+{
+  "schema_version": 1,
+  "audit_kind": "Read-only final dynamics/MDP, APPO lifecycle and frozen baseline audit",
+  "captured_at_utc": "2026-12-03T05:25:05.688114+00:00",
+  "captured_at_client_timezone": "2026-12-03T13:25:05.688114+08:00",
+  "client_timezone": "Asia/Shanghai",
+  "repository": {
+    "absolute_path": "/home/dzp/projects/crazyflow",
+    "head": "ad34cee78518bf2395556d6dc6588fb704ee8f9e",
+    "branch": "dani-crazyrl",
+    "working_tree_has_changes": true,
+    "head_is_base_not_new_appo_commit": true
+  },
+  "conclusion": {
+    "blocking_findings": [],
+    "no_source_mutations_during_this_audit": true,
+    "environment_and_protected_files_match_head": true,
+    "frozen_baselines_and_isaac_manifest_verified": true
+  },
+  "environment_preservation": {
+    "path": "config/training.yaml",
+    "absolute_path": "/home/dzp/projects/crazyflow/config/training.yaml",
+    "comparison_head": "ad34cee78518bf2395556d6dc6588fb704ee8f9e",
+    "section": "bytes following the first literal newline + environment: + newline, through EOF",
+    "byte_equal_to_head": true,
+    "bytes": 1707,
+    "sha256": "d895f9b19e979300bb164263fdacf1437d0267f4eb1d1c45a466a84e31dd8796",
+    "head_sha256": "d895f9b19e979300bb164263fdacf1437d0267f4eb1d1c45a466a84e31dd8796",
+    "full_config": {
+      "path": "config/training.yaml",
+      "absolute_path": "/home/dzp/projects/crazyflow/config/training.yaml",
+      "bytes": 3066,
+      "sha256": "fcf5d09d71162519ed73597e5902f311a96f11ae561b7c182e45fd5cb17194c4"
+    },
+    "training_only_changes": "APPO algorithm/staging/lag/importance/guard configuration replaces GAE learner setting; environment block is unchanged."
+  },
+  "protected_file_manifest": [
+    {
+      "path": "assets/drones/assets/cf21B/cf21B_PropL.stl",
+      "absolute_path": "/home/dzp/projects/crazyflow/assets/drones/assets/cf21B/cf21B_PropL.stl",
+      "bytes": 261384,
+      "sha256": "2e07cfb793f847ca30954f7359b3dc4e78ebbd6ab72520d0ec82f2873224acd5",
+      "head_sha256": "2e07cfb793f847ca30954f7359b3dc4e78ebbd6ab72520d0ec82f2873224acd5",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "assets/drones/assets/cf21B/cf21B_PropR.stl",
+      "absolute_path": "/home/dzp/projects/crazyflow/assets/drones/assets/cf21B/cf21B_PropR.stl",
+      "bytes": 274684,
+      "sha256": "4436152ce78f23800730331fcf51be122b70389fe4960c64b52f455b226da6b5",
+      "head_sha256": "4436152ce78f23800730331fcf51be122b70389fe4960c64b52f455b226da6b5",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "assets/drones/assets/cf21B/cf21B_battery-holder.stl",
+      "absolute_path": "/home/dzp/projects/crazyflow/assets/drones/assets/cf21B/cf21B_battery-holder.stl",
+      "bytes": 102684,
+      "sha256": "9c8da9ac3cd8b6dee50b239a2ad7fb5d7e460f1fcd09da6ee9d4a9049a2011f9",
+      "head_sha256": "9c8da9ac3cd8b6dee50b239a2ad7fb5d7e460f1fcd09da6ee9d4a9049a2011f9",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "assets/drones/assets/cf21B/cf21B_battery.stl",
+      "absolute_path": "/home/dzp/projects/crazyflow/assets/drones/assets/cf21B/cf21B_battery.stl",
+      "bytes": 1084,
+      "sha256": "19d41c3511ebb27e541c704f3aecd15f68562ddabb94630f72259cf290c3eae7",
+      "head_sha256": "19d41c3511ebb27e541c704f3aecd15f68562ddabb94630f72259cf290c3eae7",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "assets/drones/assets/cf21B/cf21B_connector-pins.stl",
+      "absolute_path": "/home/dzp/projects/crazyflow/assets/drones/assets/cf21B/cf21B_connector-pins.stl",
+      "bytes": 476084,
+      "sha256": "d6496d3549957a224460fe86d60d92b046f94d223f42774f5d8b9af5cb816ec6",
+      "head_sha256": "d6496d3549957a224460fe86d60d92b046f94d223f42774f5d8b9af5cb816ec6",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "assets/drones/assets/cf21B/cf21B_connectors.stl",
+      "absolute_path": "/home/dzp/projects/crazyflow/assets/drones/assets/cf21B/cf21B_connectors.stl",
+      "bytes": 219684,
+      "sha256": "083e1566b60f13c551ea1c1a2cb1ebc033cbaf64efbacad12aa64642289db36e",
+      "head_sha256": "083e1566b60f13c551ea1c1a2cb1ebc033cbaf64efbacad12aa64642289db36e",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "assets/drones/assets/cf21B/cf21B_fused.stl",
+      "absolute_path": "/home/dzp/projects/crazyflow/assets/drones/assets/cf21B/cf21B_fused.stl",
+      "bytes": 4283684,
+      "sha256": "1f87245640b6e7430e526e596a37543c4ce79e5fdfabb1d06d6c17b4260514dc",
+      "head_sha256": "1f87245640b6e7430e526e596a37543c4ce79e5fdfabb1d06d6c17b4260514dc",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "assets/drones/assets/cf21B/cf21B_motors.stl",
+      "absolute_path": "/home/dzp/projects/crazyflow/assets/drones/assets/cf21B/cf21B_motors.stl",
+      "bytes": 605284,
+      "sha256": "2ffb768ba07ee8c985d803875f3fc2b5df1b00eefc72598f4d4479163cb8add8",
+      "head_sha256": "2ffb768ba07ee8c985d803875f3fc2b5df1b00eefc72598f4d4479163cb8add8",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "assets/drones/assets/cf21B/cf21B_pcb.stl",
+      "absolute_path": "/home/dzp/projects/crazyflow/assets/drones/assets/cf21B/cf21B_pcb.stl",
+      "bytes": 598684,
+      "sha256": "c0e482f67216a5bbd6c300f67b4f8341c361d6040403f52df38a8adc07b0fbcc",
+      "head_sha256": "c0e482f67216a5bbd6c300f67b4f8341c361d6040403f52df38a8adc07b0fbcc",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "assets/drones/assets/cf21B/cf21B_prop-guards.stl",
+      "absolute_path": "/home/dzp/projects/crazyflow/assets/drones/assets/cf21B/cf21B_prop-guards.stl",
+      "bytes": 1208884,
+      "sha256": "00c326d186bc6f1270cdd2804bcb286905a57e22b28006a3f5fb0a4b160db587",
+      "head_sha256": "00c326d186bc6f1270cdd2804bcb286905a57e22b28006a3f5fb0a4b160db587",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "assets/drones/assets/cf21B/cf_led-diffuser.stl",
+      "absolute_path": "/home/dzp/projects/crazyflow/assets/drones/assets/cf21B/cf_led-diffuser.stl",
+      "bytes": 80284,
+      "sha256": "714c843b85678d904c5ba9e7aff0f5c87981ced8129ed5beb8d876a9fc2373e1",
+      "head_sha256": "714c843b85678d904c5ba9e7aff0f5c87981ced8129ed5beb8d876a9fc2373e1",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "assets/drones/cf21B_500.xml",
+      "absolute_path": "/home/dzp/projects/crazyflow/assets/drones/cf21B_500.xml",
+      "bytes": 5419,
+      "sha256": "298076ae7036a908444148db96fef3852ab2ecd094c3b58ea4a3ec29f8788e37",
+      "head_sha256": "298076ae7036a908444148db96fef3852ab2ecd094c3b58ea4a3ec29f8788e37",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "config/control/mellinger/params.toml",
+      "absolute_path": "/home/dzp/projects/crazyflow/config/control/mellinger/params.toml",
+      "bytes": 1106,
+      "sha256": "3540024efb7ffc247bd07bcab49afcda48eb7c4358489960971d7329bc52ec90",
+      "head_sha256": "3540024efb7ffc247bd07bcab49afcda48eb7c4358489960971d7329bc52ec90",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "config/dynamics/first_principles/params.toml",
+      "absolute_path": "/home/dzp/projects/crazyflow/config/dynamics/first_principles/params.toml",
+      "bytes": 2447,
+      "sha256": "21c9b24956215c5dbc33dd397118a4a56e9173bb76de13a877786ad1585807bb",
+      "head_sha256": "21c9b24956215c5dbc33dd397118a4a56e9173bb76de13a877786ad1585807bb",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "config/dynamics/params.toml",
+      "absolute_path": "/home/dzp/projects/crazyflow/config/dynamics/params.toml",
+      "bytes": 75,
+      "sha256": "b4c63fdf333c12e1501d022ab89c4f3a3a956acb04f77b0fe6492f301feeb789",
+      "head_sha256": "b4c63fdf333c12e1501d022ab89c4f3a3a956acb04f77b0fe6492f301feeb789",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "config/dynamics/so_rpy/params.toml",
+      "absolute_path": "/home/dzp/projects/crazyflow/config/dynamics/so_rpy/params.toml",
+      "bytes": 1276,
+      "sha256": "dca71a4eb2cde8798c69bc180b964013a9d47f7023c638ca392216ba6ddd97ae",
+      "head_sha256": "dca71a4eb2cde8798c69bc180b964013a9d47f7023c638ca392216ba6ddd97ae",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "config/dynamics/so_rpy_rotor/params.toml",
+      "absolute_path": "/home/dzp/projects/crazyflow/config/dynamics/so_rpy_rotor/params.toml",
+      "bytes": 1367,
+      "sha256": "e28f67689c6da0b0d6a6236c96b46c8f4a658599bf462e8673bb40330afbecae",
+      "head_sha256": "e28f67689c6da0b0d6a6236c96b46c8f4a658599bf462e8673bb40330afbecae",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "config/dynamics/so_rpy_rotor_drag/params.toml",
+      "absolute_path": "/home/dzp/projects/crazyflow/config/dynamics/so_rpy_rotor_drag/params.toml",
+      "bytes": 1629,
+      "sha256": "5fa14edbc12e9e0d4cc0b6378ae3add44fc48857ca4146d26d8fad80178fd825",
+      "head_sha256": "5fa14edbc12e9e0d4cc0b6378ae3add44fc48857ca4146d26d8fad80178fd825",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/control/__init__.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/control/__init__.py",
+      "bytes": 1385,
+      "sha256": "b0a80d196092f9f631189e710b795c38d5413d3daa31c29edc2866a9b81e87cb",
+      "head_sha256": "b0a80d196092f9f631189e710b795c38d5413d3daa31c29edc2866a9b81e87cb",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/control/core.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/control/core.py",
+      "bytes": 5771,
+      "sha256": "2da0a30346d2fda52cb7c421245e9d522e7a6cebf55e1c0f223f0aaf4090bdb3",
+      "head_sha256": "2da0a30346d2fda52cb7c421245e9d522e7a6cebf55e1c0f223f0aaf4090bdb3",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/control/mellinger/__init__.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/control/mellinger/__init__.py",
+      "bytes": 985,
+      "sha256": "314add4f0aea87808c09b6fb2ad2ded6823bd42607918a54b8e34669777b4a57",
+      "head_sha256": "314add4f0aea87808c09b6fb2ad2ded6823bd42607918a54b8e34669777b4a57",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/control/mellinger/control.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/control/mellinger/control.py",
+      "bytes": 33000,
+      "sha256": "44e27d224f6125b63ce1bf292eb2e65e53692a3aa067f20256fd075b58153df9",
+      "head_sha256": "44e27d224f6125b63ce1bf292eb2e65e53692a3aa067f20256fd075b58153df9",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/control/transform.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/control/transform.py",
+      "bytes": 2065,
+      "sha256": "43a54d127cd139a2de5b2615b07481e7f9df2d41810e57710319d59bb2cfd4ab",
+      "head_sha256": "43a54d127cd139a2de5b2615b07481e7f9df2d41810e57710319d59bb2cfd4ab",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/dynamics/__init__.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/dynamics/__init__.py",
+      "bytes": 2886,
+      "sha256": "ba2fdd66bdc83b95ceb9fabeee3ac3b26ab5d8f2b1c2700ac25c34199a752d98",
+      "head_sha256": "ba2fdd66bdc83b95ceb9fabeee3ac3b26ab5d8f2b1c2700ac25c34199a752d98",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/dynamics/core.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/dynamics/core.py",
+      "bytes": 6797,
+      "sha256": "7fb103ec7252afaffe4e2aaa0efbfdd63f75b28448374c09f1503692a583d393",
+      "head_sha256": "7fb103ec7252afaffe4e2aaa0efbfdd63f75b28448374c09f1503692a583d393",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/dynamics/first_principles/__init__.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/dynamics/first_principles/__init__.py",
+      "bytes": 6189,
+      "sha256": "175a1d8ae9c2e5ac340520b575551a653983a09d41859764ebd34eda447964d5",
+      "head_sha256": "175a1d8ae9c2e5ac340520b575551a653983a09d41859764ebd34eda447964d5",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/dynamics/first_principles/dynamics.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/dynamics/first_principles/dynamics.py",
+      "bytes": 16347,
+      "sha256": "b5065a14a655af3ce7a619cdc84d7e8e2513bb98f307b630aab69952d0403a93",
+      "head_sha256": "b5065a14a655af3ce7a619cdc84d7e8e2513bb98f307b630aab69952d0403a93",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/dynamics/so_rpy/__init__.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/dynamics/so_rpy/__init__.py",
+      "bytes": 3220,
+      "sha256": "d0b9fa4ffb6f4d2292acbca6d644725235fe755e7ffc06cfc903acd99984865c",
+      "head_sha256": "d0b9fa4ffb6f4d2292acbca6d644725235fe755e7ffc06cfc903acd99984865c",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/dynamics/so_rpy/dynamics.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/dynamics/so_rpy/dynamics.py",
+      "bytes": 13967,
+      "sha256": "c48c2624732a26da1302ab79d176d9a14df9abae0ff15994eeacc17b9862887b",
+      "head_sha256": "c48c2624732a26da1302ab79d176d9a14df9abae0ff15994eeacc17b9862887b",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/dynamics/so_rpy_rotor/__init__.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/dynamics/so_rpy_rotor/__init__.py",
+      "bytes": 2831,
+      "sha256": "c805f66b68e780fff9f46574eb4a99431348d5b053a1d53b51e3788fca068bfe",
+      "head_sha256": "c805f66b68e780fff9f46574eb4a99431348d5b053a1d53b51e3788fca068bfe",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/dynamics/so_rpy_rotor/dynamics.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/dynamics/so_rpy_rotor/dynamics.py",
+      "bytes": 17314,
+      "sha256": "9f30ee3abf337eef84babb9f787ca50b34d9a57f945c260a541518305ab2eabb",
+      "head_sha256": "9f30ee3abf337eef84babb9f787ca50b34d9a57f945c260a541518305ab2eabb",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/dynamics/so_rpy_rotor_drag/__init__.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/dynamics/so_rpy_rotor_drag/__init__.py",
+      "bytes": 3237,
+      "sha256": "544af19451f6541333064b136776da73cf468dc2299f509c52ab3ed4d4a83a28",
+      "head_sha256": "544af19451f6541333064b136776da73cf468dc2299f509c52ab3ed4d4a83a28",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/dynamics/so_rpy_rotor_drag/dynamics.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/dynamics/so_rpy_rotor_drag/dynamics.py",
+      "bytes": 18943,
+      "sha256": "782199557cd253298471061d9e432a32cff6b509e62d7311bde7e41de84ee481",
+      "head_sha256": "782199557cd253298471061d9e432a32cff6b509e62d7311bde7e41de84ee481",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/dynamics/symbols.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/dynamics/symbols.py",
+      "bytes": 2073,
+      "sha256": "7afc3040d621a059d9dad4dffb5b7e03fc0c3102c3cb8e277c248754beaee83e",
+      "head_sha256": "7afc3040d621a059d9dad4dffb5b7e03fc0c3102c3cb8e277c248754beaee83e",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/dynamics/utils/__init__.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/dynamics/utils/__init__.py",
+      "bytes": 48,
+      "sha256": "22f7f3bc5a6ab3cf92c69fe755392cf105ea7eadc411c0ba4c5c2a3e0e635b6b",
+      "head_sha256": "22f7f3bc5a6ab3cf92c69fe755392cf105ea7eadc411c0ba4c5c2a3e0e635b6b",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/dynamics/utils/data_utils.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/dynamics/utils/data_utils.py",
+      "bytes": 9424,
+      "sha256": "1e8f87e7f0f52d89fd0fd8369be7903945ca94d0ef2215f71000820ce301ffde",
+      "head_sha256": "1e8f87e7f0f52d89fd0fd8369be7903945ca94d0ef2215f71000820ce301ffde",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/dynamics/utils/identification.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/dynamics/utils/identification.py",
+      "bytes": 18304,
+      "sha256": "4c4d547895c243f45702e5494af603483f68efee1c2a6f419b3766c5a4d1bec7",
+      "head_sha256": "4c4d547895c243f45702e5494af603483f68efee1c2a6f419b3766c5a4d1bec7",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/dynamics/utils/rotation.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/dynamics/utils/rotation.py",
+      "bytes": 17924,
+      "sha256": "e2934b919ccb8b2a5208c36b0ebe7147eac2c8f6ae8a8064c8a831d69dacb02c",
+      "head_sha256": "e2934b919ccb8b2a5208c36b0ebe7147eac2c8f6ae8a8064c8a831d69dacb02c",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/sim/__init__.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/sim/__init__.py",
+      "bytes": 105,
+      "sha256": "69e0ee1d9eebacd8536c69d84048d197facb0383da31002aacdfb0115656858f",
+      "head_sha256": "69e0ee1d9eebacd8536c69d84048d197facb0383da31002aacdfb0115656858f",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/sim/data.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/sim/data.py",
+      "bytes": 11431,
+      "sha256": "b2becc4ae97988baa0ffe69d4758c035c67bac59ca4ab1d7fa3723000bfc737b",
+      "head_sha256": "b2becc4ae97988baa0ffe69d4758c035c67bac59ca4ab1d7fa3723000bfc737b",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/sim/dynamics.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/sim/dynamics.py",
+      "bytes": 2945,
+      "sha256": "0a50e282dfe641a6fce3f20b78157eb11f873027c10b24908fe8668b46464695",
+      "head_sha256": "0a50e282dfe641a6fce3f20b78157eb11f873027c10b24908fe8668b46464695",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/sim/functional.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/sim/functional.py",
+      "bytes": 4179,
+      "sha256": "bf11fca9f7f2b7298833f2c0cd3e2fdb1ec2abde6d3207cb728cff47141f488c",
+      "head_sha256": "bf11fca9f7f2b7298833f2c0cd3e2fdb1ec2abde6d3207cb728cff47141f488c",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/sim/integration.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/sim/integration.py",
+      "bytes": 7092,
+      "sha256": "fdd9b51ff84d135249b1962d04197cd3491adabb9992a6fa855b98aceab6725e",
+      "head_sha256": "fdd9b51ff84d135249b1962d04197cd3491adabb9992a6fa855b98aceab6725e",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/sim/pipeline.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/sim/pipeline.py",
+      "bytes": 4317,
+      "sha256": "3e69b312eb38c5255899477c88081b298b910dcbe5af7609595e8903a48a2fab",
+      "head_sha256": "3e69b312eb38c5255899477c88081b298b910dcbe5af7609595e8903a48a2fab",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/sim/sensors/__init__.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/sim/sensors/__init__.py",
+      "bytes": 74,
+      "sha256": "62e763d4e7e652e60166d149a2afd9e870ac98f892f1a48c05789f79d09d2978",
+      "head_sha256": "62e763d4e7e652e60166d149a2afd9e870ac98f892f1a48c05789f79d09d2978",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/sim/sensors/depth.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/sim/sensors/depth.py",
+      "bytes": 3717,
+      "sha256": "022a0f28fc3a8120f6e6fdb9eae7d3fdf9c5a89f4b4ef67193fd15f82f9bf37d",
+      "head_sha256": "022a0f28fc3a8120f6e6fdb9eae7d3fdf9c5a89f4b4ef67193fd15f82f9bf37d",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/sim/sharding.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/sim/sharding.py",
+      "bytes": 3831,
+      "sha256": "be674a071d0d9109b89669e964c2d7764bfb1dc995e7b6e0edcd49f900fd5794",
+      "head_sha256": "be674a071d0d9109b89669e964c2d7764bfb1dc995e7b6e0edcd49f900fd5794",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/sim/sim.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/sim/sim.py",
+      "bytes": 41910,
+      "sha256": "6b411d848ee409600b71ff877e187a23b18098e3c68bd026a446be901be85cd6",
+      "head_sha256": "6b411d848ee409600b71ff877e187a23b18098e3c68bd026a446be901be85cd6",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/sim/visualize.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/sim/visualize.py",
+      "bytes": 5974,
+      "sha256": "9cfb3db2f42b23b30b448ef6b6e04cf5e54fa78a5e2c2e99e407039f976b5844",
+      "head_sha256": "9cfb3db2f42b23b30b448ef6b6e04cf5e54fa78a5e2c2e99e407039f976b5844",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/tof/config.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/tof/config.py",
+      "bytes": 12554,
+      "sha256": "49b571133ee35a73dbcdf01c2c390bc9599f101eca8c3f35ff73ad8cfe342fdb",
+      "head_sha256": "49b571133ee35a73dbcdf01c2c390bc9599f101eca8c3f35ff73ad8cfe342fdb",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/tof/env.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/tof/env.py",
+      "bytes": 42582,
+      "sha256": "31b41d5cb015db314fd2c7f32fdb8652891ee4c83dce10d1c69a8099ca1ae3be",
+      "head_sha256": "31b41d5cb015db314fd2c7f32fdb8652891ee4c83dce10d1c69a8099ca1ae3be",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/tof/rewards.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/tof/rewards.py",
+      "bytes": 9097,
+      "sha256": "f70f5ce74c93b64424b62f9c7ac6de5120f6c3e88d2897675e44f3018fe10f93",
+      "head_sha256": "f70f5ce74c93b64424b62f9c7ac6de5120f6c3e88d2897675e44f3018fe10f93",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "crazyflow/tof/scene.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/tof/scene.py",
+      "bytes": 24843,
+      "sha256": "af7a9157992fe127db1bb4323469e0f876c331d9bc78d22340f3e85d1f06baaf",
+      "head_sha256": "af7a9157992fe127db1bb4323469e0f876c331d9bc78d22340f3e85d1f06baaf",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "docs/crazyflow_experiments_sysid/LICENSE",
+      "absolute_path": "/home/dzp/projects/crazyflow/docs/crazyflow_experiments_sysid/LICENSE",
+      "bytes": 1068,
+      "sha256": "68b6ffac6d57c31fb27910b4878865f6d7a3a712b915c5915be88c8da68be7f5",
+      "head_sha256": "68b6ffac6d57c31fb27910b4878865f6d7a3a712b915c5915be88c8da68be7f5",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "docs/crazyflow_experiments_sysid/README.md",
+      "absolute_path": "/home/dzp/projects/crazyflow/docs/crazyflow_experiments_sysid/README.md",
+      "bytes": 4473,
+      "sha256": "9f08cccb0036fd3cf95db84cadf428a96bbc24e34e0305d601aa2cb78e702c70",
+      "head_sha256": "9f08cccb0036fd3cf95db84cadf428a96bbc24e34e0305d601aa2cb78e702c70",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "docs/crazyflow_experiments_sysid/provenance.json",
+      "absolute_path": "/home/dzp/projects/crazyflow/docs/crazyflow_experiments_sysid/provenance.json",
+      "bytes": 717,
+      "sha256": "e02b99503b85c5b16159bb2d688742b271eb154c2e852c3510c32cc791b3aa5b",
+      "head_sha256": "e02b99503b85c5b16159bb2d688742b271eb154c2e852c3510c32cc791b3aa5b",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "docs/identification.md",
+      "absolute_path": "/home/dzp/projects/crazyflow/docs/identification.md",
+      "bytes": 14374,
+      "sha256": "323d7a41bb857876de34fdf88832c6323481c0314836fa3f5e8d9fc8eb76864b",
+      "head_sha256": "323d7a41bb857876de34fdf88832c6323481c0314836fa3f5e8d9fc8eb76864b",
+      "byte_equal_to_head": true
+    }
+  ],
+  "identification_example_data_manifest": [
+    {
+      "path": "docs/identification/examples/synthetic-train-drag.csv",
+      "absolute_path": "/home/dzp/projects/crazyflow/docs/identification/examples/synthetic-train-drag.csv",
+      "bytes": 262984,
+      "sha256": "e32b101ecc182e9fe9ea74445c422bbc83cfecb522f5e44be7b6636d9b3a57b8",
+      "head_sha256": "e32b101ecc182e9fe9ea74445c422bbc83cfecb522f5e44be7b6636d9b3a57b8",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "docs/identification/examples/synthetic-train-drag.json",
+      "absolute_path": "/home/dzp/projects/crazyflow/docs/identification/examples/synthetic-train-drag.json",
+      "bytes": 1054,
+      "sha256": "fe59f68fff13829bbc21782e0bc4ad0cba0268bdf3919cfd83c80f0a22999479",
+      "head_sha256": "fe59f68fff13829bbc21782e0bc4ad0cba0268bdf3919cfd83c80f0a22999479",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "docs/identification/examples/synthetic-valid-drag.csv",
+      "absolute_path": "/home/dzp/projects/crazyflow/docs/identification/examples/synthetic-valid-drag.csv",
+      "bytes": 261142,
+      "sha256": "5994a1a6c70040ffa82abc2e00b9751281f4ba0545256fd7be12fbbdbbc5c107",
+      "head_sha256": "5994a1a6c70040ffa82abc2e00b9751281f4ba0545256fd7be12fbbdbbc5c107",
+      "byte_equal_to_head": true
+    },
+    {
+      "path": "docs/identification/examples/synthetic-valid-drag.json",
+      "absolute_path": "/home/dzp/projects/crazyflow/docs/identification/examples/synthetic-valid-drag.json",
+      "bytes": 1054,
+      "sha256": "1d06f3580c2d5177fe39e7d808e48796999f6aae4775ca6135441b3186a81dec",
+      "head_sha256": "1d06f3580c2d5177fe39e7d808e48796999f6aae4775ca6135441b3186a81dec",
+      "byte_equal_to_head": true
+    }
+  ],
+  "identification_documentation_only_change": {
+    "path": "docs/identification/examples/README.md",
+    "change": "PPO changed to APPO in introductory distinction between system-identification data and online RL; synthetic-data provenance and identification content remain unchanged.",
+    "current": {
+      "path": "docs/identification/examples/README.md",
+      "absolute_path": "/home/dzp/projects/crazyflow/docs/identification/examples/README.md",
+      "bytes": 4042,
+      "sha256": "2a432f0e01a5ce03747f2475a8389b22e22102d2999b9540eb293a759f2ba5ac"
+    },
+    "git_diff": "diff --git a/docs/identification/examples/README.md b/docs/identification/examples/README.md\nindex 4272a68..b11e296 100644\n--- a/docs/identification/examples/README.md\n+++ b/docs/identification/examples/README.md\n@@ -1,6 +1,6 @@\n # 参数辨识示例数据\n \n-这些文件用于系统辨识，**不是 ToF PPO 训练数据集**。PPO 从 Crazyflow 仿真在线采样，不读取本目录的 CSV。\n+这些文件用于系统辨识，**不是 ToF APPO 训练数据集**。APPO 从 Crazyflow 仿真在线采样，不读取本目录的 CSV。\n \n 两段日志由官方 `cf21B_500` 的 `so_rpy_rotor_drag` 前向模型生成，每段 15 s、100 Hz，包含已知非零阻力、总推力滞后与闭环姿态响应。它们均为**合成数据，不是实机测量或真实飞机的精度报告**。\n \n"
+  },
+  "audited_appo_source_snapshot": [
+    {
+      "path": "crazyflow/tof/appo.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/tof/appo.py",
+      "bytes": 28493,
+      "sha256": "bc5c3c1d819d42dd22f986af7c265f12edddf68f5f36007b2e97864da3541685"
+    },
+    {
+      "path": "crazyflow/tof/runtime.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/tof/runtime.py",
+      "bytes": 33504,
+      "sha256": "9b31978f832ba604f5ce7f02b27593e8b340476b233ffa32fc9aeea259cc987f"
+    },
+    {
+      "path": "crazyflow/tof/staging.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/tof/staging.py",
+      "bytes": 8069,
+      "sha256": "cd5605a9dec1ad31c626287f0f5ec3eefea387847a4e49cb113ee5b26919d017"
+    },
+    {
+      "path": "crazyflow/tof/train.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/crazyflow/tof/train.py",
+      "bytes": 34452,
+      "sha256": "d4a782f4a7733c599f561516021d47b38d1ea6f46be711b8a7d9862105c5dda5"
+    },
+    {
+      "path": "scripts/common.sh",
+      "absolute_path": "/home/dzp/projects/crazyflow/scripts/common.sh",
+      "bytes": 8084,
+      "sha256": "1e759d7dc41dba20bdf1f37703ac594132f3d3dca7554c3ee847c9e841c3bf01"
+    },
+    {
+      "path": "scripts/guard_gpu.py",
+      "absolute_path": "/home/dzp/projects/crazyflow/scripts/guard_gpu.py",
+      "bytes": 2869,
+      "sha256": "18da187a17a417486aa71ca3a38049bc3d55696dc536761d838228c76090801f"
+    }
+  ],
+  "lifecycle_review": {
+    "single_gpu": "Runtime rejects more than one visible GPU; launchers select one physical GPU; sampler and learner share that JAX device.",
+    "immutable_snapshots": "Params/version pair published under lock; old JAX arrays retained, no donation.",
+    "online_normalization": "Sampler updates moments once in time order; exact normalized behavior inputs stored; learner never normalizes them again; newest staged segment supplies all deployment moments.",
+    "final_bootstrap": "Packed final next_critic_obs retained; intermediate bootstrap features reconstructed from each trajectory own next stored critic input; reset barriers remain intact.",
+    "truncation": "Preserves existing RSL current-value timeout convention; stale behavior timeout value replaced by reference critic value, and done cuts the trace.",
+    "behavior_logprob": "Stored raw Gaussian action, means and behavior logstd must reconstruct stored action logprob within configured error tolerance; all staged environments retain their own std/version.",
+    "checkpoint_cut": "Committed learner parameters/Adam/RNG and consumed newest sampler state/actor RNG/runtime/moments saved coherently; in-flight packets discarded and staging empty on resume, explicitly not bitwise async replay restoration.",
+    "staging": "K1/K2 versions guarded for every environment; KL/ESS checked by actual behavior-age populations; replay does not increment moment counts or fresh interaction axis."
+  },
+  "frozen_baselines": {
+    "official_crazyrl": {
+      "checkpoint": {
+        "path": "assets/trained_policies/baseline/model_36825.pt",
+        "absolute_path": "/home/dzp/projects/crazyflow/assets/trained_policies/baseline/model_36825.pt",
+        "bytes": 5004055,
+        "sha256": "7c3ecc53bf468989789b1deee0c3efd6856438604aa5b0f19e35693527d15cc3"
+      },
+      "asset_source_revision": "9333442c18fa15799adac7e02988a978aeaf97b9",
+      "upstream_asset_path": "assets/replementation/rl/model_36825.pt",
+      "asset_source_revision_is_not_claimed_as_training_startup_revision": true,
+      "original_training_startup_commit": null,
+      "original_training_startup_commit_known": false,
+      "source_evidence": [
+        {
+          "path": "assets/trained_policies/baseline/README.md",
+          "absolute_path": "/home/dzp/projects/crazyflow/assets/trained_policies/baseline/README.md",
+          "bytes": 3246,
+          "sha256": "8cbd178918b97a1b86ac79947f20fc185f4f743c1bb136825d3828380f2036b7"
+        },
+        {
+          "path": "assets/trained_policies/baseline/evidence/manifest.json",
+          "absolute_path": "/home/dzp/projects/crazyflow/assets/trained_policies/baseline/evidence/manifest.json",
+          "bytes": 7448,
+          "sha256": "87daedb2379127777896f6380e1402333967b3490228a71ffbd5bf8fdbde9f5d"
+        },
+        {
+          "path": "assets/trained_policies/baseline/evidence/checkpoint.json",
+          "absolute_path": "/home/dzp/projects/crazyflow/assets/trained_policies/baseline/evidence/checkpoint.json",
+          "bytes": 3361,
+          "sha256": "fb0a353ca013973cdcfe7fb267e72fbb81e82074c5ff7d40f74e50aa74826854"
+        },
+        {
+          "path": "assets/trained_policies/baseline/agent.yaml",
+          "absolute_path": "/home/dzp/projects/crazyflow/assets/trained_policies/baseline/agent.yaml",
+          "bytes": 939,
+          "sha256": "2415c673e8c194383dd84f57ab76a0d1760a543135a32ead0fc0ee3938a3f9e4"
+        },
+        {
+          "path": "assets/trained_policies/baseline/env.yaml",
+          "absolute_path": "/home/dzp/projects/crazyflow/assets/trained_policies/baseline/env.yaml",
+          "bytes": 18928,
+          "sha256": "bcec4a27fd258143d94514e375c9e3ee49b3ac86cccd0cd2a89e9969e5f98f29"
+        }
+      ],
+      "inspected_checkpoint": {
+        "saved_iteration": 36825,
+        "actor_first_weight_shape": [
+          256,
+          344
+        ],
+        "critic_first_weight_shape": [
+          256,
+          434
+        ],
+        "actor_normalization_count": 100022000,
+        "critic_normalization_count": 100022000,
+        "all_model_tensors_finite": true
+      }
+    },
+    "native_crazyflow_ppo": {
+      "assets": [
+        {
+          "path": "assets/trained_policies/crazyflow/policy.npz",
+          "absolute_path": "/home/dzp/projects/crazyflow/assets/trained_policies/crazyflow/policy.npz",
+          "bytes": 737863,
+          "sha256": "aa22c24446581c9c65ce025b0337b5faa0e01d29345bfd289b3bcb12d941a5bc",
+          "manifest_path": "assets/trained_policies/crazyflow/source.json",
+          "expected_bytes": 737863,
+          "expected_sha256": "aa22c24446581c9c65ce025b0337b5faa0e01d29345bfd289b3bcb12d941a5bc",
+          "matches_manifest": true
+        },
+        {
+          "path": "assets/trained_policies/crazyflow/policy.pt",
+          "absolute_path": "/home/dzp/projects/crazyflow/assets/trained_policies/crazyflow/policy.pt",
+          "bytes": 1687221,
+          "sha256": "08427d6300d1cdec733c9050c7ebb1021ef59df0dee1c20f42fcbc47b46813d2",
+          "manifest_path": "assets/trained_policies/crazyflow/source.json",
+          "expected_bytes": 1687221,
+          "expected_sha256": "08427d6300d1cdec733c9050c7ebb1021ef59df0dee1c20f42fcbc47b46813d2",
+          "matches_manifest": true
+        },
+        {
+          "path": "assets/trained_policies/crazyflow/tensorboard/events.out.tfevents.v1-12750",
+          "absolute_path": "/home/dzp/projects/crazyflow/assets/trained_policies/crazyflow/tensorboard/events.out.tfevents.v1-12750",
+          "bytes": 3397631,
+          "sha256": "c5f3f9c158d9ae6b2a6bba3a0bdc1f9f2190cbb45e5814a7e4b510dd48572096",
+          "manifest_path": "assets/trained_policies/crazyflow/source.json",
+          "expected_bytes": 3397631,
+          "expected_sha256": "c5f3f9c158d9ae6b2a6bba3a0bdc1f9f2190cbb45e5814a7e4b510dd48572096",
+          "matches_manifest": true
+        }
+      ],
+      "source_record": {
+        "path": "assets/trained_policies/crazyflow/source.json",
+        "absolute_path": "/home/dzp/projects/crazyflow/assets/trained_policies/crazyflow/source.json",
+        "bytes": 7813,
+        "sha256": "f131231a620ddb844a04add71dafe2b71dbb838dcf799ad518bc59de7afa0e35"
+      },
+      "saved_iteration": 12750,
+      "seed": 42,
+      "parallel_environments": 2048,
+      "environment_interactions": 3133440000,
+      "initialization": "Random seed 42, no official baseline weights/trajectories/normalizers used.",
+      "training_source_sha256_from_npz_metadata": "501137f7df752c4d49d7e2eac67d333aa9f2851fd27915edcafc2e4eec33e589",
+      "research_commit_from_npz_metadata": "595b426",
+      "official_experiments_commit_from_npz_metadata": "203ad4e31b9380fec985f17008bb7a68ad5cf768",
+      "physics": "native cf21B_500 RPM / RK4, 15 Hz policy / 150 Hz physics",
+      "inspected_checkpoint": {
+        "saved_iteration": 12750,
+        "actor_first_weight_shape": [
+          256,
+          344
+        ],
+        "critic_first_weight_shape": [
+          256,
+          434
+        ],
+        "actor_normalization_count": 100001792,
+        "critic_normalization_count": 100001792,
+        "all_model_tensors_finite": true,
+        "pt_source_npz_sha256": "aa22c24446581c9c65ce025b0337b5faa0e01d29345bfd289b3bcb12d941a5bc",
+        "pt_source_npz_hash_matches_actual_npz": true,
+        "pt_actor_normalizer_matches_actual_npz": true,
+        "npz_scope": "Actor deployment weights and actor moments; PT additionally carries the trained critic and independent critic moments."
+      }
+    }
+  },
+  "isaac_reference_verification": {
+    "manifest": {
+      "path": "sim2sim/provenance.json",
+      "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/provenance.json",
+      "bytes": 14692,
+      "sha256": "2f9051b692e26df0364c34dcbfc6d94cf21022f5e8b666ceb90db177018d47d7"
+    },
+    "upstream_asset_source_revision": "9333442c18fa15799adac7e02988a978aeaf97b9",
+    "checked_files": 32,
+    "all_match": true,
+    "mismatches": [],
+    "files": [
+      {
+        "path": "docker/sim2sim.Dockerfile",
+        "absolute_path": "/home/dzp/projects/crazyflow/docker/sim2sim.Dockerfile",
+        "bytes": 5788,
+        "sha256": "a7af30561ca03b246b8bf318a2b91b0afd0f651f36f16ec600bbc4f30baf8cfa",
+        "expected_bytes": 5788,
+        "expected_sha256": "a7af30561ca03b246b8bf318a2b91b0afd0f651f36f16ec600bbc4f30baf8cfa",
+        "matches_manifest": true
+      },
+      {
+        "path": "assets/trained_policies/baseline/agent.yaml",
+        "absolute_path": "/home/dzp/projects/crazyflow/assets/trained_policies/baseline/agent.yaml",
+        "bytes": 939,
+        "sha256": "2415c673e8c194383dd84f57ab76a0d1760a543135a32ead0fc0ee3938a3f9e4",
+        "expected_bytes": 939,
+        "expected_sha256": "2415c673e8c194383dd84f57ab76a0d1760a543135a32ead0fc0ee3938a3f9e4",
+        "matches_manifest": true
+      },
+      {
+        "path": "assets/trained_policies/baseline/env.yaml",
+        "absolute_path": "/home/dzp/projects/crazyflow/assets/trained_policies/baseline/env.yaml",
+        "bytes": 18928,
+        "sha256": "bcec4a27fd258143d94514e375c9e3ee49b3ac86cccd0cd2a89e9969e5f98f29",
+        "expected_bytes": 18928,
+        "expected_sha256": "bcec4a27fd258143d94514e375c9e3ee49b3ac86cccd0cd2a89e9969e5f98f29",
+        "matches_manifest": true
+      },
+      {
+        "path": "assets/trained_policies/baseline/model_36825.pt",
+        "absolute_path": "/home/dzp/projects/crazyflow/assets/trained_policies/baseline/model_36825.pt",
+        "bytes": 5004055,
+        "sha256": "7c3ecc53bf468989789b1deee0c3efd6856438604aa5b0f19e35693527d15cc3",
+        "expected_bytes": 5004055,
+        "expected_sha256": "7c3ecc53bf468989789b1deee0c3efd6856438604aa5b0f19e35693527d15cc3",
+        "matches_manifest": true
+      },
+      {
+        "path": "sim2sim/reference/LICENSE",
+        "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/reference/LICENSE",
+        "bytes": 35149,
+        "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+        "expected_bytes": 35149,
+        "expected_sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+        "matches_manifest": true
+      },
+      {
+        "path": "sim2sim/reference/assets/Assets/Isaac/4.5/Isaac/Props/UIElements/arrow_x.usd",
+        "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/reference/assets/Assets/Isaac/4.5/Isaac/Props/UIElements/arrow_x.usd",
+        "bytes": 5377,
+        "sha256": "d321116a8fecfef657ac95a5392115b2bfbe7d5eeae2a74556a7037f15259132",
+        "expected_bytes": 5377,
+        "expected_sha256": "d321116a8fecfef657ac95a5392115b2bfbe7d5eeae2a74556a7037f15259132",
+        "matches_manifest": true
+      },
+      {
+        "path": "sim2sim/reference/assets/Assets/Isaac/4.5/Isaac/Props/UIElements/frame_prim.usd",
+        "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/reference/assets/Assets/Isaac/4.5/Isaac/Props/UIElements/frame_prim.usd",
+        "bytes": 4662,
+        "sha256": "d1299a3164458df37f636eefa5963f2ba60dcbf435cac69f61c6a4af39e0449b",
+        "expected_bytes": 4662,
+        "expected_sha256": "d1299a3164458df37f636eefa5963f2ba60dcbf435cac69f61c6a4af39e0449b",
+        "matches_manifest": true
+      },
+      {
+        "path": "sim2sim/reference/assets/Assets/Isaac/4.5/Isaac/Robots/Crazyflie/cf2x.usd",
+        "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/reference/assets/Assets/Isaac/4.5/Isaac/Robots/Crazyflie/cf2x.usd",
+        "bytes": 215712,
+        "sha256": "d5e57dcdd28f929b018186aa41c35e8e8685c11ea6582f2eca2b450736ccb5ad",
+        "expected_bytes": 215712,
+        "expected_sha256": "d5e57dcdd28f929b018186aa41c35e8e8685c11ea6582f2eca2b450736ccb5ad",
+        "matches_manifest": true
+      },
+      {
+        "path": "sim2sim/reference/e2e_drone/__init__.py",
+        "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/reference/e2e_drone/__init__.py",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "expected_bytes": 0,
+        "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "matches_manifest": true
+      },
+      {
+        "path": "sim2sim/reference/e2e_drone/rsl_rl/__init__.py",
+        "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/reference/e2e_drone/rsl_rl/__init__.py",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "expected_bytes": 0,
+        "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "matches_manifest": true
+      },
+      {
+        "path": "sim2sim/reference/e2e_drone/rsl_rl/cli_args.py",
+        "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/reference/e2e_drone/rsl_rl/cli_args.py",
+        "bytes": 3555,
+        "sha256": "8cee92bada2c3ba562fa88f9200c1d62528f2ed5401af1cbc53b3a99a1dbd3fd",
+        "expected_bytes": 3555,
+        "expected_sha256": "8cee92bada2c3ba562fa88f9200c1d62528f2ed5401af1cbc53b3a99a1dbd3fd",
+        "matches_manifest": true
+      },
+      {
+        "path": "sim2sim/reference/e2e_drone/rsl_rl/evaluate_success_rate.py",
+        "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/reference/e2e_drone/rsl_rl/evaluate_success_rate.py",
+        "bytes": 16663,
+        "sha256": "09ba48da1fceb423a28a617480ea53e85440de7ce8380c68953ec97686080c8c",
+        "expected_bytes": 16663,
+        "expected_sha256": "09ba48da1fceb423a28a617480ea53e85440de7ce8380c68953ec97686080c8c",
+        "matches_manifest": true
+      },
+      {
+        "path": "sim2sim/reference/e2e_drone/rsl_rl/navigation_metrics.py",
+        "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/reference/e2e_drone/rsl_rl/navigation_metrics.py",
+        "bytes": 9569,
+        "sha256": "00f781ec718ea07f8176e4307780a4645903bb1df6487988a97c60264bdfa75b",
+        "expected_bytes": 9569,
+        "expected_sha256": "00f781ec718ea07f8176e4307780a4645903bb1df6487988a97c60264bdfa75b",
+        "matches_manifest": true
+      },
+      {
+        "path": "sim2sim/reference/e2e_drone/rsl_rl/play.py",
+        "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/reference/e2e_drone/rsl_rl/play.py",
+        "bytes": 15269,
+        "sha256": "09a5ba756111b76b879a33fa3e44c74a3ba5219ba7bcdb64f65efa6879155a76",
+        "expected_bytes": 15269,
+        "expected_sha256": "09a5ba756111b76b879a33fa3e44c74a3ba5219ba7bcdb64f65efa6879155a76",
+        "matches_manifest": true
+      },
+      {
+        "path": "sim2sim/reference/e2e_drone/rsl_rl/summarize_navigation_metrics.py",
+        "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/reference/e2e_drone/rsl_rl/summarize_navigation_metrics.py",
+        "bytes": 13182,
+        "sha256": "d8b8797c9676e8edfe5863f2784da472c79c0e3715e84e6dce5a8d2b8f4a04dc",
+        "expected_bytes": 13182,
+        "expected_sha256": "d8b8797c9676e8edfe5863f2784da472c79c0e3715e84e6dce5a8d2b8f4a04dc",
+        "matches_manifest": true
+      },
+      {
+        "path": "sim2sim/reference/e2e_drone/tasks/__init__.py",
+        "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/reference/e2e_drone/tasks/__init__.py",
+        "bytes": 75,
+        "sha256": "60d6fa810b964308e9f0cecd8033aff0bedb6649447f978dd0ad468d01780bb8",
+        "expected_bytes": 75,
+        "expected_sha256": "60d6fa810b964308e9f0cecd8033aff0bedb6649447f978dd0ad468d01780bb8",
+        "matches_manifest": true
+      },
+      {
+        "path": "sim2sim/reference/e2e_drone/tasks/baseline/__init__.py",
+        "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/reference/e2e_drone/tasks/baseline/__init__.py",
+        "bytes": 565,
+        "sha256": "98208413b7bb4c56a86020976842cdcfc1aab99f04e5b49fb6d73b1cd61ed121",
+        "expected_bytes": 565,
+        "expected_sha256": "98208413b7bb4c56a86020976842cdcfc1aab99f04e5b49fb6d73b1cd61ed121",
+        "matches_manifest": true
+      },
+      {
+        "path": "sim2sim/reference/e2e_drone/tasks/baseline/agents/__init__.py",
+        "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/reference/e2e_drone/tasks/baseline/agents/__init__.py",
+        "bytes": 126,
+        "sha256": "3b5e6719ce9bb1348409ac63eb6105dc78c9bf6920a772af0232462325e1b165",
+        "expected_bytes": 126,
+        "expected_sha256": "3b5e6719ce9bb1348409ac63eb6105dc78c9bf6920a772af0232462325e1b165",
+        "matches_manifest": true
+      },
+      {
+        "path": "sim2sim/reference/e2e_drone/tasks/baseline/agents/rsl_rl_ppo_cfg.py",
+        "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/reference/e2e_drone/tasks/baseline/agents/rsl_rl_ppo_cfg.py",
+        "bytes": 2281,
+        "sha256": "5621f574beb6e93851eccf8700348526034a2ca047d16d4eab03ccb3ff1eb682",
+        "expected_bytes": 2281,
+        "expected_sha256": "5621f574beb6e93851eccf8700348526034a2ca047d16d4eab03ccb3ff1eb682",
+        "matches_manifest": true
+      },
+      {
+        "path": "sim2sim/reference/e2e_drone/tasks/baseline/quad_baseline_env.py",
+        "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/reference/e2e_drone/tasks/baseline/quad_baseline_env.py",
+        "bytes": 71700,
+        "sha256": "98881a5e75fd753cb4160e0ca63bc19b0f096f69b48384ea47e1b381e107e488",
+        "expected_bytes": 71700,
+        "expected_sha256": "98881a5e75fd753cb4160e0ca63bc19b0f096f69b48384ea47e1b381e107e488",
+        "matches_manifest": true
+      },
+      {
+        "path": "sim2sim/reference/e2e_drone/tasks/baseline/quad_baseline_env_cfg.py",
+        "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/reference/e2e_drone/tasks/baseline/quad_baseline_env_cfg.py",
+        "bytes": 14927,
+        "sha256": "b722ebd1e6c609d855185993443f8e83d46f010f397d5e46767129e4c13bd162",
+        "expected_bytes": 14927,
+        "expected_sha256": "b722ebd1e6c609d855185993443f8e83d46f010f397d5e46767129e4c13bd162",
+        "matches_manifest": true
+      },
+      {
+        "path": "sim2sim/reference/e2e_drone/utils/__init__.py",
+        "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/reference/e2e_drone/utils/__init__.py",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "expected_bytes": 0,
+        "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "matches_manifest": true
+      },
+      {
+        "path": "sim2sim/reference/e2e_drone/utils/asset_paths.py",
+        "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/reference/e2e_drone/utils/asset_paths.py",
+        "bytes": 756,
+        "sha256": "63bed5e4b0264f364a42ba1bb66f2a0418234af085a1b3580413d0c06a8320df",
+        "expected_bytes": 756,
+        "expected_sha256": "63bed5e4b0264f364a42ba1bb66f2a0418234af085a1b3580413d0c06a8320df",
+        "matches_manifest": true
+      },
+      {
+        "path": "sim2sim/reference/e2e_drone/utils/bev_utils.py",
+        "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/reference/e2e_drone/utils/bev_utils.py",
+        "bytes": 4375,
+        "sha256": "9184c1940faa4dd334a869edfe2df0fc3462136e13dabb4128efac51285f9977",
+        "expected_bytes": 4375,
+        "expected_sha256": "9184c1940faa4dd334a869edfe2df0fc3462136e13dabb4128efac51285f9977",
+        "matches_manifest": true
+      },
+      {
+        "path": "sim2sim/reference/e2e_drone/utils/controller.py",
+        "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/reference/e2e_drone/utils/controller.py",
+        "bytes": 24726,
+        "sha256": "efddde7d6cf3d7959143d566784363bec40525bc5bb3afb5556d73e80d468ea9",
+        "expected_bytes": 24726,
+        "expected_sha256": "efddde7d6cf3d7959143d566784363bec40525bc5bb3afb5556d73e80d468ea9",
+        "matches_manifest": true
+      },
+      {
+        "path": "sim2sim/reference/e2e_drone/utils/death_replay_collector.py",
+        "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/reference/e2e_drone/utils/death_replay_collector.py",
+        "bytes": 16751,
+        "sha256": "7a19025ea694f6b7ff0b032bc02df08bcfbe8d4b3f6436104d369df87567923b",
+        "expected_bytes": 16751,
+        "expected_sha256": "7a19025ea694f6b7ff0b032bc02df08bcfbe8d4b3f6436104d369df87567923b",
+        "matches_manifest": true
+      },
+      {
+        "path": "sim2sim/reference/e2e_drone/utils/death_replay_viz.py",
+        "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/reference/e2e_drone/utils/death_replay_viz.py",
+        "bytes": 24540,
+        "sha256": "1a98aaeb77c92bb641f692bc5636826e4f5058571823fe01dada14bd5c4dc241",
+        "expected_bytes": 24540,
+        "expected_sha256": "1a98aaeb77c92bb641f692bc5636826e4f5058571823fe01dada14bd5c4dc241",
+        "matches_manifest": true
+      },
+      {
+        "path": "sim2sim/reference/e2e_drone/utils/height_randomizer.py",
+        "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/reference/e2e_drone/utils/height_randomizer.py",
+        "bytes": 11730,
+        "sha256": "08647543e5d7e50b2df4aab62bfcd3d611f638f51127ea88f4f39995d21a6387",
+        "expected_bytes": 11730,
+        "expected_sha256": "08647543e5d7e50b2df4aab62bfcd3d611f638f51127ea88f4f39995d21a6387",
+        "matches_manifest": true
+      },
+      {
+        "path": "sim2sim/reference/e2e_drone/utils/map_generator.py",
+        "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/reference/e2e_drone/utils/map_generator.py",
+        "bytes": 58757,
+        "sha256": "fda17275a9d9345e3c68e1125e01378aaaced592c5923949611d92007b89e337",
+        "expected_bytes": 58757,
+        "expected_sha256": "fda17275a9d9345e3c68e1125e01378aaaced592c5923949611d92007b89e337",
+        "matches_manifest": true
+      },
+      {
+        "path": "sim2sim/reference/e2e_drone/utils/reloadable_raycaster_camera.py",
+        "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/reference/e2e_drone/utils/reloadable_raycaster_camera.py",
+        "bytes": 5666,
+        "sha256": "317e7cd65302e532f9e96be7eda9ca425ab72a0705f0e54d9be6120f2823f595",
+        "expected_bytes": 5666,
+        "expected_sha256": "317e7cd65302e532f9e96be7eda9ca425ab72a0705f0e54d9be6120f2823f595",
+        "matches_manifest": true
+      },
+      {
+        "path": "sim2sim/reference/e2e_drone/utils/thrust_uncertainty.py",
+        "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/reference/e2e_drone/utils/thrust_uncertainty.py",
+        "bytes": 20454,
+        "sha256": "db246d4d27d284f9845180d42a848464444482d25a2d53eabd3c300c2bf12a8c",
+        "expected_bytes": 20454,
+        "expected_sha256": "db246d4d27d284f9845180d42a848464444482d25a2d53eabd3c300c2bf12a8c",
+        "matches_manifest": true
+      },
+      {
+        "path": "sim2sim/reference/e2e_drone/utils/wind_gen.py",
+        "absolute_path": "/home/dzp/projects/crazyflow/sim2sim/reference/e2e_drone/utils/wind_gen.py",
+        "bytes": 6408,
+        "sha256": "8b3bd77c82cfaf58e953f5465811c9eb173efccfdb81d494219a6062d71ef3e2",
+        "expected_bytes": 6408,
+        "expected_sha256": "8b3bd77c82cfaf58e953f5465811c9eb173efccfdb81d494219a6062d71ef3e2",
+        "matches_manifest": true
+      }
+    ]
+  },
+  "tests": {
+    "command": "docker run --rm --init -e JAX_PLATFORMS=cpu -e PYTHONDONTWRITEBYTECODE=1 -v /home/dzp/projects/crazyflow:/opt/crazyflow:ro --workdir /opt/crazyflow crazyflow:dani-crazyrl python -m pytest -q -p no:cacheprovider tests/test_tof_appo.py tests/test_tof_staging.py tests/test_tof_appo_runtime.py tests/test_single_gpu_launchers.py tests/test_tof_online_normalization.py",
+    "cwd": "/home/dzp/projects/crazyflow",
+    "platform": "CPU in crazyflow:dani-crazyrl Docker image",
+    "execution_handle": "exec_command session 33689",
+    "exit_code": 0,
+    "observed_result": "78 passed in 18.85s",
+    "passed": 78,
+    "failed": 0,
+    "duration_seconds": 18.85,
+    "scope": [
+      "APPO equations, exact Gaussian metadata, lag and numerical rollback",
+      "K1/K2 staging std/version/normalizer/reset ownership",
+      "thread/queue lifecycle, checkpoint committed cut, resume staging reset and fresh-vs-replay counts",
+      "single-GPU launcher selection and rejection",
+      "online normalization/behavior input reconstruction"
+    ]
+  },
+  "non_claims": [
+    "The original official CrazyRL training startup commit is unknown; 9333442c18fa15799adac7e02988a978aeaf97b9 identifies the asset source snapshot only.",
+    "CPU tests and source hashes do not establish real GPU throughput, trained-policy quality, GUI flight quality or fresh three-policy Isaac results.",
+    "This audit does not claim the full user objective is complete, nor bitwise deterministic restoration of in-flight asynchronous work."
+  ],
+  "publication_preservation": "Keep official baseline/ and native synchronous PPO crazyflow/ weights and original provenance immutable; place final verified APPO pair, its own moments, source record and training curve in a separate appo/ bundle."
+}

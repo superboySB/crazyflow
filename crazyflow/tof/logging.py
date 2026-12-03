@@ -1,4 +1,4 @@
-"""Queued TensorBoard metrics from PPO's existing host-side update summary."""
+"""Queued TensorBoard task and asynchronous APPO diagnostics."""
 
 from __future__ import annotations
 
@@ -47,8 +47,10 @@ METRIC_SEMANTICS = (
 NAVIGATION_STEP_UNIT = "environment_steps"
 
 NAVIGATION_METRIC_SEMANTICS = (
-    "Scalar Step is cumulative policy steps per environment (completed PPO updates * "
-    "rollout horizon), not total environment transitions and not physics substeps. "
+    "Scalar Step is cumulative policy steps per environment, counted from collected "
+    "trajectories, including "
+    "discarded trajectories and excluding repeated learner optimization. It is not "
+    "total environment transitions or physics substeps. "
     "Parallel environment count is excluded from the axis; throughput remains total "
     "samples per second. Navigation and Level outcome rates "
     "are percentages of completed episodes in this rollout. On mixed maps, Level/* "
@@ -81,7 +83,9 @@ NAVIGATION_METRIC_SEMANTICS = (
     "All three fractions are in [0,1], averaged over finite pre-reset endpoints. "
     "No curriculum or repeated map regeneration; "
     "training metrics are not held-out evaluation. Fixed-size GPU reductions reuse the "
-    "single host transfer per PPO update; asynchronous events normally write every ten "
+    "single host transfer per APPO update; collection/learner wall times include "
+    "same-GPU contention and overlap, so their sum is not an exclusive kernel time. "
+    "Asynchronous events normally write every ten "
     "seconds, retaining first and final records."
 )
 
@@ -272,6 +276,50 @@ class TrainingLogger:
                         ]
                     },
                 }
+            if self.reward_profile == "navigation":
+                panels = {
+                    **panels,
+                    "APPO": {
+                        "Policy versions": [
+                            "Multiline",
+                            [
+                                "APPO/behavior_version",
+                                "APPO/target_version",
+                                "APPO/learner_version",
+                            ],
+                        ],
+                        "Lag and rejected batches": [
+                            "Multiline",
+                            ["APPO/policy_lag", "APPO/dropped_batches"],
+                        ],
+                        "Importance weights": [
+                            "Multiline",
+                            [
+                                "APPO/importance_rho_mean",
+                                "APPO/effective_sample_fraction",
+                                "APPO/rho_clip_fraction",
+                                "APPO/ppo_clip_fraction",
+                            ],
+                        ],
+                        "Distribution KL": [
+                            "Multiline",
+                            [
+                                "APPO/behavior_reference_kl",
+                                "APPO/reference_kl",
+                                "APPO/final_behavior_kl",
+                            ],
+                        ],
+                        "Inclusive elapsed seconds": [
+                            "Multiline",
+                            [
+                                "APPO/collection_seconds",
+                                "APPO/learner_seconds",
+                                "APPO/queue_age_seconds",
+                                "APPO/sampler_queue_wait_seconds",
+                            ],
+                        ],
+                    },
+                }
             self.writer.add_custom_scalars(panels)
 
     def log_update(
@@ -393,6 +441,13 @@ class TrainingLogger:
             if record.get(f"level_{index}_episodes", 0) > 0:
                 scalars[f"{prefix}/success_rate"] = 100 * record[f"level_{index}_success_rate"]
             scalars[f"{prefix}/sample_share"] = 100 * record.get(f"level_{index}_sample_share", 0)
+        scalars.update(
+            {
+                f"APPO/{name.removeprefix('appo_')}": value
+                for name, value in record.items()
+                if name.startswith("appo_")
+            }
+        )
         for tag, value in scalars.items():
             self.writer.add_scalar(tag, value, int(record["environment_steps"]))
 

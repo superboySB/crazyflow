@@ -1,4 +1,4 @@
-"""CPU checks for constrained raw Gaussian exploration without changing PPO ratios."""
+"""CPU checks for constrained raw Gaussian exploration and the APPO learner."""
 
 from __future__ import annotations
 
@@ -12,14 +12,15 @@ import optax
 import pytest
 from flax import struct
 
+from crazyflow.tof.appo import APPOBatch, make_learner
 from crazyflow.tof.policy import gaussian_logprob
+from crazyflow.tof.runtime import rollout_metrics
 from crazyflow.tof.train import (
     action_std_bounds,
     exploration_logstd,
     invariant_training_config,
     make_agent,
     make_rollout,
-    make_update,
     ppo_semantics,
     project_action_std,
 )
@@ -125,14 +126,26 @@ def test_extreme_optimizer_updates_project_only_std_to_positive_interval() -> No
 
 
 def test_projection_follows_adam_without_resetting_its_moments() -> None:
-    """One PPO step differs solely by clipped std; all Adam moments are retained."""
-    cfg = config(entropy_coef=1000.0, learning_rate=0.5)
+    """One APPO step differs solely by clipped std; all Adam moments are retained."""
+    cfg = config(entropy_coef=1000.0, learning_rate=0.5, desired_kl=0.0)
     bounded = cfg | {"action_std_min": 0.05, "action_std_max": 1.005}
     env = Env()
     free, actor, critic = make_agent(11, 2, 3, cfg)
     constrained, _, _ = make_agent(11, 2, 3, bounded)
-    free, _, _ = make_update(env, actor, critic, cfg)(free, env.reset())
-    constrained, _, metrics = make_update(env, actor, critic, bounded)(constrained, env.reset())
+    collected = jax.jit(make_rollout(env, actor, critic, cfg))(free, env.reset())
+    batch = APPOBatch(
+        collected.transitions,
+        exploration_logstd(free.train.params),
+        jnp.array(0),
+        free.actor_norm,
+        free.critic_norm,
+        collected.actor_norm,
+        collected.critic_norm,
+    )
+    free, free_metrics = make_learner(actor, critic, cfg)(free, batch, jnp.array(0))
+    constrained, metrics = make_learner(actor, critic, bounded)(constrained, batch, jnp.array(0))
+    assert bool(free_metrics["appo_accepted"])
+    assert bool(metrics["appo_accepted"])
     assert np.any(np.asarray(free.train.params["std"]) > 1.005)
     np.testing.assert_allclose(
         constrained.train.params["std"], jnp.clip(free.train.params["std"], 0.05, 1.005)
@@ -183,7 +196,7 @@ def test_yaw_saturation_reports_collected_actions_before_parameter_update() -> N
     collected = make_rollout(env, actor, critic, cfg)(agent, env.reset())
     sampled = collected.transitions.actions
     expected = jnp.mean(jnp.abs(jnp.tanh(sampled[..., 2])) >= 0.99)
-    _, _, metrics = make_update(env, actor, critic, cfg)(agent, env.reset())
+    metrics = rollout_metrics(collected)
     np.testing.assert_array_equal(metrics["yaw_saturation"], expected)
     mean_commands = jnp.tanh(collected.transitions.means[..., 2])
     np.testing.assert_allclose(

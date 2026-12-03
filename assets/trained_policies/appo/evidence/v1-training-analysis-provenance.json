@@ -1,0 +1,261 @@
+{
+  "scope": "Completed source-v1 only: both independent single-GPU APPO trials ended at3000 accepted updates with exit0. Full frozen PPO analyzed through saved iteration12750. No source-v2/K2 or Isaac results.",
+  "inputs": {
+    "completed_v1_archive": {
+      "path": "outputs/appo-trials-20261203/completed-v1.tar.gz",
+      "bytes": 41007451,
+      "sha256": "a614d51e5694a0f7b3ef7006793ce53c49f79db153f8d93eaa74013e9c8bcf95"
+    },
+    "completion_audit": {
+      "path": "outputs/appo-trials-20261203/completed-v1/completed-v1-audit.json",
+      "bytes": 39478,
+      "sha256": "d9d2133cd98ff9a79952f35f7916bb442e0e1b2118391871b027694985cdad14"
+    },
+    "training_logs": {
+      "crazyflow_sync_ppo": {
+        "path": "outputs/appo-implementation-state-20261203/baseline-evidence/training.jsonl",
+        "bytes": 44316328,
+        "sha256": "908344ade2340933033b45b87b9f5efcd11050c2f57f9bdf71400c1914848b3a"
+      },
+      "appo_lambda1": {
+        "path": "outputs/appo-trials-20261203/completed-v1/gpu4-lambda100/training.jsonl",
+        "bytes": 14065265,
+        "sha256": "cb06218264740acefcc0c95ce99db1cbd24d0e3b44a954fce51157378f2f87ae"
+      },
+      "appo_lambda095": {
+        "path": "outputs/appo-trials-20261203/completed-v1/gpu7-lambda095/training.jsonl",
+        "bytes": 14078124,
+        "sha256": "75e34ee55ef10301c6616c2c027029c601854c642027fb21ccabdbe0909275e6"
+      }
+    },
+    "training_configs": {
+      "crazyflow_sync_ppo": {
+        "path": "outputs/appo-implementation-state-20261203/baseline-evidence/config.json",
+        "bytes": 10745,
+        "sha256": "502547f9284d857999677dba12bac413a37e6d568ebef505a47a3381acff69f1"
+      },
+      "appo_lambda1": {
+        "path": "outputs/appo-trials-20261203/completed-v1/gpu4-lambda100/config.json",
+        "bytes": 14965,
+        "sha256": "4fcc429bc551bec66c226d8f69519dc6442df20a1338abfc44e14557a887adf8"
+      },
+      "appo_lambda095": {
+        "path": "outputs/appo-trials-20261203/completed-v1/gpu7-lambda095/config.json",
+        "bytes": 14966,
+        "sha256": "49a417c29d6cbe859dae47c86e1c52c59e36cc70bd46f758eaae4e32a109132d"
+      }
+    }
+  },
+  "previous_interim_report_and_plot_hashes_unchanged": true,
+  "validation": {
+    "normal_exits_and3000_rows_checked": true,
+    "full_environment_and_physical_config_equal": true,
+    "exact_collected_axis_and_raw_TensorBoard_payload_check": true,
+    "full_fresh_directory_reproduction_exit0": true,
+    "all_three_plots_visually_inspected": true
+  },
+  "reproduce": "python3 outputs/appo-final-training-analysis-20261203/reproduce.py --output outputs/CHOOSE_FRESH_ANALYSIS_DIRECTORY",
+  "caveats": [
+    "Training metrics are completed episodes on the training map pool, not held-out evaluation.",
+    "One seed per configuration; throughput and learning comparisons are measured on these runs, not a universal algorithm guarantee.",
+    "Collected sample endpoints count through each consumed packet; final unconsumed in-flight sampling is outside this recorded axis.",
+    "Trainer elapsed timer and container lifetime have different scopes; both are retained for completed v1 runs."
+  ],
+  "files": [
+    {
+      "path": "learning-comparison.json",
+      "bytes": 521311,
+      "sha256": "5b1a0fa83e6c1da0c85fcf4476d353e02aa2bf241f28505964e2324da476b327"
+    },
+    {
+      "path": "milestones.csv",
+      "bytes": 2514,
+      "sha256": "8fdb1bc3723ec2ae6830098e2a2977942fd388a46a322426c9afd58d1c329630"
+    },
+    {
+      "path": "plot-training-comparison.py",
+      "bytes": 7060,
+      "sha256": "d9aa369a0686c0132b47e46460cdca26e639c01eafd611abc87bd27f40bd6883"
+    },
+    {
+      "path": "plots/appo-lag-kl-and-stage-timing.png",
+      "bytes": 269877,
+      "sha256": "9fa733da55d6bd7b28c32b5191eecab0397525617f5ab4b1da8783647edc2218"
+    },
+    {
+      "path": "plots/provenance.json",
+      "bytes": 2235,
+      "sha256": "ea9be7a9ae04d3c879861fe81fba5406b3ff7565ea87cb6d5f2249e087351d16"
+    },
+    {
+      "path": "plots/training-success-vs-collected-steps.png",
+      "bytes": 300760,
+      "sha256": "e69440105455f52ac0a8920214d91ba80388492d486b7fa43857c2cfff7edc20"
+    },
+    {
+      "path": "plots/training-success-vs-elapsed-seconds.png",
+      "bytes": 285564,
+      "sha256": "ce4e8212aa6210f4f8ca069e3dcd9381058eccdd23ede79ebfa8dc0bef94ff90"
+    },
+    {
+      "path": "recompute-final-training-comparison.py",
+      "bytes": 16916,
+      "sha256": "e058ba3d502108c0efb65fbf4bb801a481fa05d252a5346f5adf548beb4fcac4"
+    },
+    {
+      "path": "reproduce.py",
+      "bytes": 2344,
+      "sha256": "8bd7d8913805105c6f7bcfea002dbd7504bedb22920ff356a77496034acf02d1"
+    },
+    {
+      "path": "reproduction-verification.json",
+      "bytes": 2202,
+      "sha256": "20d8cc0e8a11c8fa340607dd8f33e238375176ba274e03939163cb78ace0c9e0"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 17809,
+      "sha256": "006fb8b6b271c77584f3e6b0fc9807f5be736b3eed0815e56d5195e81a0c7e52"
+    },
+    {
+      "path": "tensorboard-comparison/appo-v1-lambda095/axis.json",
+      "bytes": 35,
+      "sha256": "be2f23e6d249cfd961b596d0ea42b5b7c810c14046e1e848b875042a745899ae"
+    },
+    {
+      "path": "tensorboard-comparison/appo-v1-lambda095/events.out.tfevents.1796273524.b84e3712b14f.501.0",
+      "bytes": 1170254,
+      "sha256": "7070646c290ea02113fa4a3973774d6928da059a65ec492afdaf045f5e04c453"
+    },
+    {
+      "path": "tensorboard-comparison/appo-v1-lambda095/original-steps.jsonl",
+      "bytes": 33402,
+      "sha256": "8ffebc71f52c383dcc1b1bdb30f36136547ae18714927658daf2d587f9cf80dc"
+    },
+    {
+      "path": "tensorboard-comparison/appo-v1-lambda095/provenance.json",
+      "bytes": 1400,
+      "sha256": "6cc537f412303c3b85573efc0e282eea926fcba257395ba7055f7614277f56c8"
+    },
+    {
+      "path": "tensorboard-comparison/appo-v1-lambda100/axis.json",
+      "bytes": 35,
+      "sha256": "be2f23e6d249cfd961b596d0ea42b5b7c810c14046e1e848b875042a745899ae"
+    },
+    {
+      "path": "tensorboard-comparison/appo-v1-lambda100/events.out.tfevents.1796273524.085d2ba2ee9e.498.0",
+      "bytes": 1145548,
+      "sha256": "6efc7b4c2c81f20feef9f959a7fd8af553f7a370e4b276a576933223a0130405"
+    },
+    {
+      "path": "tensorboard-comparison/appo-v1-lambda100/original-steps.jsonl",
+      "bytes": 32686,
+      "sha256": "cd8ab89e988e27bfe7b4e8518a9daf55d596bc8a2c11bba91b8808d3fda58ef3"
+    },
+    {
+      "path": "tensorboard-comparison/appo-v1-lambda100/provenance.json",
+      "bytes": 1400,
+      "sha256": "7513643f24a517e69361b79882823de37e6c84101ec93fe785ca159dc21e67cf"
+    },
+    {
+      "path": "tensorboard-comparison/comparison.json",
+      "bytes": 230,
+      "sha256": "0b8b80a75614675360ab58bf9a414aa1865ea6841fd0d7cb1a213370dcefe869"
+    },
+    {
+      "path": "tensorboard-comparison/crazyflow_ppo/axis.json",
+      "bytes": 35,
+      "sha256": "be2f23e6d249cfd961b596d0ea42b5b7c810c14046e1e848b875042a745899ae"
+    },
+    {
+      "path": "tensorboard-comparison/crazyflow_ppo/events.out.tfevents.v1-12750",
+      "bytes": 3295922,
+      "sha256": "38a86f2f31343941d144f4477c98a646c89ff8d6f1a519fd038b8ae5758847b9"
+    },
+    {
+      "path": "tensorboard-comparison/crazyflow_ppo/original-steps.jsonl",
+      "bytes": 127157,
+      "sha256": "1ef3663382e3bf319a819e875f06805eeeca0b1015e6dff308dbaf1da6113153"
+    },
+    {
+      "path": "tensorboard-comparison/crazyflow_ppo/provenance.json",
+      "bytes": 3577,
+      "sha256": "bc65a64cf94637237be5d4fb3df3806bd4acaf5f8842677aacab784517dd7247"
+    },
+    {
+      "path": "tensorboard-comparison/crazyrl_official/axis.json",
+      "bytes": 35,
+      "sha256": "be2f23e6d249cfd961b596d0ea42b5b7c810c14046e1e848b875042a745899ae"
+    },
+    {
+      "path": "tensorboard-comparison/crazyrl_official/events.out.tfevents.1768936229.dcj.32.0",
+      "bytes": 81810725,
+      "sha256": "a71e24c2379b2cf505b2642ff44a1d4f32fc5445b6ebf92431441589e9087148"
+    },
+    {
+      "path": "tensorboard-comparison/crazyrl_official/original-steps.jsonl",
+      "bytes": 4916991,
+      "sha256": "6719814bfcdba8fa7cf331dabfd56ed47180929ac031f321bd175168ab062d5d"
+    },
+    {
+      "path": "tensorboard-comparison/crazyrl_official/provenance.json",
+      "bytes": 1905,
+      "sha256": "26b35df1df228a5b8d0fc54720d7367d8c2200f233b6ee9fea607d26a1433c85"
+    },
+    {
+      "path": "tensorboard-repaired/gpu4-lambda100/axis.json",
+      "bytes": 53,
+      "sha256": "decda8d88b3b6c62932d2e6cfcb1ed75b8bc053153fcbb476d7de023a2f57c64"
+    },
+    {
+      "path": "tensorboard-repaired/gpu4-lambda100/events.out.tfevents.1796273524.085d2ba2ee9e.498.0",
+      "bytes": 1145200,
+      "sha256": "8b7643febfda0e1936615332e6392b6b826a89de3f78ca4bc9835d37f0b25bc1"
+    },
+    {
+      "path": "tensorboard-repaired/gpu4-lambda100/original-steps.jsonl",
+      "bytes": 31602,
+      "sha256": "f6e9eed95082d8cfc8bd7cd849bfd14d89f45d88bef238eb8107c91aeb7fe8e1"
+    },
+    {
+      "path": "tensorboard-repaired/gpu4-lambda100/provenance.json",
+      "bytes": 5397,
+      "sha256": "35806bcc95317fd64c055af487e5734c294765814193385be003865211b7ea42"
+    },
+    {
+      "path": "tensorboard-repaired/gpu4-lambda100/verification.json",
+      "bytes": 585,
+      "sha256": "2b0fa1ce9b1885e998eb85bfa1817f5ed87399a3f81484d7b77ef2c7859a5179"
+    },
+    {
+      "path": "tensorboard-repaired/gpu7-lambda095/axis.json",
+      "bytes": 53,
+      "sha256": "decda8d88b3b6c62932d2e6cfcb1ed75b8bc053153fcbb476d7de023a2f57c64"
+    },
+    {
+      "path": "tensorboard-repaired/gpu7-lambda095/events.out.tfevents.1796273524.b84e3712b14f.501.0",
+      "bytes": 1169906,
+      "sha256": "d60ea56b06e18dd4c651d3e909da2f5de8d7102fd5440f80b78585d005a00170"
+    },
+    {
+      "path": "tensorboard-repaired/gpu7-lambda095/original-steps.jsonl",
+      "bytes": 32294,
+      "sha256": "37f3ee30ee3d46f55c4e78d73982dd71f8ff859ae5a16b0f674f268e7d63035f"
+    },
+    {
+      "path": "tensorboard-repaired/gpu7-lambda095/provenance.json",
+      "bytes": 5395,
+      "sha256": "8275848e6a9c996fdc1bc337ec631e02f4c24841c96e4bad7b5d8a382ec61386"
+    },
+    {
+      "path": "tensorboard-repaired/gpu7-lambda095/verification.json",
+      "bytes": 581,
+      "sha256": "8c5d891b37052297b916b8c3b6fd268ca91372852200a73930c7773d857da6fc"
+    },
+    {
+      "path": "verify-axis-repair.py",
+      "bytes": 3317,
+      "sha256": "47d2c135cc19fb38e8b741d6008a415034c54ff52adf09a73ff7306cddfc7d9e"
+    }
+  ]
+}

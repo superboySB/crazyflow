@@ -1,0 +1,22 @@
+{
+  "scope": "Frozen APPO source-v2 iteration-3250 native Isaac GUI flight",
+  "steps": 60,
+  "all_observations_finite": true,
+  "all_actions_finite": true,
+  "checkpoint": "/workspace/crazyflow/assets/trained_policies/appo/policy.pt",
+  "export_loaded": true,
+  "observation_shape": [
+    1,
+    344
+  ],
+  "action_shape": [
+    1,
+    4
+  ],
+  "max_abs_raw_action": 1.4764269590377808,
+  "viewport_frame_info": "{'view': [0.6823182552929483, -0.493156408011443, 0.5396652256086528, -0.0, 0.7310552636387941, 0.46027932037045116, -0.5036875507150527, 0.0, 8.326672684688674e-17, 0.7382003146006962, 0.6745815706965563, -0.0, -9.35750748533745, -6.629775050066544, -16.46338775730465, 1.0], 'projection': [1.732050852618065, 0.0, 0.0, 0.0, 0.0, 3.0792015157654484, 0.0, 0.0, 0.0, 0.0, 9.999999786482582e-10, -1.0, 0.0, 0.0, 0.009999999786482581, 0.0], 'fps': 15.422637939453125, 'resolution': (1280, 720), 'progression': 1, 'frame_number': 43, 'swh_frame_number': 102, 'subframe_count': 1, 'status': 0, 'device_mask': 1, 'metadata': <omni.kit.renderer_capture._renderer_capture.Metadata object at 0x7a7615b93770>, 'viewport_handle': 0}",
+  "present_enabled": {
+    "/exts/omni.kit.renderer.core/present/enabled": true,
+    "/exts/omni.renderer.core/present/enabled": true
+  }
+}

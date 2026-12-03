@@ -1,0 +1,53 @@
+{
+  "scope": "Descriptive training-pool traces, not Isaac results or a cross-seed efficacy claim",
+  "window": "Trailing 20 accepted packets, episode weighted; rejected packet episode metrics are not reconstructed",
+  "axis": "Committed sampler-prefix policy steps per environment; earlier rejected packet sampling included, shutdown unconsumed tail excluded",
+  "success_numerator": "round(success_rate * episodes) per accepted row; logged rates have float32 precision",
+  "async_limitation": "Separate asynchronous runs do not have bitwise-identical trajectories, including runs with the same seed",
+  "inputs": [
+    {
+      "path": "/outputs/verification-20261204/remote/runs/fresh-lambda100-seed42/training.jsonl",
+      "label": "Before fix: lambda=1, seed42, GPU4",
+      "bytes": 17804964,
+      "sha256": "ecf939ca474a21a9f7c06b380ce119b7ddf1eeb6c3caad01b9802001a19d92c1",
+      "accepted_iterations": 3250,
+      "committed_policy_steps_per_environment": 397320
+    },
+    {
+      "path": "/outputs/verification-20261204/round2/remote/runs/fresh-lambda100-seed42/training.jsonl",
+      "label": "After fix: lambda=1, seed42, GPU4",
+      "bytes": 18508727,
+      "sha256": "a0a6a077f8b5a83a05831bc13ebec42373892bfc3bcd716429f4539b432eab61",
+      "accepted_iterations": 3250,
+      "committed_policy_steps_per_environment": 391200
+    },
+    {
+      "path": "/outputs/verification-20261204/round2/remote/runs/fresh-lambda095-seed42/training.jsonl",
+      "label": "After fix: lambda=0.95, seed42, GPU5",
+      "bytes": 18506035,
+      "sha256": "8ec3bffa86d7657d8a608614c0fd0cacc1b450de15577c1fa1bc27f7fb417778",
+      "accepted_iterations": 3250,
+      "committed_policy_steps_per_environment": 393480
+    },
+    {
+      "path": "/outputs/verification-20261204/round2/remote/runs/fresh-lambda100-seed43/training.jsonl",
+      "label": "After fix: lambda=1, seed43, GPU6",
+      "bytes": 18513256,
+      "sha256": "e9b355ef319b6214a7919a24f8731883c093dda0b0c1b192e258b949671154db",
+      "accepted_iterations": 3250,
+      "committed_policy_steps_per_environment": 390480
+    },
+    {
+      "path": "/outputs/verification-20261204/round2/remote/runs/resume-lambda100-seed42/training.jsonl",
+      "label": "After fix: lambda=1, seed42, GPU7, resumed",
+      "bytes": 18486601,
+      "sha256": "96567d3654495500e3cfd82d595d1a7f9937a117fa88cea7aa56938ef5619cff",
+      "accepted_iterations": 3250,
+      "committed_policy_steps_per_environment": 392040
+    }
+  ],
+  "image": {
+    "bytes": 180486,
+    "sha256": "1c24090a1d39195cd255427247885e5341383782efa142d8d6365e398a97c32d"
+  }
+}

@@ -1,0 +1,632 @@
+{
+  "schema_version": 1,
+  "scope": "Round2 repaired-source actual single-GPU trials; invariant/control audit only, navigation quality assessed separately",
+  "training_source_sha256": "602657b6623bc732699c45d0d928b09f611eaf8bc8351eba8f683b57704b68bf",
+  "training_image_id": "sha256:365de019ba865d78efb8df5c1d59040b2c09ff75409361c215beac69424ead9c",
+  "captured_utc": "2026-12-03T19:16:13.826920+00:00",
+  "files": {
+    "EVIDENCE-README.md": {
+      "bytes": 4694,
+      "sha256": "3069414b7384e0c1c5095ed300b07598260637a884a07ab2c26da703931cfcb3",
+      "original_path": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/EVIDENCE-README.md"
+    },
+    "audit-matrix.json": {
+      "bytes": 3600,
+      "sha256": "4ffeedc8bbe9f6b1c77881923525067ac156883006ae711396e237820cdfc2fc",
+      "original_path": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/audit-matrix.json"
+    },
+    "audit_training.py": {
+      "bytes": 28738,
+      "sha256": "48a7395b2fa5fd69c9fa6080cf23b532d60b4333ac533de57b70e98beafd83e6",
+      "original_path": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/audit_training.py"
+    },
+    "collect_training.py": {
+      "bytes": 6476,
+      "sha256": "1e0b7b7a385876951e6ce263fd711a066718bfe15934ef7dec7e54a16853771a",
+      "original_path": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/collect_training.py"
+    },
+    "cpu-audit-final.log": {
+      "bytes": 29006,
+      "sha256": "47c040ebfdacc8ea8a9c93371933ffe659bb1c238b8674381f610162ea4f5913",
+      "original_path": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/cpu-audit-final.log"
+    },
+    "eventlistener-stop-execution.json": {
+      "bytes": 6313,
+      "sha256": "600ef67024f9187be886a053a64b0356fa24addccc66c89dcca6fb053d5a07dd",
+      "original_path": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/eventlistener-stop-execution.json"
+    },
+    "figures/training-verification-20261204.png": {
+      "bytes": 180486,
+      "sha256": "1c24090a1d39195cd255427247885e5341383782efa142d8d6365e398a97c32d",
+      "original_path": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/figures/training-verification-20261204.png"
+    },
+    "figures/training-verification-provenance.json": {
+      "bytes": 2593,
+      "sha256": "192ca886e68d7c730ac300bd6f0c3db724c9664860d465daa28a78c38d75fe49",
+      "original_path": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/figures/training-verification-provenance.json"
+    },
+    "figures/visual-review.json": {
+      "bytes": 566,
+      "sha256": "92b6a3d6a218d237be9faaf1c8916a094cf7cd7ca50eb68d752f69271a10cfe6",
+      "original_path": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/figures/visual-review.json"
+    },
+    "frozen-config.py": {
+      "bytes": 12554,
+      "sha256": "49b571133ee35a73dbcdf01c2c390bc9599f101eca8c3f35ff73ad8cfe342fdb",
+      "original_path": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/frozen-config.py"
+    },
+    "frozen-training.yaml": {
+      "bytes": 3067,
+      "sha256": "78e2d952e8ab39dd488124e3afdfa281360d7e2585c646affee6674d12c3b430",
+      "original_path": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/frozen-training.yaml"
+    },
+    "package_training_evidence.py": {
+      "bytes": 5227,
+      "sha256": "c5a0d4dfc2750220ce8fd7fd82e585bbcf37158ecacc1fafc9e937d5637f678c",
+      "original_path": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/package_training_evidence.py"
+    },
+    "plot_training_verification.py": {
+      "bytes": 3356,
+      "sha256": "badca21e98daaabba580244b2a883cc8d8e96dbfc9e4a42ebfd96644f70fce5b",
+      "original_path": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/plot_training_verification.py"
+    },
+    "post-training-gpu-status.json": {
+      "bytes": 8218,
+      "sha256": "77edf096885fac5d247340987d564ce1220443fd53d61dab2cedec42ec25d66e",
+      "original_path": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/post-training-gpu-status.json"
+    },
+    "remote/collection-all-four.json": {
+      "bytes": 16225,
+      "sha256": "190928514e800e275d2fd566e39c17e69d950737e55abb220ce1a0d23734eae4",
+      "original_path": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/remote/collection-all-four.json"
+    },
+    "remote/coordinator.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/coordinator.log"
+    },
+    "remote/coordinator.py": {
+      "bytes": 7421,
+      "sha256": "b7720e964d8c34237d1cbc812190325b895bb5f86881cdb650b466352bdb8fca",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/coordinator.py"
+    },
+    "remote/device-evidence/complete.json": {
+      "bytes": 278,
+      "sha256": "a14a17fd23dd14ef5b9b1eb4da4943f7606664cc8ac35325ec028d0be2745f8e",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/device-evidence/complete.json"
+    },
+    "remote/device-evidence/fresh-lambda095-seed42-physical-gpu.json": {
+      "bytes": 486,
+      "sha256": "912d3abfcd6d1f04a11292589c981ad4892018d5ab1e5960d845b367bda3dd94",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/device-evidence/fresh-lambda095-seed42-physical-gpu.json"
+    },
+    "remote/device-evidence/fresh-lambda095-seed42-running.json": {
+      "bytes": 9741,
+      "sha256": "dd5acf949d2b59e7077cf5440ba76ebd05d295752766cf8cc47de0a6ef5e1657",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/device-evidence/fresh-lambda095-seed42-running.json"
+    },
+    "remote/device-evidence/fresh-lambda100-seed42-physical-gpu.json": {
+      "bytes": 486,
+      "sha256": "476534b8f8f05a6bb2e0211ccf70ef0d04e222738b8aeac407d5e580e0d6de13",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/device-evidence/fresh-lambda100-seed42-physical-gpu.json"
+    },
+    "remote/device-evidence/fresh-lambda100-seed42-running.json": {
+      "bytes": 9633,
+      "sha256": "e93c26ef0d0b566653474c1937a8c37696b2792451e8c3f34fdaa0df64e907be",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/device-evidence/fresh-lambda100-seed42-running.json"
+    },
+    "remote/device-evidence/fresh-lambda100-seed43-physical-gpu.json": {
+      "bytes": 486,
+      "sha256": "877bd002110e758e822ff9a6096783071ca7b990f4c4ed55b7fbbcd98424f882",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/device-evidence/fresh-lambda100-seed43-physical-gpu.json"
+    },
+    "remote/device-evidence/fresh-lambda100-seed43-running.json": {
+      "bytes": 9634,
+      "sha256": "add8dd8000d82f0ab611f47674c6582d3a93e3adf81350d615abaf09ed50e597",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/device-evidence/fresh-lambda100-seed43-running.json"
+    },
+    "remote/device-evidence/resume-lambda100-seed42-physical-gpu.json": {
+      "bytes": 486,
+      "sha256": "0436376243f3f3cc65b381f4689d8fd0fe04ba7874e61b01808b91c857b5194e",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/device-evidence/resume-lambda100-seed42-physical-gpu.json"
+    },
+    "remote/device-evidence/resume-lambda100-seed42-resumed-physical-gpu.json": {
+      "bytes": 486,
+      "sha256": "e182652f48937e9ffc92ba5a48bd37d7dea2ab85c038f2685cc88f60ff8040a7",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/device-evidence/resume-lambda100-seed42-resumed-physical-gpu.json"
+    },
+    "remote/device-evidence/resume-lambda100-seed42-resumed-running.json": {
+      "bytes": 9974,
+      "sha256": "5b4464fbc967bfd28ec98e5a736bcc7f2a05a35e7a15928bbbfff08cb0f37a8e",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/device-evidence/resume-lambda100-seed42-resumed-running.json"
+    },
+    "remote/device-evidence/resume-lambda100-seed42-running.json": {
+      "bytes": 9722,
+      "sha256": "7a685d1ced14ff5fbed0014b24a9cd61ea2ca8a770c20e99443547a8e2c534ce",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/device-evidence/resume-lambda100-seed42-running.json"
+    },
+    "remote/docker-die-events.jsonl": {
+      "bytes": 4755,
+      "sha256": "37a2f38c7da7b52a0c7e70a74ca8a948506f8b9445b0140c8b8bd7e973dad2f9",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/docker-die-events.jsonl"
+    },
+    "remote/docker-events.pid": {
+      "bytes": 8,
+      "sha256": "b51ef2797d2d76495613f9114743f0de720fa7a2b9516ef1daa4dc4e6a2f56ab",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/docker-events.pid"
+    },
+    "remote/docker-events.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/docker-events.stderr"
+    },
+    "remote/eventlistener-stop.json": {
+      "bytes": 1956,
+      "sha256": "5fc67652f526fac3bb64dca64cb9fc85480cb0f12969f70392e7faf10595835b",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/eventlistener-stop.json"
+    },
+    "remote/fresh-finished.json": {
+      "bytes": 79332,
+      "sha256": "9ad0f788991da131bf270cfd899524c219dfec4c21e076c3ca26629722259aae",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/fresh-finished.json"
+    },
+    "remote/fresh-lambda095-seed42.log": {
+      "bytes": 18552997,
+      "sha256": "8a5dcf925dab65e54bb8caa31e0d7c164d0a5a2549dae772ed93474d96748c7e",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/fresh-lambda095-seed42.log"
+    },
+    "remote/fresh-lambda100-seed42.log": {
+      "bytes": 18525177,
+      "sha256": "aeaf5da925abec515fb1a93a21f09093afbf44e25d89a25ac16f0279218142a0",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/fresh-lambda100-seed42.log"
+    },
+    "remote/fresh-lambda100-seed43.log": {
+      "bytes": 18520036,
+      "sha256": "fd7d40d1983011eb84a64304131b595586833fd8ffe57500a3462f74e2ef6e09",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/fresh-lambda100-seed43.log"
+    },
+    "remote/matrix.json": {
+      "bytes": 695,
+      "sha256": "1524d69ea2016894a9f9432cae384145ebcdf144c1dcce1407e084064e3be020",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/matrix.json"
+    },
+    "remote/offline.Dockerfile": {
+      "bytes": 170,
+      "sha256": "55964a462b020f2b229ffb7b6c9cb0e4f3c2bf5df375a801093597c5db8abc30",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/offline.Dockerfile"
+    },
+    "remote/resume-finished.json": {
+      "bytes": 22029,
+      "sha256": "6fecf31312cea107a940b1542b06de59c5e5dea3d97d343a33332a4687f5d09a",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/resume-finished.json"
+    },
+    "remote/resume-lambda100-seed42-resume.log": {
+      "bytes": 17118653,
+      "sha256": "7e9b988537369e76421470919626957b764210bbc564beb394433206d36b6d62",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/resume-lambda100-seed42-resume.log"
+    },
+    "remote/resume-lambda100-seed42.log": {
+      "bytes": 1395637,
+      "sha256": "b6fc759e83058eb64cf110397147d83389ef4b625ab60d20e9091fc747600187",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/resume-lambda100-seed42.log"
+    },
+    "remote/resume-launch.json": {
+      "bytes": 1766,
+      "sha256": "f22d39ea587b36f5b1692115c860dc2d95ea4482ebc13b3fcf6f4fb6994dd5d1",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/resume-launch.json"
+    },
+    "remote/resume-ready.json": {
+      "bytes": 17657,
+      "sha256": "05a422e80506758473332a63fca721220a4d32096b987d0aeda00d916c2a448a",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/resume-ready.json"
+    },
+    "remote/resume_coordinator.py": {
+      "bytes": 2841,
+      "sha256": "400e0c0747bcf8e94f52f533e1e7e7fa0972c0009faf8a607010b7d0820e590b",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/resume_coordinator.py"
+    },
+    "remote/runs/configs/lambda095.yaml": {
+      "bytes": 3068,
+      "sha256": "8a24281d3138137acb86e453d17bb32f523025f7526aac0762d44372d86d555c",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/configs/lambda095.yaml"
+    },
+    "remote/runs/fresh-lambda095-seed42/config.json": {
+      "bytes": 15254,
+      "sha256": "000099ace6a2fd171b923352e8fe48b3ff819351f30949e2d16dd3a3a08212e6",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda095-seed42/config.json"
+    },
+    "remote/runs/fresh-lambda095-seed42/events.jsonl": {
+      "bytes": 147,
+      "sha256": "e9fad93c12919e073be043bde207826808eadd325dd0e4cdea5f2f5a0e4baf40",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda095-seed42/events.jsonl"
+    },
+    "remote/runs/fresh-lambda095-seed42/export-status.json": {
+      "bytes": 140,
+      "sha256": "0e3f6b2a41fef697c64ccb81ff48e03ec182e41253c07799797d30988d85751e",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda095-seed42/export-status.json"
+    },
+    "remote/runs/fresh-lambda095-seed42/gpu-memory.json": {
+      "bytes": 1374,
+      "sha256": "f62c373c2675354584801ed463f2c81e83abd38b1f45f851828c36d5ef89bea4",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda095-seed42/gpu-memory.json"
+    },
+    "remote/runs/fresh-lambda095-seed42/metadata/config-000000-602657b6623b.json": {
+      "bytes": 15254,
+      "sha256": "000099ace6a2fd171b923352e8fe48b3ff819351f30949e2d16dd3a3a08212e6",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda095-seed42/metadata/config-000000-602657b6623b.json"
+    },
+    "remote/runs/fresh-lambda095-seed42/result.json": {
+      "bytes": 15816,
+      "sha256": "db77f4565f4e17f97f2243b4557c284dcb5aa6dc07679da39e45c39245abccbe",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda095-seed42/result.json"
+    },
+    "remote/runs/fresh-lambda095-seed42/tensorboard/axis.json": {
+      "bytes": 35,
+      "sha256": "be2f23e6d249cfd961b596d0ea42b5b7c810c14046e1e848b875042a745899ae",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda095-seed42/tensorboard/axis.json"
+    },
+    "remote/runs/fresh-lambda095-seed42/tensorboard/events.out.tfevents.1796322629.0386bb433e11.497.0": {
+      "bytes": 1591649,
+      "sha256": "baf3078c72c9afd716ed93c4e71407974beac9ccfe1efb975637cfa74550c0e9",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda095-seed42/tensorboard/events.out.tfevents.1796322629.0386bb433e11.497.0"
+    },
+    "remote/runs/fresh-lambda095-seed42/training.jsonl": {
+      "bytes": 18506035,
+      "sha256": "8ec3bffa86d7657d8a608614c0fd0cacc1b450de15577c1fa1bc27f7fb417778",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda095-seed42/training.jsonl"
+    },
+    "remote/runs/fresh-lambda100-seed42/config.json": {
+      "bytes": 15253,
+      "sha256": "9afc6c5e4042b3eece4357a219733183290f693b65d174eface227d60cfab0df",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda100-seed42/config.json"
+    },
+    "remote/runs/fresh-lambda100-seed42/events.jsonl": {
+      "bytes": 147,
+      "sha256": "e9fad93c12919e073be043bde207826808eadd325dd0e4cdea5f2f5a0e4baf40",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda100-seed42/events.jsonl"
+    },
+    "remote/runs/fresh-lambda100-seed42/export-status.json": {
+      "bytes": 140,
+      "sha256": "c88c9cdc357a4798b597ce936db84bfd1d3976628773752f08db531d84be0135",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda100-seed42/export-status.json"
+    },
+    "remote/runs/fresh-lambda100-seed42/gpu-memory.json": {
+      "bytes": 1362,
+      "sha256": "78e193fd162f269b2e81df7b86a3b1f34d34b4e9ef113cb306b50de11d4a0054",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda100-seed42/gpu-memory.json"
+    },
+    "remote/runs/fresh-lambda100-seed42/metadata/config-000000-602657b6623b.json": {
+      "bytes": 15253,
+      "sha256": "9afc6c5e4042b3eece4357a219733183290f693b65d174eface227d60cfab0df",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda100-seed42/metadata/config-000000-602657b6623b.json"
+    },
+    "remote/runs/fresh-lambda100-seed42/result.json": {
+      "bytes": 15814,
+      "sha256": "85220527f4d53db3fc1ea0c5547286f1b25d62b0a6c0cd9cc7b5f61bb12d82da",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda100-seed42/result.json"
+    },
+    "remote/runs/fresh-lambda100-seed42/tensorboard/axis.json": {
+      "bytes": 35,
+      "sha256": "be2f23e6d249cfd961b596d0ea42b5b7c810c14046e1e848b875042a745899ae",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda100-seed42/tensorboard/axis.json"
+    },
+    "remote/runs/fresh-lambda100-seed42/tensorboard/events.out.tfevents.1796322629.6ddaa733a349.497.0": {
+      "bytes": 1565436,
+      "sha256": "b0c706b9ad2e61455a8561742e9e6578eb57ebfb8fe6f045c7e04a5f885e4408",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda100-seed42/tensorboard/events.out.tfevents.1796322629.6ddaa733a349.497.0"
+    },
+    "remote/runs/fresh-lambda100-seed42/training.jsonl": {
+      "bytes": 18508727,
+      "sha256": "a0a6a077f8b5a83a05831bc13ebec42373892bfc3bcd716429f4539b432eab61",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda100-seed42/training.jsonl"
+    },
+    "remote/runs/fresh-lambda100-seed43/config.json": {
+      "bytes": 15253,
+      "sha256": "4a287e80f2b11abddb5ceebba14dd790522211f80c26e48a530b3e04aa4d9ff1",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda100-seed43/config.json"
+    },
+    "remote/runs/fresh-lambda100-seed43/events.jsonl": {
+      "bytes": 147,
+      "sha256": "e9fad93c12919e073be043bde207826808eadd325dd0e4cdea5f2f5a0e4baf40",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda100-seed43/events.jsonl"
+    },
+    "remote/runs/fresh-lambda100-seed43/export-status.json": {
+      "bytes": 140,
+      "sha256": "1bae9eb26cf8ad1aeeb25fc4e284f81680e5e48853fe237aee335134efb1ebd1",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda100-seed43/export-status.json"
+    },
+    "remote/runs/fresh-lambda100-seed43/gpu-memory.json": {
+      "bytes": 1363,
+      "sha256": "1ad5107fe2e23bfa8ba3cdc6a9a931aaef15fdd9475368c60b5aae80b4b9ebbe",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda100-seed43/gpu-memory.json"
+    },
+    "remote/runs/fresh-lambda100-seed43/metadata/config-000000-602657b6623b.json": {
+      "bytes": 15253,
+      "sha256": "4a287e80f2b11abddb5ceebba14dd790522211f80c26e48a530b3e04aa4d9ff1",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda100-seed43/metadata/config-000000-602657b6623b.json"
+    },
+    "remote/runs/fresh-lambda100-seed43/result.json": {
+      "bytes": 15814,
+      "sha256": "3fa5a45a4ff66c9b1cec6877ac217d395f6129d600550b16271afde367dd942b",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda100-seed43/result.json"
+    },
+    "remote/runs/fresh-lambda100-seed43/tensorboard/axis.json": {
+      "bytes": 35,
+      "sha256": "be2f23e6d249cfd961b596d0ea42b5b7c810c14046e1e848b875042a745899ae",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda100-seed43/tensorboard/axis.json"
+    },
+    "remote/runs/fresh-lambda100-seed43/tensorboard/events.out.tfevents.1796322628.d8b032862bc3.495.0": {
+      "bytes": 1558883,
+      "sha256": "5c6dc66b897135d40dd5dbad26539987f81751e860e31bf70a5f261471397775",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda100-seed43/tensorboard/events.out.tfevents.1796322628.d8b032862bc3.495.0"
+    },
+    "remote/runs/fresh-lambda100-seed43/training.jsonl": {
+      "bytes": 18513256,
+      "sha256": "e9b355ef319b6214a7919a24f8731883c093dda0b0c1b192e258b949671154db",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda100-seed43/training.jsonl"
+    },
+    "remote/runs/resume-cut/config.json": {
+      "bytes": 15253,
+      "sha256": "9afc6c5e4042b3eece4357a219733183290f693b65d174eface227d60cfab0df",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/resume-cut/config.json"
+    },
+    "remote/runs/resume-cut/cut-manifest.json": {
+      "bytes": 1020,
+      "sha256": "6da71ff50add2cd455f64a0b10a77649e74aff9489b48926ada116013a401212",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/resume-cut/cut-manifest.json"
+    },
+    "remote/runs/resume-cut/events.jsonl": {
+      "bytes": 147,
+      "sha256": "e9fad93c12919e073be043bde207826808eadd325dd0e4cdea5f2f5a0e4baf40",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/resume-cut/events.jsonl"
+    },
+    "remote/runs/resume-cut/gpu-memory.json": {
+      "bytes": 1362,
+      "sha256": "29b468274735bdec798817fac77f225fa14847a0fcc8ee7e2027a6c4aa13e4e3",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/resume-cut/gpu-memory.json"
+    },
+    "remote/runs/resume-cut/result.json": {
+      "bytes": 15807,
+      "sha256": "c8313b79802d99b5365cbfa0919f9c096dd47046d1c180d22e4b38a97eef1296",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/resume-cut/result.json"
+    },
+    "remote/runs/resume-cut/training.jsonl": {
+      "bytes": 1369769,
+      "sha256": "ef6deabe43e5c5b9b1ece3b2ea77efc63cf5f881b083bf2133f2edd712e875b3",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/resume-cut/training.jsonl"
+    },
+    "remote/runs/resume-lambda100-seed42/config.json": {
+      "bytes": 15253,
+      "sha256": "9afc6c5e4042b3eece4357a219733183290f693b65d174eface227d60cfab0df",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/resume-lambda100-seed42/config.json"
+    },
+    "remote/runs/resume-lambda100-seed42/events.jsonl": {
+      "bytes": 359,
+      "sha256": "a92febfed74826684efffc726262993aa3bd3c0b172967f5c63e0d1523bda1f2",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/resume-lambda100-seed42/events.jsonl"
+    },
+    "remote/runs/resume-lambda100-seed42/export-status.json": {
+      "bytes": 140,
+      "sha256": "4f62096ff6ae829c12e20e1509a2b50b1d230a27539f2b8e51bcbb3f21d02a0b",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/resume-lambda100-seed42/export-status.json"
+    },
+    "remote/runs/resume-lambda100-seed42/gpu-memory.json": {
+      "bytes": 1614,
+      "sha256": "141a74062a57bdafd3c8f79433c0fde53800d35b95e0b574ef5d7e8432c21584",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/resume-lambda100-seed42/gpu-memory.json"
+    },
+    "remote/runs/resume-lambda100-seed42/metadata/config-000000-602657b6623b.json": {
+      "bytes": 15253,
+      "sha256": "9afc6c5e4042b3eece4357a219733183290f693b65d174eface227d60cfab0df",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/resume-lambda100-seed42/metadata/config-000000-602657b6623b.json"
+    },
+    "remote/runs/resume-lambda100-seed42/metadata/config-000251-602657b6623b.json": {
+      "bytes": 15253,
+      "sha256": "9afc6c5e4042b3eece4357a219733183290f693b65d174eface227d60cfab0df",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/resume-lambda100-seed42/metadata/config-000251-602657b6623b.json"
+    },
+    "remote/runs/resume-lambda100-seed42/result.json": {
+      "bytes": 15814,
+      "sha256": "c2cb75ca9b99561599ed8e868e363054697cb7a7db5c8959968f10272441e499",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/resume-lambda100-seed42/result.json"
+    },
+    "remote/runs/resume-lambda100-seed42/resume-proof.json": {
+      "bytes": 3126,
+      "sha256": "ca3e59073149794ab05c618e2fdff00df9f048906ab1dc2468c496e680cef6c2",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/resume-lambda100-seed42/resume-proof.json"
+    },
+    "remote/runs/resume-lambda100-seed42/tensorboard/axis.json": {
+      "bytes": 35,
+      "sha256": "be2f23e6d249cfd961b596d0ea42b5b7c810c14046e1e848b875042a745899ae",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/resume-lambda100-seed42/tensorboard/axis.json"
+    },
+    "remote/runs/resume-lambda100-seed42/tensorboard/events.out.tfevents.1796322629.efd4f5c3a2b7.495.0": {
+      "bytes": 169752,
+      "sha256": "aa46442f21f92d8ca8207256637a1189983b6f8ae1bae9ba1ad5ead741aaba78",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/resume-lambda100-seed42/tensorboard/events.out.tfevents.1796322629.efd4f5c3a2b7.495.0"
+    },
+    "remote/runs/resume-lambda100-seed42/tensorboard/events.out.tfevents.1796322963.5cef1a878638.496.0": {
+      "bytes": 1488242,
+      "sha256": "8e17c21c30159a9fbe3115d7c11c9dd6ec2ec37169cf4a3588204ef75b0d6eb1",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/resume-lambda100-seed42/tensorboard/events.out.tfevents.1796322963.5cef1a878638.496.0"
+    },
+    "remote/runs/resume-lambda100-seed42/training.jsonl": {
+      "bytes": 18486601,
+      "sha256": "96567d3654495500e3cfd82d595d1a7f9937a117fa88cea7aa56938ef5619cff",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/resume-lambda100-seed42/training.jsonl"
+    },
+    "remote/runs/resume_probe.py": {
+      "bytes": 7186,
+      "sha256": "e634207f22e5107316cf4b24495a88660957147e5b52c8907635532768f840da",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/resume_probe.py"
+    },
+    "remote/setup-fallback.json": {
+      "bytes": 401,
+      "sha256": "b542a07368e80291a431b44943da24f1ee6d11b16a5af371df6e9ca5503d9772",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/setup-fallback.json"
+    },
+    "remote/setup.log": {
+      "bytes": 3486,
+      "sha256": "0bc7bc4d5cb6c132ac28e83b7476657959ae0c0d19f4db02729f6d380c07c85a",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/setup.log"
+    },
+    "remote/source-manifest.json": {
+      "bytes": 74740,
+      "sha256": "bfb703e0b8e5524156e2a5e22f95f046e8a627a9e835c4724817b37173f19caf",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/source-manifest.json"
+    },
+    "remote/state.json": {
+      "bytes": 79349,
+      "sha256": "5a63a6fc2f2402642350b054121dd37358572cf4bd08c3c2456b7bd51dc93f16",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/state.json"
+    },
+    "remote/watch_devices.py": {
+      "bytes": 3692,
+      "sha256": "168442654b29ca4b5b7545f7ae2ad5a14fb0e4a2edafc7074c9915de3f2ee639",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/watch_devices.py"
+    },
+    "remote/watcher-fix.json": {
+      "bytes": 358,
+      "sha256": "c19b44838e5d0caad0af47f6fcabe9a56cf81c6cc07a5e0f289bac3e928d7135",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/watcher-fix.json"
+    },
+    "stop_event_listener.py": {
+      "bytes": 3586,
+      "sha256": "bb64246dc50517e6e384432331140307d46538fd291546e8b76a7169591ea294",
+      "original_path": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/stop_event_listener.py"
+    },
+    "summarize_training_quality.py": {
+      "bytes": 5192,
+      "sha256": "0c4102f67e516cf128e9b07a19acf6188bba50b3aa40d39d27b63719ebe34639",
+      "original_path": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/summarize_training_quality.py"
+    },
+    "training-audit-execution.json": {
+      "bytes": 2149,
+      "sha256": "3353c46d0cfce8bbfb7c148625b2cf43f693981a76585556d704d6e0efcb4fc6",
+      "original_path": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/training-audit-execution.json"
+    },
+    "training-audit.json": {
+      "bytes": 28908,
+      "sha256": "d95c0bc8d395b0839d700b9e0d98c227866cc61c4786dcc0177dec312b14d7b9",
+      "original_path": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/training-audit.json"
+    },
+    "training-plot-execution.json": {
+      "bytes": 861,
+      "sha256": "c290bb56af0ba43b1ca2ebef44f103f5496b81687af1a02dd42c6aa3ec24b141",
+      "original_path": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/training-plot-execution.json"
+    },
+    "training-quality-summary.json": {
+      "bytes": 34326,
+      "sha256": "ef0c87a37fd73e0a8811b76ded00d005d14b7d54e7d5e2ee865004b6ff8d01cd",
+      "original_path": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/training-quality-summary.json"
+    },
+    "training-round2-20261204-manifest.json": {
+      "bytes": 37242,
+      "sha256": "ef91cd65fd517a5d891a112580aca39309f980cb24988662c5891cab32a8fd92",
+      "original_path": "generated from verified files"
+    }
+  },
+  "excluded_binary_files_with_original_hashes": {
+    "runs/fresh-lambda095-seed42/checkpoint.msgpack": {
+      "bytes": 17814390,
+      "sha256": "489f94f0f9063323b869ff09e8741cc000bc5bc97b6aabb3af36034d8696f2ea",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda095-seed42/checkpoint.msgpack",
+      "available_local_path_at_audit": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/remote/runs/fresh-lambda095-seed42/checkpoint.msgpack"
+    },
+    "runs/fresh-lambda095-seed42/policy.npz": {
+      "bytes": 738976,
+      "sha256": "27797111e0a57bcf163c787582c6b5a159f0e355d757f6914753ee79719610f6",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda095-seed42/policy.npz",
+      "available_local_path_at_audit": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/remote/runs/fresh-lambda095-seed42/policy.npz"
+    },
+    "runs/fresh-lambda095-seed42/policy.pt": {
+      "bytes": 1687861,
+      "sha256": "1a85edbcb006e4be329c821f1694e8a5b6c473f1c46d18500d0edeca8a9e1b74",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda095-seed42/policy.pt",
+      "available_local_path_at_audit": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/remote/runs/fresh-lambda095-seed42/policy.pt"
+    },
+    "runs/fresh-lambda100-seed42/checkpoint.msgpack": {
+      "bytes": 17814390,
+      "sha256": "904752108c6daaa2b9ad39aab4436fd2f4468fb086290f28e9e077291bbad4a1",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda100-seed42/checkpoint.msgpack",
+      "available_local_path_at_audit": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/remote/runs/fresh-lambda100-seed42/checkpoint.msgpack"
+    },
+    "runs/fresh-lambda100-seed42/policy.npz": {
+      "bytes": 739128,
+      "sha256": "3618711c7b0f08921fffb2feb4f8b3ee2555b7b8c5ae0d412ddf980e561a6012",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda100-seed42/policy.npz",
+      "available_local_path_at_audit": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/remote/runs/fresh-lambda100-seed42/policy.npz"
+    },
+    "runs/fresh-lambda100-seed42/policy.pt": {
+      "bytes": 1687861,
+      "sha256": "a0ca099b3f95b22835e9dec81bb4c8116def779e28ec99ee99d83c1f5720c989",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda100-seed42/policy.pt",
+      "available_local_path_at_audit": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/remote/runs/fresh-lambda100-seed42/policy.pt"
+    },
+    "runs/fresh-lambda100-seed43/checkpoint.msgpack": {
+      "bytes": 17814390,
+      "sha256": "e05392f36b79661662add711985fa25a99ff9c9938c6a13bacafcdbd110c4e62",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda100-seed43/checkpoint.msgpack",
+      "available_local_path_at_audit": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/remote/runs/fresh-lambda100-seed43/checkpoint.msgpack"
+    },
+    "runs/fresh-lambda100-seed43/policy.npz": {
+      "bytes": 739118,
+      "sha256": "8a94e65d69b37c6b6b050b784fa455f7a89f05cbfaf4f6f2cda1ba75049d9ac6",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda100-seed43/policy.npz",
+      "available_local_path_at_audit": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/remote/runs/fresh-lambda100-seed43/policy.npz"
+    },
+    "runs/fresh-lambda100-seed43/policy.pt": {
+      "bytes": 1687861,
+      "sha256": "8cd9098f51f5766e6b911463e5c34e0c9c313166de0df5f03799e5888a7795bf",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/fresh-lambda100-seed43/policy.pt",
+      "available_local_path_at_audit": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/remote/runs/fresh-lambda100-seed43/policy.pt"
+    },
+    "runs/resume-cut/checkpoint.msgpack": {
+      "bytes": 17814389,
+      "sha256": "5651038aa3b40c827180acfc3716eccbc5eac3c275bca36f7faabe0a4242ccac",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/resume-cut/checkpoint.msgpack",
+      "available_local_path_at_audit": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/remote/runs/resume-cut/checkpoint.msgpack"
+    },
+    "runs/resume-cut/policy.npz": {
+      "bytes": 736449,
+      "sha256": "9ce2739d73640bfd713907a5b252746c79b7935e0b6ca588f1f7024b58ee0d9c",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/resume-cut/policy.npz",
+      "available_local_path_at_audit": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/remote/runs/resume-cut/policy.npz"
+    },
+    "runs/resume-cut/policy.pt": {
+      "bytes": 1687797,
+      "sha256": "71746229305ea37b33f2aaa2f9c22d3c316975e5dc08e5a50bc3b4a1f74b6d47",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/resume-cut/policy.pt",
+      "available_local_path_at_audit": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/remote/runs/resume-cut/policy.pt"
+    },
+    "runs/resume-lambda100-seed42/checkpoint.msgpack": {
+      "bytes": 17814390,
+      "sha256": "b58b302f03ac550fd08d6dc6cc3c33f70f462d6a71e1a74e8526f80e0e9ab5dc",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/resume-lambda100-seed42/checkpoint.msgpack",
+      "available_local_path_at_audit": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/remote/runs/resume-lambda100-seed42/checkpoint.msgpack"
+    },
+    "runs/resume-lambda100-seed42/policy.npz": {
+      "bytes": 739234,
+      "sha256": "e4a3aaa766ce07e8d0cc4a7c1b2dc8d59f412cc851c55a600e971d7d7ad259b3",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/resume-lambda100-seed42/policy.npz",
+      "available_local_path_at_audit": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/remote/runs/resume-lambda100-seed42/policy.npz"
+    },
+    "runs/resume-lambda100-seed42/policy.pt": {
+      "bytes": 1687861,
+      "sha256": "811d673677094d3249b2777f179042c936259fd235e5b565ff58159ccf120e61",
+      "original_path": "/diff/dzp_is_sb/projects/crazyflow_verify_20261204_round2/runs/resume-lambda100-seed42/policy.pt",
+      "available_local_path_at_audit": "/home/dzp/projects/crazyflow/outputs/verification-20261204/round2/remote/runs/resume-lambda100-seed42/policy.pt"
+    }
+  },
+  "omissions": [
+    "All .msgpack optimizer/environment snapshots are outside this publication archive.",
+    "Final NPZ/PT pairs remain in the retained local trial directories and are referenced by exact SHA256.",
+    "No caches, source directory, bootstrap, final launcher/smokes or unrelated outputs are included.",
+    "The report records the completed full audit. Re-running tensor/state checks also requires the referenced external checkpoint/weight files."
+  ],
+  "archive": "training-round2-20261204.zip",
+  "archive_bytes": 28005824,
+  "archive_sha256": "95f9bdfb0f13813f93a821f46534730e93e256f98b1b26111e6a4519e67300c7",
+  "archive_entry_count": 104,
+  "zip_integrity_and_every_entry_sha256_verified": true
+}

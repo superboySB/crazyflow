@@ -1,0 +1,107 @@
+{
+  "step_unit": "environment_steps",
+  "num_envs": 2048,
+  "num_steps": 120,
+  "meaning": "Cumulative collected policy steps per environment through each consumed packet. Includes discarded trajectories; repeated learner use does not increase steps.",
+  "final_step": 390120,
+  "accepted_rollout_policy_steps": 390000,
+  "segments": [
+    {
+      "range": "0\u21923000",
+      "source": "source-v1",
+      "repair": "Exact JSONL mapping appo_collected_transitions/2048; scalar values/wall_time preserved.",
+      "repaired_provenance": {
+        "schema_version": 1,
+        "kind": "copy-only exact APPO collected-axis repair",
+        "step_unit": "environment_steps",
+        "num_envs": 2048,
+        "num_steps": 120,
+        "conversion": "JSONL appo_collected_transitions / num_envs, joined by recorded environment_steps",
+        "source_axis_evidence": {
+          "source_step_unit": "environment_steps",
+          "multiply": 1,
+          "divide": 1,
+          "evidence": [
+            {
+              "path": "/outputs/appo-trials-20261203/completed-v1/gpu4-lambda100/tensorboard/axis.json",
+              "sha256": "be2f23e6d249cfd961b596d0ea42b5b7c810c14046e1e848b875042a745899ae",
+              "contents": {
+                "step_unit": "environment_steps"
+              }
+            },
+            {
+              "event_file": "events.out.tfevents.1796273524.085d2ba2ee9e.498.0",
+              "tag": "Run/metric_semantics/text_summary",
+              "text": "Scalar Step is cumulative policy steps per environment (completed PPO updates * rollout horizon), not total environment transitions and not physics substeps. Parallel environment count is excluded from the axis; throughput remains total samples per second. Navigation and Level outcome rates are percentages of completed episodes in this rollout. On mixed maps, Level/* outcomes use the terminal position's density region; sample_share uses each transition's starting region. Reward/* contains weighted mean per-step contributions before PPO timeout value compensation. Smooth/* shows the two direct per-command costs and their unweighted inputs: slew_l2 uses [roll,pitch,yaw,2*thrust-1] command differences and magnitude is roll^2+pitch^2+4*yaw^2, excluding collective. Their weighted delta_cost+magnitude_cost equals Reward/smooth. Checks/* are maximum absolute per-step identity errors over the rollout, before timeout compensation; the smooth check excludes the deliberate nonfinite-physics terminal fallback. Optimization/yaw_std is the updated raw Gaussian standard deviation. Optimization/yaw_saturation and Action/yaw_mean_saturation are fractions in [0,1] with abs(tanh(raw_yaw)) >= 0.99 for sampled and policy-mean commands on the same training observations. Mean commands are diagnostics, not separate deterministic evaluation rollouts. Action/yaw_sample_abs and yaw_mean_abs are normalized command magnitudes; yaw_raw_mean_abs is before tanh. Action/yaw_rate_abs_rad_s is the actual body-z angular velocity magnitude at each physics endpoint before autoreset, averaged over finite endpoint samples. Speed/actual_m_s and target_m_s use the pre-reset physical speed norm and distance-slowed desired speed. Speed/overspeed_fraction uses speed > target + 0.1 m/s, a diagnostic tolerance that does not change the reward. Speed/relative_error is signed (speed-target)/initial_desired_speed. The esdf_speed_v1 speed cost is -reward_tracking * where(relative_error > 0, relative_error, relative_error**2); it is combined with heading cost in Reward/tracking. Clearance/nearest_surface_m is the signed center-to-surface distance including room boundaries, before subtracting a drone radius. Clearance/near_fraction uses the configured ESDF warning distance. Progress/capped_fraction is the fraction with raw distance progress > target*dt. All three fractions are in [0,1], averaged over finite pre-reset endpoints. No curriculum or repeated map regeneration; training metrics are not held-out evaluation. Fixed-size GPU reductions reuse the single host transfer per APPO update; asynchronous events normally write every ten seconds, retaining first and final records."
+            },
+            {
+              "event_file": "events.out.tfevents.1796273524.085d2ba2ee9e.498.0",
+              "tag": "Run/config/text_summary",
+              "num_envs": 2048
+            }
+          ]
+        },
+        "source_files": [
+          {
+            "path": "/outputs/appo-trials-20261203/completed-v1/gpu4-lambda100/tensorboard/events.out.tfevents.1796273524.085d2ba2ee9e.498.0",
+            "bytes": 1144798,
+            "sha256": "ecfbdc81b71a9f6cbab085b3b529675b224d75eba219454ebe28ebc2f679049f"
+          },
+          {
+            "path": "/outputs/appo-trials-20261203/completed-v1/gpu4-lambda100/training.jsonl",
+            "bytes": 14065265,
+            "sha256": "cb06218264740acefcc0c95ce99db1cbd24d0e3b44a954fce51157378f2f87ae"
+          },
+          {
+            "path": "/outputs/appo-trials-20261203/completed-v1/gpu4-lambda100/config.json",
+            "bytes": 14965,
+            "sha256": "4fcc429bc551bec66c226d8f69519dc6442df20a1338abfc44e14557a887adf8"
+          },
+          {
+            "path": "/outputs/appo-trials-20261203/completed-v1/gpu4-lambda100/tensorboard/axis.json",
+            "bytes": 35,
+            "sha256": "be2f23e6d249cfd961b596d0ea42b5b7c810c14046e1e848b875042a745899ae"
+          }
+        ],
+        "output_files": [
+          {
+            "path": "events.out.tfevents.1796273524.085d2ba2ee9e.498.0",
+            "sha256": "8b7643febfda0e1936615332e6392b6b826a89de3f78ca4bc9835d37f0b25bc1",
+            "records": 18245,
+            "scalar_values": 18240
+          }
+        ],
+        "original_step_map": "original-steps.jsonl",
+        "original_step_map_sha256": "f6e9eed95082d8cfc8bd7cd849bfd14d89f45d88bef238eb8107c91aeb7fe8e1",
+        "tool": {
+          "path": "/opt/crazyflow/scripts/repair_appo_axis.py",
+          "sha256": "b5047d6b726c32254823412d9176a59b8f82d740104ea264b09daedb5216223b"
+        },
+        "mapped_steps": 228,
+        "changed_steps": 213,
+        "preserved": "Every scalar tag, serialized value/metadata payload, and event wall_time",
+        "original_events_modified": false,
+        "validation": "Strict TFRecord CRCs, exact integer mapping, JSONL scalar anchors, input hashes stable"
+      }
+    },
+    {
+      "range": "3000\u21923250",
+      "source": "source-v2",
+      "repair": "None; actual-collected axis written natively."
+    }
+  ],
+  "files": [
+    {
+      "segment": 1,
+      "source": "outputs/appo-final-training-analysis-20261203/tensorboard-repaired/gpu4-lambda100/events.out.tfevents.1796273524.085d2ba2ee9e.498.0",
+      "destination": "tensorboard/events.out.tfevents.1796273524.085d2ba2ee9e.498.0",
+      "sha256": "8b7643febfda0e1936615332e6392b6b826a89de3f78ca4bc9835d37f0b25bc1"
+    },
+    {
+      "segment": 2,
+      "source": "outputs/appo-trials-20261203/completed-v2/v2-gpu4-lambda100/tensorboard/events.out.tfevents.1796275989.8fc11daccc84.498.0",
+      "destination": "tensorboard/events.out.tfevents.1796275989.8fc11daccc84.498.0",
+      "sha256": "96780f66b2a63100e51759cc77e5ed168046e3d9e873a4960b03190c46241b65"
+    }
+  ]
+}

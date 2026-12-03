@@ -1,0 +1,60 @@
+{
+  "previous_maps_including_development_seed42": {
+    "baseline": {
+      "episodes": 160,
+      "successes": 155,
+      "collisions": 5,
+      "numerical_instabilities": 0,
+      "timeouts": 0,
+      "success_rate": 0.96875,
+      "collision_rate": 0.03125
+    },
+    "crazyflow": {
+      "episodes": 160,
+      "successes": 152,
+      "collisions": 8,
+      "numerical_instabilities": 0,
+      "timeouts": 0,
+      "success_rate": 0.95,
+      "collision_rate": 0.05
+    },
+    "appo": {
+      "episodes": 160,
+      "successes": 153,
+      "collisions": 7,
+      "numerical_instabilities": 0,
+      "timeouts": 0,
+      "success_rate": 0.95625,
+      "collision_rate": 0.04375
+    }
+  },
+  "held_out_maps": {
+    "baseline": {
+      "episodes": 96,
+      "successes": 95,
+      "collisions": 1,
+      "numerical_instabilities": 0,
+      "timeouts": 0,
+      "success_rate": 0.9895833333333334,
+      "collision_rate": 0.010416666666666666
+    },
+    "crazyflow": {
+      "episodes": 96,
+      "successes": 91,
+      "collisions": 5,
+      "numerical_instabilities": 0,
+      "timeouts": 0,
+      "success_rate": 0.9479166666666666,
+      "collision_rate": 0.052083333333333336
+    },
+    "appo": {
+      "episodes": 96,
+      "successes": 94,
+      "collisions": 2,
+      "numerical_instabilities": 0,
+      "timeouts": 0,
+      "success_rate": 0.9791666666666666,
+      "collision_rate": 0.020833333333333332
+    }
+  }
+}

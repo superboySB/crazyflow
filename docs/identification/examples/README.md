@@ -1,6 +1,6 @@
 # 参数辨识示例数据
 
-这些文件用于系统辨识，**不是 ToF PPO 训练数据集**。PPO 从 Crazyflow 仿真在线采样，不读取本目录的 CSV。
+这些文件用于系统辨识，**不是 ToF APPO 训练数据集**。APPO 从 Crazyflow 仿真在线采样，不读取本目录的 CSV。
 
 两段日志由官方 `cf21B_500` 的 `so_rpy_rotor_drag` 前向模型生成，每段 15 s、100 Hz，包含已知非零阻力、总推力滞后与闭环姿态响应。它们均为**合成数据，不是实机测量或真实飞机的精度报告**。
 
@@ -74,4 +74,4 @@ cp docs/identification/examples/synthetic-*-drag.csv docs/identification/example
 
 `init` 对应机械 RPM/IMU/台架物理日志，`drag-init` 对应位置/姿态及姿态/总推力指令。字段不能混用；模板只有列名和未确认的默认示例，不是实测数据。训练与验证飞行应独立采集，并记录飞机、载荷、采集时间、固件/控制器、电压、坐标系、时间对齐和单位。
 
-完整操作见[测量与辨识手册](../../identification.md)。闭环 `so_rpy` 参数文件不能直接作为原生 `first_principles` 物理表，也不能只按同名字段复制阻力系数。原生 RPM 配置见 [`training.yaml`](../../../config/training.yaml)；默认 PPO 使用未辨识的原生 RPM 动力学；只有显式设置 `environment.model_params_path` 才加载第一性原理辨识结果。
+完整操作见[测量与辨识手册](../../identification.md)。闭环 `so_rpy` 参数文件不能直接作为原生 `first_principles` 物理表，也不能只按同名字段复制阻力系数。原生 RPM 配置见 [`training.yaml`](../../../config/training.yaml)；默认 APPO 使用未辨识的原生 RPM 动力学；只有显式设置 `environment.model_params_path` 才加载第一性原理辨识结果。

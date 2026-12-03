@@ -16,7 +16,12 @@ ROOT = Path(__file__).resolve().parents[1]
 IMAGE = os.environ.get("CRAZYFLOW_EVAL_IMAGE", "crazyflow:dani-crazyrl-eval")
 BASELINE = ROOT / "assets/trained_policies/baseline/model_36825.pt"
 CRAZYFLOW = ROOT / "assets/trained_policies/crazyflow/policy.pt"
+APPO = ROOT / "assets/trained_policies/appo/policy.pt"
 ISAAC_PYTHON = "/workspace/isaaclab/_isaac_sim/python.sh"
+GUI_KIT_ARGUMENTS = (
+    "--/exts/omni.kit.renderer.core/present/enabled=true "
+    "--/exts/omni.renderer.core/present/enabled=true"
+)
 
 
 def container_path(path: str | Path) -> str:
@@ -68,12 +73,10 @@ def docker_command(gui: bool = False, *, gpu: bool = True) -> list[str]:
         f"{ROOT}:/workspace/crazyflow",
     ]
     if gpu:
-        command += [
-            "--gpus",
-            os.environ.get("CRAZYFLOW_EVAL_GPUS", "all"),
-            "-e",
-            "CUDA_VISIBLE_DEVICES=" + os.environ.get("GPU_ID", "0"),
-        ]
+        selection = os.environ.get("CRAZYFLOW_EVAL_GPUS", "device=" + os.environ.get("GPU_ID", "0"))
+        if not selection.startswith("device=") or "," in selection or not selection[7:]:
+            raise ValueError("Isaac evaluation requires one GPU, e.g. CRAZYFLOW_EVAL_GPUS=device=0")
+        command += ["--gpus", selection, "-e", "CUDA_VISIBLE_DEVICES=0"]
     cache_dirs = {
         "kit": "/isaac-sim/kit/cache",
         "ov": "/root/.cache/ov",
@@ -94,6 +97,14 @@ def docker_command(gui: bool = False, *, gpu: bool = True) -> list[str]:
             "-v",
             "/tmp/.X11-unix:/tmp/.X11-unix:rw",
         ]
+        authority = Path(os.environ.get("XAUTHORITY", str(Path.home() / ".Xauthority")))
+        if authority.is_file():
+            command += [
+                "-e",
+                "XAUTHORITY=/tmp/crazyflow.xauthority",
+                "-v",
+                f"{authority.resolve()}:/tmp/crazyflow.xauthority:ro",
+            ]
     return command + [IMAGE, ISAAC_PYTHON]
 
 
@@ -139,7 +150,7 @@ def run(
 
 def policy_path(value: str) -> Path:
     """Resolve a bundled policy alias or another in-repository checkpoint."""
-    aliases = {"baseline": BASELINE, "crazyflow": CRAZYFLOW}
+    aliases = {"baseline": BASELINE, "crazyflow": CRAZYFLOW, "appo": APPO}
     path = aliases.get(value, Path(value).expanduser().resolve())
     path.relative_to(ROOT)
     if not path.is_file():
@@ -153,6 +164,8 @@ def evaluate(
     """Evaluate a checkpoint and require a completed per-episode metric summary."""
     policy = policy_path(value or args.policy)
     output = (output or Path(args.output)).resolve()
+    if output.exists() and any(output.iterdir()):
+        raise ValueError(f"Evaluation requires a fresh output directory: {output}")
     command = docker_command(args.gui) + [
         "/workspace/crazyflow/sim2sim/evaluate.py",
         "--task",
@@ -172,6 +185,8 @@ def evaluate(
     ]
     if not args.gui:
         command += ["--headless"]
+    else:
+        command += ["--kit_args", GUI_KIT_ARGUMENTS]
     # Keep the registered CrazyRL task defaults, including its curriculum.
     # The candidate checkpoint supplies weights and normalization only.
     command += extra
@@ -184,18 +199,123 @@ def evaluate(
     return json.loads(summaries[0].read_text())
 
 
+def baseline_provenance() -> dict[str, Any]:
+    """Identify both immutable comparison baselines and verify their source hashes."""
+    native_path = ROOT / "assets/trained_policies/crazyflow/source.json"
+    official_path = ROOT / "assets/trained_policies/baseline/evidence/manifest.json"
+    native = json.loads(native_path.read_text())
+    official = json.loads(official_path.read_text())
+    official_model = next(
+        record
+        for record in official["files"]
+        if record.get("versioned_path") == str(BASELINE.relative_to(ROOT))
+    )
+    sources = {
+        "baseline": {
+            "description": "Official CrazyRL Isaac Lab PPO checkpoint",
+            "checkpoint": BASELINE,
+            "checkpoint_sha256": official_model["sha256"],
+            "source": official_path,
+            "upstream_project": official["upstream_project"],
+            "upstream_revision": official["upstream_revision"],
+        },
+        "crazyflow": {
+            "description": "Frozen native Crazyflow synchronous PPO checkpoint",
+            "checkpoint": CRAZYFLOW,
+            "checkpoint_sha256": native["files"]["policy.pt"]["sha256"],
+            "source": native_path,
+            "saved_iteration": native["saved_iteration"],
+            "environment_interactions": native["environment_interactions"],
+        },
+    }
+    for record in sources.values():
+        if (
+            hashlib.sha256(record["checkpoint"].read_bytes()).hexdigest()
+            != record["checkpoint_sha256"]
+        ):
+            raise ValueError(f"Frozen baseline differs from its provenance: {record['checkpoint']}")
+        record["checkpoint"] = str(record["checkpoint"].relative_to(ROOT))
+        record["source_sha256"] = hashlib.sha256(record["source"].read_bytes()).hexdigest()
+        record["source"] = str(record["source"].relative_to(ROOT))
+    return sources
+
+
+def compare(args: argparse.Namespace, extra: list[str]) -> dict[str, Any]:
+    """Compare APPO with both frozen baselines on identical seeded Isaac episodes."""
+    if __package__:
+        from .summarize_comparison import summarize
+    else:
+        from summarize_comparison import summarize
+
+    if args.episodes != 1:
+        raise ValueError("Paired comparison requires one episode per environment")
+    candidate = policy_path(args.policy)
+    sources = baseline_provenance()
+    candidate_hash = hashlib.sha256(candidate.read_bytes()).hexdigest()
+    if candidate_hash in {record["checkpoint_sha256"] for record in sources.values()}:
+        raise ValueError("APPO candidate must differ from both frozen comparison baselines")
+    seeds = args.seeds if args.seeds is not None else [args.seed]
+    if not seeds or len(set(seeds)) != len(seeds):
+        raise ValueError("Comparison seeds must be nonempty and unique")
+    output = Path(args.output).resolve()
+    output.relative_to(ROOT)
+    if output.exists() and any(output.iterdir()):
+        raise ValueError(f"Comparison requires a fresh output directory: {output}")
+    checkpoint_paths = {"baseline": "baseline", "crazyflow": "crazyflow", "appo": str(candidate)}
+    expected_hashes = {name: record["checkpoint_sha256"] for name, record in sources.items()}
+    expected_hashes["appo"] = candidate_hash
+    original_seed = args.seed
+    try:
+        for seed in seeds:
+            args.seed = seed
+            directory = output / f"seed_{seed}"
+            reports = {}
+            scene = None
+            for name, path in checkpoint_paths.items():
+                reports[name] = evaluate(args, extra, path, directory / name)
+                if reports[name]["checkpoint_sha256"] != expected_hashes[name]:
+                    raise RuntimeError(f"Checkpoint changed during comparison: {name}")
+                current = json.loads((directory / name / "initial_scene.json").read_text())
+                if scene is not None and current != scene:
+                    raise RuntimeError(
+                        f"Initial scenes differ for seed {seed}; comparison rejected"
+                    )
+                scene = current
+            report = {
+                "seed": seed,
+                "policies": list(checkpoint_paths),
+                "scene_sha256": scene["scene_sha256"],
+                "protocol": "Identical frozen Isaac task, generated map, initial state, goal, "
+                "speed and domain randomization; deterministic means; one episode per environment",
+                "baseline_provenance": sources,
+                **reports,
+            }
+            (directory / "comparison.json").write_text(json.dumps(report, indent=2) + "\n")
+    finally:
+        args.seed = original_seed
+    result = summarize(output, output / "aggregate", seeds, args.num_envs, copy_audit=False)
+    (output / "summary.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
+    print(json.dumps({name: result[name] for name in checkpoint_paths}, indent=2))
+    return result
+
+
 def main() -> None:
     """Launch evaluation, paired comparison, playback or baseline TensorBoard."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=["build", "evaluate", "compare", "play", "tensorboard"])
     parser.add_argument(
         "--policy",
-        default="baseline",
-        help="path to .pt; baseline/crazyflow aliases and legacy .npz also supported",
+        default="appo",
+        help="policy alias appo (default), baseline, crazyflow, or in-repository .pt/.npz path",
     )
     parser.add_argument("--num-envs", type=int, default=8)
     parser.add_argument("--episodes", type=int, default=1)
     parser.add_argument("--seed", type=int, default=20261127)
+    parser.add_argument(
+        "--seeds",
+        type=lambda value: [int(seed) for seed in value.split(",")],
+        help="comma-separated map seeds for three-policy compare; overrides --seed",
+    )
     parser.add_argument("--output", default="outputs/sim2sim/evaluation")
     parser.add_argument("--gui", action="store_true")
     parser.add_argument("--max-steps", type=int, default=450)
@@ -209,47 +329,7 @@ def main() -> None:
     elif args.mode == "evaluate":
         evaluate(args, extra)
     elif args.mode == "compare":
-        if args.policy == "baseline":
-            parser.error("compare requires --policy assets/trained_policies/crazyflow/policy.pt")
-        if args.episodes != 1:
-            parser.error(
-                "Fair paired comparison uses one episode per environment "
-                "to preserve identical starts and goals"
-            )
-        output = Path(args.output).resolve()
-        baseline = evaluate(args, extra, "baseline", output / "baseline")
-        candidate = evaluate(args, extra, args.policy, output / "crazyflow")
-        base_scene = json.loads((output / "baseline/initial_scene.json").read_text())
-        candidate_scene = json.loads((output / "crazyflow/initial_scene.json").read_text())
-        if base_scene["scene_sha256"] != candidate_scene["scene_sha256"]:
-            raise RuntimeError("Initial scenes differ; comparison rejected")
-        report = {
-            "seed": args.seed,
-            "scene_sha256": base_scene["scene_sha256"],
-            "protocol": (
-                "Identical generated map, initial states, goals, speeds, "
-                "environment count, seed and settings; one episode per environment"
-            ),
-            "baseline": baseline,
-            "crazyflow": candidate,
-            "success_rate_delta": candidate["success_rate"] - baseline["success_rate"],
-            "collision_rate_delta": candidate["collision_rate"] - baseline["collision_rate"],
-        }
-        (output / "comparison.json").write_text(json.dumps(report, indent=2) + "\n")
-        print(
-            json.dumps(
-                {
-                    key: report[key]
-                    for key in (
-                        "seed",
-                        "scene_sha256",
-                        "success_rate_delta",
-                        "collision_rate_delta",
-                    )
-                },
-                indent=2,
-            )
-        )
+        compare(args, extra)
     elif args.mode == "tensorboard":
         run(
             docker_command(gpu=False)
@@ -285,6 +365,8 @@ def main() -> None:
         ]
         if not args.gui:
             command += ["--headless"]
+        else:
+            command += ["--kit_args", GUI_KIT_ARGUMENTS]
         if args.video:
             command += ["--video", "--video_length", str(args.max_steps)]
         run(command + extra)

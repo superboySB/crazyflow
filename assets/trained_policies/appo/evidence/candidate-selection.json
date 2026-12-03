@@ -1,0 +1,18 @@
+{
+  "frozen_at": "2026-12-03T05:42:13.008248+00:00",
+  "candidate": "v2-gpu4-lambda100",
+  "algorithm": "APPO",
+  "replay_segments": 1,
+  "vtrace_lambda": 1.0,
+  "iteration": 3250,
+  "training_source_sha256": "0b32961b09eb83ec3d7387e73e6d4bab90a6571ab0ce593e1b2eef1cffcb88d9",
+  "policy_pt_sha256": "0b7cd5b358aef3d914a5bd3dced27654d81a52127863d409ef410c1a4f007e82",
+  "policy_npz_sha256": "74247e85a2f56f2ba524e0c6ff32a739b64eae67aca3c3904d1214e933af4895",
+  "reason": "Two replay1 v2 controls passed paired-export, source/MDP and frozen-normalizer checks. Development seed42: lambda1 31/32 success versus lambda0.95 30/32, both0 numerical/timeout. Select by declared development success priority; replay2 rejected by declared memory condition. No APPO formal8seed results used.",
+  "development_report": "outputs/appo-devgate-20261203-v2/devgate-summary.json",
+  "protocol": "outputs/appo-source-v2-20261203/selection-protocol.json",
+  "published_paths": {
+    "npz": "assets/trained_policies/appo/policy.npz",
+    "pt": "assets/trained_policies/appo/policy.pt"
+  }
+}

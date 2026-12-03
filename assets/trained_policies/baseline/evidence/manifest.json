@@ -15,10 +15,16 @@
       "sha256": "2f7a310383d85593b93c5aae13390289f6f31e9de23088446b79a93e91ebf6d5",
       "local_archive_path": "outputs/sim2sim/baseline-reference/rl/events.out.tfevents.1768936229.dcj.32.0",
       "archive_byte_identical": true,
-      "tensorboard_path": "outputs/sim2sim/tensorboard/events.out.tfevents.1768936229.dcj.32.0",
+      "tensorboard_path": "assets/trained_policies/baseline/tensorboard/events.out.tfevents.1768936229.dcj.32.0",
       "archive_link_reuses_existing_event": true,
       "upstream_git_tracked": true,
-      "local_archive_ignored": true
+      "local_archive_ignored": true,
+      "original_local_tensorboard_path": "outputs/sim2sim/tensorboard/events.out.tfevents.1768936229.dcj.32.0",
+      "versioned_path": "assets/trained_policies/baseline/tensorboard/events.out.tfevents.1768936229.dcj.32.0",
+      "versioned_sha256": "2f7a310383d85593b93c5aae13390289f6f31e9de23088446b79a93e91ebf6d5",
+      "versioned_bytes": 81883824,
+      "versioned_copy_is_original_bytes": true,
+      "archive_link_note": "At import, baseline-reference/rl/event was a symlink to outputs/sim2sim/tensorboard/event. The deployed event is a regular file and requires neither ignored path."
     },
     {
       "upstream_relative_path": "assets/replementation/rl/exported/policy.onnx",
@@ -109,7 +115,7 @@
       "local_archive_ignored": true
     }
   ],
-  "archive_portability": "Raw files are ignored and absent from fresh clones. Archive both outputs/sim2sim/baseline-reference and outputs/sim2sim/tensorboard together; the relative event symlink remains valid.",
+  "archive_portability": "The original checkpoint and full original TensorBoard event now ship at their versioned_path entries. Fresh clones can infer and inspect historical curves without outputs/. Optional raw pickle, ONNX, video and duplicate exports are not deployment requirements. source.json lists all shipped files except itself.",
   "source_file_tracking_note": "Nine source assets are committed in the pinned upstream revision; the original playback video is an untracked local artifact identified by SHA256.",
   "generated_evidence": [
     {
@@ -138,8 +144,8 @@
     },
     {
       "path": "assets/trained_policies/baseline/evidence/tensorboard.json",
-      "bytes": 7221,
-      "sha256": "def307e65752e86120581cf69ad7226fb02837814fcdae7fc5199c9717a81109",
+      "bytes": 15104,
+      "sha256": "779c9045741f2869d1669117e11d272e72b9716cfbb5ba9db6b0c5cef8d014b9",
       "kind": "offline summary/visualization; no simulation or training"
     },
     {
@@ -154,5 +160,11 @@
       "sha256": "c1f4d668d166bc94582c50417cc5ed88a50818aa9e10a55e37d1d75869b0b6cd",
       "kind": "offline summary/visualization; no simulation or training"
     }
-  ]
+  ],
+  "source_inventory_scope": "Historical upstream import: source_file_count and source_total_bytes describe the ten original imported files, not the current deployed bundle. local_archive_path entries record original ignored storage and are not runtime dependencies.",
+  "all_source_files_archived_byte_identically_scope": "Verified at initial import; optional ignored archive files may later be removed. Versioned original files remain byte-identical at their versioned_path.",
+  "upstream_revision_meaning": "Pinned asset/source import snapshot. The code commit used to launch historical training is not recorded.",
+  "training_code_commit": null,
+  "deployment_integrity_manifest": "assets/trained_policies/baseline/source.json",
+  "self_reference_note": "This manifest describes historical source files and generated evidence; it excludes its own hash and source.json to avoid circular hash references. source.json hashes this manifest and all other shipped files."
 }

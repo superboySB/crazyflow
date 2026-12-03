@@ -1,0 +1,205 @@
+{
+  "verdict": "passed",
+  "audited_at": "2026-12-03T05:47:58.552695+00:00",
+  "actual_invocations": 24,
+  "episodes_per_policy": 256,
+  "all_exact_evaluator_options_verified": true,
+  "all_invocations_exited_zero_single_gpu0_same_image": true,
+  "all_first_episode_quotas_verified": true,
+  "all_three_initial_scene_and_saved_domain_randomization_byte_identical": true,
+  "all_three_environment_configurations_byte_identical": true,
+  "all_episode_numeric_telemetry_finite": true,
+  "candidate_frozen_before_every_formal_candidate_invocation": true,
+  "baseline_manifest_preserved": true,
+  "groups": {
+    "previous_maps_including_development_seed42": {
+      "baseline": {
+        "episodes": 160,
+        "successes": 155,
+        "collisions": 5,
+        "numerical_instabilities": 0,
+        "timeouts": 0,
+        "success_rate": 0.96875,
+        "collision_rate": 0.03125
+      },
+      "crazyflow": {
+        "episodes": 160,
+        "successes": 152,
+        "collisions": 8,
+        "numerical_instabilities": 0,
+        "timeouts": 0,
+        "success_rate": 0.95,
+        "collision_rate": 0.05
+      },
+      "appo": {
+        "episodes": 160,
+        "successes": 153,
+        "collisions": 7,
+        "numerical_instabilities": 0,
+        "timeouts": 0,
+        "success_rate": 0.95625,
+        "collision_rate": 0.04375
+      }
+    },
+    "held_out_maps": {
+      "baseline": {
+        "episodes": 96,
+        "successes": 95,
+        "collisions": 1,
+        "numerical_instabilities": 0,
+        "timeouts": 0,
+        "success_rate": 0.9895833333333334,
+        "collision_rate": 0.010416666666666666
+      },
+      "crazyflow": {
+        "episodes": 96,
+        "successes": 91,
+        "collisions": 5,
+        "numerical_instabilities": 0,
+        "timeouts": 0,
+        "success_rate": 0.9479166666666666,
+        "collision_rate": 0.052083333333333336
+      },
+      "appo": {
+        "episodes": 96,
+        "successes": 94,
+        "collisions": 2,
+        "numerical_instabilities": 0,
+        "timeouts": 0,
+        "success_rate": 0.9791666666666666,
+        "collision_rate": 0.020833333333333332
+      }
+    }
+  },
+  "invocations": [
+    {
+      "seed": 42,
+      "policy": "baseline",
+      "invocation_sha256": "8fc4c79de54e4b3d1973970b585492012242b1543795e2e212e755ace2f2602f"
+    },
+    {
+      "seed": 42,
+      "policy": "crazyflow",
+      "invocation_sha256": "071c495f82b043720ca57ac7dd42d72328424e409f800a2f5d5a726d1fa723a4"
+    },
+    {
+      "seed": 42,
+      "policy": "appo",
+      "invocation_sha256": "bf0c09a0c2f5355317d18fee9160fce8288e0212663e644d83d6a1a62431ab2e"
+    },
+    {
+      "seed": 43,
+      "policy": "baseline",
+      "invocation_sha256": "9445e0c2f3c7d784597231b530dbc57e911b381fe6abbf1ca69b9f814ae1a6b5"
+    },
+    {
+      "seed": 43,
+      "policy": "crazyflow",
+      "invocation_sha256": "257ed9065b429ec5c1b5f63925b161b00a53f8ea2722c22e3b8d90d1c2259d1b"
+    },
+    {
+      "seed": 43,
+      "policy": "appo",
+      "invocation_sha256": "a229188e202ebb7429bda74fc3ef9068389885b68f80cd21f66137aaa2cbc9cf"
+    },
+    {
+      "seed": 44,
+      "policy": "baseline",
+      "invocation_sha256": "c3cf7abd582a058e82f82d88b07b71fad5ec9fcddbf3afa4c40f29630dcc183d"
+    },
+    {
+      "seed": 44,
+      "policy": "crazyflow",
+      "invocation_sha256": "946b808b8f5a3676198d70c90eab8114dc126a6233c7fbbdb4cf51702efb4636"
+    },
+    {
+      "seed": 44,
+      "policy": "appo",
+      "invocation_sha256": "15a591436005c4c784a3c1f6771e99d202e094f0d317a2f170cda6df996bf3ad"
+    },
+    {
+      "seed": 45,
+      "policy": "baseline",
+      "invocation_sha256": "e476889c8ad0aae54a2934d8c0f21ac5c7e930594cd5f2231c32ee7149482664"
+    },
+    {
+      "seed": 45,
+      "policy": "crazyflow",
+      "invocation_sha256": "1c414767fff2b3fd6fa8291d157e30c49623e509981cab14c3b314f834beedc1"
+    },
+    {
+      "seed": 45,
+      "policy": "appo",
+      "invocation_sha256": "6667af0b25aa66b0ecb06c9636a120f6e4269bfbb97da31a6e3eb5a454d99811"
+    },
+    {
+      "seed": 46,
+      "policy": "baseline",
+      "invocation_sha256": "4c651cd4f173c4b53857312ebbf6dc0194b026e95f1474d8459e59243d9121d1"
+    },
+    {
+      "seed": 46,
+      "policy": "crazyflow",
+      "invocation_sha256": "0eacd841ba0f6ab2e1271eb7debde1e3940ee21326bddb39e045538e7572c535"
+    },
+    {
+      "seed": 46,
+      "policy": "appo",
+      "invocation_sha256": "8b9ec9695455beb41ad062d3d7181ad604ae6b9144cf384d119eb239a21d42c3"
+    },
+    {
+      "seed": 14201,
+      "policy": "baseline",
+      "invocation_sha256": "e0796110494524322e29fe3df3af52cf8a8a0f30fb30a1d8634be6212fbd43a1"
+    },
+    {
+      "seed": 14201,
+      "policy": "crazyflow",
+      "invocation_sha256": "49f1780f802383612d5127add42c18c4aaa10c636003c7e0ac04d797b8a8e75d"
+    },
+    {
+      "seed": 14201,
+      "policy": "appo",
+      "invocation_sha256": "54130aefface53c9968329cc1e0f412ce26d1408e666d4f7fb04f1cc839db759"
+    },
+    {
+      "seed": 14202,
+      "policy": "baseline",
+      "invocation_sha256": "3eedc8418310a732ea06ca8225aa9ddfb2ab93d4e6d12390a0853187a530fd2f"
+    },
+    {
+      "seed": 14202,
+      "policy": "crazyflow",
+      "invocation_sha256": "85159a73eb06867cfd13c671aa8bb4468b67c2e46e54c5b8dd51a0c68787e5c6"
+    },
+    {
+      "seed": 14202,
+      "policy": "appo",
+      "invocation_sha256": "981c2003bce43fecddbf5717adf7d9ce2a56433ac38f0200c355185de46d9621"
+    },
+    {
+      "seed": 14203,
+      "policy": "baseline",
+      "invocation_sha256": "4229a06f43195ea0ad1a9b2b924e1d6bdd30bc6a19c050616931216393251ddd"
+    },
+    {
+      "seed": 14203,
+      "policy": "crazyflow",
+      "invocation_sha256": "16cd4ed7d997460803659ea8650ad7a02dbdc1101c20fbe2229339f1a2ec2522"
+    },
+    {
+      "seed": 14203,
+      "policy": "appo",
+      "invocation_sha256": "2643cb0a48b125b41770f8c31dc1dd4c7b9d71e81fef05e976e2541c0c30deb6"
+    }
+  ],
+  "candidate_selection_sha256": "2ea78f2fcc0d460199fd78441149e6d46d2ca1522de49363b81301598878c4ce",
+  "summary_sha256": "00db9cccd89ca0e081778a2f7e367e24d6f5633cb9c9b0abee9b4af55a847387",
+  "limitations": [
+    "Seed42 was used for development selection; seeds42..46 are previously seen maps.",
+    "Only seeds14201..14203 are the reserved map group; 8 maps are not 256 independent map draws.",
+    "One training seed does not establish superiority across independent training seeds.",
+    "Later random draws follow each policy episode/reset progression under unchanged randomization laws.",
+    "GUI self-test evidence is not a navigation success-rate evaluation."
+  ]
+}

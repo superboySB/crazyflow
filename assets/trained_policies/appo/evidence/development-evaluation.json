@@ -1,0 +1,64 @@
+{
+  "scope": "Iteration-3250 source-v2 development gate on the frozen Isaac task; one previously seen development map",
+  "full_rollout_bitwise_reproducibility_tested": false,
+  "pairing": "Same seed42, 32 initial states/goals/maps/domain randomization, one episode per environment",
+  "final_eight_seed_three_policy_evaluation_still_required": true,
+  "candidates": {
+    "v2-gpu4-lambda100": {
+      "completed": true,
+      "exit_code": 0,
+      "checkpoint_sha256": "0b7cd5b358aef3d914a5bd3dced27654d81a52127863d409ef410c1a4f007e82",
+      "iteration": 3250,
+      "episodes": 32,
+      "seed": 42,
+      "scene_sha256": "335e2762914080b46d410e7038ed8f26d0c19ea191fcff1729715d18f1509355",
+      "successes": 31,
+      "success_rate": 0.96875,
+      "collisions": 1,
+      "collision_rate": 0.03125,
+      "numerical_instabilities": 0,
+      "timeouts": 0,
+      "outcome_counts": {
+        "success": 31,
+        "collision": 1,
+        "numerical_instability": 0,
+        "timeout": 0,
+        "other_death": 0
+      },
+      "actor_calls": 227,
+      "deterministic_actor_means_verified": true,
+      "normalizer_unchanged": true,
+      "all_observations_and_actions_finite": true,
+      "invocation_wall_seconds": 26.00443945894949,
+      "environment_config_sha256": "4e42ecd05f46fb340f2d313dc75ab39605d5d62b4202b42af91322ace3c4afcc"
+    },
+    "v2-gpu7-lambda095": {
+      "completed": true,
+      "exit_code": 0,
+      "checkpoint_sha256": "4b65de44146c4aa1d263e96b3f41c83c006d9cd62f8beedd2280b7107ef68f6d",
+      "iteration": 3250,
+      "episodes": 32,
+      "seed": 42,
+      "scene_sha256": "335e2762914080b46d410e7038ed8f26d0c19ea191fcff1729715d18f1509355",
+      "successes": 30,
+      "success_rate": 0.9375,
+      "collisions": 2,
+      "collision_rate": 0.0625,
+      "numerical_instabilities": 0,
+      "timeouts": 0,
+      "outcome_counts": {
+        "success": 30,
+        "collision": 2,
+        "numerical_instability": 0,
+        "timeout": 0,
+        "other_death": 0
+      },
+      "actor_calls": 224,
+      "deterministic_actor_means_verified": true,
+      "normalizer_unchanged": true,
+      "all_observations_and_actions_finite": true,
+      "invocation_wall_seconds": 25.504402368038427,
+      "environment_config_sha256": "4e42ecd05f46fb340f2d313dc75ab39605d5d62b4202b42af91322ace3c4afcc"
+    }
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "purpose": "Pinned source research and implementation attribution for the local JAX APPO ToF trainer; not a training or evaluation result.",
+  "repository": "https://github.com/Motphys/UniLab",
+  "commit": "1e152dc6452af90b483265b833beef3b90c79adb",
+  "local_documents": [
+    {
+      "path": "/home/dzp/Downloads/UniLab强化学习框架源码调研.pdf",
+      "sha256": "8240ea3cae011d8c0defd378ac3d0520e61e84e547d7538f7573094f022494d9",
+      "review": "All five pages extracted with pdftotext -layout and read."
+    },
+    {
+      "path": "/home/dzp/Downloads/UniLab强化学习框架源码调研.docx",
+      "sha256": "58d0100cac503c731e6a54b6b173217f3df37a0de18b78a55a1369b7be74c9a8",
+      "review": "All document.xml paragraphs and external relationships read; hyperlinks resolved to the pinned UniLab revision."
+    }
+  ],
+  "verified_sources": [
+    {
+      "path": "src/unilab/rl/algos/appo/learner.py",
+      "git_blob_sha": "b377ed5cd5588cada573678b54b7dcc955d537a9",
+      "url": "https://github.com/Motphys/UniLab/blob/1e152dc6452af90b483265b833beef3b90c79adb/src/unilab/rl/algos/appo/learner.py",
+      "coverage": "V-trace recurrence, exact IMPACT/PPO ratio, target actor/buffer updates, normalization, adaptive KL, optimizer, metrics and checkpoint fields."
+    },
+    {
+      "path": "src/unilab/rl/algos/appo/runner.py",
+      "git_blob_sha": "1b03b8e8f52d6c4d7c0621662a92b0c87f3bc439",
+      "url": "https://github.com/Motphys/UniLab/blob/1e152dc6452af90b483265b833beef3b90c79adb/src/unilab/rl/algos/appo/runner.py",
+      "coverage": "Process setup, 4-slot ring, 3-slot default staging, drain/update/publish sequencing, resume target reset and save."
+    },
+    {
+      "path": "src/unilab/rl/algos/appo/worker.py",
+      "git_blob_sha": "2348185d253b946557a5e599b81ca39d0a5e9aa1",
+      "url": "https://github.com/Motphys/UniLab/blob/1e152dc6452af90b483265b833beef3b90c79adb/src/unilab/rl/algos/appo/worker.py",
+      "coverage": "Collector model construction and weight attachment, rollout-boundary refresh, behavior logprob, truncation compensation and last-observation omission."
+    },
+    {
+      "path": "src/unilab/rl/algos/appo/staging.py",
+      "git_blob_sha": "506aa5215249677e747b5baced5a3bc18c47396a",
+      "url": "https://github.com/Motphys/UniLab/blob/1e152dc6452af90b483265b833beef3b90c79adb/src/unilab/rl/algos/appo/staging.py",
+      "coverage": "Bounded tensor staging and concatenation of old/new rollouts along environment dimension."
+    },
+    {
+      "path": "src/unilab/rl/runtime/ipc/tensor_rollout_ring_buffer.py",
+      "git_blob_sha": "1ced8d5f1b255d7699db942666bb927b6fb6a707",
+      "url": "https://github.com/Motphys/UniLab/blob/1e152dc6452af90b483265b833beef3b90c79adb/src/unilab/rl/runtime/ipc/tensor_rollout_ring_buffer.py",
+      "coverage": "Slot schema, last_obs/last_critic fields, pointer locks and overwrite behavior."
+    },
+    {
+      "path": "src/unilab/rl/runtime/ipc/weight_sync.py",
+      "git_blob_sha": "54a33a1d36951e9e0f56e5123029c7b6ad3c95b1",
+      "url": "https://github.com/Motphys/UniLab/blob/1e152dc6452af90b483265b833beef3b90c79adb/src/unilab/rl/runtime/ipc/weight_sync.py",
+      "coverage": "Versioned shared flat weights and optional shared read/write lock."
+    },
+    {
+      "path": "src/unilab/rl/runtime/async_runner.py",
+      "git_blob_sha": "d52331cd8749808c0154e834558f55a288433017",
+      "url": "https://github.com/Motphys/UniLab/blob/1e152dc6452af90b483265b833beef3b90c79adb/src/unilab/rl/runtime/async_runner.py",
+      "coverage": "Spawn lifecycle, collector error propagation, parent-death watchdog and shutdown."
+    },
+    {
+      "path": "src/unilab/conf/appo/config.yaml",
+      "git_blob_sha": "64f9f6a293bd7ade300125b0215597391e840774",
+      "url": "https://github.com/Motphys/UniLab/blob/1e152dc6452af90b483265b833beef3b90c79adb/src/unilab/conf/appo/config.yaml",
+      "coverage": "Published defaults; normalization false; V-trace rho/c caps 1; target hard refresh every update."
+    },
+    {
+      "path": "docs/sphinx/source/en/2-user_guide/2-algorithms/2-appo.md",
+      "git_blob_sha": "539e0ffcb5a99feb8d6a1961347ea9035b820f08",
+      "url": "https://github.com/Motphys/UniLab/blob/1e152dc6452af90b483265b833beef3b90c79adb/docs/sphinx/source/en/2-user_guide/2-algorithms/2-appo.md",
+      "coverage": "APPO runtime topology, entry points, timing definitions and config documentation; source code takes precedence where lam behavior differs."
+    }
+  ],
+  "theory": [
+    {
+      "title": "IMPALA: Scalable Distributed Deep-RL with Importance Weighted Actor-Learner Architectures",
+      "url": "https://proceedings.mlr.press/v80/espeholt18a.html",
+      "use": "V-trace algorithm attribution; UniLab source is the verified implementation reference."
+    },
+    {
+      "title": "IMPACT: Importance Weighted Asynchronous Architectures with Clipped Target Networks",
+      "url": "https://arxiv.org/abs/1912.00167",
+      "use": "Target-network surrogate attribution; UniLab source is the verified implementation reference."
+    }
+  ],
+  "adopted_algorithm": {
+    "separate_collector_and_learner": true,
+    "behavior_log_prob_from_actual_sample": true,
+    "parameter_refresh_boundary": "Between complete rollouts.",
+    "vtrace_ratio": "exp(logp_target - logp_behavior)",
+    "vtrace_default_rho_cap": 1.0,
+    "vtrace_default_c_cap": 1.0,
+    "policy_advantage_includes_clipped_rho": true,
+    "unilab_vtrace_lambda": "No lambda argument or multiplication; configured lam is stored but unused by this recurrence.",
+    "surrogate_ratio": "stop(min(exp(logp_behavior-logp_target),1))*exp(logp_current-logp_behavior) = pi_current/max(mu,pi_target)",
+    "ppo_clip_applies_to": "The complete corrected surrogate ratio.",
+    "unilab_default_target_refresh": "Hard copy after every learner batch: tau=1, target_update_freq=1."
+  },
+  "deliberate_local_changes": [
+    {
+      "detail": "Each trial uses exactly one GPU shared by a sampler thread and learner in one process, with immutable parameter snapshots, no donation of shared arrays, and bounded queue initially capacity 1. GPU4 and GPU7 run independent alternative trials.",
+      "reason": "User requires single-GPU trials. Reuse functional Crazyflow/JAX simulation and enforce packet ownership/backpressure; UniLab's 4-slot overwrite ring/3-rollout replay is not copied. No cross-GPU sampler/learner path."
+    },
+    {
+      "detail": "Save actual next critic features for rollout-end bootstrap.",
+      "reason": "Pinned UniLab worker never writes declared last_obs/last_critic before publishing; directly verified omission."
+    },
+    {
+      "detail": "Publish immutable complete parameter snapshots.",
+      "reason": "Pinned worker attaches SharedWeightSync without passing parent lock. Torn reads are an inferred concurrency risk, not a reproduced UniLab failure."
+    },
+    {
+      "detail": "Record behavior version and enforce configured version-lag bound.",
+      "reason": "Pinned UniLab rollout schema has no behavior version or version-based stale-data rejection."
+    },
+    {
+      "detail": "Actor-owned consecutive online moments with exact behavior-normalized rollout features; learner adopts packet-final moments.",
+      "reason": "Preserve local ToF online normalization; do not double-normalize or count replay observations again."
+    },
+    {
+      "detail": "Use JAX device scan for V-trace.",
+      "reason": "Pinned UniLab copies CUDA recurrence tensors to CPU."
+    },
+    {
+      "detail": "Declare checkpoint coverage and fresh-sampling resume explicitly.",
+      "reason": "UniLab saves actor/critic/optimizer only and resets target to actor on resume; this does not provide exact asynchronous continuation."
+    }
+  ],
+  "preserved_task": {
+    "config": "config/training.yaml environment mapping",
+    "policy_hz": 15,
+    "physics_hz": 150,
+    "history_length": 10,
+    "action_delay_physics_steps": 4,
+    "actor_observation_dim": 344,
+    "critic_observation_dim": 434,
+    "plant": "cf21B_500 native first-principles RPM dynamics, RK4, native controller",
+    "reward_revision": "esdf_speed_v1",
+    "maps": "28 fixed mixed-density maps; no curriculum",
+    "domain_randomization_and_noise": "Retain current wind, thrust effectiveness, controller estimate randomization, sensor noise, reset and map distribution.",
+    "system_identification_tutorial": "docs/identification.md",
+    "research_reference": {
+      "branch": "research",
+      "commit": "595b4260cb8f7aa08e1bda85573639632e05de87",
+      "usage_git_blob_sha": "5e1f4e980de18de750bb9f515b405bfca4c95b2f",
+      "sections": ["1.3", "4.1", "4.4", "4.6", "6.2", "15.5", "19.2"],
+      "constraint": "Keep dynamics, physical coordinate/unit conventions, parameter-identification workflow and masked domain randomization. Generic 50/500 Hz Gym examples do not change this ToF task's 15/150 Hz."
+    }
+  },
+  "evaluation_contract": {
+    "axis": "Per-environment cumulative policy steps; do not multiply by num_envs or count learner replay as new interactions.",
+    "final_simulator": "Frozen native Isaac task under sim2sim/reference",
+    "policies": [
+      "CrazyRL official baseline: assets/trained_policies/baseline/model_36825.pt",
+      "Local Crazyflow synchronous PPO baseline: assets/trained_policies/crazyflow/policy.pt",
+      "New APPO policy from verified training output"
+    ],
+    "requirements": "Each model uses its own normalization; paired seeds and initial scene hashes; verify NPZ/PT export and local GUI loading; rerun all three policies.",
+    "results_in_this_file": "None. Runtime speed, convergence and new Isaac comparison remain separate empirical evidence."
+  }
+}

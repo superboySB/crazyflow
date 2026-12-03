@@ -1,0 +1,1080 @@
+{
+  "model": "Crazyflow native ToF single-GPU asynchronous APPO",
+  "algorithm": "APPO",
+  "saved_iteration": 3250,
+  "environment_interactions": 798965760,
+  "accepted_fresh_training_samples": 798720000,
+  "policy_steps_per_environment": 390120,
+  "accepted_rollout_policy_steps_per_environment": 390000,
+  "parallel_environments": 2048,
+  "rollout_steps": 120,
+  "training_wall_seconds": 2552.640590822324,
+  "initial_launch_to_final_exit_seconds": 2849.574446,
+  "time_definition": "The logged timers exclude some environment construction. Launch-to-exit includes both startups and the coordination gap. The old published PPO only supplies its logged training time; do not present the ratio as a controlled minimum time-to-Isaac-quality experiment.",
+  "training_gpu": "NVIDIA RTX PRO 5000 72GB Blackwell, tencent-231 physical GPU4 only",
+  "gpu_uuid": "GPU-a29a9b47-c97d-9d1e-ad93-6fae617319b2",
+  "single_gpu_per_trial": true,
+  "initialization": "Random seed42; no official baseline or frozen Crazyflow PPO model/trajectories used to initialize learning.",
+  "training_source_sha256": "0b32961b09eb83ec3d7387e73e6d4bab90a6571ab0ce593e1b2eef1cffcb88d9",
+  "training_chain": [
+    {
+      "source": "source-v1",
+      "accepted_iterations": [
+        1,
+        3000
+      ],
+      "source_sha256": "03f940b94386fa8b897f67a87c0ea095634f59a2897cad8dbf708f73b63cca7d",
+      "log": "outputs/appo-trials-20261203/completed-v1/gpu4-lambda100/training.jsonl"
+    },
+    {
+      "source": "source-v2",
+      "accepted_iterations": [
+        3001,
+        3250
+      ],
+      "source_sha256": "0b32961b09eb83ec3d7387e73e6d4bab90a6571ab0ce593e1b2eef1cffcb88d9",
+      "log": "outputs/appo-trials-20261203/completed-v2/v2-gpu4-lambda100/training.jsonl"
+    }
+  ],
+  "training_config": {
+    "algorithm": "APPO",
+    "appo_queue_size": 1,
+    "appo_replay_segments": 1,
+    "appo_max_policy_lag": 2,
+    "appo_vtrace_lambda": 1.0,
+    "appo_rho_clip": 1.0,
+    "appo_c_clip": 1.0,
+    "appo_pg_rho_clip": 1.0,
+    "appo_max_behavior_kl": 1.0,
+    "appo_max_update_kl": 0.1,
+    "appo_max_logprob_error": 0.001,
+    "ppo_variant": "rsl_reference",
+    "normalization_timing": "online",
+    "normalization_until": 100000000,
+    "init_noise_std": 1.0,
+    "action_std_min": 0.05,
+    "action_std_max": 1.0,
+    "init_at_random_episode_length": true,
+    "iterations": 3250,
+    "max_transitions": 3133440000,
+    "num_envs": 2048,
+    "hidden_dims": [
+      256,
+      256,
+      128,
+      64
+    ],
+    "num_steps": 120,
+    "num_minibatches": 16,
+    "update_epochs": 5,
+    "learning_rate": 0.0005,
+    "gamma": 0.99,
+    "clip_coef": 0.2,
+    "entropy_coef": 0.005,
+    "value_coef": 1.0,
+    "max_grad_norm": 1.0,
+    "desired_kl": 0.01,
+    "seed": 42,
+    "save_interval": 250,
+    "save_seconds": 120,
+    "keep_policy_history": false
+  },
+  "environment_config": {
+    "drone": "cf21B_500",
+    "dynamics_profile": "native",
+    "native_controller_profile": "native",
+    "crazyrl_mass": 0.0522,
+    "crazyrl_inertia": [
+      2.385273839094902e-05,
+      2.385273839094902e-05,
+      4.640838035013539e-05
+    ],
+    "crazyrl_com": [
+      0.0,
+      0.0,
+      0.0019310333735808038
+    ],
+    "crazyrl_angular_damping": 0.05,
+    "geometry_variant": "crazyrl",
+    "collision_shape": "body_support",
+    "integrator": "rk4",
+    "model_params_path": null,
+    "model_params": {
+      "gravity_vec": [
+        0.0,
+        0.0,
+        -9.81
+      ],
+      "mass": 0.0434,
+      "J": [
+        [
+          2.5e-05,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          2.8e-05,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          4.9e-05
+        ]
+      ],
+      "thrust_min": 0.02136263065537499,
+      "thrust_max": 0.2,
+      "L": 0.035355,
+      "prop_inertia": 3.893e-08,
+      "rpm2thrust": [
+        0.0,
+        -3.133427287299859e-07,
+        4.407354891648379e-10
+      ],
+      "rpm2torque": [
+        0.0,
+        1.65886356219615e-09,
+        2.4693477924534137e-12
+      ],
+      "rotor_dyn_coef": [
+        13.996001897562685,
+        0.00011093207920685363,
+        5.933168530682111,
+        0.00031951312393561264
+      ],
+      "mixing_matrix": [
+        [
+          -1.0,
+          -1.0,
+          1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0,
+          1.0,
+          -1.0
+        ],
+        [
+          -1.0,
+          1.0,
+          -1.0,
+          1.0
+        ]
+      ],
+      "drag_matrix": [
+        [
+          -0.021643637770852733,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.021643637770852733,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -0.02477138502714662
+        ]
+      ]
+    },
+    "policy_hz": 15,
+    "physics_hz": 150,
+    "action_delay_steps": 4,
+    "history_length": 10,
+    "episode_seconds": 80.0,
+    "camera_max_distance": 4.0,
+    "camera_focal_length": 20.0,
+    "camera_aperture": 20.955,
+    "depth_invalid_rate_max": 0.15,
+    "observation_noise": true,
+    "domain_randomization": true,
+    "mass_randomization_percent": 0.2,
+    "wind_tau": 1.0,
+    "wind_sigma": 0.5,
+    "thrust_initial_min": 0.85,
+    "thrust_initial_max": 1.0,
+    "thrust_degradation_min": 0.1,
+    "thrust_degradation_max": 0.15,
+    "thrust_min_effectiveness": 0.7,
+    "desired_speed_min": 0.5,
+    "desired_speed_max": 1.5,
+    "goal_noise": 0.15,
+    "map_seed": 42,
+    "num_maps": 28,
+    "map_mode": "fixed_pool",
+    "map_layout": "mixed",
+    "map_density_grid": 3,
+    "map_pool_distances": [
+      1.5,
+      1.3,
+      1.1,
+      0.9,
+      0.7,
+      0.55,
+      0.4
+    ],
+    "maps_per_level": 4,
+    "enable_difficulty_curriculum": false,
+    "map_generation_reset_batches": 3000,
+    "obstacle_min_distance_min": 0.4,
+    "hover_hold_max_seconds": 2.0,
+    "hover_hold_increment_seconds": 0.1,
+    "map_size": 16.0,
+    "obstacle_min_distance": 1.5,
+    "obstacle_size_min": 0.4,
+    "obstacle_size_max": 0.8,
+    "floater_size_min": 0.4,
+    "floater_size_max": 0.8,
+    "spawn_clearance": 0.2,
+    "drone_radius": 0.055,
+    "hover_hold_seconds": 1.0,
+    "hover_distance": 0.5,
+    "hover_speed": 0.5,
+    "reward_distance": 8.0,
+    "reward_yaw": 0.3,
+    "reward_action": 0.05,
+    "reward_action_change": 0.5,
+    "reward_velocity_direction": 0.15,
+    "reward_speed_excess": 0.5,
+    "reward_speed_match": 0.0,
+    "reward_height": 0.25,
+    "reward_collision": 80.0,
+    "reward_esdf": 0.1,
+    "reward_success": 80.0,
+    "reward_profile": "navigation",
+    "reward_revision": "esdf_speed_v1",
+    "reward_progress": 4.0,
+    "reward_tracking": 0.75,
+    "reward_clearance": 0.1,
+    "reward_smooth": 0.15,
+    "reward_terminal": 80.0,
+    "reward_clearance_distance": 0.5,
+    "reward_heading": 0.5
+  },
+  "physics_provenance": "Materialized and frozen native official physical parameter table, model_params_path=None. No synthetic identification fit used for training.",
+  "normalization": {
+    "owner": "Sequential sampler, own online observations only; reused rollouts never recount observations",
+    "count": 100001792.0,
+    "freeze_target": 100000000
+  },
+  "interface": {
+    "actor_inputs": 344,
+    "critic_inputs": 434,
+    "raw_actions": 4,
+    "hidden_dims": [
+      256,
+      256,
+      128,
+      64
+    ],
+    "activation": "elu",
+    "tanh_once_in_environment": true
+  },
+  "export": {
+    "paired_npz_pt": true,
+    "maximum_probe_action_absolute_difference": 4.76837158203125e-07,
+    "optimizer_state": "Historical selected-model full optimizer snapshots are excluded from deployment and removed during documented cleanup. Four corrected-source final full checkpoints and the GPU7 immutable251 cut remain in ignored outputs; see their exact hashes in training-round2 evidence.",
+    "npz_contents": "Actor parameters, actor observation normalization, action distribution, and metadata; no critic parameters.",
+    "pt_contents": "The matching actor and actor normalization plus the full critic and its privileged-observation normalization.",
+    "pt_full_actor_critic_and_own_normalizers": true
+  },
+  "resume_semantics": "Coherent learner and consumed sampler cut, including Adam/RNG/moments/environment runtime and physical table; in-flight queue discarded, staging empty. Async scheduling not bitwise reproducible.",
+  "references": {
+    "unilab_commit": "1e152dc6452af90b483265b833beef3b90c79adb",
+    "source_audit": "docs/unilab-provenance.json",
+    "frozen_official_baseline": "../baseline/model_36825.pt",
+    "frozen_local_ppo_baseline": "../crazyflow/policy.pt"
+  },
+  "selection": {
+    "frozen_at": "2026-12-03T05:42:13.008248+00:00",
+    "candidate": "v2-gpu4-lambda100",
+    "algorithm": "APPO",
+    "replay_segments": 1,
+    "vtrace_lambda": 1.0,
+    "iteration": 3250,
+    "training_source_sha256": "0b32961b09eb83ec3d7387e73e6d4bab90a6571ab0ce593e1b2eef1cffcb88d9",
+    "policy_pt_sha256": "0b7cd5b358aef3d914a5bd3dced27654d81a52127863d409ef410c1a4f007e82",
+    "policy_npz_sha256": "74247e85a2f56f2ba524e0c6ff32a739b64eae67aca3c3904d1214e933af4895",
+    "reason": "Two replay1 v2 controls passed paired-export, source/MDP and frozen-normalizer checks. Development seed42: lambda1 31/32 success versus lambda0.95 30/32, both0 numerical/timeout. Select by declared development success priority; replay2 rejected by declared memory condition. No APPO formal8seed results used.",
+    "development_report": "outputs/appo-devgate-20261203-v2/devgate-summary.json",
+    "protocol": "outputs/appo-source-v2-20261203/selection-protocol.json",
+    "published_paths": {
+      "npz": "assets/trained_policies/appo/policy.npz",
+      "pt": "assets/trained_policies/appo/policy.pt"
+    }
+  },
+  "training_evidence": {
+    "invariants": "evidence/invariants-audit.json",
+    "controls": "evidence/completed-controls-summary.json",
+    "v1_training_pool_curves": "evidence/v1-training-comparison.json",
+    "rejected_replay2_memory_trial": "evidence/replay2-decision.json"
+  },
+  "evaluation": {
+    "date": "2026-12-03",
+    "timezone": "Asia/Shanghai",
+    "task": "baseline",
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      14201,
+      14202,
+      14203
+    ],
+    "policies": [
+      "baseline",
+      "crazyflow",
+      "appo"
+    ],
+    "num_envs_per_seed": 32,
+    "episodes_per_env": 1,
+    "episodes_per_policy": 256,
+    "checkpoint_sha256": {
+      "baseline": "7c3ecc53bf468989789b1deee0c3efd6856438604aa5b0f19e35693527d15cc3",
+      "crazyflow": "08427d6300d1cdec733c9050c7ebb1021ef59df0dee1c20f42fcbc47b46813d2",
+      "appo": "0b7cd5b358aef3d914a5bd3dced27654d81a52127863d409ef410c1a4f007e82"
+    },
+    "initial_scene_sha256": {
+      "42": "335e2762914080b46d410e7038ed8f26d0c19ea191fcff1729715d18f1509355",
+      "43": "552a8fe96b4ff63d61d62a68ce738d67e62e0401680dc749a0b31f896b0014cf",
+      "44": "afd9ca744f2a9f2af54440a4918d16899ff508177dab9d9b44cc58632b899851",
+      "45": "d4c5683daf58d9ee1c59b7eb984cd3770e2589f935e7ca46b895259d25146c51",
+      "46": "1cc1fc087b69f9a89625c72f2899375e79845c00f31e9b29db7e7c944b894dca",
+      "14201": "c0e5651befaf6f7185aec32cd5048a9d9d20d390fb1adfe2c7eb931c7ec8d2f1",
+      "14202": "fd934e670235807d5469472cda78aadd2eefbc1d822cb58a0a38ad230c799aee",
+      "14203": "768010f285f83b413da407c40c60ade584e890820ecfb0459629429b59826cd8"
+    },
+    "protocol": "Same seeded map, initial body states, goals, commanded speeds, controller mass/inertia, initial wind and thrust uncertainty; deterministic actor means; unchanged CrazyRL Isaac task. Later stochastic draws follow each policy's episode/reset progression under the same randomization laws.",
+    "sampling_note": "8 shared layouts with paired randomized starts/goals. Episodes within a layout are not independent map draws.",
+    "per_seed": [
+      {
+        "seed": 42,
+        "baseline": {
+          "successes": 31,
+          "collisions": 1,
+          "episodes": 32
+        },
+        "crazyflow": {
+          "successes": 31,
+          "collisions": 1,
+          "episodes": 32
+        },
+        "appo": {
+          "successes": 31,
+          "collisions": 1,
+          "episodes": 32
+        }
+      },
+      {
+        "seed": 43,
+        "baseline": {
+          "successes": 31,
+          "collisions": 1,
+          "episodes": 32
+        },
+        "crazyflow": {
+          "successes": 32,
+          "collisions": 0,
+          "episodes": 32
+        },
+        "appo": {
+          "successes": 31,
+          "collisions": 1,
+          "episodes": 32
+        }
+      },
+      {
+        "seed": 44,
+        "baseline": {
+          "successes": 31,
+          "collisions": 1,
+          "episodes": 32
+        },
+        "crazyflow": {
+          "successes": 30,
+          "collisions": 2,
+          "episodes": 32
+        },
+        "appo": {
+          "successes": 32,
+          "collisions": 0,
+          "episodes": 32
+        }
+      },
+      {
+        "seed": 45,
+        "baseline": {
+          "successes": 31,
+          "collisions": 1,
+          "episodes": 32
+        },
+        "crazyflow": {
+          "successes": 30,
+          "collisions": 2,
+          "episodes": 32
+        },
+        "appo": {
+          "successes": 31,
+          "collisions": 1,
+          "episodes": 32
+        }
+      },
+      {
+        "seed": 46,
+        "baseline": {
+          "successes": 31,
+          "collisions": 1,
+          "episodes": 32
+        },
+        "crazyflow": {
+          "successes": 29,
+          "collisions": 3,
+          "episodes": 32
+        },
+        "appo": {
+          "successes": 28,
+          "collisions": 4,
+          "episodes": 32
+        }
+      },
+      {
+        "seed": 14201,
+        "baseline": {
+          "successes": 32,
+          "collisions": 0,
+          "episodes": 32
+        },
+        "crazyflow": {
+          "successes": 32,
+          "collisions": 0,
+          "episodes": 32
+        },
+        "appo": {
+          "successes": 32,
+          "collisions": 0,
+          "episodes": 32
+        }
+      },
+      {
+        "seed": 14202,
+        "baseline": {
+          "successes": 32,
+          "collisions": 0,
+          "episodes": 32
+        },
+        "crazyflow": {
+          "successes": 30,
+          "collisions": 2,
+          "episodes": 32
+        },
+        "appo": {
+          "successes": 31,
+          "collisions": 1,
+          "episodes": 32
+        }
+      },
+      {
+        "seed": 14203,
+        "baseline": {
+          "successes": 31,
+          "collisions": 1,
+          "episodes": 32
+        },
+        "crazyflow": {
+          "successes": 29,
+          "collisions": 3,
+          "episodes": 32
+        },
+        "appo": {
+          "successes": 31,
+          "collisions": 1,
+          "episodes": 32
+        }
+      }
+    ],
+    "paired_success_outcomes": {
+      "baseline_vs_crazyflow": {
+        "both_success": 240,
+        "baseline_only_success": 10,
+        "crazyflow_only_success": 3,
+        "both_failure": 3
+      },
+      "baseline_vs_appo": {
+        "both_success": 243,
+        "baseline_only_success": 7,
+        "appo_only_success": 4,
+        "both_failure": 2
+      },
+      "crazyflow_vs_appo": {
+        "both_success": 238,
+        "crazyflow_only_success": 5,
+        "appo_only_success": 9,
+        "both_failure": 4
+      }
+    },
+    "baseline_provenance": {
+      "baseline": {
+        "description": "Official CrazyRL Isaac Lab PPO checkpoint",
+        "checkpoint": "assets/trained_policies/baseline/model_36825.pt",
+        "checkpoint_sha256": "7c3ecc53bf468989789b1deee0c3efd6856438604aa5b0f19e35693527d15cc3",
+        "source": "assets/trained_policies/baseline/evidence/manifest.json",
+        "upstream_project": "CrazyRL",
+        "upstream_revision": "9333442c18fa15799adac7e02988a978aeaf97b9",
+        "source_sha256": "87daedb2379127777896f6380e1402333967b3490228a71ffbd5bf8fdbde9f5d"
+      },
+      "crazyflow": {
+        "description": "Frozen native Crazyflow synchronous PPO checkpoint",
+        "checkpoint": "assets/trained_policies/crazyflow/policy.pt",
+        "checkpoint_sha256": "08427d6300d1cdec733c9050c7ebb1021ef59df0dee1c20f42fcbc47b46813d2",
+        "source": "assets/trained_policies/crazyflow/source.json",
+        "saved_iteration": 12750,
+        "environment_interactions": 3133440000,
+        "source_sha256": "f131231a620ddb844a04add71dafe2b71dbb838dcf799ad518bc59de7afa0e35"
+      }
+    },
+    "baseline": {
+      "episodes": 256,
+      "success_count": 250,
+      "success_rate": 0.9765625,
+      "collision_count": 6,
+      "collision_rate": 0.0234375,
+      "numerical_instability_count": 0,
+      "numerical_instability_rate": 0.0,
+      "timeout_count": 0,
+      "timeout_rate": 0.0,
+      "outcome_counts": {
+        "success": 250,
+        "collision": 6,
+        "numerical_instability": 0,
+        "timeout": 0,
+        "other_death": 0
+      },
+      "actual_speed_m_s": {
+        "time_weighted_mean": 0.7889283091356359,
+        "maximum_sampled": 1.6063337326049805
+      },
+      "cruising_speed_m_s": {
+        "samples": 32146,
+        "time_weighted_mean": 0.8131432629267797
+      },
+      "path_length_m": {
+        "mean": 7.394596669204475,
+        "median": 7.5604448318481445,
+        "p10": 2.3244253396987915,
+        "p90": 12.327183246612549,
+        "min": 0.028698107227683067,
+        "max": 17.407114028930664,
+        "total": 1893.0167473163456
+      },
+      "duration_s": {
+        "mean": 9.38046875,
+        "median": 8.4,
+        "p10": 3.2666666666666666,
+        "p90": 17.2,
+        "min": 0.13333333333333333,
+        "max": 28.133333333333333,
+        "total": 2401.4
+      },
+      "start_goal_distance_m": {
+        "mean": 7.457083561690524,
+        "median": 7.628573894500732,
+        "p10": 2.583871841430664,
+        "p90": 12.330245018005371,
+        "min": 0.3143308758735657,
+        "max": 17.511093139648438,
+        "total": 1909.0133917927742
+      },
+      "commanded_speed_m_s": {
+        "mean": 0.9856900025624782,
+        "median": 0.9899375140666962,
+        "p10": 0.5764508843421936,
+        "p90": 1.3959797024726868,
+        "min": 0.5000552535057068,
+        "max": 1.4988563060760498,
+        "total": 252.33664065599442
+      },
+      "evaluation_wall_time_s": 73.99710369110107
+    },
+    "crazyflow": {
+      "episodes": 256,
+      "success_count": 243,
+      "success_rate": 0.94921875,
+      "collision_count": 13,
+      "collision_rate": 0.05078125,
+      "numerical_instability_count": 0,
+      "numerical_instability_rate": 0.0,
+      "timeout_count": 0,
+      "timeout_rate": 0.0,
+      "outcome_counts": {
+        "success": 243,
+        "collision": 13,
+        "numerical_instability": 0,
+        "timeout": 0,
+        "other_death": 0
+      },
+      "actual_speed_m_s": {
+        "time_weighted_mean": 1.0241858266058588,
+        "maximum_sampled": 2.620925188064575
+      },
+      "cruising_speed_m_s": {
+        "samples": 25113,
+        "time_weighted_mean": 1.0405598367961824
+      },
+      "path_length_m": {
+        "mean": 7.49075614818139,
+        "median": 7.59370493888855,
+        "p10": 2.2646673917770386,
+        "p90": 12.66313648223877,
+        "min": 0.02984479069709778,
+        "max": 17.35210609436035,
+        "total": 1917.6335739344358
+      },
+      "duration_s": {
+        "mean": 7.31875,
+        "median": 6.666666666666667,
+        "p10": 2.3666666666666667,
+        "p90": 13.233333333333334,
+        "min": 0.13333333333333333,
+        "max": 19.4,
+        "total": 1873.6
+      },
+      "start_goal_distance_m": {
+        "mean": 7.457083561690524,
+        "median": 7.628573894500732,
+        "p10": 2.583871841430664,
+        "p90": 12.330245018005371,
+        "min": 0.3143308758735657,
+        "max": 17.511093139648438,
+        "total": 1909.0133917927742
+      },
+      "commanded_speed_m_s": {
+        "mean": 0.9856900025624782,
+        "median": 0.9899375140666962,
+        "p10": 0.5764508843421936,
+        "p90": 1.3959797024726868,
+        "min": 0.5000552535057068,
+        "max": 1.4988563060760498,
+        "total": 252.33664065599442
+      },
+      "evaluation_wall_time_s": 59.24023222923279
+    },
+    "appo": {
+      "episodes": 256,
+      "success_count": 247,
+      "success_rate": 0.96484375,
+      "collision_count": 9,
+      "collision_rate": 0.03515625,
+      "numerical_instability_count": 0,
+      "numerical_instability_rate": 0.0,
+      "timeout_count": 0,
+      "timeout_rate": 0.0,
+      "outcome_counts": {
+        "success": 247,
+        "collision": 9,
+        "numerical_instability": 0,
+        "timeout": 0,
+        "other_death": 0
+      },
+      "actual_speed_m_s": {
+        "time_weighted_mean": 1.0404350110833014,
+        "maximum_sampled": 2.675567865371704
+      },
+      "cruising_speed_m_s": {
+        "samples": 24592,
+        "time_weighted_mean": 1.0561557719025734
+      },
+      "path_length_m": {
+        "mean": 7.485626609057363,
+        "median": 7.623777151107788,
+        "p10": 2.3614033460617065,
+        "p90": 12.920186519622803,
+        "min": 0.03053372912108898,
+        "max": 20.465213775634766,
+        "total": 1916.3204119186848
+      },
+      "duration_s": {
+        "mean": 7.198958333333334,
+        "median": 6.433333333333334,
+        "p10": 2.2666666666666666,
+        "p90": 13.466666666666667,
+        "min": 0.13333333333333333,
+        "max": 20.866666666666667,
+        "total": 1842.9333333333334
+      },
+      "start_goal_distance_m": {
+        "mean": 7.457083561690524,
+        "median": 7.628573894500732,
+        "p10": 2.583871841430664,
+        "p90": 12.330245018005371,
+        "min": 0.3143308758735657,
+        "max": 17.511093139648438,
+        "total": 1909.0133917927742
+      },
+      "commanded_speed_m_s": {
+        "mean": 0.9856900025624782,
+        "median": 0.9899375140666962,
+        "p10": 0.5764508843421936,
+        "p90": 1.3959797024726868,
+        "min": 0.5000552535057068,
+        "max": 1.4988563060760498,
+        "total": 252.33664065599442
+      },
+      "evaluation_wall_time_s": 56.732913970947266
+    },
+    "success_rate_delta_percentage_points": -2.734375,
+    "collision_rate_delta_percentage_points": 2.734375,
+    "appo_delta_percentage_points": {
+      "baseline": {
+        "success_rate": -1.171875,
+        "collision_rate": 1.171875
+      },
+      "crazyflow": {
+        "success_rate": 1.5625,
+        "collision_rate": -1.5625
+      }
+    }
+  },
+  "files": {
+    "README.md": {
+      "bytes": 4914,
+      "sha256": "c76d0bf222fec71a449f062fbae958bd72235f8b502e09512e49b0f0e495ee5f"
+    },
+    "evidence/appo-lag-kl-and-stage-timing.png": {
+      "bytes": 269877,
+      "sha256": "9fa733da55d6bd7b28c32b5191eecab0397525617f5ab4b1da8783647edc2218"
+    },
+    "evidence/candidate-selection.json": {
+      "bytes": 1070,
+      "sha256": "2ea78f2fcc0d460199fd78441149e6d46d2ca1522de49363b81301598878c4ce"
+    },
+    "evidence/completed-controls-summary.json": {
+      "bytes": 2660,
+      "sha256": "4b4793286bdc91c8b130c4cd3162393d204e176b05a31358c8d2803da71979e6"
+    },
+    "evidence/development-evaluation.json": {
+      "bytes": 2333,
+      "sha256": "17576924534a2c4ada408a63db66a01221989db50ae499ae5b2e7f38ddb56330"
+    },
+    "evidence/evaluation-20261204-index.json": {
+      "bytes": 170651,
+      "sha256": "7cdc6ac3cb2dcf375ad96339d7ff2092a03007c1366abddb67359a202863f8f4"
+    },
+    "evidence/evaluation-20261204-report.json": {
+      "bytes": 21805,
+      "sha256": "8af58b0739f0a184b544b1934b0b1c8f4d8375e5f27a9bcb2bb8b4608a54bc30"
+    },
+    "evidence/evaluation-20261204.zip": {
+      "bytes": 1452400,
+      "sha256": "9dfa6acf13526ce873316b8c3d2548ae19cbe6f924afee7807826e81cac6c92e"
+    },
+    "evidence/gui-summary.json": {
+      "bytes": 7372,
+      "sha256": "048c76826065664e85047a5232f8bc297dd81a94d77a173ce0bd9c5f5340a37d"
+    },
+    "evidence/historical-training-records.zip": {
+      "bytes": 6690302,
+      "sha256": "0e73a8aa7136c08636c1ed255ecf64ae4e1b94e13d996bb42841b22a989b12a7"
+    },
+    "evidence/historical-training-sources.json": {
+      "bytes": 743134,
+      "sha256": "d9a246785f6be308faf6de1699cfb5aa23fb4e39d27fab871ce419a428b9dcc0"
+    },
+    "evidence/invariants-audit.json": {
+      "bytes": 53072,
+      "sha256": "1614bd8ba28e157578e388a6ff0c23f9aa12871acb4d7b63d8f1fd1bbc084d8b"
+    },
+    "evidence/isaac-appo-manifest.json": {
+      "bytes": 7959,
+      "sha256": "d7bdc41f8e124382fda3d9f813aaec2bf5668bbd14a0eea8cbc1eddb2556b23a"
+    },
+    "evidence/isaac-audit.json": {
+      "bytes": 6518,
+      "sha256": "d5f43d41a4a8113c4934ce78bcfdb8af31c22a2b199c0c7dddf2f06b5e73f589"
+    },
+    "evidence/isaac-baseline-audit.json": {
+      "bytes": 14833,
+      "sha256": "ac9c8d9698d1c37873606ab067b49fef2251c443e484d2e55c76247896462769"
+    },
+    "evidence/isaac-comparison.json": {
+      "bytes": 11536,
+      "sha256": "00db9cccd89ca0e081778a2f7e367e24d6f5633cb9c9b0abee9b4af55a847387"
+    },
+    "evidence/isaac-episodes.csv": {
+      "bytes": 119266,
+      "sha256": "0574ace2e6158edad4f9ed2617c86010c09b2c247e9a4e9ae8a548b41fbad98b"
+    },
+    "evidence/isaac-flat-audit-index.json": {
+      "bytes": 65305,
+      "sha256": "11c4d6be2c7971a9c744f45b8084be474a18aa3431d2cc71b7d0a9e7bff8dc2b"
+    },
+    "evidence/isaac-groups.json": {
+      "bytes": 1426,
+      "sha256": "b2e487ae2c9fa00bb911e988801c0b79c87da25e148b19424f74016cb2fbdd84"
+    },
+    "evidence/isaac-gui-20261204.png": {
+      "bytes": 578351,
+      "sha256": "c8c0ef727ad4a5dd07d11f5f52838126f469711cbc5a9e52f38d937b4315380a"
+    },
+    "evidence/isaac-gui-inference.json": {
+      "bytes": 1278,
+      "sha256": "854266ee3275b3ec5bf1b1eaefbc5e5400d5751ad5d378755d8a094c4b1ef470"
+    },
+    "evidence/isaac-gui-invocation.json": {
+      "bytes": 2610,
+      "sha256": "ddfac8f43e9ba883e7e879a50317496cb6445d4d9445fd78a884e389a8436cf3"
+    },
+    "evidence/isaac-gui-report.json": {
+      "bytes": 3402,
+      "sha256": "ece20c3eb8775f5df9c6f49fa147c2d59097037338941cb1e577474ee945638d"
+    },
+    "evidence/isaac-gui.png": {
+      "bytes": 578009,
+      "sha256": "03b3e9aabd10c26e2a3614660eb9a58e596e60305818f976bde107c023d42de9"
+    },
+    "evidence/isaac-manifest.json": {
+      "bytes": 23270,
+      "sha256": "d6d2e2b77220ffc6dcdbf5bbef8e2f81c14309fe284ed5a401c1347974bf5adb"
+    },
+    "evidence/isaac-seed-evidence.json": {
+      "bytes": 1513996,
+      "sha256": "7e39e0099303d227ce47b5db3c49d47d0cc8f055c415c6a966e511fbdf8557d7"
+    },
+    "evidence/model-validation.json": {
+      "bytes": 2579,
+      "sha256": "d6218ec62a87328e082bc9a14553a328ce05af4efebc400a2ff257ad26d0dea6"
+    },
+    "evidence/native-gui-20261204.png": {
+      "bytes": 253798,
+      "sha256": "4ac4c9998e4b0855e8fe919379016980705a5fd75d6b93a020794bd89a0b19c8"
+    },
+    "evidence/native-gui-gui-report.json": {
+      "bytes": 8818,
+      "sha256": "bac93379385137b2b489fdf3e53a35d1305a22891cd832d00a2bbcebc67cb98d"
+    },
+    "evidence/native-gui-invocation.json": {
+      "bytes": 2224,
+      "sha256": "7617ceefd35cfeb4282d2119b70f1de5cf38e60014e4fa70483a9c335fb774c1"
+    },
+    "evidence/native-gui-window.png": {
+      "bytes": 253762,
+      "sha256": "44de4087f6c7a7bfb0b7863c5ae5c418fddc58712bf25d297357701de8254c58"
+    },
+    "evidence/rejected-round1-20261204-index.json": {
+      "bytes": 67412,
+      "sha256": "5c3aa0a280cdce662755b725149a57878a9bbaf9a6305ecb1bfde1422a928204"
+    },
+    "evidence/rejected-round1-20261204.zip": {
+      "bytes": 29513876,
+      "sha256": "9a7efd37e778aef7790a31a0478528872a37fe8920edb40ab8aa000f8c8f3b17"
+    },
+    "evidence/replay2-decision.json": {
+      "bytes": 18330,
+      "sha256": "ee634a3246510d25996cd675a5fd5fe0b882dcec690a4d9ace3f13e1dc0347ef"
+    },
+    "evidence/selection-protocol.json": {
+      "bytes": 1832,
+      "sha256": "a5efe89ba482adc042399c8d7da270a3436beeaad99a3eab1091801abea072c5"
+    },
+    "evidence/training-round2-20261204.index.json": {
+      "bytes": 37707,
+      "sha256": "71b5d7e954f9c227c25e0c4d0aa7702c754ed64b0d02e850956bbb9763666a0c"
+    },
+    "evidence/training-round2-20261204.zip": {
+      "bytes": 28005824,
+      "sha256": "95f9bdfb0f13813f93a821f46534730e93e256f98b1b26111e6a4519e67300c7"
+    },
+    "evidence/training-success-vs-collected-steps.png": {
+      "bytes": 300760,
+      "sha256": "e69440105455f52ac0a8920214d91ba80388492d486b7fa43857c2cfff7edc20"
+    },
+    "evidence/training-success-vs-elapsed-seconds.png": {
+      "bytes": 285564,
+      "sha256": "ce4e8212aa6210f4f8ca069e3dcd9381058eccdd23ede79ebfa8dc0bef94ff90"
+    },
+    "evidence/training-verification-20261204.png": {
+      "bytes": 180486,
+      "sha256": "1c24090a1d39195cd255427247885e5341383782efa142d8d6365e398a97c32d"
+    },
+    "evidence/training-verification-provenance.json": {
+      "bytes": 2593,
+      "sha256": "192ca886e68d7c730ac300bd6f0c3db724c9664860d465daa28a78c38d75fe49"
+    },
+    "evidence/v1-training-analysis-provenance.json": {
+      "bytes": 10369,
+      "sha256": "41c654180f00ba0aefd937ffcdc357fee1ccbfa0ce597f5ccdaf473938d920d8"
+    },
+    "evidence/v1-training-comparison.json": {
+      "bytes": 17809,
+      "sha256": "006fb8b6b271c77584f3e6b0fc9807f5be736b3eed0815e56d5195e81a0c7e52"
+    },
+    "evidence/v1-training-milestones.csv": {
+      "bytes": 2514,
+      "sha256": "8fdb1bc3723ec2ae6830098e2a2977942fd388a46a322426c9afd58d1c329630"
+    },
+    "evidence/verification-support-20261204-index.json": {
+      "bytes": 59541,
+      "sha256": "d2a714ab15cf0df9e76310e03d4964f2bfb369356451abf66d9d3603b2600aa7"
+    },
+    "evidence/verification-support-20261204.zip": {
+      "bytes": 3170501,
+      "sha256": "a6c181f3005db43e06f781f5990adf7785815d3a14683a0a07dc7ca4d17fe517"
+    },
+    "policy.npz": {
+      "bytes": 739313,
+      "sha256": "74247e85a2f56f2ba524e0c6ff32a739b64eae67aca3c3904d1214e933af4895"
+    },
+    "policy.pt": {
+      "bytes": 1687861,
+      "sha256": "0b7cd5b358aef3d914a5bd3dced27654d81a52127863d409ef410c1a4f007e82"
+    },
+    "tensorboard/axis.json": {
+      "bytes": 7230,
+      "sha256": "bef4f1012d1c128275823c18231a608709d3bade894666fd6047cd43c6af2256"
+    },
+    "tensorboard/events.out.tfevents.1796273524.085d2ba2ee9e.498.0": {
+      "bytes": 1145200,
+      "sha256": "8b7643febfda0e1936615332e6392b6b826a89de3f78ca4bc9835d37f0b25bc1"
+    },
+    "tensorboard/events.out.tfevents.1796275989.8fc11daccc84.498.0": {
+      "bytes": 139120,
+      "sha256": "96780f66b2a63100e51759cc77e5ed168046e3d9e873a4960b03190c46241b65"
+    }
+  },
+  "sample_count_scope": "Committed sampler prefix through the final accepted packet, including earlier rejected packets; unconsumed queued/in-flight shutdown tail is excluded from sample counts and TB axis but included in runtime cost.",
+  "current_implementation_validation": {
+    "date": "2026-12-04",
+    "timezone": "Asia/Shanghai",
+    "training_source_sha256": "602657b6623bc732699c45d0d928b09f611eaf8bc8351eba8f683b57704b68bf",
+    "model_training_provenance_unchanged": true,
+    "recommendation": "retain_incumbent",
+    "retained_model_sha256": {
+      "policy.npz": "74247e85a2f56f2ba524e0c6ff32a739b64eae67aca3c3904d1214e933af4895",
+      "policy.pt": "0b7cd5b358aef3d914a5bd3dced27654d81a52127863d409ef410c1a4f007e82"
+    },
+    "four_independent_single_gpu_trials": {
+      "fresh-lambda100-seed42": {
+        "accepted_iterations": 3250,
+        "committed_collected_samples": 801177600,
+        "dropped_batches": 10,
+        "policy_npz_sha256": "3618711c7b0f08921fffb2feb4f8b3ee2555b7b8c5ae0d412ddf980e561a6012",
+        "policy_pt_sha256": "a0ca099b3f95b22835e9dec81bb4c8116def779e28ec99ee99d83c1f5720c989",
+        "final_update_guard": {
+          "enforced": true,
+          "accepted_reference_kl_max": 0.09993141889572144,
+          "scope": "A source/numerical/control invariant audit is not a navigation-quality pass."
+        }
+      },
+      "fresh-lambda095-seed42": {
+        "accepted_iterations": 3250,
+        "committed_collected_samples": 805847040,
+        "dropped_batches": 29,
+        "policy_npz_sha256": "27797111e0a57bcf163c787582c6b5a159f0e355d757f6914753ee79719610f6",
+        "policy_pt_sha256": "1a85edbcb006e4be329c821f1694e8a5b6c473f1c46d18500d0edeca8a9e1b74",
+        "final_update_guard": {
+          "enforced": true,
+          "accepted_reference_kl_max": 0.09993887692689896,
+          "scope": "A source/numerical/control invariant audit is not a navigation-quality pass."
+        }
+      },
+      "fresh-lambda100-seed43": {
+        "accepted_iterations": 3250,
+        "committed_collected_samples": 799703040,
+        "dropped_batches": 4,
+        "policy_npz_sha256": "8a94e65d69b37c6b6b050b784fa455f7a89f05cbfaf4f6f2cda1ba75049d9ac6",
+        "policy_pt_sha256": "8cd9098f51f5766e6b911463e5c34e0c9c313166de0df5f03799e5888a7795bf",
+        "final_update_guard": {
+          "enforced": true,
+          "accepted_reference_kl_max": 0.09991371631622314,
+          "scope": "A source/numerical/control invariant audit is not a navigation-quality pass."
+        }
+      },
+      "resume-lambda100-seed42": {
+        "accepted_iterations": 3250,
+        "committed_collected_samples": 802897920,
+        "dropped_batches": 17,
+        "policy_npz_sha256": "e4a3aaa766ce07e8d0cc4a7c1b2dc8d59f412cc851c55a600e971d7d7ad259b3",
+        "policy_pt_sha256": "811d673677094d3249b2777f179042c936259fd235e5b565ff58159ccf120e61",
+        "final_update_guard": {
+          "enforced": true,
+          "accepted_reference_kl_max": 0.0999198630452156,
+          "scope": "A source/numerical/control invariant audit is not a navigation-quality pass."
+        }
+      }
+    },
+    "formal_isaac_totals": {
+      "baseline": {
+        "episodes": 256,
+        "success_count": 254,
+        "collision_count": 2,
+        "numerical_instability_count": 0,
+        "timeout_count": 0
+      },
+      "crazyflow": {
+        "episodes": 256,
+        "success_count": 244,
+        "collision_count": 12,
+        "numerical_instability_count": 0,
+        "timeout_count": 0
+      },
+      "appo": {
+        "episodes": 256,
+        "success_count": 246,
+        "collision_count": 10,
+        "numerical_instability_count": 0,
+        "timeout_count": 0
+      },
+      "candidate": {
+        "episodes": 256,
+        "success_count": 246,
+        "collision_count": 10,
+        "numerical_instability_count": 0,
+        "timeout_count": 0
+      }
+    },
+    "paired_map_sign_test": {
+      "unit": "paired map seed; ties excluded",
+      "alternative": "candidate succeeds on more paired maps than incumbent APPO",
+      "candidate_wins": 2,
+      "incumbent_wins": 3,
+      "ties": 3,
+      "per_map_success_count_difference": {
+        "24201": 0,
+        "24202": 0,
+        "24203": -1,
+        "24204": -1,
+        "24205": 2,
+        "24206": -1,
+        "24207": 0,
+        "24208": 1
+      },
+      "one_sided_p_value": 0.8125
+    },
+    "decision_sha256": "4ce3155ea5f5ed5b403cbc71642bdc482feddc68f95d4b679b92ddf03d6fd28d",
+    "gui_summary_sha256": "c7532795a5fad51594707f56d8827793b9c2cb515799332a0ea468179cb3f6c3",
+    "report": "../../../docs/verification-20261204.md",
+    "training_evidence": "evidence/training-round2-20261204.zip",
+    "training_audit_entry": "training-audit.json",
+    "evaluation_report": "evidence/evaluation-20261204-report.json",
+    "evaluation_evidence": "evidence/evaluation-20261204.zip",
+    "rejected_round1_evidence": "evidence/rejected-round1-20261204.zip",
+    "unique_passed_tests": 249,
+    "test_evidence": "evidence/verification-support-20261204.zip",
+    "quality_conclusion": "The corrected-source candidate ties incumbent246/256 with10collisions; no verified improvement, so original model and TB bytes are retained.",
+    "cleanup": {
+      "scope": "48 original historical items plus8 duplicate transports and two completed own remote directories; effective round2 artifacts kept",
+      "local_logical_net_bytes": 2440122188,
+      "remote_removed_logical_bytes": 782877830,
+      "ledger_sha256": "cd1a2d2790f5c3604fe0be44d12c97c6b4729a149bdaaf6ec43330d94a6d5abe",
+      "ledger_entry": "outputs/verification-20261204/cleanup-staging/final-cleanup-byte-ledger.json",
+      "ledger_archive": "evidence/verification-support-20261204.zip",
+      "original_48_scopes_absent": true,
+      "final_pair_and_tb_unchanged": true
+    }
+  }
+}

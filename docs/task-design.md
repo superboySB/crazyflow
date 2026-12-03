@@ -80,11 +80,11 @@ Roll/pitch 是角度，yaw 是角速度。原始四维输出全零时，油门�
 
 成功要求距离目标 <0.5 m、速度 <0.5 m/s，连续保持至少 1 s。碰撞、非有限状态或任一机体系角速度绝对值 >125.6 rad/s 当步终止并视为失败；相同一步同时到达与失败时，失败优先。80 s / **1200 策略步**超时为 truncation，PPO 按 value bootstrap，不额外加成功奖励。随机初始 episode 计数只在训练启动时设置，不预先推进物理，首批回合实际剩余时间较短。
 
-PPO 使用 `SimData`、functional `build_step_fn`、`jax.jit`、`lax.scan` 和状态 donation，Flax/Optax 只对策略及价值网络求梯度，不对物理做 BPTT。每轮完整 rollout/PPO 更新后，仅传回一批紧凑指标；地图生成是启动阶段的 CPU 工作。
+APPO 使用 `SimData`、functional `build_step_fn`、`jax.jit` 和 `lax.scan`；同卡采样器与 learner 共享不可变参数快照，不对共享参数使用 donation。Flax/Optax 只对策略及价值网络求梯度，不对物理做 BPTT。每次更新仅传回一批紧凑指标；地图生成是启动阶段的 CPU 工作。
 
-当前为 2048 环境×120 步、16 minibatches（每批 15,360 样本）、5 epochs；ELU `[256,256,128,64]`，γ=0.99、GAE=0.95、clip=0.2、entropy=0.005、学习率 5e−4、自适应 KL=0.01、Adam ε=1e−8、梯度范数≤1。直接优化 Gaussian std，更新后投影至 [0.05,1]；这一约束不同于 baseline。自身在线观测归一化约一亿样本后冻结，actor/critic 从随机初始化开始。
+当前为单 GPU APPO，2048 环境×120 步、16 minibatches（K1 每批 15,360 样本）、5 epochs；ELU `[256,256,128,64]`，γ=0.99、V-trace λ=1、rho/c clip=1、PPO clip=0.2、entropy=0.005、学习率 5e−4、自适应 KL=0.01、Adam ε=1e−8、梯度范数≤1。默认 `appo_replay_segments=1`，使用 IMPACT surrogate，详见 [APPO](appo.md)。直接优化 Gaussian std，更新后投影至 [0.05,1]；这一约束不同于 baseline。自身在线观测归一化约一亿样本后冻结，actor/critic 从随机初始化开始。
 
-默认预算为 12,750 次更新、**3,133,440,000 交互样本**，对应附带模型的保存进度；原运行的计划上限更长。新训练 TensorBoard 横轴为不乘并行环境数的 **1,530,000 策略步**；附带原始日志保留总交互样本横轴。首次、每 250 轮、约每 120 秒或结束时保存完整 `checkpoint.msgpack`，再校验并发布配对 `policy.npz` / `policy.pt`。指标定义和导出异常检查见 [TensorBoard](tensorboard.md)。
+默认目标为 **3,250 次已接受更新、798,720,000 条新轨迹样本**，没有拒绝时对应每环境 **390,000 策略步**；附带 APPO 包含一次拒绝，真实采样终点为 390,120。`max_transitions=3133440000` 保留可延长至历史 12,750 轮的名义已接受样本上限，实际采样另计。TensorBoard 按已消费 packet 的实际累计采样数除以并行环境数记录；历史 PPO 原始日志保留总交互样本轴。首次、每 250 轮、约每 120 秒或结束时保存完整 `checkpoint.msgpack`，再校验并发布配对 `policy.npz` / `policy.pt`。指标定义和导出异常检查见 [TensorBoard](tensorboard.md)。
 
 ## 与 Isaac baseline 的边界
 

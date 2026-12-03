@@ -270,7 +270,7 @@ def test_export_accepts_bounded_float32_cancellation_but_checks_actual_actions(
 def test_training_savepoints_keep_npz_and_torch_snapshots_paired(
     tmp_path: Path, export_failure: str
 ) -> None:
-    """Two real CPU PPO saves must produce corresponding latest and snapshot files."""
+    """Real CPU APPO saves keep durable checkpoints and atomic deployment pairs."""
     import torch
 
     config = tmp_path / "training.yaml"
@@ -287,6 +287,10 @@ def test_training_savepoints_keep_npz_and_torch_snapshots_paired(
   keep_policy_history: true
 environment:
   num_maps: 1
+  map_mode: fixed_pool
+  map_pool_distances: [1.5]
+  maps_per_level: 1
+  enable_difficulty_curriculum: false
   domain_randomization: false
   observation_noise: false
 """
@@ -294,9 +298,9 @@ environment:
     output = tmp_path / "trained"
     injection = f"""
 import sys
-from crazyflow.tof import train
+from crazyflow.tof import runtime
 from crazyflow.tof.policy import PolicyExportError
-original = train.save_policy_pair
+original = runtime.save_policy_pair
 calls = 0
 def export(*args, **kwargs):
     global calls
@@ -305,9 +309,9 @@ def export(*args, **kwargs):
     if (mode == 'first' and calls == 1) or (mode == 'final' and calls == 2):
         raise PolicyExportError('injected numerical parity failure')
     return original(*args, **kwargs)
-train.save_policy_pair = export
-sys.argv = ['train', *sys.argv[1:]]
-train.main()
+runtime.save_policy_pair = export
+sys.argv = ['appo', *sys.argv[1:]]
+runtime.main()
 """
     result = subprocess.run(
         [sys.executable, "-c", injection, "--config", str(config), "--output", str(output)],
@@ -324,27 +328,50 @@ train.main()
         timeout=120,
         check=False,
     )
-    assert result.returncode == 0, result.stdout + result.stderr
+    if export_failure == "none":
+        assert result.returncode == 0, result.stdout + result.stderr
+    else:
+        assert result.returncode != 0, result.stdout + result.stderr
+        assert "APPO policy export failed" in result.stderr
     from flax import serialization
 
     checkpoint = serialization.msgpack_restore((output / "checkpoint.msgpack").read_bytes())
-    assert checkpoint["iteration"] == 2
-    report = json.loads((output / "result.json").read_text())
-    assert report["export_validation_failures"] == (export_failure != "none")
-    assert report["policy_export"]["status"] == ("failed" if export_failure == "final" else "ok")
-    assert len((output / "training.jsonl").read_text().splitlines()) == 2
+    checkpoint_iteration = 1 if export_failure == "first" else 2
+    assert checkpoint["algorithm"] == "APPO"
+    assert checkpoint["iteration"] == checkpoint_iteration
+    assert "actor_rng" in checkpoint
+    assert len((output / "training.jsonl").read_text().splitlines()) == checkpoint_iteration
+    status = json.loads((output / "export-status.json").read_text())
+    assert status["checkpoint_iteration"] == checkpoint_iteration
+    assert status["status"] == ("ok" if export_failure == "none" else "failed")
+    if export_failure == "none":
+        report = json.loads((output / "result.json").read_text())
+        assert report["policy_export"]["status"] == "ok"
+        assert report["sampler_stopped"]
+    else:
+        # APPO fails the trial visibly after saving the resumable learner and
+        # consumed sampler cut. A parity error never publishes half a pair.
+        assert not (output / "result.json").exists()
+    events = [json.loads(line) for line in (output / "events.jsonl").read_text().splitlines()]
+    assert events[0]["event"] == "start"
+    assert events[0]["iteration"] == 0
+    failures = [event for event in events if event["event"] == "policy_export_failed"]
     if export_failure != "none":
-        event = json.loads((output / "events.jsonl").read_text())
-        assert event["event"] == "policy_export_failed"
-        assert event["checkpoint_iteration"] == (1 if export_failure == "first" else 2)
-    latest_iteration = 1 if export_failure == "final" else 2
-    stems = [("policy", latest_iteration)]
+        assert len(failures) == 1
+        assert failures[0]["checkpoint_iteration"] == checkpoint_iteration
+    else:
+        assert not failures
+    latest_iteration = {"none": 2, "first": None, "final": 1}[export_failure]
+    assert status["policy_iteration"] == latest_iteration
+    stems = [] if latest_iteration is None else [("policy", latest_iteration)]
+    if latest_iteration is None:
+        assert not (output / "policy.npz").exists()
+        assert not (output / "policy.pt").exists()
     for iteration in (1, 2):
-        failed = (export_failure == "first" and iteration == 1) or (
-            export_failure == "final" and iteration == 2
-        )
-        if failed:
+        unavailable = export_failure == "first" or (export_failure == "final" and iteration == 2)
+        if unavailable:
             assert not (output / "policies" / f"policy_{iteration:06d}.npz").exists()
+            assert not (output / "policies" / f"policy_{iteration:06d}.pt").exists()
         else:
             stems.append((f"policies/policy_{iteration:06d}", iteration))
     for stem, iteration in stems:

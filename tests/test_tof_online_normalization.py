@@ -1,4 +1,8 @@
-"""Online observation moments and PPO buffer consistency without drone physics."""
+"""Online actor moments and immutable APPO feature batches, without drone physics.
+
+Sampler restoration is checked independently from APPO learner optimization;
+no synchronous PPO training loop is reconstructed for these tests.
+"""
 
 from __future__ import annotations
 
@@ -11,11 +15,12 @@ import numpy as np
 import pytest
 from flax import serialization, struct
 
+from crazyflow.tof.appo import APPOBatch, make_learner
 from crazyflow.tof.train import (
+    exploration_logstd,
     invariant_training_config,
     make_agent,
     make_rollout,
-    make_update,
     normalization_timing,
 )
 
@@ -221,17 +226,29 @@ def test_online_bootstrap_uses_pre_reset_terminal_but_counts_only_returned_obs(k
 
 
 def test_online_loss_reuses_features_without_second_normalization_or_counting() -> None:
-    """With zero LR, likelihood KL and value error must equal the sampled network."""
+    """With zero LR, APPO must score the stored inputs without counting replay again."""
     cfg = config(until=3)
     env = ObservationEnv()
     agent, actor, critic = linear_agent(cfg)
     _, critic_obs, _, rewards, actor_samples, critic_samples = expected_features(env, 4, 3)
-    agent, _, metrics = make_update(env, actor, critic, cfg)(agent, env.reset())
+    collected = jax.jit(make_rollout(env, actor, critic, cfg))(agent, env.reset())
+    batch = APPOBatch(
+        collected.transitions,
+        exploration_logstd(agent.train.params),
+        jnp.array(0),
+        agent.actor_norm,
+        agent.critic_norm,
+        collected.actor_norm,
+        collected.critic_norm,
+    )
+    learner = make_learner(actor, critic, cfg)
+    agent, metrics = learner(agent, batch, jnp.array(0))
+    assert bool(metrics["appo_accepted"])
     values = critic_obs @ np.array([0.25, -0.1, 0.2]) + 0.15
     expected_value_loss = np.mean((values - rewards) ** 2)
     np.testing.assert_allclose(metrics["losses"][1], expected_value_loss, rtol=3e-6)
-    # RSL's epsilon produces this small positive analytic KL even at ratio1.
-    np.testing.assert_allclose(metrics["losses"][3], 4 * np.log(1 + 1e-5), atol=1e-7)
+    # APPO's analytic KL has no epsilon offset for identical distributions.
+    np.testing.assert_allclose(metrics["losses"][3], 0, atol=1e-7)
     assert int(agent.train.step) == 1
     for actual, samples in ((agent.actor_norm, actor_samples), (agent.critic_norm, critic_samples)):
         assert float(actual.count) == 4
@@ -249,12 +266,12 @@ def test_rollout_default_keeps_initial_normalization_and_raw_observation_statist
     expected_mean = actor.apply(agent.train.params["actor"], env.reset().obs / 1.01)
     np.testing.assert_allclose(rollout.transitions.means[0], expected_mean, rtol=2e-6)
     assert float(rollout.actor_norm.count) == 0
-    expected_obs = np.asarray(rollout.transitions.obs).reshape(-1, 2)
-    expected_critic = np.asarray(rollout.transitions.critic_obs).reshape(-1, 3)
-    agent, _, _ = make_update(env, actor, critic, cfg)(agent, env.reset())
-    assert float(agent.actor_norm.count) == 8
-    np.testing.assert_allclose(agent.actor_norm.mean, expected_obs.mean(0), rtol=2e-6)
-    np.testing.assert_allclose(agent.critic_norm.mean, expected_critic.mean(0), rtol=2e-6)
+    # Historical rollout timing remains readable for frozen-model contracts;
+    # only the active online sampler advances moments while collecting.
+    for actual, expected in zip(
+        jax.tree.leaves(rollout.critic_norm), jax.tree.leaves(agent.critic_norm)
+    ):
+        np.testing.assert_array_equal(actual, expected)
 
 
 def test_timing_canonicalization_preserves_old_resumes_and_rejects_online_mixup() -> None:
@@ -271,24 +288,25 @@ def test_timing_canonicalization_preserves_old_resumes_and_rejects_online_mixup(
         normalization_timing({"normalization_timing": "unknown"})
 
 
-@pytest.mark.parametrize("timing", ["rollout", "online"])
-def test_online_and_rollout_msgpack_resume_reproduce_next_update(
-    tmp_path: Path, timing: str
+def test_online_sampler_msgpack_restore_preserves_rng_and_moments_at_freeze_boundary(
+    tmp_path: Path,
 ) -> None:
-    """Normalizer count and RNG survive restoration across the freeze boundary."""
-    cfg = config(timing, until=9)
-    cfg["learning_rate"] = 5e-4
+    """Actor-owned RNG and moments reproduce the next rollout without any learner loop."""
+    cfg = config(until=9)
     env = ObservationEnv(timeout_step=2)
     agent, actor, critic = linear_agent(cfg)
-    update = make_update(env, actor, critic, cfg)
-    agent, state, _ = update(agent, env.reset())
-    path = tmp_path / "toy.msgpack"
-    path.write_bytes(serialization.to_bytes((agent, state)))
-    template, resumed_actor, resumed_critic = linear_agent(cfg)
-    resumed_agent, resumed_state = serialization.from_bytes(
-        (template, env.reset()), path.read_bytes()
+    collect = jax.jit(make_rollout(env, actor, critic, cfg))
+    first = collect(agent, env.reset())
+    sampler = agent.replace(
+        actor_norm=first.actor_norm, critic_norm=first.critic_norm, rng=first.rng
     )
-    expected = update(agent, state)
-    actual = make_update(env, resumed_actor, resumed_critic, cfg)(resumed_agent, resumed_state)
+    path = tmp_path / "sampler.msgpack"
+    path.write_bytes(serialization.to_bytes((sampler, first.state)))
+    template, _, _ = linear_agent(cfg)
+    resumed, resumed_state = serialization.from_bytes((template, env.reset()), path.read_bytes())
+    expected = collect(sampler, first.state)
+    actual = collect(resumed, resumed_state)
     for actual_leaf, expected_leaf in zip(jax.tree.leaves(actual), jax.tree.leaves(expected)):
         np.testing.assert_array_equal(actual_leaf, expected_leaf)
+    assert float(actual.actor_norm.count) == 10
+    assert float(actual.critic_norm.count) == 10

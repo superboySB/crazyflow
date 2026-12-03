@@ -16,10 +16,13 @@ checkpoints
 !assets/media/crazyflow-mujoco.mp4
 !assets/media/isaac-paired-rollouts.mp4
 *.npz
+!assets/trained_policies/appo/policy.npz
 !assets/trained_policies/crazyflow/policy.npz
 *.pt
+!assets/trained_policies/appo/policy.pt
 !assets/trained_policies/crazyflow/policy.pt
 !assets/trained_policies/baseline/model_36825.pt
+!assets/trained_policies/baseline/tensorboard/events.out.tfevents.1768936229.dcj.32.0
 *.pdf
 !docs/*.pdf
 references

@@ -17,7 +17,9 @@ saves/
 # Generated training logs, TensorBoard events and videos.
 *.log
 events.out.tfevents.*
+!assets/trained_policies/appo/tensorboard/events.out.tfevents.*
 !assets/trained_policies/crazyflow/tensorboard/events.out.tfevents.v1-12750
+!assets/trained_policies/baseline/tensorboard/events.out.tfevents.1768936229.dcj.32.0
 *.mp4
 !assets/media/crazyflow-mujoco.mp4
 !assets/media/isaac-paired-rollouts.mp4
@@ -34,6 +36,8 @@ MUJOCO_LOG.TXT
 *.msgpack
 *.ckpt
 *.onnx
+!assets/trained_policies/appo/policy.npz
+!assets/trained_policies/appo/policy.pt
 !assets/trained_policies/crazyflow/policy.npz
 !assets/trained_policies/crazyflow/policy.pt
 !assets/trained_policies/baseline/model_36825.pt

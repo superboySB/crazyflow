@@ -1,5 +1,5 @@
 {
-  "path": "outputs/sim2sim/tensorboard/events.out.tfevents.1768936229.dcj.32.0",
+  "path": "assets/trained_policies/baseline/tensorboard/events.out.tfevents.1768936229.dcj.32.0",
   "sha256": "2f7a310383d85593b93c5aae13390289f6f31e9de23088446b79a93e91ebf6d5",
   "bytes": 81883824,
   "scalar_tags": 35,
@@ -205,5 +205,292 @@
     "interpretation": "Offline visualization of historical training logs. No simulation, optimization or evaluation was performed to create this figure."
   },
   "logged_cumulative_seconds_at_checkpoint": 731635,
-  "logged_cumulative_hours_at_checkpoint": 203.23194444444445
+  "logged_cumulative_hours_at_checkpoint": 203.23194444444445,
+  "original_local_archive_path": "outputs/sim2sim/tensorboard/events.out.tfevents.1768936229.dcj.32.0",
+  "bundled_event_is_original_bytes": true,
+  "event_records": 1287561,
+  "scalar_step_range_note": "This range combines tags with different original axes; use original_tag_axes for each tag.",
+  "original_tag_axes": {
+    "Episode/action_change_penalty": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Episode/action_magnitude_penalty": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Episode/distance_reward": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Episode/esdf_reward": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Episode/obstacle_collision_penalty": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Episode/succeed_reward": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Episode/vel_direction_penalty": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Episode/vel_speed_excess_penalty": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Episode/vel_speed_match_reward": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 34796,
+      "first_step": 2050,
+      "last_step": 36845,
+      "min_step": 2050,
+      "max_step": 36845
+    },
+    "Episode/yaw_direction_penalty": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Episode/z_position_penalty": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Loss/entropy": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Loss/learning_rate": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Loss/surrogate": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Loss/value_function": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Metrics/Died/collision": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Metrics/Died/numerical_instability": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Metrics/Died/too_high": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Metrics/Died/too_low": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Metrics/avg_goal_progress_percent": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Metrics/avg_goals_remaining": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Metrics/died_rate": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Metrics/final_distance_to_goal": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Metrics/hover_hold_requirement_s": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Metrics/obstacle_min_distance": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Metrics/success_rate": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Metrics/time_out_rate": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Perf/collection time": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Perf/learning_time": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Perf/total_fps": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Policy/mean_noise_std": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Train/mean_episode_length": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Train/mean_episode_length/time": {
+      "step_unit": "logged_cumulative_training_seconds",
+      "samples": 36846,
+      "first_step": 19,
+      "last_step": 732135,
+      "min_step": 19,
+      "max_step": 732135
+    },
+    "Train/mean_reward": {
+      "step_unit": "logged_ppo_iteration_index",
+      "samples": 36846,
+      "first_step": 0,
+      "last_step": 36845,
+      "min_step": 0,
+      "max_step": 36845
+    },
+    "Train/mean_reward/time": {
+      "step_unit": "logged_cumulative_training_seconds",
+      "samples": 36846,
+      "first_step": 19,
+      "last_step": 732135,
+      "min_step": 19,
+      "max_step": 732135
+    }
+  },
+  "axis_conversion": "Keep this event unchanged. scripts/compare_training.py --official-baseline makes a separate index * 120 per-environment-step view, excludes the two /time tags, and does not infer unknown training lineage."
 }

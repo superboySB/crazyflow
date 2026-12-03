@@ -16,8 +16,9 @@ from flax import struct
 from crazyflow.tof.config import load_config
 from crazyflow.tof.logging import TrainingLogger
 from crazyflow.tof.rewards import NAVIGATION_REWARD_NAMES
+from crazyflow.tof.runtime import rollout_metrics
 from crazyflow.tof.scene import Scene
-from crazyflow.tof.train import ROLLOUT_DIAGNOSTIC_NAMES, make_agent, make_rollout, make_update
+from crazyflow.tof.train import ROLLOUT_DIAGNOSTIC_NAMES, make_agent, make_rollout
 
 
 class Writer:
@@ -310,13 +311,13 @@ def test_navigation_real_event_preserves_environment_steps_and_values(
 
 
 def test_default_training_endpoint_is_policy_steps_not_parallel_transitions() -> None:
-    """The selected 12,750-update budget stops at 1,530,000 policy steps."""
+    """The selected 3,250-update endpoint stops at 390,000 policy steps."""
     config = load_config(Path(__file__).resolve().parents[1] / "config/training.yaml")["training"]
     record = row(
         config["iterations"], num_envs=config["num_envs"]["gpu"], num_steps=config["num_steps"]
     )
-    assert record["environment_steps"] == 1_530_000
-    assert record["transitions"] == 3_133_440_000
+    assert record["environment_steps"] == 390_000
+    assert record["transitions"] == 798_720_000
     assert record["transitions"] == record["environment_steps"] * config["num_envs"]["gpu"]
 
 
@@ -496,14 +497,14 @@ def test_rollout_uses_pre_reset_level_and_accounts_for_every_actual_sample() -> 
     )
 
 
-def test_ppo_update_reduces_level_stats_and_keeps_five_reward_terms() -> None:
-    """The fused learner exposes only compact level/reward summaries to the host."""
+def test_rollout_metric_reducer_keeps_level_stats_and_five_reward_terms() -> None:
+    """The sampler exposes compact level/reward summaries independently of learning."""
     env, config = PoolEnv(), training_config()
     agent, actor, critic = make_agent(321, 2, 3, config)
-    _, _, metrics = make_update(env, actor, critic, config)(agent, env.reset())
+    metrics = rollout_metrics(jax.jit(make_rollout(env, actor, critic, config))(agent, env.reset()))
     np.testing.assert_array_equal(metrics["level_stats"], [[2, 1, 1, 0, 4], [2, 0, 0, 1, 12]])
     np.testing.assert_allclose(metrics["reward_components"], np.arange(1, 6) * 2.5)
-    assert bool(metrics["finite_parameters"])
+    assert metrics["level_stats"].shape == (2, 5)
 
 
 def test_level_timeouts_exclude_physical_endings_and_keep_bootstrap() -> None:
@@ -618,7 +619,7 @@ def test_compact_diagnostics_include_reset_delta_and_pre_reset_gyro_without_boot
     # Last transition is reset, but physical rates are taken before that reset.
     np.testing.assert_array_equal(result.state.gyro, 0)
     np.testing.assert_array_equal(diagnostic["yaw_rate_abs_rad_s"], 4)
-    _, _, metrics = make_update(env, actor, critic, config)(agent, env.reset())
+    metrics = rollout_metrics(jax.jit(make_rollout(env, actor, critic, config))(agent, env.reset()))
     assert float(metrics["yaw_rate_abs_rad_s"]) == 4
     assert float(metrics["yaw_rate_valid_fraction"]) == 1
     assert float(metrics["reward_identity_error"]) < 2e-7
@@ -628,7 +629,7 @@ def test_identity_checks_detect_per_step_mismatch_instead_of_cancelling_means() 
     """An incorrect smooth component is visible even though PPO reward remains finite."""
     env, config = DiagnosticEnv(component_offset=0.25), training_config()
     agent, actor, critic = make_agent(248, 2, 3, config)
-    _, _, metrics = make_update(env, actor, critic, config)(agent, env.reset())
+    metrics = rollout_metrics(jax.jit(make_rollout(env, actor, critic, config))(agent, env.reset()))
     np.testing.assert_allclose(metrics["smooth_identity_error"], 0.25, atol=2e-7)
     np.testing.assert_allclose(metrics["reward_identity_error"], 0.25, atol=2e-7)
 
@@ -741,10 +742,10 @@ class SpeedDiagnosticEnv:
 
 
 def speed_metrics(env: SpeedDiagnosticEnv) -> dict[str, Any]:
-    """Run one tiny fused PPO update with independent reward/physical diagnostic channels."""
+    """Collect physical diagnostics without requiring any policy optimizer update."""
     config = training_config() | {"num_steps": 1, "num_minibatches": 1}
     agent, actor, critic = make_agent(249, 2, 3, config)
-    _, _, metrics = make_update(env, actor, critic, config)(agent, env.reset())
+    metrics = rollout_metrics(jax.jit(make_rollout(env, actor, critic, config))(agent, env.reset()))
     return metrics
 
 

@@ -1,0 +1,195 @@
+{
+  "model": "Frozen official CrazyRL baseline, original RSL PPO checkpoint",
+  "algorithm": "PPO",
+  "retrained_in_this_repository": false,
+  "saved_iteration": 36825,
+  "upstream_asset_snapshot": {
+    "project": "CrazyRL",
+    "revision": "9333442c18fa15799adac7e02988a978aeaf97b9",
+    "checkpoint_path": "assets/replementation/rl/model_36825.pt",
+    "tensorboard_path": "assets/replementation/rl/events.out.tfevents.1768936229.dcj.32.0",
+    "meaning": "This identifies the imported source/assets snapshot, not a proven training-time code commit."
+  },
+  "training_code_commit": null,
+  "framework": "Isaac Lab / RSL-RL PPO / PyTorch",
+  "configuration": {
+    "agent": "agent.yaml",
+    "environment": "env.yaml",
+    "environment_asset_path_note": "Only the saved USD asset path was normalized to the vendored runtime asset; original and versioned config hashes are recorded in evidence/manifest.json.",
+    "saved_parallel_environments": 26000,
+    "saved_num_steps_per_environment": 120,
+    "saved_max_iterations": 100000
+  },
+  "interface": {
+    "actor_inputs": 344,
+    "critic_inputs": 434,
+    "raw_actions": 4,
+    "hidden_dims": [
+      256,
+      256,
+      128,
+      64
+    ],
+    "activation": "elu",
+    "tanh_once_in_environment": true
+  },
+  "normalization": {
+    "owner": "Original baseline checkpoint; its own actor and privileged critic normalizers are retained unchanged.",
+    "states": {
+      "obs_norm_state_dict": {
+        "keys": [
+          "_mean",
+          "_std",
+          "_var",
+          "count"
+        ],
+        "tensor_shapes": {
+          "_mean": [
+            1,
+            344
+          ],
+          "_var": [
+            1,
+            344
+          ],
+          "_std": [
+            1,
+            344
+          ],
+          "count": []
+        },
+        "count": 100022000
+      },
+      "privileged_obs_norm_state_dict": {
+        "keys": [
+          "_mean",
+          "_std",
+          "_var",
+          "count"
+        ],
+        "tensor_shapes": {
+          "_mean": [
+            1,
+            434
+          ],
+          "_var": [
+            1,
+            434
+          ],
+          "_std": [
+            1,
+            434
+          ],
+          "count": []
+        },
+        "count": 100022000
+      }
+    },
+    "replace_with_other_policy_statistics": false
+  },
+  "tensorboard": {
+    "path": "tensorboard/events.out.tfevents.1768936229.dcj.32.0",
+    "bytes": 81883824,
+    "sha256": "2f7a310383d85593b93c5aae13390289f6f31e9de23088446b79a93e91ebf6d5",
+    "original_event_bytes_unchanged": true,
+    "scalar_tags": 35,
+    "scalar_samples": 1287560,
+    "event_records": 1287561,
+    "default_original_step_unit": "logged_ppo_iteration_index",
+    "default_iteration_step_range": [
+      0,
+      36845
+    ],
+    "time_axis_tags": {
+      "Train/mean_reward/time": {
+        "axis": "logged cumulative training seconds, not PPO iterations",
+        "first": 19,
+        "last": 732135
+      },
+      "Train/mean_episode_length/time": {
+        "axis": "logged cumulative training seconds, not PPO iterations",
+        "first": 19,
+        "last": 732135
+      }
+    },
+    "per_tag_axes": "evidence/tensorboard.json#original_tag_axes",
+    "checkpoint_iteration": 36825,
+    "iterations_logged_after_checkpoint": 20,
+    "logged_cumulative_seconds_at_checkpoint": 731635,
+    "conversion": "scripts/compare_training.py --official-baseline creates a separate iteration-index * 120 view and excludes /time tags; this event remains byte-identical."
+  },
+  "historical_training_limits": [
+    "The training launch code commit, original GPU model and measured peak GPU memory are not recorded in supplied artifacts.",
+    "Saved resume=false coexists with historical load_run/load_checkpoint selectors; configuration and iteration indices do not prove all optimization began from random weights.",
+    "Saved max_iterations=100000 is a target, not an executed iteration count; the deployed checkpoint is iter=36825 while the event continues through iteration index 36845.",
+    "731635 seconds is the historical logged cumulative time at the saved checkpoint; it is not a newly measured end-to-end run on current hardware.",
+    "Historical online success metrics, return, curriculum and hardware/sample budgets differ from the current APPO training and do not replace paired sim2sim evaluation."
+  ],
+  "historical_import": {
+    "manifest": "evidence/manifest.json",
+    "source_file_count": 10,
+    "source_total_bytes": 91684204,
+    "scope": "Original imported archive inventory, including optional files not required by the current deployed bundle."
+  },
+  "file_manifest_scope": "All regular files in this baseline bundle except source.json itself. evidence/manifest.json is included here and intentionally does not hash source.json, so there is no circular hash dependency.",
+  "manifest_file_count": 14,
+  "manifest_total_bytes": 87485736,
+  "files": {
+    "README.md": {
+      "bytes": 4330,
+      "sha256": "986236ee7ab4fdee895185e5545847a040f7b98bb3e59505ba8781f817eaee85"
+    },
+    "agent.yaml": {
+      "bytes": 939,
+      "sha256": "2415c673e8c194383dd84f57ab76a0d1760a543135a32ead0fc0ee3938a3f9e4"
+    },
+    "env.yaml": {
+      "bytes": 18928,
+      "sha256": "bcec4a27fd258143d94514e375c9e3ee49b3ac86cccd0cd2a89e9969e5f98f29"
+    },
+    "evidence/checkpoint.json": {
+      "bytes": 3361,
+      "sha256": "fb0a353ca013973cdcfe7fb267e72fbb81e82074c5ff7d40f74e50aa74826854"
+    },
+    "evidence/historical-play.png": {
+      "bytes": 162755,
+      "sha256": "2bf16e3e4e69c99ab189641b8e670b1e83bcd48aa9838c0c4682ebf306666e5b"
+    },
+    "evidence/manifest.json": {
+      "bytes": 9158,
+      "sha256": "3c66d882d1bf56b9c0e6120c689f3e731da1067ff76cb72f63ac62b3d3b8242b"
+    },
+    "evidence/media.json": {
+      "bytes": 913,
+      "sha256": "38138821d61e06791be7c6362d32ed8938d3c041c6fa62fdb981d84a310a01ba"
+    },
+    "evidence/rl.png": {
+      "bytes": 196201,
+      "sha256": "81ba4b6dae59d816aa4845e5dac2f7f8f33f1ab742edda54d6e8bd778e12c0fe"
+    },
+    "evidence/tensorboard-scalars.csv": {
+      "bytes": 6644,
+      "sha256": "9d1d9046feee7e3082004874293a766f8862be3fa653fceb7fdf491d1512ced7"
+    },
+    "evidence/tensorboard.json": {
+      "bytes": 15104,
+      "sha256": "779c9045741f2869d1669117e11d272e72b9716cfbb5ba9db6b0c5cef8d014b9"
+    },
+    "evidence/training-curves.png": {
+      "bytes": 175992,
+      "sha256": "1ef4d1b6119fc64efe2e89d37194b354494e5e950f21d0b011addeb57fc47229"
+    },
+    "evidence/training.json": {
+      "bytes": 3532,
+      "sha256": "c1f4d668d166bc94582c50417cc5ed88a50818aa9e10a55e37d1d75869b0b6cd"
+    },
+    "model_36825.pt": {
+      "bytes": 5004055,
+      "sha256": "7c3ecc53bf468989789b1deee0c3efd6856438604aa5b0f19e35693527d15cc3"
+    },
+    "tensorboard/events.out.tfevents.1768936229.dcj.32.0": {
+      "bytes": 81883824,
+      "sha256": "2f7a310383d85593b93c5aae13390289f6f31e9de23088446b79a93e91ebf6d5"
+    }
+  }
+}

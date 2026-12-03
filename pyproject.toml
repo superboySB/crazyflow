@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "crazyflow"
 dynamic = ["version"]
-description = "JAX PPO ToF obstacle avoidance with native Crazyflow GPU dynamics."
+description = "Single-GPU JAX APPO ToF obstacle avoidance with native Crazyflow dynamics."
 authors = [{ name = "Martin Schuck" }, { name = "Marcel Rath" }]
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -61,14 +61,18 @@ version = { attr = "crazyflow.__version__" }
 "share/crazyflow/config/dynamics/so_rpy_rotor" = ["config/dynamics/so_rpy_rotor/params.toml"]
 "share/crazyflow/config/dynamics/so_rpy_rotor_drag" = ["config/dynamics/so_rpy_rotor_drag/params.toml"]
 "share/crazyflow/config/control/mellinger" = ["config/control/mellinger/params.toml"]
-"share/crazyflow/docs" = ["docs/*.md"]
+"share/crazyflow/docs" = ["docs/*.md", "docs/unilab-provenance.json"]
 "share/crazyflow/docs/crazyflow_experiments_sysid" = ["docs/crazyflow_experiments_sysid/README.md", "docs/crazyflow_experiments_sysid/LICENSE", "docs/crazyflow_experiments_sysid/provenance.json"]
 "share/crazyflow/docs/identification/examples" = ["docs/identification/examples/*.md", "docs/identification/examples/*.csv", "docs/identification/examples/*.json"]
 
 "share/crazyflow/assets/trained_policies" = ["assets/trained_policies/README.md"]
+"share/crazyflow/assets/trained_policies/appo" = ["assets/trained_policies/appo/README.md", "assets/trained_policies/appo/source.json", "assets/trained_policies/appo/policy.npz", "assets/trained_policies/appo/policy.pt"]
+"share/crazyflow/assets/trained_policies/appo/tensorboard" = ["assets/trained_policies/appo/tensorboard/events.out.tfevents.*", "assets/trained_policies/appo/tensorboard/axis.json"]
+"share/crazyflow/assets/trained_policies/appo/evidence" = ["assets/trained_policies/appo/evidence/*.json", "assets/trained_policies/appo/evidence/*.csv", "assets/trained_policies/appo/evidence/*.png", "assets/trained_policies/appo/evidence/*.zip"]
 "share/crazyflow/assets/trained_policies/crazyflow" = ["assets/trained_policies/crazyflow/README.md", "assets/trained_policies/crazyflow/source.json", "assets/trained_policies/crazyflow/policy.npz", "assets/trained_policies/crazyflow/policy.pt"]
 "share/crazyflow/assets/trained_policies/crazyflow/tensorboard" = ["assets/trained_policies/crazyflow/tensorboard/events.out.tfevents.v1-12750"]
-"share/crazyflow/assets/trained_policies/baseline" = ["assets/trained_policies/baseline/README.md", "assets/trained_policies/baseline/agent.yaml", "assets/trained_policies/baseline/env.yaml", "assets/trained_policies/baseline/model_36825.pt"]
+"share/crazyflow/assets/trained_policies/baseline" = ["assets/trained_policies/baseline/README.md", "assets/trained_policies/baseline/source.json", "assets/trained_policies/baseline/agent.yaml", "assets/trained_policies/baseline/env.yaml", "assets/trained_policies/baseline/model_36825.pt"]
+"share/crazyflow/assets/trained_policies/baseline/tensorboard" = ["assets/trained_policies/baseline/tensorboard/events.out.tfevents.1768936229.dcj.32.0"]
 "share/crazyflow/assets/trained_policies/baseline/evidence" = ["assets/trained_policies/baseline/evidence/*.json", "assets/trained_policies/baseline/evidence/*.csv", "assets/trained_policies/baseline/evidence/*.png"]
 
 [tool.pytest.ini_options]

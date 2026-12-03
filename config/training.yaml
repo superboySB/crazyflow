@@ -1,9 +1,21 @@
 # Native Crazyflow dynamics, fixed mixed-density maps, compact navigation reward.
-# Budget: 3,133,440,000 transitions; 1,530,000 policy steps per environment.
-# Matches the selected 3-hour checkpoint at update 12,750 of the original run.
-# Selected on GPU6 from 2048/4096/8192/16384 equal-sample trials: 2048.
+# APPO target: 3,250 accepted rollouts / 798,720,000 fresh training samples.
+# max_transitions retains the historical 12,750-rollout ceiling for longer trials.
+# Each independent trial uses one GPU for both sampling and learning.
 # 15,360 samples/minibatch. Parameter identification is optional and disabled by default.
 training:
+  algorithm: APPO
+  # One sampler and one learner share ONE GPU. GPU4/7 are separate trials.
+  appo_queue_size: 1
+  appo_replay_segments: 1
+  appo_max_policy_lag: 2
+  appo_vtrace_lambda: 1.0
+  appo_rho_clip: 1.0
+  appo_c_clip: 1.0
+  appo_pg_rho_clip: 1.0
+  appo_max_behavior_kl: 1.0
+  appo_max_update_kl: 0.1
+  appo_max_logprob_error: 0.001
   ppo_variant: rsl_reference
   normalization_timing: online
   normalization_until: 100000000
@@ -11,7 +23,7 @@ training:
   action_std_min: 0.05
   action_std_max: 1.0
   init_at_random_episode_length: true
-  iterations: 12750
+  iterations: 3250
   max_transitions: 3133440000
   num_envs:
     gpu: 2048
@@ -22,7 +34,6 @@ training:
   update_epochs: 5
   learning_rate: 0.0005
   gamma: 0.99
-  gae_lambda: 0.95
   clip_coef: 0.2
   entropy_coef: 0.005
   value_coef: 1.0

@@ -1,0 +1,21 @@
+{
+  "recorded_at": "2026-12-03T05:28:54.618109+00:00",
+  "status": "Declared before source-v2 GPU continuation and before replay2 launch; no APPO formal-suite evaluation yet",
+  "independent_trials_one_gpu_each": true,
+  "controls": [
+    "lambda1 replay1",
+    "lambda0.95 replay1"
+  ],
+  "exploratory_trial": "lambda1 replay2, from scratch, at most 1000 accepted rollouts; run only after the prior own GPU7 trial exits",
+  "selection_evidence": "Training-pool curves, stability diagnostics, paired export checks, development Isaac seed42 only. Do not choose using formal holdout scores.",
+  "replay2_promotion_conditions": {
+    "fresh_samples_to_85pct_trailing20_episode_weighted_training_success": "at least 15% fewer than the corresponding lambda1 replay1 control",
+    "logged_time_to_the_same_training_milestone": "not slower than the replay1 control",
+    "development_seed42": "at least 31/32 successful first episodes, no numerical instabilities or timeouts",
+    "finite_and_consistent": "no persistent lag/logprob/KL rejection; NPZ/PT parity and frozen deployment normalizers verified",
+    "deployment_memory": "Compatible with the existing single-GPU launcher memory limit (9728 MiB sampled compute allocation); record sampled observations, not an unmeasured exact peak."
+  },
+  "otherwise": "Keep replay1; choose lambda using development seed42 and stable training diagnostics. Replay2 is an evaluated option, not an assumed improvement.",
+  "formal_isaac_suite": "Freeze the selected exact checkpoint SHA before candidate evaluation of 8 seeds (42,43,44,45,46,14201,14202,14203); compare against freshly recomputed official and frozen PPO baselines.",
+  "interpretation_limits": "One training seed per candidate; success across paired episodes is a point estimate, not evidence across independent training seeds."
+}

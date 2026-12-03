@@ -1,0 +1,38 @@
+{
+  "command": [
+    "./crazyrl",
+    "play",
+    "--checkpoint",
+    "assets/trained_policies/appo/policy.npz",
+    "--device",
+    "gpu",
+    "--seed",
+    "14204",
+    "--gui-frames",
+    "60",
+    "--screenshot",
+    "outputs/appo-final-gui-20261203/native-mujoco/window.png",
+    "--gui-report",
+    "outputs/appo-final-gui-20261203/native-mujoco/gui-report.json",
+    "--self-test"
+  ],
+  "container_name": "crazyflow-final-native-mujoco-v2-20261203",
+  "image": "crazyflow:dani-crazyrl",
+  "image_id": "sha256:f3ab31e2137301321b13eda2e2aec2f5175d95b35ae95e45a23a15e49d54cdbf",
+  "checkpoint_pt_sha256": "0b7cd5b358aef3d914a5bd3dced27654d81a52127863d409ef410c1a4f007e82",
+  "checkpoint_npz_sha256": "74247e85a2f56f2ba524e0c6ff32a739b64eae67aca3c3904d1214e933af4895",
+  "iteration": 3250,
+  "physical_gpu_id": "0",
+  "seed": 14204,
+  "started_at": "2026-12-03T05:48:40.504135+00:00",
+  "max_wall_seconds": 600,
+  "purpose": "Real GUI/inference/control compatibility, not success-rate evaluation",
+  "environment_overrides": {
+    "CRAZYFLOW_GPU_ID": "0",
+    "PATH": "/home/dzp/projects/crazyflow/outputs/appo-final-gui-20261203/docker-shim:/home/dzp/.local/bin:/home/dzp/.codex/tmp/arg0/codex-arg0tL9lTR:/home/dzp/.config/Code/User/globalStorage/github.copilot-chat/debugCommand:/home/dzp/.config/Code/User/globalStorage/github.copilot-chat/copilotCli:/home/dzp/.config/Code/User/globalStorage/github.copilot-chat/debugCommand:/home/dzp/.config/Code/User/globalStorage/github.copilot-chat/copilotCli:/home/dzp/.local/bin:/home/dzp/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/home/dzp/.local/bin:/home/dzp/.local/bin:/home/dzp/.local/bin:/home/dzp/.vscode/extensions/ms-python.debugpy-2026.6.0-linux-x64/bundled/scripts/noConfigScripts:/home/dzp/.local/bin:/home/dzp/.vscode/extensions/ms-python.debugpy-2026.6.0-linux-x64/bundled/scripts/noConfigScripts:/home/dzp/.local/bin:/home/dzp/.vscode/extensions/openai.chatgpt-26.1002.51308-linux-x64/bin/linux-x86_64:/home/dzp/.local/bin"
+  },
+  "exit_code": 0,
+  "finished_at": "2026-12-03T05:49:10.509554+00:00",
+  "wall_seconds": 30.00533572898712,
+  "published_policy_hashes_unchanged": true
+}

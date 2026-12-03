@@ -34,11 +34,15 @@ def main() -> None:
         return
     logdir = args.logdir.resolve()
     outputs = ROOT / "outputs"
-    bundled = ROOT / "assets/trained_policies/crazyflow/tensorboard"
+    bundled = [
+        ROOT / "assets/trained_policies/appo/tensorboard",
+        ROOT / "assets/trained_policies/crazyflow/tensorboard",
+        ROOT / "assets/trained_policies/baseline/tensorboard",
+    ]
     if logdir.is_relative_to(outputs):
         logdir.mkdir(parents=True, exist_ok=True)
-    elif not logdir.is_relative_to(bundled) or not logdir.is_dir():
-        parser.error("logdir must be under outputs/ or the bundled Crazyflow tensorboard/")
+    elif not logdir.is_dir() or not any(logdir.is_relative_to(path) for path in bundled):
+        parser.error("logdir must be under outputs/ or a bundled policy tensorboard/")
     if existing:
         mounted = {m["Destination"]: m["Source"] for m in existing["Mounts"]}
         if mounted.get("/logs") != str(logdir):

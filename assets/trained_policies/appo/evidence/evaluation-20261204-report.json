@@ -1,0 +1,698 @@
+{
+  "round_id": "round2-kl-guard-fix",
+  "source_freeze_sha256": "6dd7d7eb47d5c00cd9afbd94268bf6b2a3fc4b06a6f5e8688cbc778d5d6d0d8a",
+  "protocol_amendment_sha256": "02e882e8ed52e0f86a7546ade03f528fc72166b1a31e6e4ce26cfab0471821bc",
+  "finalized": true,
+  "date": "2026-12-04",
+  "scope": "Dec4 round2 corrected-source fresh3250 validation and one preselected fresh candidate compared with three immutable incumbents on eight new reserved layouts",
+  "protocol_sha256": "7ac177b046821e8f899a83c0738dd8ab56a448a338c2bb27ec28c24eabcda396",
+  "choice_sha256": "025ba4704f95e8b6b81845b7e3cb7e877b47794b935484197217d39c01f4bbd0",
+  "evaluation_controller_provenance": {
+    "ledger_path": "outputs/appo-validation-20261204/round2/controller-provenance.json",
+    "ledger_sha256": "fd2b97a1c60ad5af341f75589515d018dfc49d30ab2fa9d899a2674a9a3997da",
+    "initial_static_review_sha256": "ccea8030d1b04bea3c1fc30b841279a12f6ee8725ae4a28e6da3e1688e4ac778",
+    "execution_order_clarification_sha256": "45d99362f180abad36e72d2682f7cd26abdd93ded635fab216c34ab3b4ce8aca",
+    "current_controllers": {
+      "validate_candidate.py": {
+        "path": "outputs/appo-validation-20261204/round2/validate_candidate.py",
+        "sha256": "c1c865ffe62be69d817d9b41c1b513fc02c1aeab3349cbe7c26e35ab439abf59"
+      },
+      "run_development_gate.py": {
+        "path": "outputs/appo-validation-20261204/round2/run_development_gate.py",
+        "sha256": "1f4b5b7b1c8f9d3c7db8dda7cc63983d156850ac6ac652c7480d63a7c9336e9f"
+      },
+      "choose_candidate.py": {
+        "path": "outputs/appo-validation-20261204/round2/choose_candidate.py",
+        "sha256": "cc1b85ab7f5b7059c45f1fceb78afa2b9ffdce21bec01d6f902fd6ca88e468ef"
+      },
+      "run_reserved_candidate.py": {
+        "path": "outputs/appo-validation-20261204/round2/run_reserved_candidate.py",
+        "sha256": "d80883fd26a504cfde34f8e7a9dba472682226ce0ab8f99e0142b954cbef396b"
+      },
+      "run_decision_gui.py": {
+        "path": "outputs/appo-validation-20261204/round2/run_decision_gui.py",
+        "sha256": "7b4e13469ca43a74d5dc2fe3550d93bfe5e4231095d1596e094c8f037219fa69"
+      },
+      "package_evaluation.py": {
+        "path": "outputs/appo-validation-20261204/round2/package_evaluation.py",
+        "sha256": "d5f56c767ec5fb1bc2f470e169b330e19500ce2dfec3ab9fc72e6049d5e6e99d"
+      }
+    },
+    "initial_review_to_current_patch_sha256": "61cbb75b65c07d3262f594c5ad55cb1053ec613161e86cc856ae125b618c75db"
+  },
+  "training_audit_sha256": "d95c0bc8d395b0839d700b9e0d98c227866cc61c4786dcc0177dec312b14d7b9",
+  "models": {
+    "baseline": {
+      "pt_sha256": "7c3ecc53bf468989789b1deee0c3efd6856438604aa5b0f19e35693527d15cc3",
+      "checkpoint": "assets/trained_policies/baseline/model_36825.pt"
+    },
+    "crazyflow": {
+      "pt_sha256": "08427d6300d1cdec733c9050c7ebb1021ef59df0dee1c20f42fcbc47b46813d2",
+      "checkpoint": "assets/trained_policies/crazyflow/policy.pt",
+      "npz_sha256": "aa22c24446581c9c65ce025b0337b5faa0e01d29345bfd289b3bcb12d941a5bc"
+    },
+    "appo": {
+      "pt_sha256": "0b7cd5b358aef3d914a5bd3dced27654d81a52127863d409ef410c1a4f007e82",
+      "checkpoint": "assets/trained_policies/appo/policy.pt",
+      "npz_sha256": "74247e85a2f56f2ba524e0c6ff32a739b64eae67aca3c3904d1214e933af4895"
+    },
+    "candidate": {
+      "trial": "fresh-lambda100-seed43",
+      "policy_pt_sha256": "8cd9098f51f5766e6b911463e5c34e0c9c313166de0df5f03799e5888a7795bf",
+      "policy_npz_sha256": "8a94e65d69b37c6b6b050b784fa455f7a89f05cbfaf4f6f2cda1ba75049d9ac6",
+      "source_sha256": "602657b6623bc732699c45d0d928b09f611eaf8bc8351eba8f683b57704b68bf",
+      "iteration": 3250,
+      "model_directory": "outputs/verification-20261204/round2/remote/runs/fresh-lambda100-seed43"
+    }
+  },
+  "development_totals": {
+    "fresh-lambda095-seed42": {
+      "episodes": 64,
+      "successes": 60,
+      "collisions": 4,
+      "numerical_instabilities": 0,
+      "timeouts": 0
+    },
+    "fresh-lambda100-seed42": {
+      "episodes": 64,
+      "successes": 61,
+      "collisions": 3,
+      "numerical_instabilities": 0,
+      "timeouts": 0
+    },
+    "fresh-lambda100-seed43": {
+      "episodes": 64,
+      "successes": 63,
+      "collisions": 1,
+      "numerical_instabilities": 0,
+      "timeouts": 0
+    },
+    "resume-lambda100-seed42": {
+      "episodes": 64,
+      "successes": 60,
+      "collisions": 4,
+      "numerical_instabilities": 0,
+      "timeouts": 0
+    }
+  },
+  "development_actual_inference": {
+    "fresh-lambda095-seed42": {
+      "42": {
+        "actor_calls": 222,
+        "max_abs_raw_action": 3.8964412212371826,
+        "all_inference_finite": true,
+        "normalizer_unchanged": true,
+        "repeat_forward_bitwise_identical": true
+      },
+      "43": {
+        "actor_calls": 298,
+        "max_abs_raw_action": 4.940511703491211,
+        "all_inference_finite": true,
+        "normalizer_unchanged": true,
+        "repeat_forward_bitwise_identical": true
+      }
+    },
+    "fresh-lambda100-seed42": {
+      "42": {
+        "actor_calls": 302,
+        "max_abs_raw_action": 5.2140631675720215,
+        "all_inference_finite": true,
+        "normalizer_unchanged": true,
+        "repeat_forward_bitwise_identical": true
+      },
+      "43": {
+        "actor_calls": 260,
+        "max_abs_raw_action": 4.61100959777832,
+        "all_inference_finite": true,
+        "normalizer_unchanged": true,
+        "repeat_forward_bitwise_identical": true
+      }
+    },
+    "fresh-lambda100-seed43": {
+      "42": {
+        "actor_calls": 211,
+        "max_abs_raw_action": 4.016869068145752,
+        "all_inference_finite": true,
+        "normalizer_unchanged": true,
+        "repeat_forward_bitwise_identical": true
+      },
+      "43": {
+        "actor_calls": 276,
+        "max_abs_raw_action": 3.995027542114258,
+        "all_inference_finite": true,
+        "normalizer_unchanged": true,
+        "repeat_forward_bitwise_identical": true
+      }
+    },
+    "resume-lambda100-seed42": {
+      "42": {
+        "actor_calls": 220,
+        "max_abs_raw_action": 4.237469673156738,
+        "all_inference_finite": true,
+        "normalizer_unchanged": true,
+        "repeat_forward_bitwise_identical": true
+      },
+      "43": {
+        "actor_calls": 302,
+        "max_abs_raw_action": 4.37715482711792,
+        "all_inference_finite": true,
+        "normalizer_unchanged": true,
+        "repeat_forward_bitwise_identical": true
+      }
+    }
+  },
+  "development_action_magnitude_scope": "All actual batch policy calls during each development run; raw means before the unchanged environment tanh; distinct from Gaussian-input CPU probes.",
+  "rejected_round1": {
+    "round_id": "round1-source-7e3-implementation-defect",
+    "training_source_sha256": "7e3ce462094b9343c40578dbbe065cba2ff9aef6bbef3435b60908b91757ddb3",
+    "status": "invalidated_for_implementation_acceptance_and_candidate_selection",
+    "development_totals": {
+      "fresh-lambda100-seed42": {
+        "episodes": 64,
+        "successes": 0,
+        "collisions": 64,
+        "numerical_instabilities": 0,
+        "timeouts": 0
+      },
+      "fresh-lambda095-seed42": {
+        "episodes": 64,
+        "successes": 63,
+        "collisions": 1,
+        "numerical_instabilities": 0,
+        "timeouts": 0
+      },
+      "fresh-lambda100-seed43": {
+        "episodes": 64,
+        "successes": 61,
+        "collisions": 3,
+        "numerical_instabilities": 0,
+        "timeouts": 0
+      }
+    },
+    "observed_failure": "Default lambda1 seed42: 0/64 successes,64 collisions; actual finite actor means reached abs12924.99609375 on Isaac observations. Finiteness did not establish useful control.",
+    "candidate_reserved_runs": 0,
+    "archive": {
+      "round_id": "round1-source-7e3-implementation-defect",
+      "quality_summary_path": "outputs/appo-validation-20261204/suspended-round-7e3/quality-summary.json",
+      "quality_summary_sha256": "07c91820358906e67737fd24a8d352e545bc9c978e056bdb9eabc727ad6f79b8",
+      "published_archive_path": "outputs/appo-validation-20261204/rejected-round1-20261204.zip",
+      "published_archive_sha256": "9a7efd37e778aef7790a31a0478528872a37fe8920edb40ab8aa000f8c8f3b17",
+      "published_archive_bytes": 29513876,
+      "index_path": "outputs/appo-validation-20261204/rejected-round1-20261204-index.json",
+      "index_sha256": "5c3aa0a280cdce662755b725149a57878a9bbaf9a6305ecb1bfde1422a928204",
+      "final_evaluation_zip_instruction": "Include old round quality summary and this reference only; do not duplicate old raw development data or3250JSONL in final evaluation zip",
+      "candidate_reserved_runs": 0
+    }
+  },
+  "formal_seeds": [
+    24201,
+    24202,
+    24203,
+    24204,
+    24205,
+    24206,
+    24207,
+    24208
+  ],
+  "episodes_per_policy": 256,
+  "totals": {
+    "baseline": {
+      "episodes": 256,
+      "success_count": 254,
+      "collision_count": 2,
+      "numerical_instability_count": 0,
+      "timeout_count": 0
+    },
+    "crazyflow": {
+      "episodes": 256,
+      "success_count": 244,
+      "collision_count": 12,
+      "numerical_instability_count": 0,
+      "timeout_count": 0
+    },
+    "appo": {
+      "episodes": 256,
+      "success_count": 246,
+      "collision_count": 10,
+      "numerical_instability_count": 0,
+      "timeout_count": 0
+    },
+    "candidate": {
+      "episodes": 256,
+      "success_count": 246,
+      "collision_count": 10,
+      "numerical_instability_count": 0,
+      "timeout_count": 0
+    }
+  },
+  "per_seed": [
+    {
+      "seed": 24201,
+      "baseline": {
+        "successes": 32,
+        "collisions": 0,
+        "episodes": 32
+      },
+      "crazyflow": {
+        "successes": 29,
+        "collisions": 3,
+        "episodes": 32
+      },
+      "appo": {
+        "successes": 30,
+        "collisions": 2,
+        "episodes": 32
+      },
+      "candidate": {
+        "successes": 30,
+        "collisions": 2,
+        "episodes": 32
+      }
+    },
+    {
+      "seed": 24202,
+      "baseline": {
+        "successes": 32,
+        "collisions": 0,
+        "episodes": 32
+      },
+      "crazyflow": {
+        "successes": 31,
+        "collisions": 1,
+        "episodes": 32
+      },
+      "appo": {
+        "successes": 32,
+        "collisions": 0,
+        "episodes": 32
+      },
+      "candidate": {
+        "successes": 32,
+        "collisions": 0,
+        "episodes": 32
+      }
+    },
+    {
+      "seed": 24203,
+      "baseline": {
+        "successes": 32,
+        "collisions": 0,
+        "episodes": 32
+      },
+      "crazyflow": {
+        "successes": 30,
+        "collisions": 2,
+        "episodes": 32
+      },
+      "appo": {
+        "successes": 30,
+        "collisions": 2,
+        "episodes": 32
+      },
+      "candidate": {
+        "successes": 29,
+        "collisions": 3,
+        "episodes": 32
+      }
+    },
+    {
+      "seed": 24204,
+      "baseline": {
+        "successes": 32,
+        "collisions": 0,
+        "episodes": 32
+      },
+      "crazyflow": {
+        "successes": 31,
+        "collisions": 1,
+        "episodes": 32
+      },
+      "appo": {
+        "successes": 32,
+        "collisions": 0,
+        "episodes": 32
+      },
+      "candidate": {
+        "successes": 31,
+        "collisions": 1,
+        "episodes": 32
+      }
+    },
+    {
+      "seed": 24205,
+      "baseline": {
+        "successes": 32,
+        "collisions": 0,
+        "episodes": 32
+      },
+      "crazyflow": {
+        "successes": 31,
+        "collisions": 1,
+        "episodes": 32
+      },
+      "appo": {
+        "successes": 30,
+        "collisions": 2,
+        "episodes": 32
+      },
+      "candidate": {
+        "successes": 32,
+        "collisions": 0,
+        "episodes": 32
+      }
+    },
+    {
+      "seed": 24206,
+      "baseline": {
+        "successes": 31,
+        "collisions": 1,
+        "episodes": 32
+      },
+      "crazyflow": {
+        "successes": 31,
+        "collisions": 1,
+        "episodes": 32
+      },
+      "appo": {
+        "successes": 32,
+        "collisions": 0,
+        "episodes": 32
+      },
+      "candidate": {
+        "successes": 31,
+        "collisions": 1,
+        "episodes": 32
+      }
+    },
+    {
+      "seed": 24207,
+      "baseline": {
+        "successes": 32,
+        "collisions": 0,
+        "episodes": 32
+      },
+      "crazyflow": {
+        "successes": 32,
+        "collisions": 0,
+        "episodes": 32
+      },
+      "appo": {
+        "successes": 31,
+        "collisions": 1,
+        "episodes": 32
+      },
+      "candidate": {
+        "successes": 31,
+        "collisions": 1,
+        "episodes": 32
+      }
+    },
+    {
+      "seed": 24208,
+      "baseline": {
+        "successes": 31,
+        "collisions": 1,
+        "episodes": 32
+      },
+      "crazyflow": {
+        "successes": 29,
+        "collisions": 3,
+        "episodes": 32
+      },
+      "appo": {
+        "successes": 29,
+        "collisions": 3,
+        "episodes": 32
+      },
+      "candidate": {
+        "successes": 30,
+        "collisions": 2,
+        "episodes": 32
+      }
+    }
+  ],
+  "paired_success_outcomes": {
+    "baseline_vs_crazyflow": {
+      "both_success": 243,
+      "baseline_only_success": 11,
+      "crazyflow_only_success": 1,
+      "both_failure": 1
+    },
+    "baseline_vs_appo": {
+      "both_success": 245,
+      "baseline_only_success": 9,
+      "appo_only_success": 1,
+      "both_failure": 1
+    },
+    "baseline_vs_candidate": {
+      "both_success": 245,
+      "baseline_only_success": 9,
+      "candidate_only_success": 1,
+      "both_failure": 1
+    },
+    "crazyflow_vs_appo": {
+      "both_success": 239,
+      "crazyflow_only_success": 5,
+      "appo_only_success": 7,
+      "both_failure": 5
+    },
+    "crazyflow_vs_candidate": {
+      "both_success": 240,
+      "crazyflow_only_success": 4,
+      "candidate_only_success": 6,
+      "both_failure": 6
+    },
+    "appo_vs_candidate": {
+      "both_success": 240,
+      "appo_only_success": 6,
+      "candidate_only_success": 6,
+      "both_failure": 4
+    }
+  },
+  "candidate_delta_percentage_points": {
+    "baseline": {
+      "success_rate": -3.125,
+      "collision_rate": 3.125
+    },
+    "crazyflow": {
+      "success_rate": 0.78125,
+      "collision_rate": -0.78125
+    },
+    "appo": {
+      "success_rate": 0.0,
+      "collision_rate": 0.0
+    }
+  },
+  "candidate_vs_appo_map_sign_test": {
+    "unit": "paired map seed; ties excluded",
+    "alternative": "candidate succeeds on more paired maps than incumbent APPO",
+    "candidate_wins": 2,
+    "incumbent_wins": 3,
+    "ties": 3,
+    "per_map_success_count_difference": {
+      "24201": 0,
+      "24202": 0,
+      "24203": -1,
+      "24204": -1,
+      "24205": 2,
+      "24206": -1,
+      "24207": 0,
+      "24208": 1
+    },
+    "one_sided_p_value": 0.8125
+  },
+  "replacement_recommendation": "retain_incumbent",
+  "replacement_criteria": {
+    "training_audit_all_four_trials_passed": true,
+    "observed_export_development_finite_and_ownnorm_checks_passed": true,
+    "all_four_formal_scene_dr_environment_and_quota_verified": true,
+    "success_count_strictly_increases": false,
+    "collision_count_not_increased": true,
+    "candidate_numerical_instability_zero": true,
+    "candidate_timeout_zero": true,
+    "paired_map_sign_test_one_sided_p_le_005": false
+  },
+  "metrics": {
+    "baseline": {
+      "actual_speed_m_s": {
+        "time_weighted_mean": 0.7981918622647726,
+        "maximum_sampled": 1.6373538970947266
+      },
+      "cruising_speed_m_s": {
+        "samples": 31394,
+        "time_weighted_mean": 0.822122654918156
+      },
+      "path_length_m": {
+        "mean": 7.305233359482372,
+        "median": 7.2029054164886475,
+        "p10": 2.964948058128357,
+        "p90": 11.380353927612305,
+        "min": 0.016531027853488922,
+        "max": 16.79218101501465,
+        "total": 1870.1397400274873
+      },
+      "duration_s": {
+        "mean": 9.158854166666666,
+        "median": 8.3,
+        "p10": 4.0,
+        "p90": 16.166666666666664,
+        "min": 0.06666666666666667,
+        "max": 28.2,
+        "total": 2344.6666666666665
+      },
+      "commanded_speed_m_s": {
+        "mean": 0.9798176863696426,
+        "median": 0.9570726156234741,
+        "p10": 0.5774181187152863,
+        "p90": 1.407126545906067,
+        "min": 0.5019264817237854,
+        "max": 1.4960532188415527,
+        "total": 250.8333277106285
+      }
+    },
+    "crazyflow": {
+      "actual_speed_m_s": {
+        "time_weighted_mean": 1.0314737799874316,
+        "maximum_sampled": 2.420095682144165
+      },
+      "cruising_speed_m_s": {
+        "samples": 24668,
+        "time_weighted_mean": 1.0490110825709649
+      },
+      "path_length_m": {
+        "mean": 7.448611656713183,
+        "median": 7.39706015586853,
+        "p10": 3.0683822631835938,
+        "p90": 11.631639957427979,
+        "min": 0.014660220593214035,
+        "max": 16.84830093383789,
+        "total": 1906.8445841185749
+      },
+      "duration_s": {
+        "mean": 7.225260416666667,
+        "median": 6.6,
+        "p10": 3.0666666666666664,
+        "p90": 12.833333333333334,
+        "min": 0.06666666666666667,
+        "max": 23.333333333333332,
+        "total": 1849.6666666666667
+      },
+      "commanded_speed_m_s": {
+        "mean": 0.9798176863696426,
+        "median": 0.9570726156234741,
+        "p10": 0.5774181187152863,
+        "p90": 1.407126545906067,
+        "min": 0.5019264817237854,
+        "max": 1.4960532188415527,
+        "total": 250.8333277106285
+      }
+    },
+    "appo": {
+      "actual_speed_m_s": {
+        "time_weighted_mean": 1.0572496463315948,
+        "maximum_sampled": 2.754336357116699
+      },
+      "cruising_speed_m_s": {
+        "samples": 23959,
+        "time_weighted_mean": 1.0744501634338555
+      },
+      "path_length_m": {
+        "mean": 7.432544507257262,
+        "median": 7.499609708786011,
+        "p10": 3.0090826749801636,
+        "p90": 11.65300464630127,
+        "min": 0.014216645620763302,
+        "max": 16.676746368408203,
+        "total": 1902.731393857859
+      },
+      "duration_s": {
+        "mean": 7.03359375,
+        "median": 6.433333333333334,
+        "p10": 2.9333333333333336,
+        "p90": 12.633333333333333,
+        "min": 0.06666666666666667,
+        "max": 23.0,
+        "total": 1800.6
+      },
+      "commanded_speed_m_s": {
+        "mean": 0.9798176863696426,
+        "median": 0.9570726156234741,
+        "p10": 0.5774181187152863,
+        "p90": 1.407126545906067,
+        "min": 0.5019264817237854,
+        "max": 1.4960532188415527,
+        "total": 250.8333277106285
+      }
+    },
+    "candidate": {
+      "actual_speed_m_s": {
+        "time_weighted_mean": 1.0615482331213002,
+        "maximum_sampled": 2.728313446044922
+      },
+      "cruising_speed_m_s": {
+        "samples": 23684,
+        "time_weighted_mean": 1.0800700552034554
+      },
+      "path_length_m": {
+        "mean": 7.391944423721725,
+        "median": 7.417874574661255,
+        "p10": 2.933920741081238,
+        "p90": 11.659799098968506,
+        "min": 0.013549788855016232,
+        "max": 16.772966384887695,
+        "total": 1892.3377724727616
+      },
+      "duration_s": {
+        "mean": 6.967708333333333,
+        "median": 6.333333333333333,
+        "p10": 2.8666666666666663,
+        "p90": 12.366666666666667,
+        "min": 0.06666666666666667,
+        "max": 21.866666666666667,
+        "total": 1783.7333333333333
+      },
+      "commanded_speed_m_s": {
+        "mean": 0.9798176863696426,
+        "median": 0.9570726156234741,
+        "p10": 0.5774181187152863,
+        "p90": 1.407126545906067,
+        "min": 0.5019264817237854,
+        "max": 1.4960532188415527,
+        "total": 250.8333277106285
+      }
+    }
+  },
+  "gui": {
+    "role": "unchanged published incumbent retained because quality replacement evidence is insufficient",
+    "pt_sha256": "0b7cd5b358aef3d914a5bd3dced27654d81a52127863d409ef410c1a4f007e82",
+    "npz_sha256": "74247e85a2f56f2ba524e0c6ff32a739b64eae67aca3c3904d1214e933af4895",
+    "new_dec4_isaac_policy_calls": 60,
+    "native_real_gui_frames": 60,
+    "native_control_checks": 13,
+    "summary_sha256": "c7532795a5fad51594707f56d8827793b9c2cb515799332a0ea468179cb3f6c3",
+    "screenshots": {
+      "isaac-gui-20261204.png": {
+        "original_path": "outputs/appo-validation-20261204/round2/decision-gui/isaac/isaac-ui-step30.png",
+        "publishable_path": "outputs/appo-validation-20261204/round2/publishable/isaac-gui-20261204.png",
+        "sha256": "c8c0ef727ad4a5dd07d11f5f52838126f469711cbc5a9e52f38d937b4315380a"
+      },
+      "native-gui-20261204.png": {
+        "original_path": "outputs/appo-validation-20261204/incumbent-native-gui/native-mujoco/window.png",
+        "publishable_path": "outputs/appo-validation-20261204/round2/publishable/native-gui-20261204.png",
+        "sha256": "4ac4c9998e4b0855e8fe919379016980705a5fd75d6b93a020794bd89a0b19c8"
+      }
+    }
+  },
+  "evidence_zip": "evaluation-20261204.zip",
+  "evidence_zip_index": "evaluation-20261204-index.json",
+  "every_episode_evidence": "final-four-policy/episodes.csv and reserved/seed_<seed>/<policy> raw first-episode CSVs",
+  "assets_mutated_by_evaluation_agent": false,
+  "deployment_performed_by_evaluation_agent": false,
+  "limitations": [
+    "Eight paired maps are the independent map units; 256 episodes are not256 independent map draws.",
+    "Only one development-selected fresh candidate was evaluated on reserved maps.",
+    "Formal raw actor arrays were not instrumented. Export/development/GUI observed finite checks and formal numerical/timeout episode outcomes are distinct evidence.",
+    "Native GUI forced terminal/autoreset self-test is not a navigation score.",
+    "Rejected candidate weights and full training logs are not shipped in this compact data bundle; their exact hashes, configurations, final endpoints and passed training audits are retained."
+  ]
+}

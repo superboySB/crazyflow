@@ -1,0 +1,1086 @@
+{
+  "format": "crazyflow_lossless_isaac_container_index_v1",
+  "scope": "Historical 2026-12-03 matched-scene evidence only; filenames below are lookup keys inside one JSON container, not standalone asset paths.",
+  "container": {
+    "path": "isaac-seed-evidence.json",
+    "relative_to": "this index directory",
+    "bytes": 1513996,
+    "sha256": "7e39e0099303d227ce47b5db3c49d47d0cc8f055c415c6a966e511fbdf8557d7",
+    "format": "crazyflow_lossless_utf8_file_bundle_v1"
+  },
+  "lookup_count": 152,
+  "extraction": "Read container.files[lookup_key].text, encode UTF-8, then verify the recorded byte count and SHA256. Parse/serialize of the original JSON or CSV is unnecessary.",
+  "original_flat_index": {
+    "container_key": "original_flat_index",
+    "name": "isaac-flat-audit-index.json",
+    "bytes": 20625,
+    "sha256": "82f3ea9797152afa9c403ad6949b343570bd75d2e2297bb9b942f908941bc86d",
+    "text_preserved_verbatim": true
+  },
+  "lookups": {
+    "isaac-seed_14201--appo--initial_scene.json": {
+      "container_key": "files/isaac-seed_14201--appo--initial_scene.json",
+      "lookup_key": "isaac-seed_14201--appo--initial_scene.json",
+      "bytes": 18913,
+      "sha256": "c45fb070aeae78b6b44a2d068e1efc8f2e21120fe3cbc6e10e8d28253dc9dabe",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14201/appo/initial_scene.json"
+    },
+    "isaac-seed_14201--appo--invocation.json": {
+      "container_key": "files/isaac-seed_14201--appo--invocation.json",
+      "lookup_key": "isaac-seed_14201--appo--invocation.json",
+      "bytes": 3287,
+      "sha256": "54130aefface53c9968329cc1e0f412ce26d1408e666d4f7fb04f1cc839db759",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14201/appo/invocation.json"
+    },
+    "isaac-seed_14201--appo--policy.environment.json": {
+      "container_key": "files/isaac-seed_14201--appo--policy.environment.json",
+      "lookup_key": "isaac-seed_14201--appo--policy.environment.json",
+      "bytes": 22781,
+      "sha256": "57141c320e7aa8397c6bca356b46602b2c88ddff543208a6dcd662a879f4d210",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14201/appo/policy.environment.json"
+    },
+    "isaac-seed_14201--appo--policy.episodes.csv": {
+      "container_key": "files/isaac-seed_14201--appo--policy.episodes.csv",
+      "lookup_key": "isaac-seed_14201--appo--policy.episodes.csv",
+      "bytes": 4755,
+      "sha256": "9cc0e091fc1ac23e4022ecca8e2a423010f32909d4fac061656c3d7e3eb7cd84",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14201/appo/policy.episodes.csv"
+    },
+    "isaac-seed_14201--appo--policy.summary.json": {
+      "container_key": "files/isaac-seed_14201--appo--policy.summary.json",
+      "lookup_key": "isaac-seed_14201--appo--policy.summary.json",
+      "bytes": 2839,
+      "sha256": "2e046c65e97176bd428e48a334294cbec02b289f03c522e567abd98da8ea7d11",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14201/appo/policy.summary.json"
+    },
+    "isaac-seed_14201--appo--success.csv": {
+      "container_key": "files/isaac-seed_14201--appo--success.csv",
+      "lookup_key": "isaac-seed_14201--appo--success.csv",
+      "bytes": 25,
+      "sha256": "b2e91821876ab86e6308e4314cf763c0a5a44d2b8c2be771d24d7962f2e87d97",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14201/appo/success.csv"
+    },
+    "isaac-seed_14201--baseline--initial_scene.json": {
+      "container_key": "files/isaac-seed_14201--baseline--initial_scene.json",
+      "lookup_key": "isaac-seed_14201--baseline--initial_scene.json",
+      "bytes": 18913,
+      "sha256": "c45fb070aeae78b6b44a2d068e1efc8f2e21120fe3cbc6e10e8d28253dc9dabe",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14201/baseline/initial_scene.json"
+    },
+    "isaac-seed_14201--baseline--invocation.json": {
+      "container_key": "files/isaac-seed_14201--baseline--invocation.json",
+      "lookup_key": "isaac-seed_14201--baseline--invocation.json",
+      "bytes": 2266,
+      "sha256": "e0796110494524322e29fe3df3af52cf8a8a0f30fb30a1d8634be6212fbd43a1",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14201/baseline/invocation.json"
+    },
+    "isaac-seed_14201--baseline--model_36825.environment.json": {
+      "container_key": "files/isaac-seed_14201--baseline--model_36825.environment.json",
+      "lookup_key": "isaac-seed_14201--baseline--model_36825.environment.json",
+      "bytes": 22781,
+      "sha256": "57141c320e7aa8397c6bca356b46602b2c88ddff543208a6dcd662a879f4d210",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14201/baseline/model_36825.environment.json"
+    },
+    "isaac-seed_14201--baseline--model_36825.episodes.csv": {
+      "container_key": "files/isaac-seed_14201--baseline--model_36825.episodes.csv",
+      "lookup_key": "isaac-seed_14201--baseline--model_36825.episodes.csv",
+      "bytes": 4753,
+      "sha256": "378204e0f340d2fd0805e5cadc041b7a2a320d82d21782ddf7cfa6713c819071",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14201/baseline/model_36825.episodes.csv"
+    },
+    "isaac-seed_14201--baseline--model_36825.summary.json": {
+      "container_key": "files/isaac-seed_14201--baseline--model_36825.summary.json",
+      "lookup_key": "isaac-seed_14201--baseline--model_36825.summary.json",
+      "bytes": 2855,
+      "sha256": "fe73511ab4954608263b23cea7e1df1cb605da1a87b11c1508d9d328cdfaf0bf",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14201/baseline/model_36825.summary.json"
+    },
+    "isaac-seed_14201--baseline--success.csv": {
+      "container_key": "files/isaac-seed_14201--baseline--success.csv",
+      "lookup_key": "isaac-seed_14201--baseline--success.csv",
+      "bytes": 29,
+      "sha256": "918c5e0a9346950ddb1a3d460a7f00a3707638c3131f3e6f4610ce95afc74567",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14201/baseline/success.csv"
+    },
+    "isaac-seed_14201--comparison.json": {
+      "container_key": "files/isaac-seed_14201--comparison.json",
+      "lookup_key": "isaac-seed_14201--comparison.json",
+      "bytes": 11804,
+      "sha256": "b6268f1551cae6e9cdade268aa7b3bbe2695ed01ecbb6508c37631ca6897a579",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14201/comparison.json"
+    },
+    "isaac-seed_14201--crazyflow--initial_scene.json": {
+      "container_key": "files/isaac-seed_14201--crazyflow--initial_scene.json",
+      "lookup_key": "isaac-seed_14201--crazyflow--initial_scene.json",
+      "bytes": 18913,
+      "sha256": "c45fb070aeae78b6b44a2d068e1efc8f2e21120fe3cbc6e10e8d28253dc9dabe",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14201/crazyflow/initial_scene.json"
+    },
+    "isaac-seed_14201--crazyflow--invocation.json": {
+      "container_key": "files/isaac-seed_14201--crazyflow--invocation.json",
+      "lookup_key": "isaac-seed_14201--crazyflow--invocation.json",
+      "bytes": 2266,
+      "sha256": "49f1780f802383612d5127add42c18c4aaa10c636003c7e0ac04d797b8a8e75d",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14201/crazyflow/invocation.json"
+    },
+    "isaac-seed_14201--crazyflow--policy.environment.json": {
+      "container_key": "files/isaac-seed_14201--crazyflow--policy.environment.json",
+      "lookup_key": "isaac-seed_14201--crazyflow--policy.environment.json",
+      "bytes": 22781,
+      "sha256": "57141c320e7aa8397c6bca356b46602b2c88ddff543208a6dcd662a879f4d210",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14201/crazyflow/policy.environment.json"
+    },
+    "isaac-seed_14201--crazyflow--policy.episodes.csv": {
+      "container_key": "files/isaac-seed_14201--crazyflow--policy.episodes.csv",
+      "lookup_key": "isaac-seed_14201--crazyflow--policy.episodes.csv",
+      "bytes": 4691,
+      "sha256": "5288122f615c9972d78c86db1dd02e3059b11d576619da40bd07e8304250ddd1",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14201/crazyflow/policy.episodes.csv"
+    },
+    "isaac-seed_14201--crazyflow--policy.summary.json": {
+      "container_key": "files/isaac-seed_14201--crazyflow--policy.summary.json",
+      "lookup_key": "isaac-seed_14201--crazyflow--policy.summary.json",
+      "bytes": 2830,
+      "sha256": "b53d99c7ab8ef0410e130179ecdc504d25f080dbba2759db91777b2d58b4d33a",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14201/crazyflow/policy.summary.json"
+    },
+    "isaac-seed_14201--crazyflow--success.csv": {
+      "container_key": "files/isaac-seed_14201--crazyflow--success.csv",
+      "lookup_key": "isaac-seed_14201--crazyflow--success.csv",
+      "bytes": 25,
+      "sha256": "b2e91821876ab86e6308e4314cf763c0a5a44d2b8c2be771d24d7962f2e87d97",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14201/crazyflow/success.csv"
+    },
+    "isaac-seed_14202--appo--initial_scene.json": {
+      "container_key": "files/isaac-seed_14202--appo--initial_scene.json",
+      "lookup_key": "isaac-seed_14202--appo--initial_scene.json",
+      "bytes": 18878,
+      "sha256": "81117b20490cb40341f66ec1106c8cc22064476f00aa399e9e220829fb1145c8",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14202/appo/initial_scene.json"
+    },
+    "isaac-seed_14202--appo--invocation.json": {
+      "container_key": "files/isaac-seed_14202--appo--invocation.json",
+      "lookup_key": "isaac-seed_14202--appo--invocation.json",
+      "bytes": 3287,
+      "sha256": "981c2003bce43fecddbf5717adf7d9ce2a56433ac38f0200c355185de46d9621",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14202/appo/invocation.json"
+    },
+    "isaac-seed_14202--appo--policy.environment.json": {
+      "container_key": "files/isaac-seed_14202--appo--policy.environment.json",
+      "lookup_key": "isaac-seed_14202--appo--policy.environment.json",
+      "bytes": 22781,
+      "sha256": "a0e0cf3e32357fb1cc055f78bf26eaadaa6318915140e707e9cbb5c5fcf09b67",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14202/appo/policy.environment.json"
+    },
+    "isaac-seed_14202--appo--policy.episodes.csv": {
+      "container_key": "files/isaac-seed_14202--appo--policy.episodes.csv",
+      "lookup_key": "isaac-seed_14202--appo--policy.episodes.csv",
+      "bytes": 4715,
+      "sha256": "8e2075de780004b43ff8fad40a8d676ba9c8fad39ef4930d829792211af3d611",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14202/appo/policy.episodes.csv"
+    },
+    "isaac-seed_14202--appo--policy.summary.json": {
+      "container_key": "files/isaac-seed_14202--appo--policy.summary.json",
+      "lookup_key": "isaac-seed_14202--appo--policy.summary.json",
+      "bytes": 2809,
+      "sha256": "f63bbe95ca49fd23ee106c5f8c7ab5ac7d2a74d194df7c9d305d5863e3c12db4",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14202/appo/policy.summary.json"
+    },
+    "isaac-seed_14202--appo--success.csv": {
+      "container_key": "files/isaac-seed_14202--appo--success.csv",
+      "lookup_key": "isaac-seed_14202--appo--success.csv",
+      "bytes": 29,
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14202/appo/success.csv"
+    },
+    "isaac-seed_14202--baseline--initial_scene.json": {
+      "container_key": "files/isaac-seed_14202--baseline--initial_scene.json",
+      "lookup_key": "isaac-seed_14202--baseline--initial_scene.json",
+      "bytes": 18878,
+      "sha256": "81117b20490cb40341f66ec1106c8cc22064476f00aa399e9e220829fb1145c8",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14202/baseline/initial_scene.json"
+    },
+    "isaac-seed_14202--baseline--invocation.json": {
+      "container_key": "files/isaac-seed_14202--baseline--invocation.json",
+      "lookup_key": "isaac-seed_14202--baseline--invocation.json",
+      "bytes": 2266,
+      "sha256": "3eedc8418310a732ea06ca8225aa9ddfb2ab93d4e6d12390a0853187a530fd2f",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14202/baseline/invocation.json"
+    },
+    "isaac-seed_14202--baseline--model_36825.environment.json": {
+      "container_key": "files/isaac-seed_14202--baseline--model_36825.environment.json",
+      "lookup_key": "isaac-seed_14202--baseline--model_36825.environment.json",
+      "bytes": 22781,
+      "sha256": "a0e0cf3e32357fb1cc055f78bf26eaadaa6318915140e707e9cbb5c5fcf09b67",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14202/baseline/model_36825.environment.json"
+    },
+    "isaac-seed_14202--baseline--model_36825.episodes.csv": {
+      "container_key": "files/isaac-seed_14202--baseline--model_36825.episodes.csv",
+      "lookup_key": "isaac-seed_14202--baseline--model_36825.episodes.csv",
+      "bytes": 4792,
+      "sha256": "be1143fe00d3a710a9b6e90847697d7a4be8382d160a2c4ad3cc7e4c55dae9e2",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14202/baseline/model_36825.episodes.csv"
+    },
+    "isaac-seed_14202--baseline--model_36825.summary.json": {
+      "container_key": "files/isaac-seed_14202--baseline--model_36825.summary.json",
+      "lookup_key": "isaac-seed_14202--baseline--model_36825.summary.json",
+      "bytes": 2855,
+      "sha256": "62f4adc0fcd96a93c924ef1a0f4926e82a1267c29f735ad115a59afff54e99a5",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14202/baseline/model_36825.summary.json"
+    },
+    "isaac-seed_14202--baseline--success.csv": {
+      "container_key": "files/isaac-seed_14202--baseline--success.csv",
+      "lookup_key": "isaac-seed_14202--baseline--success.csv",
+      "bytes": 29,
+      "sha256": "918c5e0a9346950ddb1a3d460a7f00a3707638c3131f3e6f4610ce95afc74567",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14202/baseline/success.csv"
+    },
+    "isaac-seed_14202--comparison.json": {
+      "container_key": "files/isaac-seed_14202--comparison.json",
+      "lookup_key": "isaac-seed_14202--comparison.json",
+      "bytes": 11783,
+      "sha256": "1e73d4c19817ca1bfbddc211a15164d1f29e7aa66dc7cb3b5455bebe6ff099cd",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14202/comparison.json"
+    },
+    "isaac-seed_14202--crazyflow--initial_scene.json": {
+      "container_key": "files/isaac-seed_14202--crazyflow--initial_scene.json",
+      "lookup_key": "isaac-seed_14202--crazyflow--initial_scene.json",
+      "bytes": 18878,
+      "sha256": "81117b20490cb40341f66ec1106c8cc22064476f00aa399e9e220829fb1145c8",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14202/crazyflow/initial_scene.json"
+    },
+    "isaac-seed_14202--crazyflow--invocation.json": {
+      "container_key": "files/isaac-seed_14202--crazyflow--invocation.json",
+      "lookup_key": "isaac-seed_14202--crazyflow--invocation.json",
+      "bytes": 2266,
+      "sha256": "85159a73eb06867cfd13c671aa8bb4468b67c2e46e54c5b8dd51a0c68787e5c6",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14202/crazyflow/invocation.json"
+    },
+    "isaac-seed_14202--crazyflow--policy.environment.json": {
+      "container_key": "files/isaac-seed_14202--crazyflow--policy.environment.json",
+      "lookup_key": "isaac-seed_14202--crazyflow--policy.environment.json",
+      "bytes": 22781,
+      "sha256": "a0e0cf3e32357fb1cc055f78bf26eaadaa6318915140e707e9cbb5c5fcf09b67",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14202/crazyflow/policy.environment.json"
+    },
+    "isaac-seed_14202--crazyflow--policy.episodes.csv": {
+      "container_key": "files/isaac-seed_14202--crazyflow--policy.episodes.csv",
+      "lookup_key": "isaac-seed_14202--crazyflow--policy.episodes.csv",
+      "bytes": 4687,
+      "sha256": "a25d48b00217e35103cfa4233e671476a23256f41ee55e0be6b8a171884d2306",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14202/crazyflow/policy.episodes.csv"
+    },
+    "isaac-seed_14202--crazyflow--policy.summary.json": {
+      "container_key": "files/isaac-seed_14202--crazyflow--policy.summary.json",
+      "lookup_key": "isaac-seed_14202--crazyflow--policy.summary.json",
+      "bytes": 2839,
+      "sha256": "d2852d4d51cfd322d13868f5271cf6ea86e3ce14f2bfab51ccf627a540a5c5cb",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14202/crazyflow/policy.summary.json"
+    },
+    "isaac-seed_14202--crazyflow--success.csv": {
+      "container_key": "files/isaac-seed_14202--crazyflow--success.csv",
+      "lookup_key": "isaac-seed_14202--crazyflow--success.csv",
+      "bytes": 28,
+      "sha256": "1f4bb6d0915f0bc0b4d6a9e49b923e6cc5093b8ed479b080343d758afd473c1e",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14202/crazyflow/success.csv"
+    },
+    "isaac-seed_14203--appo--initial_scene.json": {
+      "container_key": "files/isaac-seed_14203--appo--initial_scene.json",
+      "lookup_key": "isaac-seed_14203--appo--initial_scene.json",
+      "bytes": 18923,
+      "sha256": "a0375ffaa0f71a4775fff7ab27b5d03a996b3075a938e276b542e6501ed398e0",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14203/appo/initial_scene.json"
+    },
+    "isaac-seed_14203--appo--invocation.json": {
+      "container_key": "files/isaac-seed_14203--appo--invocation.json",
+      "lookup_key": "isaac-seed_14203--appo--invocation.json",
+      "bytes": 3287,
+      "sha256": "2643cb0a48b125b41770f8c31dc1dd4c7b9d71e81fef05e976e2541c0c30deb6",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14203/appo/invocation.json"
+    },
+    "isaac-seed_14203--appo--policy.environment.json": {
+      "container_key": "files/isaac-seed_14203--appo--policy.environment.json",
+      "lookup_key": "isaac-seed_14203--appo--policy.environment.json",
+      "bytes": 22781,
+      "sha256": "9d49cdb41c949b083896c4f9b23c1572d819ce9d674b7eb876f4e18fb695aed8",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14203/appo/policy.environment.json"
+    },
+    "isaac-seed_14203--appo--policy.episodes.csv": {
+      "container_key": "files/isaac-seed_14203--appo--policy.episodes.csv",
+      "lookup_key": "isaac-seed_14203--appo--policy.episodes.csv",
+      "bytes": 4709,
+      "sha256": "0ac177b2bd281cbc42a1c1125ceba8a132f06c6172f1c27987095523cad706ba",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14203/appo/policy.episodes.csv"
+    },
+    "isaac-seed_14203--appo--policy.summary.json": {
+      "container_key": "files/isaac-seed_14203--appo--policy.summary.json",
+      "lookup_key": "isaac-seed_14203--appo--policy.summary.json",
+      "bytes": 2838,
+      "sha256": "53105884dbed1feec338c3a44d213aa651e76b7f13da69683359f0bfcf36565a",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14203/appo/policy.summary.json"
+    },
+    "isaac-seed_14203--appo--success.csv": {
+      "container_key": "files/isaac-seed_14203--appo--success.csv",
+      "lookup_key": "isaac-seed_14203--appo--success.csv",
+      "bytes": 29,
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14203/appo/success.csv"
+    },
+    "isaac-seed_14203--baseline--initial_scene.json": {
+      "container_key": "files/isaac-seed_14203--baseline--initial_scene.json",
+      "lookup_key": "isaac-seed_14203--baseline--initial_scene.json",
+      "bytes": 18923,
+      "sha256": "a0375ffaa0f71a4775fff7ab27b5d03a996b3075a938e276b542e6501ed398e0",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14203/baseline/initial_scene.json"
+    },
+    "isaac-seed_14203--baseline--invocation.json": {
+      "container_key": "files/isaac-seed_14203--baseline--invocation.json",
+      "lookup_key": "isaac-seed_14203--baseline--invocation.json",
+      "bytes": 2266,
+      "sha256": "4229a06f43195ea0ad1a9b2b924e1d6bdd30bc6a19c050616931216393251ddd",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14203/baseline/invocation.json"
+    },
+    "isaac-seed_14203--baseline--model_36825.environment.json": {
+      "container_key": "files/isaac-seed_14203--baseline--model_36825.environment.json",
+      "lookup_key": "isaac-seed_14203--baseline--model_36825.environment.json",
+      "bytes": 22781,
+      "sha256": "9d49cdb41c949b083896c4f9b23c1572d819ce9d674b7eb876f4e18fb695aed8",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14203/baseline/model_36825.environment.json"
+    },
+    "isaac-seed_14203--baseline--model_36825.episodes.csv": {
+      "container_key": "files/isaac-seed_14203--baseline--model_36825.episodes.csv",
+      "lookup_key": "isaac-seed_14203--baseline--model_36825.episodes.csv",
+      "bytes": 4716,
+      "sha256": "e454b76b543ea46c7d5ebdbcf45a5a09c6100d6a3a6f20c43f58e5f52fb30f12",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14203/baseline/model_36825.episodes.csv"
+    },
+    "isaac-seed_14203--baseline--model_36825.summary.json": {
+      "container_key": "files/isaac-seed_14203--baseline--model_36825.summary.json",
+      "lookup_key": "isaac-seed_14203--baseline--model_36825.summary.json",
+      "bytes": 2833,
+      "sha256": "c9d59f0b1752324a2f450a5a13ae914648a60422bc3e898bad7a5edad0f56a54",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14203/baseline/model_36825.summary.json"
+    },
+    "isaac-seed_14203--baseline--success.csv": {
+      "container_key": "files/isaac-seed_14203--baseline--success.csv",
+      "lookup_key": "isaac-seed_14203--baseline--success.csv",
+      "bytes": 33,
+      "sha256": "efb6cfec2d7bfbbba722747e0f4051abc9952cb4a6112ebbf54e3ec4ca665c8e",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14203/baseline/success.csv"
+    },
+    "isaac-seed_14203--comparison.json": {
+      "container_key": "files/isaac-seed_14203--comparison.json",
+      "lookup_key": "isaac-seed_14203--comparison.json",
+      "bytes": 11810,
+      "sha256": "76633c2a868417cf7238f37e268df9406a334e3c45300ccc84e241f44af2f7a7",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14203/comparison.json"
+    },
+    "isaac-seed_14203--crazyflow--initial_scene.json": {
+      "container_key": "files/isaac-seed_14203--crazyflow--initial_scene.json",
+      "lookup_key": "isaac-seed_14203--crazyflow--initial_scene.json",
+      "bytes": 18923,
+      "sha256": "a0375ffaa0f71a4775fff7ab27b5d03a996b3075a938e276b542e6501ed398e0",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14203/crazyflow/initial_scene.json"
+    },
+    "isaac-seed_14203--crazyflow--invocation.json": {
+      "container_key": "files/isaac-seed_14203--crazyflow--invocation.json",
+      "lookup_key": "isaac-seed_14203--crazyflow--invocation.json",
+      "bytes": 2266,
+      "sha256": "16cd4ed7d997460803659ea8650ad7a02dbdc1101c20fbe2229339f1a2ec2522",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14203/crazyflow/invocation.json"
+    },
+    "isaac-seed_14203--crazyflow--policy.environment.json": {
+      "container_key": "files/isaac-seed_14203--crazyflow--policy.environment.json",
+      "lookup_key": "isaac-seed_14203--crazyflow--policy.environment.json",
+      "bytes": 22781,
+      "sha256": "9d49cdb41c949b083896c4f9b23c1572d819ce9d674b7eb876f4e18fb695aed8",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14203/crazyflow/policy.environment.json"
+    },
+    "isaac-seed_14203--crazyflow--policy.episodes.csv": {
+      "container_key": "files/isaac-seed_14203--crazyflow--policy.episodes.csv",
+      "lookup_key": "isaac-seed_14203--crazyflow--policy.episodes.csv",
+      "bytes": 4777,
+      "sha256": "61826a897c7dadd2f8e021401e98f92f4a7d0831d3411450da3a2fa9f6f635b0",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14203/crazyflow/policy.episodes.csv"
+    },
+    "isaac-seed_14203--crazyflow--policy.summary.json": {
+      "container_key": "files/isaac-seed_14203--crazyflow--policy.summary.json",
+      "lookup_key": "isaac-seed_14203--crazyflow--policy.summary.json",
+      "bytes": 2859,
+      "sha256": "07866eb77c8ed87ec01195d70361bb08d8c89b18eb1195900e6abe976abd8b3f",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14203/crazyflow/policy.summary.json"
+    },
+    "isaac-seed_14203--crazyflow--success.csv": {
+      "container_key": "files/isaac-seed_14203--crazyflow--success.csv",
+      "lookup_key": "isaac-seed_14203--crazyflow--success.csv",
+      "bytes": 29,
+      "sha256": "0cdf90b83ba6a37d02b14d3a8552f9c1e48ede613e07278ded2284a77aa47c84",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_14203/crazyflow/success.csv"
+    },
+    "isaac-seed_42--appo--initial_scene.json": {
+      "container_key": "files/isaac-seed_42--appo--initial_scene.json",
+      "lookup_key": "isaac-seed_42--appo--initial_scene.json",
+      "bytes": 18813,
+      "sha256": "5a4ac8e93124f25f7efda6f197a5421b50583652cf8154e81adfdac23f006a46",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_42/appo/initial_scene.json"
+    },
+    "isaac-seed_42--appo--invocation.json": {
+      "container_key": "files/isaac-seed_42--appo--invocation.json",
+      "lookup_key": "isaac-seed_42--appo--invocation.json",
+      "bytes": 3271,
+      "sha256": "bf0c09a0c2f5355317d18fee9160fce8288e0212663e644d83d6a1a62431ab2e",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_42/appo/invocation.json"
+    },
+    "isaac-seed_42--appo--policy.environment.json": {
+      "container_key": "files/isaac-seed_42--appo--policy.environment.json",
+      "lookup_key": "isaac-seed_42--appo--policy.environment.json",
+      "bytes": 22778,
+      "sha256": "4e42ecd05f46fb340f2d313dc75ab39605d5d62b4202b42af91322ace3c4afcc",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_42/appo/policy.environment.json"
+    },
+    "isaac-seed_42--appo--policy.episodes.csv": {
+      "container_key": "files/isaac-seed_42--appo--policy.episodes.csv",
+      "lookup_key": "isaac-seed_42--appo--policy.episodes.csv",
+      "bytes": 4751,
+      "sha256": "3a5240bc00ac0f4eba66f7b9f5da08bd5b4fffb3b1f226c2589f505c9bf4dd71",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_42/appo/policy.episodes.csv"
+    },
+    "isaac-seed_42--appo--policy.summary.json": {
+      "container_key": "files/isaac-seed_42--appo--policy.summary.json",
+      "lookup_key": "isaac-seed_42--appo--policy.summary.json",
+      "bytes": 2850,
+      "sha256": "a8a9c2c73519559a9d91b9001226fe5436ec97b07416f9e17bed3b48f269bf88",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_42/appo/policy.summary.json"
+    },
+    "isaac-seed_42--appo--success.csv": {
+      "container_key": "files/isaac-seed_42--appo--success.csv",
+      "lookup_key": "isaac-seed_42--appo--success.csv",
+      "bytes": 29,
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_42/appo/success.csv"
+    },
+    "isaac-seed_42--baseline--initial_scene.json": {
+      "container_key": "files/isaac-seed_42--baseline--initial_scene.json",
+      "lookup_key": "isaac-seed_42--baseline--initial_scene.json",
+      "bytes": 18813,
+      "sha256": "5a4ac8e93124f25f7efda6f197a5421b50583652cf8154e81adfdac23f006a46",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_42/baseline/initial_scene.json"
+    },
+    "isaac-seed_42--baseline--invocation.json": {
+      "container_key": "files/isaac-seed_42--baseline--invocation.json",
+      "lookup_key": "isaac-seed_42--baseline--invocation.json",
+      "bytes": 2251,
+      "sha256": "8fc4c79de54e4b3d1973970b585492012242b1543795e2e212e755ace2f2602f",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_42/baseline/invocation.json"
+    },
+    "isaac-seed_42--baseline--model_36825.environment.json": {
+      "container_key": "files/isaac-seed_42--baseline--model_36825.environment.json",
+      "lookup_key": "isaac-seed_42--baseline--model_36825.environment.json",
+      "bytes": 22778,
+      "sha256": "4e42ecd05f46fb340f2d313dc75ab39605d5d62b4202b42af91322ace3c4afcc",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_42/baseline/model_36825.environment.json"
+    },
+    "isaac-seed_42--baseline--model_36825.episodes.csv": {
+      "container_key": "files/isaac-seed_42--baseline--model_36825.episodes.csv",
+      "lookup_key": "isaac-seed_42--baseline--model_36825.episodes.csv",
+      "bytes": 4703,
+      "sha256": "0da6ae3fad8a79121338dd6df4001a8b23097aab30525423577839c993ab9559",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_42/baseline/model_36825.episodes.csv"
+    },
+    "isaac-seed_42--baseline--model_36825.summary.json": {
+      "container_key": "files/isaac-seed_42--baseline--model_36825.summary.json",
+      "lookup_key": "isaac-seed_42--baseline--model_36825.summary.json",
+      "bytes": 2828,
+      "sha256": "22d4fa7505e799719a6ed49f18d311e3ec0985a89ada55f820e2622ce7a06640",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_42/baseline/model_36825.summary.json"
+    },
+    "isaac-seed_42--baseline--success.csv": {
+      "container_key": "files/isaac-seed_42--baseline--success.csv",
+      "lookup_key": "isaac-seed_42--baseline--success.csv",
+      "bytes": 33,
+      "sha256": "efb6cfec2d7bfbbba722747e0f4051abc9952cb4a6112ebbf54e3ec4ca665c8e",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_42/baseline/success.csv"
+    },
+    "isaac-seed_42--comparison.json": {
+      "container_key": "files/isaac-seed_42--comparison.json",
+      "lookup_key": "isaac-seed_42--comparison.json",
+      "bytes": 11800,
+      "sha256": "e95fb6ef2ccb420bb66198c4ef51d721f35990a4a57c95bf77e7d1fb9f78aeec",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_42/comparison.json"
+    },
+    "isaac-seed_42--crazyflow--initial_scene.json": {
+      "container_key": "files/isaac-seed_42--crazyflow--initial_scene.json",
+      "lookup_key": "isaac-seed_42--crazyflow--initial_scene.json",
+      "bytes": 18813,
+      "sha256": "5a4ac8e93124f25f7efda6f197a5421b50583652cf8154e81adfdac23f006a46",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_42/crazyflow/initial_scene.json"
+    },
+    "isaac-seed_42--crazyflow--invocation.json": {
+      "container_key": "files/isaac-seed_42--crazyflow--invocation.json",
+      "lookup_key": "isaac-seed_42--crazyflow--invocation.json",
+      "bytes": 2250,
+      "sha256": "071c495f82b043720ca57ac7dd42d72328424e409f800a2f5d5a726d1fa723a4",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_42/crazyflow/invocation.json"
+    },
+    "isaac-seed_42--crazyflow--policy.environment.json": {
+      "container_key": "files/isaac-seed_42--crazyflow--policy.environment.json",
+      "lookup_key": "isaac-seed_42--crazyflow--policy.environment.json",
+      "bytes": 22778,
+      "sha256": "4e42ecd05f46fb340f2d313dc75ab39605d5d62b4202b42af91322ace3c4afcc",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_42/crazyflow/policy.environment.json"
+    },
+    "isaac-seed_42--crazyflow--policy.episodes.csv": {
+      "container_key": "files/isaac-seed_42--crazyflow--policy.episodes.csv",
+      "lookup_key": "isaac-seed_42--crazyflow--policy.episodes.csv",
+      "bytes": 4781,
+      "sha256": "35118ede7edb228637ac9207841cf21e650db58dfa1fa7697033bdc0bad617f5",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_42/crazyflow/policy.episodes.csv"
+    },
+    "isaac-seed_42--crazyflow--policy.summary.json": {
+      "container_key": "files/isaac-seed_42--crazyflow--policy.summary.json",
+      "lookup_key": "isaac-seed_42--crazyflow--policy.summary.json",
+      "bytes": 2845,
+      "sha256": "a6cef4bc899510927891f8481ebcdfa79029c2fb25ecbb3266cdfdbf7d4783bc",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_42/crazyflow/policy.summary.json"
+    },
+    "isaac-seed_42--crazyflow--success.csv": {
+      "container_key": "files/isaac-seed_42--crazyflow--success.csv",
+      "lookup_key": "isaac-seed_42--crazyflow--success.csv",
+      "bytes": 29,
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_42/crazyflow/success.csv"
+    },
+    "isaac-seed_43--appo--initial_scene.json": {
+      "container_key": "files/isaac-seed_43--appo--initial_scene.json",
+      "lookup_key": "isaac-seed_43--appo--initial_scene.json",
+      "bytes": 18841,
+      "sha256": "c7411fd5f57f7ce0090d68fed5c6a07bb3ddc3a8bf18b5afa9c5255b225fea2c",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_43/appo/initial_scene.json"
+    },
+    "isaac-seed_43--appo--invocation.json": {
+      "container_key": "files/isaac-seed_43--appo--invocation.json",
+      "lookup_key": "isaac-seed_43--appo--invocation.json",
+      "bytes": 3272,
+      "sha256": "a229188e202ebb7429bda74fc3ef9068389885b68f80cd21f66137aaa2cbc9cf",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_43/appo/invocation.json"
+    },
+    "isaac-seed_43--appo--policy.environment.json": {
+      "container_key": "files/isaac-seed_43--appo--policy.environment.json",
+      "lookup_key": "isaac-seed_43--appo--policy.environment.json",
+      "bytes": 22778,
+      "sha256": "24bb843d65ff0cab65c86c4d8776440253ba75c1091413d3ce60760a955d977a",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_43/appo/policy.environment.json"
+    },
+    "isaac-seed_43--appo--policy.episodes.csv": {
+      "container_key": "files/isaac-seed_43--appo--policy.episodes.csv",
+      "lookup_key": "isaac-seed_43--appo--policy.episodes.csv",
+      "bytes": 4791,
+      "sha256": "7a2c0d2cf3c21fd1c0910d4f1964e3524463ff5ceee3be3d29397b56b9b5d569",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_43/appo/policy.episodes.csv"
+    },
+    "isaac-seed_43--appo--policy.summary.json": {
+      "container_key": "files/isaac-seed_43--appo--policy.summary.json",
+      "lookup_key": "isaac-seed_43--appo--policy.summary.json",
+      "bytes": 2857,
+      "sha256": "5b36abcff2f9867760722f014a94d9f03ca2ba091b9a54581a4412ab12fc553c",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_43/appo/policy.summary.json"
+    },
+    "isaac-seed_43--appo--success.csv": {
+      "container_key": "files/isaac-seed_43--appo--success.csv",
+      "lookup_key": "isaac-seed_43--appo--success.csv",
+      "bytes": 29,
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_43/appo/success.csv"
+    },
+    "isaac-seed_43--baseline--initial_scene.json": {
+      "container_key": "files/isaac-seed_43--baseline--initial_scene.json",
+      "lookup_key": "isaac-seed_43--baseline--initial_scene.json",
+      "bytes": 18841,
+      "sha256": "c7411fd5f57f7ce0090d68fed5c6a07bb3ddc3a8bf18b5afa9c5255b225fea2c",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_43/baseline/initial_scene.json"
+    },
+    "isaac-seed_43--baseline--invocation.json": {
+      "container_key": "files/isaac-seed_43--baseline--invocation.json",
+      "lookup_key": "isaac-seed_43--baseline--invocation.json",
+      "bytes": 2251,
+      "sha256": "9445e0c2f3c7d784597231b530dbc57e911b381fe6abbf1ca69b9f814ae1a6b5",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_43/baseline/invocation.json"
+    },
+    "isaac-seed_43--baseline--model_36825.environment.json": {
+      "container_key": "files/isaac-seed_43--baseline--model_36825.environment.json",
+      "lookup_key": "isaac-seed_43--baseline--model_36825.environment.json",
+      "bytes": 22778,
+      "sha256": "24bb843d65ff0cab65c86c4d8776440253ba75c1091413d3ce60760a955d977a",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_43/baseline/model_36825.environment.json"
+    },
+    "isaac-seed_43--baseline--model_36825.episodes.csv": {
+      "container_key": "files/isaac-seed_43--baseline--model_36825.episodes.csv",
+      "lookup_key": "isaac-seed_43--baseline--model_36825.episodes.csv",
+      "bytes": 4783,
+      "sha256": "2a42f53f252109f773a8b14faa44d3fe39ce361db8cafc1c5d7de5e3788ab7a8",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_43/baseline/model_36825.episodes.csv"
+    },
+    "isaac-seed_43--baseline--model_36825.summary.json": {
+      "container_key": "files/isaac-seed_43--baseline--model_36825.summary.json",
+      "lookup_key": "isaac-seed_43--baseline--model_36825.summary.json",
+      "bytes": 2871,
+      "sha256": "e069d0b561841598d533205f8c61539c7fa25c48d85dabb661d6becc3e793491",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_43/baseline/model_36825.summary.json"
+    },
+    "isaac-seed_43--baseline--success.csv": {
+      "container_key": "files/isaac-seed_43--baseline--success.csv",
+      "lookup_key": "isaac-seed_43--baseline--success.csv",
+      "bytes": 33,
+      "sha256": "efb6cfec2d7bfbbba722747e0f4051abc9952cb4a6112ebbf54e3ec4ca665c8e",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_43/baseline/success.csv"
+    },
+    "isaac-seed_43--comparison.json": {
+      "container_key": "files/isaac-seed_43--comparison.json",
+      "lookup_key": "isaac-seed_43--comparison.json",
+      "bytes": 11830,
+      "sha256": "bc1fd52cd226d7ea16c4c1804b0a17c8079af5aa5d79b7346c4c298817672141",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_43/comparison.json"
+    },
+    "isaac-seed_43--crazyflow--initial_scene.json": {
+      "container_key": "files/isaac-seed_43--crazyflow--initial_scene.json",
+      "lookup_key": "isaac-seed_43--crazyflow--initial_scene.json",
+      "bytes": 18841,
+      "sha256": "c7411fd5f57f7ce0090d68fed5c6a07bb3ddc3a8bf18b5afa9c5255b225fea2c",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_43/crazyflow/initial_scene.json"
+    },
+    "isaac-seed_43--crazyflow--invocation.json": {
+      "container_key": "files/isaac-seed_43--crazyflow--invocation.json",
+      "lookup_key": "isaac-seed_43--crazyflow--invocation.json",
+      "bytes": 2251,
+      "sha256": "257ed9065b429ec5c1b5f63925b161b00a53f8ea2722c22e3b8d90d1c2259d1b",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_43/crazyflow/invocation.json"
+    },
+    "isaac-seed_43--crazyflow--policy.environment.json": {
+      "container_key": "files/isaac-seed_43--crazyflow--policy.environment.json",
+      "lookup_key": "isaac-seed_43--crazyflow--policy.environment.json",
+      "bytes": 22778,
+      "sha256": "24bb843d65ff0cab65c86c4d8776440253ba75c1091413d3ce60760a955d977a",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_43/crazyflow/policy.environment.json"
+    },
+    "isaac-seed_43--crazyflow--policy.episodes.csv": {
+      "container_key": "files/isaac-seed_43--crazyflow--policy.episodes.csv",
+      "lookup_key": "isaac-seed_43--crazyflow--policy.episodes.csv",
+      "bytes": 4767,
+      "sha256": "5806497cb8ce4bec1e50cb89ec04af727fdb46cdbe9c67600d10763ae7a63dda",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_43/crazyflow/policy.episodes.csv"
+    },
+    "isaac-seed_43--crazyflow--policy.summary.json": {
+      "container_key": "files/isaac-seed_43--crazyflow--policy.summary.json",
+      "lookup_key": "isaac-seed_43--crazyflow--policy.summary.json",
+      "bytes": 2825,
+      "sha256": "72807a633194291e3ce8f5939fba75806c26a5650d91b60349eb7ef46d4d456e",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_43/crazyflow/policy.summary.json"
+    },
+    "isaac-seed_43--crazyflow--success.csv": {
+      "container_key": "files/isaac-seed_43--crazyflow--success.csv",
+      "lookup_key": "isaac-seed_43--crazyflow--success.csv",
+      "bytes": 25,
+      "sha256": "b2e91821876ab86e6308e4314cf763c0a5a44d2b8c2be771d24d7962f2e87d97",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_43/crazyflow/success.csv"
+    },
+    "isaac-seed_44--appo--initial_scene.json": {
+      "container_key": "files/isaac-seed_44--appo--initial_scene.json",
+      "lookup_key": "isaac-seed_44--appo--initial_scene.json",
+      "bytes": 18898,
+      "sha256": "e9db99a3e785aae469aee5f57066ef6574e910419c596c9ed1f912c325574ceb",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_44/appo/initial_scene.json"
+    },
+    "isaac-seed_44--appo--invocation.json": {
+      "container_key": "files/isaac-seed_44--appo--invocation.json",
+      "lookup_key": "isaac-seed_44--appo--invocation.json",
+      "bytes": 3272,
+      "sha256": "15a591436005c4c784a3c1f6771e99d202e094f0d317a2f170cda6df996bf3ad",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_44/appo/invocation.json"
+    },
+    "isaac-seed_44--appo--policy.environment.json": {
+      "container_key": "files/isaac-seed_44--appo--policy.environment.json",
+      "lookup_key": "isaac-seed_44--appo--policy.environment.json",
+      "bytes": 22778,
+      "sha256": "4379ccf1dc8e3abb1bd90e04862e9c398f8383d542b30d21085cf4d8aeb0fb5f",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_44/appo/policy.environment.json"
+    },
+    "isaac-seed_44--appo--policy.episodes.csv": {
+      "container_key": "files/isaac-seed_44--appo--policy.episodes.csv",
+      "lookup_key": "isaac-seed_44--appo--policy.episodes.csv",
+      "bytes": 4747,
+      "sha256": "a8b0ea270a4aa3e84ff2195218e10c176eeebf4714bb493b64ae6733dd35136d",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_44/appo/policy.episodes.csv"
+    },
+    "isaac-seed_44--appo--policy.summary.json": {
+      "container_key": "files/isaac-seed_44--appo--policy.summary.json",
+      "lookup_key": "isaac-seed_44--appo--policy.summary.json",
+      "bytes": 2854,
+      "sha256": "0b644b5a715b2c9287aeb45b821ef31aec89ec9a53223c1fbcff6e8ba44eb2be",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_44/appo/policy.summary.json"
+    },
+    "isaac-seed_44--appo--success.csv": {
+      "container_key": "files/isaac-seed_44--appo--success.csv",
+      "lookup_key": "isaac-seed_44--appo--success.csv",
+      "bytes": 25,
+      "sha256": "b2e91821876ab86e6308e4314cf763c0a5a44d2b8c2be771d24d7962f2e87d97",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_44/appo/success.csv"
+    },
+    "isaac-seed_44--baseline--initial_scene.json": {
+      "container_key": "files/isaac-seed_44--baseline--initial_scene.json",
+      "lookup_key": "isaac-seed_44--baseline--initial_scene.json",
+      "bytes": 18898,
+      "sha256": "e9db99a3e785aae469aee5f57066ef6574e910419c596c9ed1f912c325574ceb",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_44/baseline/initial_scene.json"
+    },
+    "isaac-seed_44--baseline--invocation.json": {
+      "container_key": "files/isaac-seed_44--baseline--invocation.json",
+      "lookup_key": "isaac-seed_44--baseline--invocation.json",
+      "bytes": 2251,
+      "sha256": "c3cf7abd582a058e82f82d88b07b71fad5ec9fcddbf3afa4c40f29630dcc183d",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_44/baseline/invocation.json"
+    },
+    "isaac-seed_44--baseline--model_36825.environment.json": {
+      "container_key": "files/isaac-seed_44--baseline--model_36825.environment.json",
+      "lookup_key": "isaac-seed_44--baseline--model_36825.environment.json",
+      "bytes": 22778,
+      "sha256": "4379ccf1dc8e3abb1bd90e04862e9c398f8383d542b30d21085cf4d8aeb0fb5f",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_44/baseline/model_36825.environment.json"
+    },
+    "isaac-seed_44--baseline--model_36825.episodes.csv": {
+      "container_key": "files/isaac-seed_44--baseline--model_36825.episodes.csv",
+      "lookup_key": "isaac-seed_44--baseline--model_36825.episodes.csv",
+      "bytes": 4795,
+      "sha256": "a71cc55db32d654347a32eb3000992e5a172f9436a0b9d3e48358beebe545354",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_44/baseline/model_36825.episodes.csv"
+    },
+    "isaac-seed_44--baseline--model_36825.summary.json": {
+      "container_key": "files/isaac-seed_44--baseline--model_36825.summary.json",
+      "lookup_key": "isaac-seed_44--baseline--model_36825.summary.json",
+      "bytes": 2860,
+      "sha256": "99ad5c4100bf25c89d233c4ffc1aed162d902f5c79fc29432b1cabc8b9dc6943",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_44/baseline/model_36825.summary.json"
+    },
+    "isaac-seed_44--baseline--success.csv": {
+      "container_key": "files/isaac-seed_44--baseline--success.csv",
+      "lookup_key": "isaac-seed_44--baseline--success.csv",
+      "bytes": 33,
+      "sha256": "efb6cfec2d7bfbbba722747e0f4051abc9952cb4a6112ebbf54e3ec4ca665c8e",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_44/baseline/success.csv"
+    },
+    "isaac-seed_44--comparison.json": {
+      "container_key": "files/isaac-seed_44--comparison.json",
+      "lookup_key": "isaac-seed_44--comparison.json",
+      "bytes": 11830,
+      "sha256": "d32ce95ef8e3e830ba8bc38685f69fb68d61390a263cc3e5e0706ab121ed1d9a",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_44/comparison.json"
+    },
+    "isaac-seed_44--crazyflow--initial_scene.json": {
+      "container_key": "files/isaac-seed_44--crazyflow--initial_scene.json",
+      "lookup_key": "isaac-seed_44--crazyflow--initial_scene.json",
+      "bytes": 18898,
+      "sha256": "e9db99a3e785aae469aee5f57066ef6574e910419c596c9ed1f912c325574ceb",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_44/crazyflow/initial_scene.json"
+    },
+    "isaac-seed_44--crazyflow--invocation.json": {
+      "container_key": "files/isaac-seed_44--crazyflow--invocation.json",
+      "lookup_key": "isaac-seed_44--crazyflow--invocation.json",
+      "bytes": 2251,
+      "sha256": "946b808b8f5a3676198d70c90eab8114dc126a6233c7fbbdb4cf51702efb4636",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_44/crazyflow/invocation.json"
+    },
+    "isaac-seed_44--crazyflow--policy.environment.json": {
+      "container_key": "files/isaac-seed_44--crazyflow--policy.environment.json",
+      "lookup_key": "isaac-seed_44--crazyflow--policy.environment.json",
+      "bytes": 22778,
+      "sha256": "4379ccf1dc8e3abb1bd90e04862e9c398f8383d542b30d21085cf4d8aeb0fb5f",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_44/crazyflow/policy.environment.json"
+    },
+    "isaac-seed_44--crazyflow--policy.episodes.csv": {
+      "container_key": "files/isaac-seed_44--crazyflow--policy.episodes.csv",
+      "lookup_key": "isaac-seed_44--crazyflow--policy.episodes.csv",
+      "bytes": 4789,
+      "sha256": "1152c84fac6736b01fae7a8ea64f8585451f2e54e661b4c64be53c9d6ddba364",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_44/crazyflow/policy.episodes.csv"
+    },
+    "isaac-seed_44--crazyflow--policy.summary.json": {
+      "container_key": "files/isaac-seed_44--crazyflow--policy.summary.json",
+      "lookup_key": "isaac-seed_44--crazyflow--policy.summary.json",
+      "bytes": 2839,
+      "sha256": "5cbf926327b61a90d7bdcf8df0c2b5c304544f70d7f3dacec2a6b6ad194eb2f7",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_44/crazyflow/policy.summary.json"
+    },
+    "isaac-seed_44--crazyflow--success.csv": {
+      "container_key": "files/isaac-seed_44--crazyflow--success.csv",
+      "lookup_key": "isaac-seed_44--crazyflow--success.csv",
+      "bytes": 28,
+      "sha256": "1f4bb6d0915f0bc0b4d6a9e49b923e6cc5093b8ed479b080343d758afd473c1e",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_44/crazyflow/success.csv"
+    },
+    "isaac-seed_45--appo--initial_scene.json": {
+      "container_key": "files/isaac-seed_45--appo--initial_scene.json",
+      "lookup_key": "isaac-seed_45--appo--initial_scene.json",
+      "bytes": 18897,
+      "sha256": "ff8ea0526ecdbca7181dfc87d152c423ca415913bbbeeae5758a555f5bda5977",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_45/appo/initial_scene.json"
+    },
+    "isaac-seed_45--appo--invocation.json": {
+      "container_key": "files/isaac-seed_45--appo--invocation.json",
+      "lookup_key": "isaac-seed_45--appo--invocation.json",
+      "bytes": 3271,
+      "sha256": "6667af0b25aa66b0ecb06c9636a120f6e4269bfbb97da31a6e3eb5a454d99811",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_45/appo/invocation.json"
+    },
+    "isaac-seed_45--appo--policy.environment.json": {
+      "container_key": "files/isaac-seed_45--appo--policy.environment.json",
+      "lookup_key": "isaac-seed_45--appo--policy.environment.json",
+      "bytes": 22778,
+      "sha256": "4ae1607319647450ea0c87f6df35befa775296b41101e31b70025fa42db5051d",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_45/appo/policy.environment.json"
+    },
+    "isaac-seed_45--appo--policy.episodes.csv": {
+      "container_key": "files/isaac-seed_45--appo--policy.episodes.csv",
+      "lookup_key": "isaac-seed_45--appo--policy.episodes.csv",
+      "bytes": 4757,
+      "sha256": "43b576db6ad855df4815c9d2ff76572a1ae2b953d090d8246731fa1cee7b5958",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_45/appo/policy.episodes.csv"
+    },
+    "isaac-seed_45--appo--policy.summary.json": {
+      "container_key": "files/isaac-seed_45--appo--policy.summary.json",
+      "lookup_key": "isaac-seed_45--appo--policy.summary.json",
+      "bytes": 2847,
+      "sha256": "5781d7a4f575f915c9957e264310827d2ebe692e02646ea0e0e4d9a39e74a705",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_45/appo/policy.summary.json"
+    },
+    "isaac-seed_45--appo--success.csv": {
+      "container_key": "files/isaac-seed_45--appo--success.csv",
+      "lookup_key": "isaac-seed_45--appo--success.csv",
+      "bytes": 29,
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_45/appo/success.csv"
+    },
+    "isaac-seed_45--baseline--initial_scene.json": {
+      "container_key": "files/isaac-seed_45--baseline--initial_scene.json",
+      "lookup_key": "isaac-seed_45--baseline--initial_scene.json",
+      "bytes": 18897,
+      "sha256": "ff8ea0526ecdbca7181dfc87d152c423ca415913bbbeeae5758a555f5bda5977",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_45/baseline/initial_scene.json"
+    },
+    "isaac-seed_45--baseline--invocation.json": {
+      "container_key": "files/isaac-seed_45--baseline--invocation.json",
+      "lookup_key": "isaac-seed_45--baseline--invocation.json",
+      "bytes": 2251,
+      "sha256": "e476889c8ad0aae54a2934d8c0f21ac5c7e930594cd5f2231c32ee7149482664",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_45/baseline/invocation.json"
+    },
+    "isaac-seed_45--baseline--model_36825.environment.json": {
+      "container_key": "files/isaac-seed_45--baseline--model_36825.environment.json",
+      "lookup_key": "isaac-seed_45--baseline--model_36825.environment.json",
+      "bytes": 22778,
+      "sha256": "4ae1607319647450ea0c87f6df35befa775296b41101e31b70025fa42db5051d",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_45/baseline/model_36825.environment.json"
+    },
+    "isaac-seed_45--baseline--model_36825.episodes.csv": {
+      "container_key": "files/isaac-seed_45--baseline--model_36825.episodes.csv",
+      "lookup_key": "isaac-seed_45--baseline--model_36825.episodes.csv",
+      "bytes": 4680,
+      "sha256": "8c09178245c5a47d92e6650fc0ada04c11d7d59d04db1178a27eab1dbb04446b",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_45/baseline/model_36825.episodes.csv"
+    },
+    "isaac-seed_45--baseline--model_36825.summary.json": {
+      "container_key": "files/isaac-seed_45--baseline--model_36825.summary.json",
+      "lookup_key": "isaac-seed_45--baseline--model_36825.summary.json",
+      "bytes": 2824,
+      "sha256": "63fe9acebe0ea705d174cc4ea33527c4cb040aeda2e78d7e1d5d04c0fa83bb93",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_45/baseline/model_36825.summary.json"
+    },
+    "isaac-seed_45--baseline--success.csv": {
+      "container_key": "files/isaac-seed_45--baseline--success.csv",
+      "lookup_key": "isaac-seed_45--baseline--success.csv",
+      "bytes": 33,
+      "sha256": "efb6cfec2d7bfbbba722747e0f4051abc9952cb4a6112ebbf54e3ec4ca665c8e",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_45/baseline/success.csv"
+    },
+    "isaac-seed_45--comparison.json": {
+      "container_key": "files/isaac-seed_45--comparison.json",
+      "lookup_key": "isaac-seed_45--comparison.json",
+      "bytes": 11784,
+      "sha256": "601b2914714300fae9b1e2e1ba10061760b013dd29dc38511beb20518f09d72c",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_45/comparison.json"
+    },
+    "isaac-seed_45--crazyflow--initial_scene.json": {
+      "container_key": "files/isaac-seed_45--crazyflow--initial_scene.json",
+      "lookup_key": "isaac-seed_45--crazyflow--initial_scene.json",
+      "bytes": 18897,
+      "sha256": "ff8ea0526ecdbca7181dfc87d152c423ca415913bbbeeae5758a555f5bda5977",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_45/crazyflow/initial_scene.json"
+    },
+    "isaac-seed_45--crazyflow--invocation.json": {
+      "container_key": "files/isaac-seed_45--crazyflow--invocation.json",
+      "lookup_key": "isaac-seed_45--crazyflow--invocation.json",
+      "bytes": 2249,
+      "sha256": "1c414767fff2b3fd6fa8291d157e30c49623e509981cab14c3b314f834beedc1",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_45/crazyflow/invocation.json"
+    },
+    "isaac-seed_45--crazyflow--policy.environment.json": {
+      "container_key": "files/isaac-seed_45--crazyflow--policy.environment.json",
+      "lookup_key": "isaac-seed_45--crazyflow--policy.environment.json",
+      "bytes": 22778,
+      "sha256": "4ae1607319647450ea0c87f6df35befa775296b41101e31b70025fa42db5051d",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_45/crazyflow/policy.environment.json"
+    },
+    "isaac-seed_45--crazyflow--policy.episodes.csv": {
+      "container_key": "files/isaac-seed_45--crazyflow--policy.episodes.csv",
+      "lookup_key": "isaac-seed_45--crazyflow--policy.episodes.csv",
+      "bytes": 4752,
+      "sha256": "a50ce6fae29c0061071c8b19a9baf4a694b1f8b7e3412af77cd28a4d08e9bb97",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_45/crazyflow/policy.episodes.csv"
+    },
+    "isaac-seed_45--crazyflow--policy.summary.json": {
+      "container_key": "files/isaac-seed_45--crazyflow--policy.summary.json",
+      "lookup_key": "isaac-seed_45--crazyflow--policy.summary.json",
+      "bytes": 2836,
+      "sha256": "d9a69990d50cae5a5d6c5668260531821046c597d2c7834e8e5b4ed1ecbb7d94",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_45/crazyflow/policy.summary.json"
+    },
+    "isaac-seed_45--crazyflow--success.csv": {
+      "container_key": "files/isaac-seed_45--crazyflow--success.csv",
+      "lookup_key": "isaac-seed_45--crazyflow--success.csv",
+      "bytes": 28,
+      "sha256": "1f4bb6d0915f0bc0b4d6a9e49b923e6cc5093b8ed479b080343d758afd473c1e",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_45/crazyflow/success.csv"
+    },
+    "isaac-seed_46--appo--initial_scene.json": {
+      "container_key": "files/isaac-seed_46--appo--initial_scene.json",
+      "lookup_key": "isaac-seed_46--appo--initial_scene.json",
+      "bytes": 18863,
+      "sha256": "f4f05e189f568b137f1fc31e53111260f7d49c38cb7e3715cb94e19bd62650ec",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_46/appo/initial_scene.json"
+    },
+    "isaac-seed_46--appo--invocation.json": {
+      "container_key": "files/isaac-seed_46--appo--invocation.json",
+      "lookup_key": "isaac-seed_46--appo--invocation.json",
+      "bytes": 3271,
+      "sha256": "8b9ec9695455beb41ad062d3d7181ad604ae6b9144cf384d119eb239a21d42c3",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_46/appo/invocation.json"
+    },
+    "isaac-seed_46--appo--policy.environment.json": {
+      "container_key": "files/isaac-seed_46--appo--policy.environment.json",
+      "lookup_key": "isaac-seed_46--appo--policy.environment.json",
+      "bytes": 22778,
+      "sha256": "0df4edc34c12346b32d2967d7ae62ee3971fd78c578584537dcc906d1b51c0d3",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_46/appo/policy.environment.json"
+    },
+    "isaac-seed_46--appo--policy.episodes.csv": {
+      "container_key": "files/isaac-seed_46--appo--policy.episodes.csv",
+      "lookup_key": "isaac-seed_46--appo--policy.episodes.csv",
+      "bytes": 4727,
+      "sha256": "53d290cf3f677205911741a596929590b7c428c6449a8f089e7f21d2afffa86a",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_46/appo/policy.episodes.csv"
+    },
+    "isaac-seed_46--appo--policy.summary.json": {
+      "container_key": "files/isaac-seed_46--appo--policy.summary.json",
+      "lookup_key": "isaac-seed_46--appo--policy.summary.json",
+      "bytes": 2805,
+      "sha256": "91938887c3d0698ff633cdeac61d096ecaf507ab832810b3ac6c3bc822b88ced",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_46/appo/policy.summary.json"
+    },
+    "isaac-seed_46--appo--success.csv": {
+      "container_key": "files/isaac-seed_46--appo--success.csv",
+      "lookup_key": "isaac-seed_46--appo--success.csv",
+      "bytes": 27,
+      "sha256": "5cfe4de692f6d8dbc9ec2d65ccd57cc122404eeeb340ad84cdc134d7dcc2e1bc",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_46/appo/success.csv"
+    },
+    "isaac-seed_46--baseline--initial_scene.json": {
+      "container_key": "files/isaac-seed_46--baseline--initial_scene.json",
+      "lookup_key": "isaac-seed_46--baseline--initial_scene.json",
+      "bytes": 18863,
+      "sha256": "f4f05e189f568b137f1fc31e53111260f7d49c38cb7e3715cb94e19bd62650ec",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_46/baseline/initial_scene.json"
+    },
+    "isaac-seed_46--baseline--invocation.json": {
+      "container_key": "files/isaac-seed_46--baseline--invocation.json",
+      "lookup_key": "isaac-seed_46--baseline--invocation.json",
+      "bytes": 2251,
+      "sha256": "4c651cd4f173c4b53857312ebbf6dc0194b026e95f1474d8459e59243d9121d1",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_46/baseline/invocation.json"
+    },
+    "isaac-seed_46--baseline--model_36825.environment.json": {
+      "container_key": "files/isaac-seed_46--baseline--model_36825.environment.json",
+      "lookup_key": "isaac-seed_46--baseline--model_36825.environment.json",
+      "bytes": 22778,
+      "sha256": "0df4edc34c12346b32d2967d7ae62ee3971fd78c578584537dcc906d1b51c0d3",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_46/baseline/model_36825.environment.json"
+    },
+    "isaac-seed_46--baseline--model_36825.episodes.csv": {
+      "container_key": "files/isaac-seed_46--baseline--model_36825.episodes.csv",
+      "lookup_key": "isaac-seed_46--baseline--model_36825.episodes.csv",
+      "bytes": 4776,
+      "sha256": "cefb420e0e4274aa585ba1cf12c2969a650602dd953aba9f65d839add9307e5d",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_46/baseline/model_36825.episodes.csv"
+    },
+    "isaac-seed_46--baseline--model_36825.summary.json": {
+      "container_key": "files/isaac-seed_46--baseline--model_36825.summary.json",
+      "lookup_key": "isaac-seed_46--baseline--model_36825.summary.json",
+      "bytes": 2817,
+      "sha256": "45cc4a27729ab0509d942168c3ee0deb73f227787f499a1daa546a4378fda04f",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_46/baseline/model_36825.summary.json"
+    },
+    "isaac-seed_46--baseline--success.csv": {
+      "container_key": "files/isaac-seed_46--baseline--success.csv",
+      "lookup_key": "isaac-seed_46--baseline--success.csv",
+      "bytes": 33,
+      "sha256": "efb6cfec2d7bfbbba722747e0f4051abc9952cb4a6112ebbf54e3ec4ca665c8e",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_46/baseline/success.csv"
+    },
+    "isaac-seed_46--comparison.json": {
+      "container_key": "files/isaac-seed_46--comparison.json",
+      "lookup_key": "isaac-seed_46--comparison.json",
+      "bytes": 11750,
+      "sha256": "71d09a8757f3b65ed8c93a6362190972f28ccfff22ff34c7fe22f6e4faa1d310",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_46/comparison.json"
+    },
+    "isaac-seed_46--crazyflow--initial_scene.json": {
+      "container_key": "files/isaac-seed_46--crazyflow--initial_scene.json",
+      "lookup_key": "isaac-seed_46--crazyflow--initial_scene.json",
+      "bytes": 18863,
+      "sha256": "f4f05e189f568b137f1fc31e53111260f7d49c38cb7e3715cb94e19bd62650ec",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_46/crazyflow/initial_scene.json"
+    },
+    "isaac-seed_46--crazyflow--invocation.json": {
+      "container_key": "files/isaac-seed_46--crazyflow--invocation.json",
+      "lookup_key": "isaac-seed_46--crazyflow--invocation.json",
+      "bytes": 2250,
+      "sha256": "0eacd841ba0f6ab2e1271eb7debde1e3940ee21326bddb39e045538e7572c535",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_46/crazyflow/invocation.json"
+    },
+    "isaac-seed_46--crazyflow--policy.environment.json": {
+      "container_key": "files/isaac-seed_46--crazyflow--policy.environment.json",
+      "lookup_key": "isaac-seed_46--crazyflow--policy.environment.json",
+      "bytes": 22778,
+      "sha256": "0df4edc34c12346b32d2967d7ae62ee3971fd78c578584537dcc906d1b51c0d3",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_46/crazyflow/policy.environment.json"
+    },
+    "isaac-seed_46--crazyflow--policy.episodes.csv": {
+      "container_key": "files/isaac-seed_46--crazyflow--policy.episodes.csv",
+      "lookup_key": "isaac-seed_46--crazyflow--policy.episodes.csv",
+      "bytes": 4727,
+      "sha256": "c5e76cde13f02a9214207a2f480ece1f5bef6e215721781ddf90f123a3567e02",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_46/crazyflow/policy.episodes.csv"
+    },
+    "isaac-seed_46--crazyflow--policy.summary.json": {
+      "container_key": "files/isaac-seed_46--crazyflow--policy.summary.json",
+      "lookup_key": "isaac-seed_46--crazyflow--policy.summary.json",
+      "bytes": 2851,
+      "sha256": "fad40dd6ffa4b3bcf0be52df77bf15f85acd106c638e5aa4c76b90d85a1f6f84",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_46/crazyflow/policy.summary.json"
+    },
+    "isaac-seed_46--crazyflow--success.csv": {
+      "container_key": "files/isaac-seed_46--crazyflow--success.csv",
+      "lookup_key": "isaac-seed_46--crazyflow--success.csv",
+      "bytes": 29,
+      "sha256": "0cdf90b83ba6a37d02b14d3a8552f9c1e48ede613e07278ded2284a77aa47c84",
+      "original_output_path": "outputs/appo-final-isaac-20261203-summary/seeds/seed_46/crazyflow/success.csv"
+    }
+  }
+}

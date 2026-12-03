@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Aggregate the five paired Isaac evaluations and retain their audit records."""
+"""Aggregate paired Isaac evaluations and retain their audit records."""
 
 from __future__ import annotations
 
 import argparse
 import csv
+import datetime
 import hashlib
+import itertools
 import json
 import math
 import shutil
@@ -97,7 +99,12 @@ def aggregate(rows: list[dict[str, Any]], summaries: list[dict[str, Any]]) -> di
 
 
 def summarize(
-    input_dir: Path, output_dir: Path, expected_seeds: list[int], num_envs: int
+    input_dir: Path,
+    output_dir: Path,
+    expected_seeds: list[int],
+    num_envs: int,
+    *,
+    copy_audit: bool = True,
 ) -> dict[str, Any]:
     """Validate paired starts and policies, aggregate results, and copy audit data."""
     reports = [
@@ -106,24 +113,36 @@ def summarize(
     seeds = sorted(report["seed"] for report in reports)
     if seeds != sorted(expected_seeds):
         raise ValueError(f"Expected seeds {expected_seeds}, found {seeds}")
+    policies = reports[0].get("policies", ["baseline", "crazyflow"])
+    if policies not in (
+        ["baseline", "crazyflow"],
+        ["baseline", "crazyflow", "appo"],
+        ["baseline", "crazyflow", "appo", "candidate"],
+    ):
+        raise ValueError(f"Unsupported comparison policy set: {policies}")
+    if any(report.get("policies", ["baseline", "crazyflow"]) != policies for report in reports):
+        raise ValueError("Compared policies differ between seeds")
     by_seed = {report["seed"]: report for report in reports}
     paths = {
         json.loads(path.read_text())["seed"]: path.parent
         for path in input_dir.glob("**/comparison.json")
     }
     hashes = {
-        policy: {report[policy]["checkpoint_sha256"] for report in reports}
-        for policy in ("baseline", "crazyflow")
+        policy: {report[policy]["checkpoint_sha256"] for report in reports} for policy in policies
     }
     if any(len(values) != 1 for values in hashes.values()):
         raise ValueError("A checkpoint changed between seeds")
     all_rows: list[dict[str, Any]] = []
     scene_hashes = {}
+    pairs = list(itertools.combinations(policies, 2))
     paired = {
-        "both_success": 0,
-        "baseline_only_success": 0,
-        "crazyflow_only_success": 0,
-        "both_failure": 0,
+        f"{left}_vs_{right}": {
+            "both_success": 0,
+            f"{left}_only_success": 0,
+            f"{right}_only_success": 0,
+            "both_failure": 0,
+        }
+        for left, right in pairs
     }
     per_seed = []
     for seed in seeds:
@@ -131,7 +150,7 @@ def summarize(
         pair_rows = {}
         scenes = {}
         seed_result: dict[str, Any] = {"seed": seed}
-        for policy in ("baseline", "crazyflow"):
+        for policy in policies:
             summary = report[policy]
             if (
                 summary["num_envs"] != num_envs
@@ -171,41 +190,46 @@ def summarize(
             canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
             if hashlib.sha256(canonical.encode()).hexdigest() != scene["scene_sha256"]:
                 raise ValueError("Initial scene contents disagree with their saved hash")
-        if scenes["baseline"] != scenes["crazyflow"]:
+        if any(scene != scenes["baseline"] for scene in scenes.values()):
             raise ValueError(
                 f"Initial map, state or randomization parameters differ for seed {seed}"
             )
         scene_hashes[str(seed)] = scenes["baseline"]["scene_sha256"]
         for env_id in range(num_envs):
-            baseline, candidate = pair_rows["baseline"][env_id], pair_rows["crazyflow"][env_id]
-            for field in ("start_goal_distance_m", "commanded_speed_m_s"):
-                if abs(baseline[field] - candidate[field]) > 1e-6:
-                    raise ValueError(
-                        f"Episode initial conditions differ for seed {seed}, env {env_id}"
-                    )
-            outcome = (
-                "both_success"
-                if baseline["success"] and candidate["success"]
-                else "baseline_only_success"
-                if baseline["success"]
-                else "crazyflow_only_success"
-                if candidate["success"]
-                else "both_failure"
-            )
-            paired[outcome] += 1
+            for left, right in pairs:
+                baseline, candidate = pair_rows[left][env_id], pair_rows[right][env_id]
+                for field in ("start_goal_distance_m", "commanded_speed_m_s"):
+                    if abs(baseline[field] - candidate[field]) > 1e-6:
+                        raise ValueError(
+                            f"Episode initial conditions differ for seed {seed}, env {env_id}"
+                        )
+                outcome = (
+                    "both_success"
+                    if baseline["success"] and candidate["success"]
+                    else f"{left}_only_success"
+                    if baseline["success"]
+                    else f"{right}_only_success"
+                    if candidate["success"]
+                    else "both_failure"
+                )
+                paired[f"{left}_vs_{right}"][outcome] += 1
         per_seed.append(seed_result)
-        destination = output_dir / "seeds" / f"seed_{seed}"
-        destination.mkdir(parents=True, exist_ok=True)
-        for source in path.rglob("*"):
-            if source.is_file() and source.suffix in (".json", ".csv"):
-                target = destination / source.relative_to(path)
-                target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(source, target)
+        if copy_audit:
+            destination = output_dir / "seeds" / f"seed_{seed}"
+            destination.mkdir(parents=True, exist_ok=True)
+            for source in path.rglob("*"):
+                if source.is_file() and source.suffix in (".json", ".csv"):
+                    target = destination / source.relative_to(path)
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(source, target)
     result = {
-        "date": "2026-11-27",
+        "date": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
+        .date()
+        .isoformat(),
         "timezone": "Asia/Shanghai",
         "task": "baseline",
         "seeds": seeds,
+        "policies": policies,
         "num_envs_per_seed": num_envs,
         "episodes_per_env": 1,
         "episodes_per_policy": len(seeds) * num_envs,
@@ -221,7 +245,13 @@ def summarize(
         "per_seed": per_seed,
         "paired_success_outcomes": paired,
     }
-    for policy in ("baseline", "crazyflow"):
+    if "baseline_provenance" in reports[0]:
+        if any(
+            report["baseline_provenance"] != reports[0]["baseline_provenance"] for report in reports
+        ):
+            raise ValueError("Baseline provenance changed between seeds")
+        result["baseline_provenance"] = reports[0]["baseline_provenance"]
+    for policy in policies:
         result[policy] = aggregate(
             [row for row in all_rows if row["policy"] == policy],
             [report[policy] for report in reports],
@@ -232,6 +262,43 @@ def summarize(
     result["collision_rate_delta_percentage_points"] = (
         result["crazyflow"]["collision_rate"] - result["baseline"]["collision_rate"]
     ) * 100
+    if "appo" in policies:
+        result["appo_delta_percentage_points"] = {
+            baseline: {
+                "success_rate": (result["appo"]["success_rate"] - result[baseline]["success_rate"])
+                * 100,
+                "collision_rate": (
+                    result["appo"]["collision_rate"] - result[baseline]["collision_rate"]
+                )
+                * 100,
+            }
+            for baseline in ("baseline", "crazyflow")
+        }
+    if "candidate" in policies:
+        result["candidate_delta_percentage_points"] = {
+            policy: {
+                flag + "_rate": (
+                    result["candidate"][flag + "_rate"] - result[policy][flag + "_rate"]
+                )
+                * 100
+                for flag in ("success", "collision")
+            }
+            for policy in ("baseline", "crazyflow", "appo")
+        }
+        differences = [row["candidate"]["successes"] - row["appo"]["successes"] for row in per_seed]
+        wins = sum(difference > 0 for difference in differences)
+        losses = sum(difference < 0 for difference in differences)
+        non_ties = wins + losses
+        result["candidate_vs_appo_map_sign_test"] = {
+            "unit": "paired map seed; ties excluded",
+            "alternative": "candidate succeeds on more paired maps than incumbent APPO",
+            "candidate_wins": wins,
+            "incumbent_wins": losses,
+            "ties": len(differences) - non_ties,
+            "per_map_success_count_difference": dict(zip(map(str, seeds), differences)),
+            "one_sided_p_value": sum(math.comb(non_ties, k) for k in range(wins, non_ties + 1))
+            / 2**non_ties,
+        }
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "summary.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
     with (output_dir / "episodes.csv").open("w", newline="") as stream:
@@ -255,7 +322,7 @@ def main() -> None:
         [int(seed) for seed in args.seeds.split(",")],
         args.num_envs,
     )
-    print(json.dumps({policy: result[policy] for policy in ("baseline", "crazyflow")}, indent=2))
+    print(json.dumps({policy: result[policy] for policy in result["policies"]}, indent=2))
 
 
 if __name__ == "__main__":

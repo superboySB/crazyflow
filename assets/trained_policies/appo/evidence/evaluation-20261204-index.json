@@ -1,0 +1,2963 @@
+{
+  "zip": "outputs/appo-validation-20261204/round2/evaluation-20261204.zip",
+  "sha256": "9dfa6acf13526ce873316b8c3d2548ae19cbe6f924afee7807826e81cac6c92e",
+  "bytes": 1452400,
+  "entry_count": 590,
+  "every_entry_sha256_and_crc_verified": true,
+  "all_32_reserved_runs_recounted_from_zip": true,
+  "final_report_sha256": "8af58b0739f0a184b544b1934b0b1c8f4d8375e5f27a9bcb2bb8b4608a54bc30",
+  "decision_sha256": "4ce3155ea5f5ed5b403cbc71642bdc482feddc68f95d4b679b92ddf03d6fd28d",
+  "entries": {
+    "protocol.json": {
+      "original_path": "outputs/appo-validation-20261204/protocol.json",
+      "sha256": "7ac177b046821e8f899a83c0738dd8ab56a448a338c2bb27ec28c24eabcda396",
+      "bytes": 6184
+    },
+    "protocol-clarification.json": {
+      "original_path": "outputs/appo-validation-20261204/protocol-clarification.json",
+      "sha256": "0d2b01a4daeedfd715d73bebeb4561c3834c1b593ee365f4b049045fd87939d2",
+      "bytes": 1551
+    },
+    "selection-ranking-appendix.json": {
+      "original_path": "outputs/appo-validation-20261204/selection-ranking-appendix.json",
+      "sha256": "e05d662651532ad88254f3d041fdd114dda3310db7c4f8a2bcb3a5c25b15b12e",
+      "bytes": 2741
+    },
+    "fixed-model-audit.json": {
+      "original_path": "outputs/appo-validation-20261204/fixed-model-audit.json",
+      "sha256": "7691b8a57fd66cc986d87341ff07aebe6e7dd2ab4a0ea0588b23ac7e6aa1e5de",
+      "bytes": 21834
+    },
+    "development-incumbent-reuse.json": {
+      "original_path": "outputs/appo-validation-20261204/development-incumbent-reuse.json",
+      "sha256": "b358376e6dd05286c4f2181ff5c2447b50f2c05168bf0a3332faa2d5239ccdbf",
+      "bytes": 2699
+    },
+    "baseline-packaging-transition.json": {
+      "original_path": "outputs/appo-validation-20261204/baseline-packaging-transition.json",
+      "sha256": "56f15320a427bc656625693b7a156d03dda8e79ab09748a0138320f8c56a69f7",
+      "bytes": 1043
+    },
+    "baseline-packaging-manifest-after.json": {
+      "original_path": "outputs/appo-validation-20261204/baseline-packaging-manifest-after.json",
+      "sha256": "3c66d882d1bf56b9c0e6120c689f3e731da1067ff76cb72f63ac62b3d3b8242b",
+      "bytes": 9158
+    },
+    "baseline-packaging-only.patch": {
+      "original_path": "outputs/appo-validation-20261204/baseline-packaging-only.patch",
+      "sha256": "4eddee9b90d3ede039179f6cc745c0de327601308138376decc48d0e7899bec4",
+      "bytes": 3829
+    },
+    "postprocessing-only.patch": {
+      "original_path": "outputs/appo-validation-20261204/postprocessing-only.patch",
+      "sha256": "506cefacabb5560ec44fd1d7ef421610822c89b0a0f7de788d5456315c1075b1",
+      "bytes": 2367
+    },
+    "protocol-amendment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/protocol-amendment.json",
+      "sha256": "02e882e8ed52e0f86a7546ade03f528fc72166b1a31e6e4ce26cfab0471821bc",
+      "bytes": 8526
+    },
+    "source-freeze.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/source-freeze.json",
+      "sha256": "6dd7d7eb47d5c00cd9afbd94268bf6b2a3fc4b06a6f5e8688cbc778d5d6d0d8a",
+      "bytes": 22887
+    },
+    "fixed-reference-reuse-audit.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/fixed-reference-reuse-audit.json",
+      "sha256": "6540718e298bdc8effdac1bdb748a6b76f8bbc10ecd6affcb5f40f72a435b15d",
+      "bytes": 21594
+    },
+    "execution-order-clarification.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/execution-order-clarification.json",
+      "sha256": "45d99362f180abad36e72d2682f7cd26abdd93ded635fab216c34ab3b4ce8aca",
+      "bytes": 950
+    },
+    "choice.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/choice.json",
+      "sha256": "025ba4704f95e8b6b81845b7e3cb7e877b47794b935484197217d39c01f4bbd0",
+      "bytes": 4961
+    },
+    "candidate-formal-manifest.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/candidate-formal-manifest.json",
+      "sha256": "501450dc825738a74c80a73d094512db8cf60d6e2888682e41c9e72a197e2980",
+      "bytes": 6874
+    },
+    "decision.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/decision.json",
+      "sha256": "4ce3155ea5f5ed5b403cbc71642bdc482feddc68f95d4b679b92ddf03d6fd28d",
+      "bytes": 4569
+    },
+    "final-report.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-report.json",
+      "sha256": "8af58b0739f0a184b544b1934b0b1c8f4d8375e5f27a9bcb2bb8b4608a54bc30",
+      "bytes": 21805
+    },
+    "validate_candidate.py": {
+      "original_path": "outputs/appo-validation-20261204/round2/validate_candidate.py",
+      "sha256": "c1c865ffe62be69d817d9b41c1b513fc02c1aeab3349cbe7c26e35ab439abf59",
+      "bytes": 7991
+    },
+    "evaluation_probe.py": {
+      "original_path": "outputs/appo-validation-20261204/round2/evaluation_probe.py",
+      "sha256": "1b405188702fe56eff9f941980bba7d0232f5e656fcf98427aae26ad3c0a0e10",
+      "bytes": 3327
+    },
+    "run_development_gate.py": {
+      "original_path": "outputs/appo-validation-20261204/round2/run_development_gate.py",
+      "sha256": "1f4b5b7b1c8f9d3c7db8dda7cc63983d156850ac6ac652c7480d63a7c9336e9f",
+      "bytes": 7756
+    },
+    "choose_candidate.py": {
+      "original_path": "outputs/appo-validation-20261204/round2/choose_candidate.py",
+      "sha256": "cc1b85ab7f5b7059c45f1fceb78afa2b9ffdce21bec01d6f902fd6ca88e468ef",
+      "bytes": 5593
+    },
+    "run_reserved_candidate.py": {
+      "original_path": "outputs/appo-validation-20261204/round2/run_reserved_candidate.py",
+      "sha256": "d80883fd26a504cfde34f8e7a9dba472682226ce0ab8f99e0142b954cbef396b",
+      "bytes": 13431
+    },
+    "run_decision_gui.py": {
+      "original_path": "outputs/appo-validation-20261204/round2/run_decision_gui.py",
+      "sha256": "7b4e13469ca43a74d5dc2fe3550d93bfe5e4231095d1596e094c8f037219fa69",
+      "bytes": 9964
+    },
+    "verify_fixed_references.py": {
+      "original_path": "outputs/appo-validation-20261204/round2/verify_fixed_references.py",
+      "sha256": "35a4bc4773b03a9977c071601cf9be75817c04c2e4b4de9b30d6cdb155e96612",
+      "bytes": 6794
+    },
+    "freeze_source.py": {
+      "original_path": "outputs/appo-validation-20261204/round2/freeze_source.py",
+      "sha256": "4e4fc3bf457cce21af97bcc4b97c3288852f9f5ad74008bf791ad35ea89fee8d",
+      "bytes": 2251
+    },
+    "controller-provenance.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/controller-provenance.json",
+      "sha256": "fd2b97a1c60ad5af341f75589515d018dfc49d30ab2fa9d899a2674a9a3997da",
+      "bytes": 2913
+    },
+    "initial-review-to-current.patch": {
+      "original_path": "outputs/appo-validation-20261204/round2/initial-review-to-current.patch",
+      "sha256": "61cbb75b65c07d3262f594c5ad55cb1053ec613161e86cc856ae125b618c75db",
+      "bytes": 8047
+    },
+    "candidate-validation/fresh-lambda095-seed42-console.txt": {
+      "original_path": "outputs/appo-validation-20261204/round2/candidate-validation/fresh-lambda095-seed42-console.txt",
+      "sha256": "fdf60b390f1968c38e7a5b18d3573c98ac3a245c880840fd4ac73054b8f38c0e",
+      "bytes": 1887
+    },
+    "candidate-validation/fresh-lambda095-seed42-execution.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/candidate-validation/fresh-lambda095-seed42-execution.json",
+      "sha256": "c8bbbf478a69b4fdbb332586526674743386dfd9ab85c1e36a0629de839f413a",
+      "bytes": 1365
+    },
+    "candidate-validation/fresh-lambda095-seed42.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/candidate-validation/fresh-lambda095-seed42.json",
+      "sha256": "fdf60b390f1968c38e7a5b18d3573c98ac3a245c880840fd4ac73054b8f38c0e",
+      "bytes": 1887
+    },
+    "candidate-validation/fresh-lambda100-seed42-console.txt": {
+      "original_path": "outputs/appo-validation-20261204/round2/candidate-validation/fresh-lambda100-seed42-console.txt",
+      "sha256": "ee1444a1bec5855cde635fd2aa3a1b49e0f3d854b0060ec271d97b45ee9deb61",
+      "bytes": 1886
+    },
+    "candidate-validation/fresh-lambda100-seed42-execution.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/candidate-validation/fresh-lambda100-seed42-execution.json",
+      "sha256": "8bc7c53682a04af36af4eebd915218486c988ff944ed311b352cd31870758fe7",
+      "bytes": 1364
+    },
+    "candidate-validation/fresh-lambda100-seed42.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/candidate-validation/fresh-lambda100-seed42.json",
+      "sha256": "ee1444a1bec5855cde635fd2aa3a1b49e0f3d854b0060ec271d97b45ee9deb61",
+      "bytes": 1886
+    },
+    "candidate-validation/fresh-lambda100-seed43-console.txt": {
+      "original_path": "outputs/appo-validation-20261204/round2/candidate-validation/fresh-lambda100-seed43-console.txt",
+      "sha256": "ce1748c35a2adcf1c40ccbd127b84b87955db96b6bf0ceef7238b834499b6864",
+      "bytes": 1886
+    },
+    "candidate-validation/fresh-lambda100-seed43-execution.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/candidate-validation/fresh-lambda100-seed43-execution.json",
+      "sha256": "0ab2774c0aa7b16c88081a9ae00f7158facf48c049844b05a057e84244ae1119",
+      "bytes": 1355
+    },
+    "candidate-validation/fresh-lambda100-seed43.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/candidate-validation/fresh-lambda100-seed43.json",
+      "sha256": "ce1748c35a2adcf1c40ccbd127b84b87955db96b6bf0ceef7238b834499b6864",
+      "bytes": 1886
+    },
+    "candidate-validation/resume-lambda100-seed42-console.txt": {
+      "original_path": "outputs/appo-validation-20261204/round2/candidate-validation/resume-lambda100-seed42-console.txt",
+      "sha256": "32a5c5feb5df071a0c8157b489fba0a339af1fc67ea117ea06d2a8b54965ce67",
+      "bytes": 1890
+    },
+    "candidate-validation/resume-lambda100-seed42-execution.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/candidate-validation/resume-lambda100-seed42-execution.json",
+      "sha256": "2678bcfa4928eeab3b237156d48e698d09d911de718bf58328db9ef20109c891",
+      "bytes": 1390
+    },
+    "candidate-validation/resume-lambda100-seed42.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/candidate-validation/resume-lambda100-seed42.json",
+      "sha256": "32a5c5feb5df071a0c8157b489fba0a339af1fc67ea117ea06d2a8b54965ce67",
+      "bytes": 1890
+    },
+    "candidate-validation/training-evidence-archive.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/candidate-validation/training-evidence-archive.json",
+      "sha256": "970664a84121778453ad44a1f8ba0047e499ac541cc5c2b214723c5047737fdd",
+      "bytes": 799
+    },
+    "development/fresh-lambda095-seed42/seed_42/inference-audit.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda095-seed42/seed_42/inference-audit.json",
+      "sha256": "ed0dcb871eab1b6a1caf9c4ebcc418477040d9a4904182f983ab5f56137ed396",
+      "bytes": 636
+    },
+    "development/fresh-lambda095-seed42/seed_42/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda095-seed42/seed_42/initial_scene.json",
+      "sha256": "5a4ac8e93124f25f7efda6f197a5421b50583652cf8154e81adfdac23f006a46",
+      "bytes": 18813
+    },
+    "development/fresh-lambda095-seed42/seed_42/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda095-seed42/seed_42/invocation.json",
+      "sha256": "98ceca656399c7667fe2e5c0c266900bf517f2bf4354f0ec2d86b516cf573c33",
+      "bytes": 2826
+    },
+    "development/fresh-lambda095-seed42/seed_42/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda095-seed42/seed_42/policy.environment.json",
+      "sha256": "4e42ecd05f46fb340f2d313dc75ab39605d5d62b4202b42af91322ace3c4afcc",
+      "bytes": 22778
+    },
+    "development/fresh-lambda095-seed42/seed_42/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda095-seed42/seed_42/policy.episodes.csv",
+      "sha256": "8d7a1697ec051e9c67a56f63d6883bcf6e2412ac1c97b4869154304af84dcf7a",
+      "bytes": 4722
+    },
+    "development/fresh-lambda095-seed42/seed_42/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda095-seed42/seed_42/policy.summary.json",
+      "sha256": "6c6b13263efb19a7d2c3e8a856e3607930170971bcf1c1b01e240639879ea9c0",
+      "bytes": 2880
+    },
+    "development/fresh-lambda095-seed42/seed_42/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda095-seed42/seed_42/success.csv",
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51",
+      "bytes": 29
+    },
+    "development/fresh-lambda095-seed42/seed_43/inference-audit.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda095-seed42/seed_43/inference-audit.json",
+      "sha256": "cd28ec06491f110c008425567c1f364c6b05d96179353c6940e3fa9e85ec41b8",
+      "bytes": 635
+    },
+    "development/fresh-lambda095-seed42/seed_43/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda095-seed42/seed_43/initial_scene.json",
+      "sha256": "c7411fd5f57f7ce0090d68fed5c6a07bb3ddc3a8bf18b5afa9c5255b225fea2c",
+      "bytes": 18841
+    },
+    "development/fresh-lambda095-seed42/seed_43/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda095-seed42/seed_43/invocation.json",
+      "sha256": "a1957eb69d48cda9f18a9a1d5f1b3dc5438e0b06cc40c86261c502b8eedf2c92",
+      "bytes": 2825
+    },
+    "development/fresh-lambda095-seed42/seed_43/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda095-seed42/seed_43/policy.environment.json",
+      "sha256": "24bb843d65ff0cab65c86c4d8776440253ba75c1091413d3ce60760a955d977a",
+      "bytes": 22778
+    },
+    "development/fresh-lambda095-seed42/seed_43/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda095-seed42/seed_43/policy.episodes.csv",
+      "sha256": "264bf7149c6cbd070876b1d47cb88ac8bc3264ffcc1de5b76f434fef4393788e",
+      "bytes": 4750
+    },
+    "development/fresh-lambda095-seed42/seed_43/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda095-seed42/seed_43/policy.summary.json",
+      "sha256": "d1c55b4efac204f9297d1af53c301f9426f07263aed7f3872600f5a8bf79cee7",
+      "bytes": 2877
+    },
+    "development/fresh-lambda095-seed42/seed_43/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda095-seed42/seed_43/success.csv",
+      "sha256": "0cdf90b83ba6a37d02b14d3a8552f9c1e48ede613e07278ded2284a77aa47c84",
+      "bytes": 29
+    },
+    "development/fresh-lambda095-seed42/summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda095-seed42/summary.json",
+      "sha256": "d0699371fdccf01cb87d2bb4d606eaa28d85f1c3de3fbcdaa0eaad783cb2e449",
+      "bytes": 2531
+    },
+    "development/fresh-lambda100-seed42/seed_42/inference-audit.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed42/seed_42/inference-audit.json",
+      "sha256": "e8457c0e193774dfcc6f2e55585cb32e0510d9812002dc18a8c72c09c8c258f7",
+      "bytes": 636
+    },
+    "development/fresh-lambda100-seed42/seed_42/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed42/seed_42/initial_scene.json",
+      "sha256": "5a4ac8e93124f25f7efda6f197a5421b50583652cf8154e81adfdac23f006a46",
+      "bytes": 18813
+    },
+    "development/fresh-lambda100-seed42/seed_42/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed42/seed_42/invocation.json",
+      "sha256": "1319228398be6aa8ee7b76f7860fbf6d7515faba6e8a270cc97422b4cc42412c",
+      "bytes": 2825
+    },
+    "development/fresh-lambda100-seed42/seed_42/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed42/seed_42/policy.environment.json",
+      "sha256": "4e42ecd05f46fb340f2d313dc75ab39605d5d62b4202b42af91322ace3c4afcc",
+      "bytes": 22778
+    },
+    "development/fresh-lambda100-seed42/seed_42/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed42/seed_42/policy.episodes.csv",
+      "sha256": "a83b9a6ca37c0a9c651a056ad7f687fd6cb1196317b2230035a388946782e099",
+      "bytes": 4754
+    },
+    "development/fresh-lambda100-seed42/seed_42/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed42/seed_42/policy.summary.json",
+      "sha256": "c8ef15cf22002b58ed8698d072e037cc07fedec92c1dd01c80e8e61a2bfd2912",
+      "bytes": 2891
+    },
+    "development/fresh-lambda100-seed42/seed_42/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed42/seed_42/success.csv",
+      "sha256": "1f4bb6d0915f0bc0b4d6a9e49b923e6cc5093b8ed479b080343d758afd473c1e",
+      "bytes": 28
+    },
+    "development/fresh-lambda100-seed42/seed_43/inference-audit.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed42/seed_43/inference-audit.json",
+      "sha256": "ced704aba845d1b9b8fac4140b9f356c7240459e47601a62d670942ed6834381",
+      "bytes": 634
+    },
+    "development/fresh-lambda100-seed42/seed_43/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed42/seed_43/initial_scene.json",
+      "sha256": "c7411fd5f57f7ce0090d68fed5c6a07bb3ddc3a8bf18b5afa9c5255b225fea2c",
+      "bytes": 18841
+    },
+    "development/fresh-lambda100-seed42/seed_43/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed42/seed_43/invocation.json",
+      "sha256": "2150384d4d187a4022ab3c436a18df5989d9fcf14d89b4596fa47cf033cbac57",
+      "bytes": 2825
+    },
+    "development/fresh-lambda100-seed42/seed_43/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed42/seed_43/policy.environment.json",
+      "sha256": "24bb843d65ff0cab65c86c4d8776440253ba75c1091413d3ce60760a955d977a",
+      "bytes": 22778
+    },
+    "development/fresh-lambda100-seed42/seed_43/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed42/seed_43/policy.episodes.csv",
+      "sha256": "f2d38a42cfa4886125a5fe97bc9a115959c7e9694062951ef8b63b6d064fb157",
+      "bytes": 4767
+    },
+    "development/fresh-lambda100-seed42/seed_43/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed42/seed_43/policy.summary.json",
+      "sha256": "b62ec46cc8614dfd38c6cff6f4d12896953c1896a8cb852475facef77aa4c8c8",
+      "bytes": 2903
+    },
+    "development/fresh-lambda100-seed42/seed_43/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed42/seed_43/success.csv",
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51",
+      "bytes": 29
+    },
+    "development/fresh-lambda100-seed42/summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed42/summary.json",
+      "sha256": "b570d18d009b68a35628502b18caf3416e722d8e781fbcca32a0d6962d6b42e7",
+      "bytes": 2530
+    },
+    "development/fresh-lambda100-seed43/seed_42/inference-audit.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed43/seed_42/inference-audit.json",
+      "sha256": "df8c3ae0dae366f275efff2fa24258a8778c84cb217b0bfc6c62ace34f6c7a8d",
+      "bytes": 635
+    },
+    "development/fresh-lambda100-seed43/seed_42/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed43/seed_42/initial_scene.json",
+      "sha256": "5a4ac8e93124f25f7efda6f197a5421b50583652cf8154e81adfdac23f006a46",
+      "bytes": 18813
+    },
+    "development/fresh-lambda100-seed43/seed_42/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed43/seed_42/invocation.json",
+      "sha256": "44b70eb62c69d164a043146edbbd1b5b6557011a8b5846fc11461c06f80e219a",
+      "bytes": 2825
+    },
+    "development/fresh-lambda100-seed43/seed_42/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed43/seed_42/policy.environment.json",
+      "sha256": "4e42ecd05f46fb340f2d313dc75ab39605d5d62b4202b42af91322ace3c4afcc",
+      "bytes": 22778
+    },
+    "development/fresh-lambda100-seed43/seed_42/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed43/seed_42/policy.episodes.csv",
+      "sha256": "86c21f7519ab34b637d96ac3e7d7598cf937d28943de00da45b48d6ace2292a2",
+      "bytes": 4726
+    },
+    "development/fresh-lambda100-seed43/seed_42/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed43/seed_42/policy.summary.json",
+      "sha256": "7925a4fefdaf8b0f052dac80b16d7a99a8b5710285e254325e0c6170289930ac",
+      "bytes": 2868
+    },
+    "development/fresh-lambda100-seed43/seed_42/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed43/seed_42/success.csv",
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51",
+      "bytes": 29
+    },
+    "development/fresh-lambda100-seed43/seed_43/inference-audit.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed43/seed_43/inference-audit.json",
+      "sha256": "d165bc673f7abceb63eb320408ac074f7c8284a4e46a893a1262b3c3ecbdd4de",
+      "bytes": 635
+    },
+    "development/fresh-lambda100-seed43/seed_43/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed43/seed_43/initial_scene.json",
+      "sha256": "c7411fd5f57f7ce0090d68fed5c6a07bb3ddc3a8bf18b5afa9c5255b225fea2c",
+      "bytes": 18841
+    },
+    "development/fresh-lambda100-seed43/seed_43/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed43/seed_43/invocation.json",
+      "sha256": "e2d6e73ff9e92c3705c72c8102667bef84d6a47d8a3e9b9b636111c085eb176b",
+      "bytes": 2826
+    },
+    "development/fresh-lambda100-seed43/seed_43/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed43/seed_43/policy.environment.json",
+      "sha256": "24bb843d65ff0cab65c86c4d8776440253ba75c1091413d3ce60760a955d977a",
+      "bytes": 22778
+    },
+    "development/fresh-lambda100-seed43/seed_43/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed43/seed_43/policy.episodes.csv",
+      "sha256": "562c085507cdeaee2a78888d5ebb305861bea8728c1b3487c7b0964c95940656",
+      "bytes": 4774
+    },
+    "development/fresh-lambda100-seed43/seed_43/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed43/seed_43/policy.summary.json",
+      "sha256": "99a82153dbdf6212d4576d74b22a91304cadc0f4e83155c16fbce48a0c43bacf",
+      "bytes": 2835
+    },
+    "development/fresh-lambda100-seed43/seed_43/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed43/seed_43/success.csv",
+      "sha256": "b2e91821876ab86e6308e4314cf763c0a5a44d2b8c2be771d24d7962f2e87d97",
+      "bytes": 25
+    },
+    "development/fresh-lambda100-seed43/summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/fresh-lambda100-seed43/summary.json",
+      "sha256": "ddf2b5d54d6ce4a5c4aa4a1c73c20a9a2e5e22bcf49dbe64f681900faa94ae1c",
+      "bytes": 2530
+    },
+    "development/resume-lambda100-seed42/seed_42/inference-audit.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/resume-lambda100-seed42/seed_42/inference-audit.json",
+      "sha256": "488ad1138637cde08882e2f674a43c862b7f9008c6b9ee8a51d966bd63867d07",
+      "bytes": 636
+    },
+    "development/resume-lambda100-seed42/seed_42/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/resume-lambda100-seed42/seed_42/initial_scene.json",
+      "sha256": "5a4ac8e93124f25f7efda6f197a5421b50583652cf8154e81adfdac23f006a46",
+      "bytes": 18813
+    },
+    "development/resume-lambda100-seed42/seed_42/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/resume-lambda100-seed42/seed_42/invocation.json",
+      "sha256": "9de758497e2d5e4256bf6925816dc6d13d8838a7963c86e8bdadde555776f48e",
+      "bytes": 2831
+    },
+    "development/resume-lambda100-seed42/seed_42/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/resume-lambda100-seed42/seed_42/policy.environment.json",
+      "sha256": "4e42ecd05f46fb340f2d313dc75ab39605d5d62b4202b42af91322ace3c4afcc",
+      "bytes": 22778
+    },
+    "development/resume-lambda100-seed42/seed_42/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/resume-lambda100-seed42/seed_42/policy.episodes.csv",
+      "sha256": "0687388163080d3fdbb103c571dfd4675be5b46fea57d08bcbd4d3d718efd84c",
+      "bytes": 4755
+    },
+    "development/resume-lambda100-seed42/seed_42/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/resume-lambda100-seed42/seed_42/policy.summary.json",
+      "sha256": "c04679263d652d3432023e80a298c96dbf9a0d974b5f2841f47cde4767230383",
+      "bytes": 2848
+    },
+    "development/resume-lambda100-seed42/seed_42/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/resume-lambda100-seed42/seed_42/success.csv",
+      "sha256": "1f4bb6d0915f0bc0b4d6a9e49b923e6cc5093b8ed479b080343d758afd473c1e",
+      "bytes": 28
+    },
+    "development/resume-lambda100-seed42/seed_43/inference-audit.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/resume-lambda100-seed42/seed_43/inference-audit.json",
+      "sha256": "b5a4aff87b495695f9bd5ce1b6b156cfd2252e8eda8af31e70776e08afa96517",
+      "bytes": 635
+    },
+    "development/resume-lambda100-seed42/seed_43/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/resume-lambda100-seed42/seed_43/initial_scene.json",
+      "sha256": "c7411fd5f57f7ce0090d68fed5c6a07bb3ddc3a8bf18b5afa9c5255b225fea2c",
+      "bytes": 18841
+    },
+    "development/resume-lambda100-seed42/seed_43/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/resume-lambda100-seed42/seed_43/invocation.json",
+      "sha256": "67bfefc4b9a542943f2a94eb143ef11e181ee45f70770bb68b3ebfe0e320b0d6",
+      "bytes": 2831
+    },
+    "development/resume-lambda100-seed42/seed_43/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/resume-lambda100-seed42/seed_43/policy.environment.json",
+      "sha256": "24bb843d65ff0cab65c86c4d8776440253ba75c1091413d3ce60760a955d977a",
+      "bytes": 22778
+    },
+    "development/resume-lambda100-seed42/seed_43/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/resume-lambda100-seed42/seed_43/policy.episodes.csv",
+      "sha256": "c42ff5cd1962e5ae0925d995bb9d368bbe631ae1149d2585bbafca7d0b3b15fd",
+      "bytes": 4675
+    },
+    "development/resume-lambda100-seed42/seed_43/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/resume-lambda100-seed42/seed_43/policy.summary.json",
+      "sha256": "aaa5b8186c167c23e553a9312d9445ed89ca90d8f0d80ca11258f490c3cd7757",
+      "bytes": 2861
+    },
+    "development/resume-lambda100-seed42/seed_43/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/resume-lambda100-seed42/seed_43/success.csv",
+      "sha256": "1f4bb6d0915f0bc0b4d6a9e49b923e6cc5093b8ed479b080343d758afd473c1e",
+      "bytes": 28
+    },
+    "development/resume-lambda100-seed42/summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/development/resume-lambda100-seed42/summary.json",
+      "sha256": "e6ac3de3cba75ce1078d8db50387aa0641c211c640b650f0838564369e6e84a6",
+      "bytes": 2531
+    },
+    "final-four-policy/episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/episodes.csv",
+      "sha256": "3ce53c15c1561c267be5430308008b293c44fec7ca6fc65a55b4271cc5ab8348",
+      "bytes": 160890
+    },
+    "final-four-policy/seeds/seed_24201/appo/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24201/appo/initial_scene.json",
+      "sha256": "63cb144ea4f05dc1daf51d8ebfd0a7155190b8665f8302a7f7abde03c0e71322",
+      "bytes": 18924
+    },
+    "final-four-policy/seeds/seed_24201/appo/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24201/appo/invocation.json",
+      "sha256": "19a7de948e9594a07f4b25abe52a6cb4a8eb8098026b996a32b61498b1759f19",
+      "bytes": 2257
+    },
+    "final-four-policy/seeds/seed_24201/appo/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24201/appo/policy.environment.json",
+      "sha256": "35df12ddfbd6bceefc1d5354996bc18ba346a94155a2f7e5fc16ad76267e97b7",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24201/appo/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24201/appo/policy.episodes.csv",
+      "sha256": "8cd9e854e7a78910bc213da920c7d775dc25d73126b8ebd3b4e9ff2d54d6f550",
+      "bytes": 4768
+    },
+    "final-four-policy/seeds/seed_24201/appo/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24201/appo/policy.summary.json",
+      "sha256": "0d779e8057a36efb0ad344b9cfee31d1ab620f4b3353fb8fe0abe28ba3d2bf19",
+      "bytes": 2832
+    },
+    "final-four-policy/seeds/seed_24201/appo/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24201/appo/success.csv",
+      "sha256": "1f4bb6d0915f0bc0b4d6a9e49b923e6cc5093b8ed479b080343d758afd473c1e",
+      "bytes": 28
+    },
+    "final-four-policy/seeds/seed_24201/baseline/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24201/baseline/initial_scene.json",
+      "sha256": "63cb144ea4f05dc1daf51d8ebfd0a7155190b8665f8302a7f7abde03c0e71322",
+      "bytes": 18924
+    },
+    "final-four-policy/seeds/seed_24201/baseline/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24201/baseline/invocation.json",
+      "sha256": "208a55964c95aabdbe87865b5c901d6bf8d219d181b4f80f7311dfb0d6896f4c",
+      "bytes": 2282
+    },
+    "final-four-policy/seeds/seed_24201/baseline/model_36825.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24201/baseline/model_36825.environment.json",
+      "sha256": "35df12ddfbd6bceefc1d5354996bc18ba346a94155a2f7e5fc16ad76267e97b7",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24201/baseline/model_36825.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24201/baseline/model_36825.episodes.csv",
+      "sha256": "029fc0d6e7d7c0e309f4039dc91ef15da5fc774b1062498e39e142932d445a6c",
+      "bytes": 4756
+    },
+    "final-four-policy/seeds/seed_24201/baseline/model_36825.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24201/baseline/model_36825.summary.json",
+      "sha256": "cd9f960c400ca58d1582011a5041aa09a2c593a889ff56bb540df1e48cbd6e2d",
+      "bytes": 2857
+    },
+    "final-four-policy/seeds/seed_24201/baseline/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24201/baseline/success.csv",
+      "sha256": "918c5e0a9346950ddb1a3d460a7f00a3707638c3131f3e6f4610ce95afc74567",
+      "bytes": 29
+    },
+    "final-four-policy/seeds/seed_24201/candidate/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24201/candidate/initial_scene.json",
+      "sha256": "63cb144ea4f05dc1daf51d8ebfd0a7155190b8665f8302a7f7abde03c0e71322",
+      "bytes": 18924
+    },
+    "final-four-policy/seeds/seed_24201/candidate/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24201/candidate/invocation.json",
+      "sha256": "274f5214d4cd6113a4822a6c3535718ca50915dbc3cf40c3569f718b3c23f941",
+      "bytes": 2412
+    },
+    "final-four-policy/seeds/seed_24201/candidate/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24201/candidate/policy.environment.json",
+      "sha256": "35df12ddfbd6bceefc1d5354996bc18ba346a94155a2f7e5fc16ad76267e97b7",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24201/candidate/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24201/candidate/policy.episodes.csv",
+      "sha256": "626ad2313924ec80440034684f4f020dabaa1d0fbe61d1ee150f3cd54de568f7",
+      "bytes": 4779
+    },
+    "final-four-policy/seeds/seed_24201/candidate/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24201/candidate/policy.summary.json",
+      "sha256": "8a0419e94c3e88407e9317e9504cac243b11efc35ccc11ce9a5893406e527151",
+      "bytes": 2877
+    },
+    "final-four-policy/seeds/seed_24201/candidate/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24201/candidate/success.csv",
+      "sha256": "1f4bb6d0915f0bc0b4d6a9e49b923e6cc5093b8ed479b080343d758afd473c1e",
+      "bytes": 28
+    },
+    "final-four-policy/seeds/seed_24201/comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24201/comparison.json",
+      "sha256": "c799d1258a7dd1a57315f97034ff42bf13a3bf24cecf532ac631729ba4992c5f",
+      "bytes": 14225
+    },
+    "final-four-policy/seeds/seed_24201/crazyflow/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24201/crazyflow/initial_scene.json",
+      "sha256": "63cb144ea4f05dc1daf51d8ebfd0a7155190b8665f8302a7f7abde03c0e71322",
+      "bytes": 18924
+    },
+    "final-four-policy/seeds/seed_24201/crazyflow/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24201/crazyflow/invocation.json",
+      "sha256": "c90b274502a83caf684e15f798988d21cf4179d46da559d0a05973fd25538721",
+      "bytes": 2282
+    },
+    "final-four-policy/seeds/seed_24201/crazyflow/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24201/crazyflow/policy.environment.json",
+      "sha256": "35df12ddfbd6bceefc1d5354996bc18ba346a94155a2f7e5fc16ad76267e97b7",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24201/crazyflow/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24201/crazyflow/policy.episodes.csv",
+      "sha256": "4a791141e6b6c48278f3ebf189d67513af6e23a84116245ca857941738cea193",
+      "bytes": 4709
+    },
+    "final-four-policy/seeds/seed_24201/crazyflow/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24201/crazyflow/policy.summary.json",
+      "sha256": "ea9c010312c442b39c8f8a6acfc0e59547c0e0fd240b75c668f6397ec6572125",
+      "bytes": 2839
+    },
+    "final-four-policy/seeds/seed_24201/crazyflow/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24201/crazyflow/success.csv",
+      "sha256": "0cdf90b83ba6a37d02b14d3a8552f9c1e48ede613e07278ded2284a77aa47c84",
+      "bytes": 29
+    },
+    "final-four-policy/seeds/seed_24201/fixed-comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24201/fixed-comparison.json",
+      "sha256": "4afb6da42eed50e9284dff62b5f7cd702a2404471b0870911535468f903b047d",
+      "bytes": 11164
+    },
+    "final-four-policy/seeds/seed_24202/appo/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24202/appo/initial_scene.json",
+      "sha256": "88525870964288775a7fe57c7bf5ea7db7010619b2ff97d0754a14a53fc70640",
+      "bytes": 18922
+    },
+    "final-four-policy/seeds/seed_24202/appo/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24202/appo/invocation.json",
+      "sha256": "a6210f393df7cc0d65007213c615a3ba8bbba1e571f641dfe7f9f848e25e07d2",
+      "bytes": 2257
+    },
+    "final-four-policy/seeds/seed_24202/appo/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24202/appo/policy.environment.json",
+      "sha256": "a3e16e14c865fb0c49363b6ae51e3a1db9c4d9e7e9275cb7abc6909578f7142b",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24202/appo/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24202/appo/policy.episodes.csv",
+      "sha256": "b53a10311d20353de61c1e8ae5418455a8f5d0d29b07b3c67ffaebf19a38f073",
+      "bytes": 4743
+    },
+    "final-four-policy/seeds/seed_24202/appo/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24202/appo/policy.summary.json",
+      "sha256": "ce04bb7ac7ae4a1874f34666aa04b2d0c70c8be2a6f22effb2c3bc1b315257c7",
+      "bytes": 2808
+    },
+    "final-four-policy/seeds/seed_24202/appo/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24202/appo/success.csv",
+      "sha256": "b2e91821876ab86e6308e4314cf763c0a5a44d2b8c2be771d24d7962f2e87d97",
+      "bytes": 25
+    },
+    "final-four-policy/seeds/seed_24202/baseline/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24202/baseline/initial_scene.json",
+      "sha256": "88525870964288775a7fe57c7bf5ea7db7010619b2ff97d0754a14a53fc70640",
+      "bytes": 18922
+    },
+    "final-four-policy/seeds/seed_24202/baseline/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24202/baseline/invocation.json",
+      "sha256": "8276b31fc6c63ce92f1b296be61805420c3c64735b31e38767940a5bd780d186",
+      "bytes": 2282
+    },
+    "final-four-policy/seeds/seed_24202/baseline/model_36825.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24202/baseline/model_36825.environment.json",
+      "sha256": "a3e16e14c865fb0c49363b6ae51e3a1db9c4d9e7e9275cb7abc6909578f7142b",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24202/baseline/model_36825.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24202/baseline/model_36825.episodes.csv",
+      "sha256": "51779e84ae8938f8937ac25d691a6f66baf3c1f6824fb9c32f2c8f08a0fa7fd7",
+      "bytes": 4709
+    },
+    "final-four-policy/seeds/seed_24202/baseline/model_36825.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24202/baseline/model_36825.summary.json",
+      "sha256": "201647a58f12cd243ef67f4bc14adb9f84ad2ed7655672772d63d8916f7f6963",
+      "bytes": 2818
+    },
+    "final-four-policy/seeds/seed_24202/baseline/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24202/baseline/success.csv",
+      "sha256": "918c5e0a9346950ddb1a3d460a7f00a3707638c3131f3e6f4610ce95afc74567",
+      "bytes": 29
+    },
+    "final-four-policy/seeds/seed_24202/candidate/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24202/candidate/initial_scene.json",
+      "sha256": "88525870964288775a7fe57c7bf5ea7db7010619b2ff97d0754a14a53fc70640",
+      "bytes": 18922
+    },
+    "final-four-policy/seeds/seed_24202/candidate/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24202/candidate/invocation.json",
+      "sha256": "fcd7bbf56297f6e4636d4cb96ab092e4ff3442db6c561c0c51ab69ddb475feed",
+      "bytes": 2412
+    },
+    "final-four-policy/seeds/seed_24202/candidate/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24202/candidate/policy.environment.json",
+      "sha256": "a3e16e14c865fb0c49363b6ae51e3a1db9c4d9e7e9275cb7abc6909578f7142b",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24202/candidate/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24202/candidate/policy.episodes.csv",
+      "sha256": "116bad52b33701bbf7740120b6fc08e563af54a59cfe8286eefc94a670351440",
+      "bytes": 4751
+    },
+    "final-four-policy/seeds/seed_24202/candidate/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24202/candidate/policy.summary.json",
+      "sha256": "f70042f10226f5dda1af188c3a895ab787ceced53a91ac681ae9087bc0fd5410",
+      "bytes": 2864
+    },
+    "final-four-policy/seeds/seed_24202/candidate/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24202/candidate/success.csv",
+      "sha256": "b2e91821876ab86e6308e4314cf763c0a5a44d2b8c2be771d24d7962f2e87d97",
+      "bytes": 25
+    },
+    "final-four-policy/seeds/seed_24202/comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24202/comparison.json",
+      "sha256": "3e0f122cb407c31edb69bc1fc48c4f9f85890650644f06bd2a06c02ad32617d9",
+      "bytes": 14126
+    },
+    "final-four-policy/seeds/seed_24202/crazyflow/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24202/crazyflow/initial_scene.json",
+      "sha256": "88525870964288775a7fe57c7bf5ea7db7010619b2ff97d0754a14a53fc70640",
+      "bytes": 18922
+    },
+    "final-four-policy/seeds/seed_24202/crazyflow/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24202/crazyflow/invocation.json",
+      "sha256": "e7dead7a18657f2bb54eb51b0c940c1996d18ed533c60253af347ff0a4d7332e",
+      "bytes": 2282
+    },
+    "final-four-policy/seeds/seed_24202/crazyflow/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24202/crazyflow/policy.environment.json",
+      "sha256": "a3e16e14c865fb0c49363b6ae51e3a1db9c4d9e7e9275cb7abc6909578f7142b",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24202/crazyflow/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24202/crazyflow/policy.episodes.csv",
+      "sha256": "83068cfe171f6b40711585ba6985406fab3216dcfe57b6a07c99ba233deabe11",
+      "bytes": 4752
+    },
+    "final-four-policy/seeds/seed_24202/crazyflow/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24202/crazyflow/policy.summary.json",
+      "sha256": "dd44dbb4239fbf7d9df8a29a368863a3e85125c6c1c18bd7ad294b45c87c823c",
+      "bytes": 2816
+    },
+    "final-four-policy/seeds/seed_24202/crazyflow/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24202/crazyflow/success.csv",
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51",
+      "bytes": 29
+    },
+    "final-four-policy/seeds/seed_24202/fixed-comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24202/fixed-comparison.json",
+      "sha256": "94270a70d6b1f5685074b0cb77fce4a2f68cbdf0b0b73f882e7a3008eac6d2f7",
+      "bytes": 11078
+    },
+    "final-four-policy/seeds/seed_24203/appo/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24203/appo/initial_scene.json",
+      "sha256": "3859dbcac91cb118857a0bef017d32a69b4beb769b4d45277b450dbf9c2c2d0f",
+      "bytes": 18831
+    },
+    "final-four-policy/seeds/seed_24203/appo/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24203/appo/invocation.json",
+      "sha256": "c1ba175b60f8e51555b057be4996f287d69a0da38c0536e778c4db94d74538e9",
+      "bytes": 2257
+    },
+    "final-four-policy/seeds/seed_24203/appo/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24203/appo/policy.environment.json",
+      "sha256": "47e58dc74b68c739784a1ae5f0e9a974da187d7c1ee4f6e0e5d0c9b95597b3d3",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24203/appo/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24203/appo/policy.episodes.csv",
+      "sha256": "abda35deb13d7eadd10da17f41d2874d346898bd37b58834d234936477577491",
+      "bytes": 4730
+    },
+    "final-four-policy/seeds/seed_24203/appo/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24203/appo/policy.summary.json",
+      "sha256": "c230d3249958f3671de819efb9683165d9047961142e6e449a871a9db1899c34",
+      "bytes": 2822
+    },
+    "final-four-policy/seeds/seed_24203/appo/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24203/appo/success.csv",
+      "sha256": "1f4bb6d0915f0bc0b4d6a9e49b923e6cc5093b8ed479b080343d758afd473c1e",
+      "bytes": 28
+    },
+    "final-four-policy/seeds/seed_24203/baseline/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24203/baseline/initial_scene.json",
+      "sha256": "3859dbcac91cb118857a0bef017d32a69b4beb769b4d45277b450dbf9c2c2d0f",
+      "bytes": 18831
+    },
+    "final-four-policy/seeds/seed_24203/baseline/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24203/baseline/invocation.json",
+      "sha256": "86e9365259d689623cdede30d02e9ebe5e9c2acb407d6e7cdbcbca321cce2990",
+      "bytes": 2282
+    },
+    "final-four-policy/seeds/seed_24203/baseline/model_36825.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24203/baseline/model_36825.environment.json",
+      "sha256": "47e58dc74b68c739784a1ae5f0e9a974da187d7c1ee4f6e0e5d0c9b95597b3d3",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24203/baseline/model_36825.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24203/baseline/model_36825.episodes.csv",
+      "sha256": "1c3ab611574fd1faa87cd0031a3f514319508dffa5a49afe9d4a61041ccf1a5f",
+      "bytes": 4806
+    },
+    "final-four-policy/seeds/seed_24203/baseline/model_36825.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24203/baseline/model_36825.summary.json",
+      "sha256": "3eb74f69b6543cbffd5af0a60a138b8e61ced1c9de26d628caff7e488425c8d9",
+      "bytes": 2842
+    },
+    "final-four-policy/seeds/seed_24203/baseline/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24203/baseline/success.csv",
+      "sha256": "918c5e0a9346950ddb1a3d460a7f00a3707638c3131f3e6f4610ce95afc74567",
+      "bytes": 29
+    },
+    "final-four-policy/seeds/seed_24203/candidate/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24203/candidate/initial_scene.json",
+      "sha256": "3859dbcac91cb118857a0bef017d32a69b4beb769b4d45277b450dbf9c2c2d0f",
+      "bytes": 18831
+    },
+    "final-four-policy/seeds/seed_24203/candidate/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24203/candidate/invocation.json",
+      "sha256": "e0411a6a59ac6378eaa6effd7c3d9563d6e620cd2e7508bda25c599212f5dcc0",
+      "bytes": 2412
+    },
+    "final-four-policy/seeds/seed_24203/candidate/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24203/candidate/policy.environment.json",
+      "sha256": "47e58dc74b68c739784a1ae5f0e9a974da187d7c1ee4f6e0e5d0c9b95597b3d3",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24203/candidate/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24203/candidate/policy.episodes.csv",
+      "sha256": "7f9a528dffbaeb3e2a13fe4a4d14a45cb34d5875bb75a86e76e44726bba53467",
+      "bytes": 4728
+    },
+    "final-four-policy/seeds/seed_24203/candidate/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24203/candidate/policy.summary.json",
+      "sha256": "ae6ad6b68efb629a0052960a23a1269d1f985ff28e5630028bbb73dc312b5913",
+      "bytes": 2861
+    },
+    "final-four-policy/seeds/seed_24203/candidate/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24203/candidate/success.csv",
+      "sha256": "0cdf90b83ba6a37d02b14d3a8552f9c1e48ede613e07278ded2284a77aa47c84",
+      "bytes": 29
+    },
+    "final-four-policy/seeds/seed_24203/comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24203/comparison.json",
+      "sha256": "8cdbd3459b1103b8b40c4fa81a5cd98c034dd507c569dc3ec14728d42b95d944",
+      "bytes": 14181
+    },
+    "final-four-policy/seeds/seed_24203/crazyflow/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24203/crazyflow/initial_scene.json",
+      "sha256": "3859dbcac91cb118857a0bef017d32a69b4beb769b4d45277b450dbf9c2c2d0f",
+      "bytes": 18831
+    },
+    "final-four-policy/seeds/seed_24203/crazyflow/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24203/crazyflow/invocation.json",
+      "sha256": "86f2c458ccf0c1ae4e521b54464f030211c4c03ff78dcef4b32f4c6e956a09b8",
+      "bytes": 2282
+    },
+    "final-four-policy/seeds/seed_24203/crazyflow/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24203/crazyflow/policy.environment.json",
+      "sha256": "47e58dc74b68c739784a1ae5f0e9a974da187d7c1ee4f6e0e5d0c9b95597b3d3",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24203/crazyflow/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24203/crazyflow/policy.episodes.csv",
+      "sha256": "f4fc481f7e22bb2cbbaa368863ba27381bae4fc6f5f6534469089176f3ff6169",
+      "bytes": 4697
+    },
+    "final-four-policy/seeds/seed_24203/crazyflow/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24203/crazyflow/policy.summary.json",
+      "sha256": "4ef9e0ad66e97cc32ad09975561e1a76c1e3ffc7babbd15d96496a26a4c897b2",
+      "bytes": 2836
+    },
+    "final-four-policy/seeds/seed_24203/crazyflow/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24203/crazyflow/success.csv",
+      "sha256": "1f4bb6d0915f0bc0b4d6a9e49b923e6cc5093b8ed479b080343d758afd473c1e",
+      "bytes": 28
+    },
+    "final-four-policy/seeds/seed_24203/fixed-comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24203/fixed-comparison.json",
+      "sha256": "1be89f5605eb99d3c04b29b78c77cb83b553c77077eb2983caca17288db35ccc",
+      "bytes": 11136
+    },
+    "final-four-policy/seeds/seed_24204/appo/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24204/appo/initial_scene.json",
+      "sha256": "208710ba3c71acdf1c0337aa80c2e9527f45e4f83befc6e5377d188465096bc0",
+      "bytes": 18866
+    },
+    "final-four-policy/seeds/seed_24204/appo/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24204/appo/invocation.json",
+      "sha256": "151a374a4a202cdf2aac66d0d1ec83863bc23f9db35245ab687dee5a2bdba7d6",
+      "bytes": 2257
+    },
+    "final-four-policy/seeds/seed_24204/appo/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24204/appo/policy.environment.json",
+      "sha256": "8c87056816ea1249f6bd1178a677b06e6faaa20ba97e7124284e40966db06f26",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24204/appo/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24204/appo/policy.episodes.csv",
+      "sha256": "ef1c79e66fe241a2e8c3b82aff41e2c4e7ee42654ad192f1f446914b14e2d7f0",
+      "bytes": 4705
+    },
+    "final-four-policy/seeds/seed_24204/appo/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24204/appo/policy.summary.json",
+      "sha256": "2dfe23671cb2d82837b6ddf5d8838b21235a9eab8a41c5418a0ecebdf032dc1c",
+      "bytes": 2814
+    },
+    "final-four-policy/seeds/seed_24204/appo/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24204/appo/success.csv",
+      "sha256": "b2e91821876ab86e6308e4314cf763c0a5a44d2b8c2be771d24d7962f2e87d97",
+      "bytes": 25
+    },
+    "final-four-policy/seeds/seed_24204/baseline/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24204/baseline/initial_scene.json",
+      "sha256": "208710ba3c71acdf1c0337aa80c2e9527f45e4f83befc6e5377d188465096bc0",
+      "bytes": 18866
+    },
+    "final-four-policy/seeds/seed_24204/baseline/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24204/baseline/invocation.json",
+      "sha256": "3b6c6e620a0c0f186834adddf7517ff1e0d3681bf1775ef964d3a4d8c0778036",
+      "bytes": 2281
+    },
+    "final-four-policy/seeds/seed_24204/baseline/model_36825.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24204/baseline/model_36825.environment.json",
+      "sha256": "8c87056816ea1249f6bd1178a677b06e6faaa20ba97e7124284e40966db06f26",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24204/baseline/model_36825.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24204/baseline/model_36825.episodes.csv",
+      "sha256": "614cf1e4d5dbd836f44805b483a5ba3ea5b5a9a1e40a73e3de2bb2ef18aaa8f9",
+      "bytes": 4786
+    },
+    "final-four-policy/seeds/seed_24204/baseline/model_36825.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24204/baseline/model_36825.summary.json",
+      "sha256": "4cfb28c1a5e3db4c8c9fd2b9c53d8fa92683c63562fa939049c1ed293c00e79f",
+      "bytes": 2848
+    },
+    "final-four-policy/seeds/seed_24204/baseline/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24204/baseline/success.csv",
+      "sha256": "918c5e0a9346950ddb1a3d460a7f00a3707638c3131f3e6f4610ce95afc74567",
+      "bytes": 29
+    },
+    "final-four-policy/seeds/seed_24204/candidate/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24204/candidate/initial_scene.json",
+      "sha256": "208710ba3c71acdf1c0337aa80c2e9527f45e4f83befc6e5377d188465096bc0",
+      "bytes": 18866
+    },
+    "final-four-policy/seeds/seed_24204/candidate/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24204/candidate/invocation.json",
+      "sha256": "4bb7f31458dad440ae74c4065cf9d65f27d653a17bf2f32c45a58ae7b9fa3885",
+      "bytes": 2412
+    },
+    "final-four-policy/seeds/seed_24204/candidate/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24204/candidate/policy.environment.json",
+      "sha256": "8c87056816ea1249f6bd1178a677b06e6faaa20ba97e7124284e40966db06f26",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24204/candidate/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24204/candidate/policy.episodes.csv",
+      "sha256": "e078e1ee93eebc08f00cd2077be880fbeb9c0fb17ad1546d03324d4ee5c6228f",
+      "bytes": 4738
+    },
+    "final-four-policy/seeds/seed_24204/candidate/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24204/candidate/policy.summary.json",
+      "sha256": "ad55606299da82bc603a9922f6d9fd03c19b6241eb8f7331d623a5db7b2e3c09",
+      "bytes": 2893
+    },
+    "final-four-policy/seeds/seed_24204/candidate/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24204/candidate/success.csv",
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51",
+      "bytes": 29
+    },
+    "final-four-policy/seeds/seed_24204/comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24204/comparison.json",
+      "sha256": "38d5661a12178f3b2858412d90897f4d3b954e58a8460bc02fd69de976536da4",
+      "bytes": 14213
+    },
+    "final-four-policy/seeds/seed_24204/crazyflow/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24204/crazyflow/initial_scene.json",
+      "sha256": "208710ba3c71acdf1c0337aa80c2e9527f45e4f83befc6e5377d188465096bc0",
+      "bytes": 18866
+    },
+    "final-four-policy/seeds/seed_24204/crazyflow/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24204/crazyflow/invocation.json",
+      "sha256": "c32524c8408ccb841366b2751aa8359ad5ae3a8ea2303cbed0bda2531e53b01e",
+      "bytes": 2282
+    },
+    "final-four-policy/seeds/seed_24204/crazyflow/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24204/crazyflow/policy.environment.json",
+      "sha256": "8c87056816ea1249f6bd1178a677b06e6faaa20ba97e7124284e40966db06f26",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24204/crazyflow/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24204/crazyflow/policy.episodes.csv",
+      "sha256": "e7d9f572ae72a64123bd4824f7294f903fc03dc18aab2402f19d4347bc120491",
+      "bytes": 4742
+    },
+    "final-four-policy/seeds/seed_24204/crazyflow/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24204/crazyflow/policy.summary.json",
+      "sha256": "30de79c46cd05c0d5ceac1983e4f039193459ee9ca378c096a6cd519bfd486fd",
+      "bytes": 2838
+    },
+    "final-four-policy/seeds/seed_24204/crazyflow/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24204/crazyflow/success.csv",
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51",
+      "bytes": 29
+    },
+    "final-four-policy/seeds/seed_24204/fixed-comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24204/fixed-comparison.json",
+      "sha256": "f933aa82a99b8b88930c64d3cc712e271cd1f9932d46fcd8572c6e86564c755f",
+      "bytes": 11136
+    },
+    "final-four-policy/seeds/seed_24205/appo/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24205/appo/initial_scene.json",
+      "sha256": "54a3daa624e4cd9c24d2a23aad1b823608573d7c8d877f01962f2cd7b3a0b753",
+      "bytes": 18940
+    },
+    "final-four-policy/seeds/seed_24205/appo/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24205/appo/invocation.json",
+      "sha256": "6e5d3d52367c4ce227d4634d72d193261f5e60a722d16ecce6b2683a49b404af",
+      "bytes": 2256
+    },
+    "final-four-policy/seeds/seed_24205/appo/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24205/appo/policy.environment.json",
+      "sha256": "0cfcfe1bf7142b90814eb088ccbf57b1c37145565b396af4c7e7d4de346d1a71",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24205/appo/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24205/appo/policy.episodes.csv",
+      "sha256": "6cf9cff6e236d2c534fed4470c3fe7dc68d4486cd9a30c3155fbb60b82c8603d",
+      "bytes": 4674
+    },
+    "final-four-policy/seeds/seed_24205/appo/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24205/appo/policy.summary.json",
+      "sha256": "d12e63a224233c59768c5750e052dfd76a830bfc2fa21fb68322cc92ffef81ef",
+      "bytes": 2834
+    },
+    "final-four-policy/seeds/seed_24205/appo/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24205/appo/success.csv",
+      "sha256": "1f4bb6d0915f0bc0b4d6a9e49b923e6cc5093b8ed479b080343d758afd473c1e",
+      "bytes": 28
+    },
+    "final-four-policy/seeds/seed_24205/baseline/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24205/baseline/initial_scene.json",
+      "sha256": "54a3daa624e4cd9c24d2a23aad1b823608573d7c8d877f01962f2cd7b3a0b753",
+      "bytes": 18940
+    },
+    "final-four-policy/seeds/seed_24205/baseline/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24205/baseline/invocation.json",
+      "sha256": "a6ebc7fd061031fa25dece6a3aa3dd5f978193ea271185ce6168126a0165924f",
+      "bytes": 2282
+    },
+    "final-four-policy/seeds/seed_24205/baseline/model_36825.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24205/baseline/model_36825.environment.json",
+      "sha256": "0cfcfe1bf7142b90814eb088ccbf57b1c37145565b396af4c7e7d4de346d1a71",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24205/baseline/model_36825.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24205/baseline/model_36825.episodes.csv",
+      "sha256": "9a399f16c0c6de87ad1bd8051df3c8b06f1088806377a7e9bcfb4559d753a337",
+      "bytes": 4675
+    },
+    "final-four-policy/seeds/seed_24205/baseline/model_36825.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24205/baseline/model_36825.summary.json",
+      "sha256": "60d9f87a22b3b9b1ddc61f8c83f62d1d5ab39ca6150905263d1dac9abda3fa2d",
+      "bytes": 2826
+    },
+    "final-four-policy/seeds/seed_24205/baseline/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24205/baseline/success.csv",
+      "sha256": "918c5e0a9346950ddb1a3d460a7f00a3707638c3131f3e6f4610ce95afc74567",
+      "bytes": 29
+    },
+    "final-four-policy/seeds/seed_24205/candidate/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24205/candidate/initial_scene.json",
+      "sha256": "54a3daa624e4cd9c24d2a23aad1b823608573d7c8d877f01962f2cd7b3a0b753",
+      "bytes": 18940
+    },
+    "final-four-policy/seeds/seed_24205/candidate/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24205/candidate/invocation.json",
+      "sha256": "d9c0930c64aca0ce6d2c24b963a684cd27836de543e26da32ced5fb6446da135",
+      "bytes": 2412
+    },
+    "final-four-policy/seeds/seed_24205/candidate/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24205/candidate/policy.environment.json",
+      "sha256": "0cfcfe1bf7142b90814eb088ccbf57b1c37145565b396af4c7e7d4de346d1a71",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24205/candidate/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24205/candidate/policy.episodes.csv",
+      "sha256": "5cef3b4c9608f913b7ad02e016ffc623bfa7eec88eff836e178900ed1099ba74",
+      "bytes": 4754
+    },
+    "final-four-policy/seeds/seed_24205/candidate/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24205/candidate/policy.summary.json",
+      "sha256": "62b6c9bba7f520c1ff51cc36f935178195357f5725458af7d2ef3c6788ff8a75",
+      "bytes": 2865
+    },
+    "final-four-policy/seeds/seed_24205/candidate/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24205/candidate/success.csv",
+      "sha256": "b2e91821876ab86e6308e4314cf763c0a5a44d2b8c2be771d24d7962f2e87d97",
+      "bytes": 25
+    },
+    "final-four-policy/seeds/seed_24205/comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24205/comparison.json",
+      "sha256": "97c4616b8b34d7d248d2bd4f366b466a80a1e4f1a4c60da9f8148625a27b92fc",
+      "bytes": 14171
+    },
+    "final-four-policy/seeds/seed_24205/crazyflow/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24205/crazyflow/initial_scene.json",
+      "sha256": "54a3daa624e4cd9c24d2a23aad1b823608573d7c8d877f01962f2cd7b3a0b753",
+      "bytes": 18940
+    },
+    "final-four-policy/seeds/seed_24205/crazyflow/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24205/crazyflow/invocation.json",
+      "sha256": "4181e95162609ada2c89d5b6bd82d3c1bc9feb8e8c758e6c96c6d1dd257d57c0",
+      "bytes": 2281
+    },
+    "final-four-policy/seeds/seed_24205/crazyflow/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24205/crazyflow/policy.environment.json",
+      "sha256": "0cfcfe1bf7142b90814eb088ccbf57b1c37145565b396af4c7e7d4de346d1a71",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24205/crazyflow/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24205/crazyflow/policy.episodes.csv",
+      "sha256": "ac83e33bbf028e534f9ef571d80c4344b97cd76e04addc98515bb4d8ba670c7f",
+      "bytes": 4612
+    },
+    "final-four-policy/seeds/seed_24205/crazyflow/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24205/crazyflow/policy.summary.json",
+      "sha256": "d1ea751ace5c9b8e35073ec89be32be47f36949c216ed9d6bd91371655909053",
+      "bytes": 2826
+    },
+    "final-four-policy/seeds/seed_24205/crazyflow/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24205/crazyflow/success.csv",
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51",
+      "bytes": 29
+    },
+    "final-four-policy/seeds/seed_24205/fixed-comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24205/fixed-comparison.json",
+      "sha256": "ee6812a78727030b6790b8e95e2e2de09889e83368309b91e8456ff24c7ce997",
+      "bytes": 11122
+    },
+    "final-four-policy/seeds/seed_24206/appo/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24206/appo/initial_scene.json",
+      "sha256": "db638f28affaca5b41556cba006fd0b2327ee2a218300f78405d3e5695d0cd17",
+      "bytes": 18879
+    },
+    "final-four-policy/seeds/seed_24206/appo/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24206/appo/invocation.json",
+      "sha256": "21fcc2e2a8b46e2003650921bfed3b5c2fd0882652d4ca7fee44320998bbbf21",
+      "bytes": 2257
+    },
+    "final-four-policy/seeds/seed_24206/appo/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24206/appo/policy.environment.json",
+      "sha256": "d91fb0e9ef69597ea09852155611975099144067040987b7869150b866dea39b",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24206/appo/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24206/appo/policy.episodes.csv",
+      "sha256": "9af3e5ef72169aa0a2045c2fe5955fb707357781fe52a39bd9d550cbf28c714c",
+      "bytes": 4724
+    },
+    "final-four-policy/seeds/seed_24206/appo/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24206/appo/policy.summary.json",
+      "sha256": "1f8c4c2205e47b2395bed0dc753fdb06abbc7979f8e65b107c23ea855beed642",
+      "bytes": 2836
+    },
+    "final-four-policy/seeds/seed_24206/appo/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24206/appo/success.csv",
+      "sha256": "b2e91821876ab86e6308e4314cf763c0a5a44d2b8c2be771d24d7962f2e87d97",
+      "bytes": 25
+    },
+    "final-four-policy/seeds/seed_24206/baseline/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24206/baseline/initial_scene.json",
+      "sha256": "db638f28affaca5b41556cba006fd0b2327ee2a218300f78405d3e5695d0cd17",
+      "bytes": 18879
+    },
+    "final-four-policy/seeds/seed_24206/baseline/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24206/baseline/invocation.json",
+      "sha256": "64737941b49ccee76ec849b97b3395fd9c869e52eeb76e0a02d9ba73be1989af",
+      "bytes": 2282
+    },
+    "final-four-policy/seeds/seed_24206/baseline/model_36825.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24206/baseline/model_36825.environment.json",
+      "sha256": "d91fb0e9ef69597ea09852155611975099144067040987b7869150b866dea39b",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24206/baseline/model_36825.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24206/baseline/model_36825.episodes.csv",
+      "sha256": "043dad1cd8ba027988bc8fc87c0fd454915a3f8d899aabbcfbd6e5600f902fc2",
+      "bytes": 4744
+    },
+    "final-four-policy/seeds/seed_24206/baseline/model_36825.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24206/baseline/model_36825.summary.json",
+      "sha256": "22cccd09cd197bd4b575467abd73e05b39ffd8540cb4520123741f8a3b5fea2c",
+      "bytes": 2849
+    },
+    "final-four-policy/seeds/seed_24206/baseline/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24206/baseline/success.csv",
+      "sha256": "efb6cfec2d7bfbbba722747e0f4051abc9952cb4a6112ebbf54e3ec4ca665c8e",
+      "bytes": 33
+    },
+    "final-four-policy/seeds/seed_24206/candidate/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24206/candidate/initial_scene.json",
+      "sha256": "db638f28affaca5b41556cba006fd0b2327ee2a218300f78405d3e5695d0cd17",
+      "bytes": 18879
+    },
+    "final-four-policy/seeds/seed_24206/candidate/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24206/candidate/invocation.json",
+      "sha256": "d9ab1f54aa909017e3bd31812e40285f8cf039650e6746043249e5094d23d35b",
+      "bytes": 2412
+    },
+    "final-four-policy/seeds/seed_24206/candidate/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24206/candidate/policy.environment.json",
+      "sha256": "d91fb0e9ef69597ea09852155611975099144067040987b7869150b866dea39b",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24206/candidate/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24206/candidate/policy.episodes.csv",
+      "sha256": "1ba50d7ebaa47a0baac5ccd1d1565add3f230f8f543b4f03c9325ed93dca47e5",
+      "bytes": 4695
+    },
+    "final-four-policy/seeds/seed_24206/candidate/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24206/candidate/policy.summary.json",
+      "sha256": "619d184306ce80ddd0c641b3bc2c7f0e078a5c6733a68652202636c544340c0c",
+      "bytes": 2872
+    },
+    "final-four-policy/seeds/seed_24206/candidate/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24206/candidate/success.csv",
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51",
+      "bytes": 29
+    },
+    "final-four-policy/seeds/seed_24206/comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24206/comparison.json",
+      "sha256": "b8d73a4d2fce482aa350edffab59c61f2acc630e3b77b13f7c630ec248e90335",
+      "bytes": 14235
+    },
+    "final-four-policy/seeds/seed_24206/crazyflow/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24206/crazyflow/initial_scene.json",
+      "sha256": "db638f28affaca5b41556cba006fd0b2327ee2a218300f78405d3e5695d0cd17",
+      "bytes": 18879
+    },
+    "final-four-policy/seeds/seed_24206/crazyflow/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24206/crazyflow/invocation.json",
+      "sha256": "92684447dc8999e4a1e58d6541f9758f84f3c2b8eb46f1654a8d232dd96169a2",
+      "bytes": 2281
+    },
+    "final-four-policy/seeds/seed_24206/crazyflow/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24206/crazyflow/policy.environment.json",
+      "sha256": "d91fb0e9ef69597ea09852155611975099144067040987b7869150b866dea39b",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24206/crazyflow/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24206/crazyflow/policy.episodes.csv",
+      "sha256": "64a09bd57cc93ac3d9f6a21ffec2c3bc8759536374064d87f8d1b6a891241245",
+      "bytes": 4689
+    },
+    "final-four-policy/seeds/seed_24206/crazyflow/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24206/crazyflow/policy.summary.json",
+      "sha256": "ae6579f5da4bbf7d8ea0289d28f613bfb67e2b4dff0e2e7ae4c1fab6c791ddbc",
+      "bytes": 2858
+    },
+    "final-four-policy/seeds/seed_24206/crazyflow/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24206/crazyflow/success.csv",
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51",
+      "bytes": 29
+    },
+    "final-four-policy/seeds/seed_24206/fixed-comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24206/fixed-comparison.json",
+      "sha256": "2191aa8799dad18626bb39c0fd8fcba282b8203ed450c416026f41093a6e8138",
+      "bytes": 11179
+    },
+    "final-four-policy/seeds/seed_24207/appo/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24207/appo/initial_scene.json",
+      "sha256": "3ec6dd50924e0a59845860403990af59a81ef3d34b79b8c7261369e54bd76900",
+      "bytes": 18881
+    },
+    "final-four-policy/seeds/seed_24207/appo/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24207/appo/invocation.json",
+      "sha256": "8992eabbe120daf9ac3361ca9722ad4c194d5b464cc5587e6360330279f09eba",
+      "bytes": 2257
+    },
+    "final-four-policy/seeds/seed_24207/appo/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24207/appo/policy.environment.json",
+      "sha256": "a660a931b206c8af960a020e9bfa0ce0d25a33f9977a859372bb4f03d265d9e6",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24207/appo/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24207/appo/policy.episodes.csv",
+      "sha256": "addc6448fadd84131820a0afcaa9317dd6dd58b1096c0438eb776812132fc9af",
+      "bytes": 4759
+    },
+    "final-four-policy/seeds/seed_24207/appo/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24207/appo/policy.summary.json",
+      "sha256": "cf92bff4b055e5587b6c3479a1cc548dea394a3dd3b6fac23c1a2e335c4329ef",
+      "bytes": 2847
+    },
+    "final-four-policy/seeds/seed_24207/appo/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24207/appo/success.csv",
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51",
+      "bytes": 29
+    },
+    "final-four-policy/seeds/seed_24207/baseline/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24207/baseline/initial_scene.json",
+      "sha256": "3ec6dd50924e0a59845860403990af59a81ef3d34b79b8c7261369e54bd76900",
+      "bytes": 18881
+    },
+    "final-four-policy/seeds/seed_24207/baseline/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24207/baseline/invocation.json",
+      "sha256": "5514f68025921cb45bca1245c87c6fb8f9bde7b403af5a7932a97ce13f135f18",
+      "bytes": 2282
+    },
+    "final-four-policy/seeds/seed_24207/baseline/model_36825.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24207/baseline/model_36825.environment.json",
+      "sha256": "a660a931b206c8af960a020e9bfa0ce0d25a33f9977a859372bb4f03d265d9e6",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24207/baseline/model_36825.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24207/baseline/model_36825.episodes.csv",
+      "sha256": "7683de9128ce37e7dc23d958a208897e4d6254e0ecc480a72900359611d599ec",
+      "bytes": 4730
+    },
+    "final-four-policy/seeds/seed_24207/baseline/model_36825.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24207/baseline/model_36825.summary.json",
+      "sha256": "787a2af9632a8fca735e4d36f9a5bf064b09b79b6a1d76d52d9bdff8a8aecb57",
+      "bytes": 2837
+    },
+    "final-four-policy/seeds/seed_24207/baseline/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24207/baseline/success.csv",
+      "sha256": "918c5e0a9346950ddb1a3d460a7f00a3707638c3131f3e6f4610ce95afc74567",
+      "bytes": 29
+    },
+    "final-four-policy/seeds/seed_24207/candidate/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24207/candidate/initial_scene.json",
+      "sha256": "3ec6dd50924e0a59845860403990af59a81ef3d34b79b8c7261369e54bd76900",
+      "bytes": 18881
+    },
+    "final-four-policy/seeds/seed_24207/candidate/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24207/candidate/invocation.json",
+      "sha256": "34baccdefc60046f89a3c3b4cb1b7a0325d9419b66f85808d377877ace8fe706",
+      "bytes": 2412
+    },
+    "final-four-policy/seeds/seed_24207/candidate/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24207/candidate/policy.environment.json",
+      "sha256": "a660a931b206c8af960a020e9bfa0ce0d25a33f9977a859372bb4f03d265d9e6",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24207/candidate/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24207/candidate/policy.episodes.csv",
+      "sha256": "64738ddb2127c153083b50090c2b038f6c79c2ffaca00d67212bfdf40f9021ce",
+      "bytes": 4740
+    },
+    "final-four-policy/seeds/seed_24207/candidate/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24207/candidate/policy.summary.json",
+      "sha256": "3f69e608a01bf3e7e4720fd131c4ce698e5385c485847e25e40d24817e47f58f",
+      "bytes": 2886
+    },
+    "final-four-policy/seeds/seed_24207/candidate/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24207/candidate/success.csv",
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51",
+      "bytes": 29
+    },
+    "final-four-policy/seeds/seed_24207/comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24207/comparison.json",
+      "sha256": "b56da15b51e53f2b6d050dfd28cb2986838e9466c1447be6209dca8272ad2678",
+      "bytes": 14232
+    },
+    "final-four-policy/seeds/seed_24207/crazyflow/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24207/crazyflow/initial_scene.json",
+      "sha256": "3ec6dd50924e0a59845860403990af59a81ef3d34b79b8c7261369e54bd76900",
+      "bytes": 18881
+    },
+    "final-four-policy/seeds/seed_24207/crazyflow/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24207/crazyflow/invocation.json",
+      "sha256": "b33f104c6d2e207a460b907d2dd3a81e420be281c79c9422b2a12bb4de375551",
+      "bytes": 2282
+    },
+    "final-four-policy/seeds/seed_24207/crazyflow/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24207/crazyflow/policy.environment.json",
+      "sha256": "a660a931b206c8af960a020e9bfa0ce0d25a33f9977a859372bb4f03d265d9e6",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24207/crazyflow/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24207/crazyflow/policy.episodes.csv",
+      "sha256": "7fa8710404db012d124de1e931551a2285d3a4c28358678014a8de067e998f08",
+      "bytes": 4773
+    },
+    "final-four-policy/seeds/seed_24207/crazyflow/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24207/crazyflow/policy.summary.json",
+      "sha256": "03f536b925e8a63646901a4da67ecb03be2d6df48fad66372ef3eacb52447180",
+      "bytes": 2842
+    },
+    "final-four-policy/seeds/seed_24207/crazyflow/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24207/crazyflow/success.csv",
+      "sha256": "b2e91821876ab86e6308e4314cf763c0a5a44d2b8c2be771d24d7962f2e87d97",
+      "bytes": 25
+    },
+    "final-four-policy/seeds/seed_24207/fixed-comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24207/fixed-comparison.json",
+      "sha256": "a67bb4795c435d5c38986fcc660b6c74090dec5d348a1699c57dc6ded05ca3b0",
+      "bytes": 11162
+    },
+    "final-four-policy/seeds/seed_24208/appo/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24208/appo/initial_scene.json",
+      "sha256": "33a7d8dacc8cb1ab13674cc6b7aa280cdb2397bc4b1082777bdb86c5601de0d2",
+      "bytes": 18917
+    },
+    "final-four-policy/seeds/seed_24208/appo/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24208/appo/invocation.json",
+      "sha256": "dbc1f5b3a6bc49f273404fdb74f4231514b55e9ac8a32f07d4e0d2718145ea03",
+      "bytes": 2257
+    },
+    "final-four-policy/seeds/seed_24208/appo/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24208/appo/policy.environment.json",
+      "sha256": "1a82cfd28c23026f579ac1dfe3cb9670431bf3b50a7d503794260c234f74ba6d",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24208/appo/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24208/appo/policy.episodes.csv",
+      "sha256": "51f0b19ecda94f529de92d809eb224705f5fbc9bf60880dff7d0fac0a225b6f8",
+      "bytes": 4737
+    },
+    "final-four-policy/seeds/seed_24208/appo/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24208/appo/policy.summary.json",
+      "sha256": "a79f3a63d7cfbdb7b40028e98cf5459f73a736f8187d9b7f068d33bb55814578",
+      "bytes": 2854
+    },
+    "final-four-policy/seeds/seed_24208/appo/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24208/appo/success.csv",
+      "sha256": "0cdf90b83ba6a37d02b14d3a8552f9c1e48ede613e07278ded2284a77aa47c84",
+      "bytes": 29
+    },
+    "final-four-policy/seeds/seed_24208/baseline/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24208/baseline/initial_scene.json",
+      "sha256": "33a7d8dacc8cb1ab13674cc6b7aa280cdb2397bc4b1082777bdb86c5601de0d2",
+      "bytes": 18917
+    },
+    "final-four-policy/seeds/seed_24208/baseline/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24208/baseline/invocation.json",
+      "sha256": "cf736cf8d8557d0b8b8833444b731b2ede388b812618258ab14c106b8511f735",
+      "bytes": 2282
+    },
+    "final-four-policy/seeds/seed_24208/baseline/model_36825.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24208/baseline/model_36825.environment.json",
+      "sha256": "1a82cfd28c23026f579ac1dfe3cb9670431bf3b50a7d503794260c234f74ba6d",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24208/baseline/model_36825.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24208/baseline/model_36825.episodes.csv",
+      "sha256": "c31ed346e033f88ab6266bba63124b05ed6496f25da07117d12499a52ebf11de",
+      "bytes": 4723
+    },
+    "final-four-policy/seeds/seed_24208/baseline/model_36825.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24208/baseline/model_36825.summary.json",
+      "sha256": "9c97fd6d5642d2c510cee5f1ff592245c9953fd06f7b0c6b992b011df4f046e2",
+      "bytes": 2863
+    },
+    "final-four-policy/seeds/seed_24208/baseline/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24208/baseline/success.csv",
+      "sha256": "efb6cfec2d7bfbbba722747e0f4051abc9952cb4a6112ebbf54e3ec4ca665c8e",
+      "bytes": 33
+    },
+    "final-four-policy/seeds/seed_24208/candidate/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24208/candidate/initial_scene.json",
+      "sha256": "33a7d8dacc8cb1ab13674cc6b7aa280cdb2397bc4b1082777bdb86c5601de0d2",
+      "bytes": 18917
+    },
+    "final-four-policy/seeds/seed_24208/candidate/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24208/candidate/invocation.json",
+      "sha256": "f9b1fb5de4009ef3b660d025b89c725528d6deddf9913132009e5d7c9566904a",
+      "bytes": 2412
+    },
+    "final-four-policy/seeds/seed_24208/candidate/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24208/candidate/policy.environment.json",
+      "sha256": "1a82cfd28c23026f579ac1dfe3cb9670431bf3b50a7d503794260c234f74ba6d",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24208/candidate/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24208/candidate/policy.episodes.csv",
+      "sha256": "68c4662a2df615aa85b08efe06af4f95ffde4ea2f67d04fbeba760c40b201885",
+      "bytes": 4703
+    },
+    "final-four-policy/seeds/seed_24208/candidate/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24208/candidate/policy.summary.json",
+      "sha256": "ea6363b8a3f09d97dedee034d4de69b2ab6e58a10467dc6c388a524dcb6d8938",
+      "bytes": 2904
+    },
+    "final-four-policy/seeds/seed_24208/candidate/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24208/candidate/success.csv",
+      "sha256": "1f4bb6d0915f0bc0b4d6a9e49b923e6cc5093b8ed479b080343d758afd473c1e",
+      "bytes": 28
+    },
+    "final-four-policy/seeds/seed_24208/comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24208/comparison.json",
+      "sha256": "8b988e5a6114daaec921c58eeb70767fabf9ce802e6a66f4085838f01a809f59",
+      "bytes": 14319
+    },
+    "final-four-policy/seeds/seed_24208/crazyflow/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24208/crazyflow/initial_scene.json",
+      "sha256": "33a7d8dacc8cb1ab13674cc6b7aa280cdb2397bc4b1082777bdb86c5601de0d2",
+      "bytes": 18917
+    },
+    "final-four-policy/seeds/seed_24208/crazyflow/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24208/crazyflow/invocation.json",
+      "sha256": "c19388dce3635808c76b4b2523a83208204c4a393dcbdcafed8bd9fa65041b97",
+      "bytes": 2281
+    },
+    "final-four-policy/seeds/seed_24208/crazyflow/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24208/crazyflow/policy.environment.json",
+      "sha256": "1a82cfd28c23026f579ac1dfe3cb9670431bf3b50a7d503794260c234f74ba6d",
+      "bytes": 22781
+    },
+    "final-four-policy/seeds/seed_24208/crazyflow/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24208/crazyflow/policy.episodes.csv",
+      "sha256": "cf4619bf757e8f57f1df0fc3262c9c0392f22f0e4916e97f63f21e8c8db673c5",
+      "bytes": 4762
+    },
+    "final-four-policy/seeds/seed_24208/crazyflow/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24208/crazyflow/policy.summary.json",
+      "sha256": "0c8d98486f904ae1273f60accd39c690f07c93d40b24266701cd678e2d9eb3d4",
+      "bytes": 2878
+    },
+    "final-four-policy/seeds/seed_24208/crazyflow/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24208/crazyflow/success.csv",
+      "sha256": "0cdf90b83ba6a37d02b14d3a8552f9c1e48ede613e07278ded2284a77aa47c84",
+      "bytes": 29
+    },
+    "final-four-policy/seeds/seed_24208/fixed-comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/seeds/seed_24208/fixed-comparison.json",
+      "sha256": "6b58850195452304ca7c4a41c1ca39f4d8d6d75508525eb762f02ee5c686c5f3",
+      "bytes": 11231
+    },
+    "final-four-policy/summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/final-four-policy/summary.json",
+      "sha256": "e77b4eff3232e7177acfe0c43ce6e9c96cda8cdc733824f3ab43b61f52f88eb0",
+      "bytes": 15954
+    },
+    "decision-gui/display-after.txt": {
+      "original_path": "outputs/appo-validation-20261204/round2/decision-gui/display-after.txt",
+      "sha256": "bff27630edb2632bc6615a37da78c83a1b25dcca0ea9e19b12e6a7d85d530d6e",
+      "bytes": 1132
+    },
+    "decision-gui/display-before.txt": {
+      "original_path": "outputs/appo-validation-20261204/round2/decision-gui/display-before.txt",
+      "sha256": "bff27630edb2632bc6615a37da78c83a1b25dcca0ea9e19b12e6a7d85d530d6e",
+      "bytes": 1132
+    },
+    "decision-gui/isaac/inference.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/decision-gui/isaac/inference.json",
+      "sha256": "8dced1cb9b076ae579718c4a282fce1263ebd3c95189a02bfae2aaf2496e33b3",
+      "bytes": 1309
+    },
+    "decision-gui/isaac/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/decision-gui/isaac/invocation.json",
+      "sha256": "4d038f80d4d5b6a1e9216e3aae453d55022b09345f7cf20d97902db29ba0c7f8",
+      "bytes": 2629
+    },
+    "decision-gui/isaac/probe.py": {
+      "original_path": "outputs/appo-validation-20261204/round2/decision-gui/isaac/probe.py",
+      "sha256": "80f602252062beb2faabd649022122c8ad4b5ffe13ccc9144547a0d21e22fe08",
+      "bytes": 3023
+    },
+    "decision-gui/summary.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/decision-gui/summary.json",
+      "sha256": "c7532795a5fad51594707f56d8827793b9c2cb515799332a0ea468179cb3f6c3",
+      "bytes": 6378
+    },
+    "controller-history/choose_candidate.pre-order-gate.py": {
+      "original_path": "outputs/appo-validation-20261204/round2/controller-history/choose_candidate.pre-order-gate.py",
+      "sha256": "6092e4fdc3d61541239f51417d804435c73db269d0e6de3109dd432d18165dca",
+      "bytes": 4450
+    },
+    "controller-history/order-gate-review-addendum.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/controller-history/order-gate-review-addendum.json",
+      "sha256": "bab2a5a6ebdda2710392137decd47d24ab46530c3a374c81414d8f724fb06208",
+      "bytes": 2478
+    },
+    "controller-history/package_evaluation.pre-order-gate.py": {
+      "original_path": "outputs/appo-validation-20261204/round2/controller-history/package_evaluation.pre-order-gate.py",
+      "sha256": "9e00b6d2fecf7ec89c7f3290e37ec4a11baaeb60e21df9e71441e39f4fbc06b8",
+      "bytes": 12600
+    },
+    "controller-history/run_reserved_candidate.pre-order-gate.py": {
+      "original_path": "outputs/appo-validation-20261204/round2/controller-history/run_reserved_candidate.pre-order-gate.py",
+      "sha256": "afd2457f0e89b16db52723ab46557555aaf383dfc2f2f05f88a31fd6e3942d42",
+      "bytes": 13130
+    },
+    "controller-history/static-review-initial.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/controller-history/static-review-initial.json",
+      "sha256": "ccea8030d1b04bea3c1fc30b841279a12f6ee8725ae4a28e6da3e1688e4ac778",
+      "bytes": 4791
+    },
+    "development-incumbent/seed_42/appo/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/development-incumbent/seed_42/appo/initial_scene.json",
+      "sha256": "5a4ac8e93124f25f7efda6f197a5421b50583652cf8154e81adfdac23f006a46",
+      "bytes": 18813
+    },
+    "development-incumbent/seed_42/appo/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/development-incumbent/seed_42/appo/invocation.json",
+      "sha256": "bf0c09a0c2f5355317d18fee9160fce8288e0212663e644d83d6a1a62431ab2e",
+      "bytes": 3271
+    },
+    "development-incumbent/seed_42/appo/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/development-incumbent/seed_42/appo/policy.environment.json",
+      "sha256": "4e42ecd05f46fb340f2d313dc75ab39605d5d62b4202b42af91322ace3c4afcc",
+      "bytes": 22778
+    },
+    "development-incumbent/seed_42/appo/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/development-incumbent/seed_42/appo/policy.episodes.csv",
+      "sha256": "3a5240bc00ac0f4eba66f7b9f5da08bd5b4fffb3b1f226c2589f505c9bf4dd71",
+      "bytes": 4751
+    },
+    "development-incumbent/seed_42/appo/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/development-incumbent/seed_42/appo/policy.summary.json",
+      "sha256": "a8a9c2c73519559a9d91b9001226fe5436ec97b07416f9e17bed3b48f269bf88",
+      "bytes": 2850
+    },
+    "development-incumbent/seed_42/appo/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/development-incumbent/seed_42/appo/success.csv",
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51",
+      "bytes": 29
+    },
+    "development-incumbent/seed_43/appo/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/development-incumbent/seed_43/appo/initial_scene.json",
+      "sha256": "c7411fd5f57f7ce0090d68fed5c6a07bb3ddc3a8bf18b5afa9c5255b225fea2c",
+      "bytes": 18841
+    },
+    "development-incumbent/seed_43/appo/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/development-incumbent/seed_43/appo/invocation.json",
+      "sha256": "a229188e202ebb7429bda74fc3ef9068389885b68f80cd21f66137aaa2cbc9cf",
+      "bytes": 3272
+    },
+    "development-incumbent/seed_43/appo/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/development-incumbent/seed_43/appo/policy.environment.json",
+      "sha256": "24bb843d65ff0cab65c86c4d8776440253ba75c1091413d3ce60760a955d977a",
+      "bytes": 22778
+    },
+    "development-incumbent/seed_43/appo/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/development-incumbent/seed_43/appo/policy.episodes.csv",
+      "sha256": "7a2c0d2cf3c21fd1c0910d4f1964e3524463ff5ceee3be3d29397b56b9b5d569",
+      "bytes": 4791
+    },
+    "development-incumbent/seed_43/appo/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/development-incumbent/seed_43/appo/policy.summary.json",
+      "sha256": "5b36abcff2f9867760722f014a94d9f03ca2ba091b9a54581a4412ab12fc553c",
+      "bytes": 2857
+    },
+    "development-incumbent/seed_43/appo/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/development-incumbent/seed_43/appo/success.csv",
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51",
+      "bytes": 29
+    },
+    "reserved/frozen-sources/appo-source.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/frozen-sources/appo-source.json",
+      "sha256": "c5a072229705c1db7a1a1ed4d8121d3c8b797764b33618faef374ba60b37490d",
+      "bytes": 53628
+    },
+    "reserved/frozen-sources/baseline-source.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/frozen-sources/baseline-source.json",
+      "sha256": "87daedb2379127777896f6380e1402333967b3490228a71ffbd5bf8fdbde9f5d",
+      "bytes": 7448
+    },
+    "reserved/frozen-sources/crazyflow-source.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/frozen-sources/crazyflow-source.json",
+      "sha256": "f131231a620ddb844a04add71dafe2b71dbb838dcf799ad518bc59de7afa0e35",
+      "bytes": 7813
+    },
+    "reserved/frozen-sources/isaac-reference-provenance.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/frozen-sources/isaac-reference-provenance.json",
+      "sha256": "2f9051b692e26df0364c34dcbfc6d94cf21022f5e8b666ceb90db177018d47d7",
+      "bytes": 14692
+    },
+    "reserved/manifest.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/manifest.json",
+      "sha256": "cbbff43d325ac21ec2f6af2d778db2db41675b9dbfae76458b164a57e0394467",
+      "bytes": 33309
+    },
+    "reserved/seed_24201/appo/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24201/appo/initial_scene.json",
+      "sha256": "63cb144ea4f05dc1daf51d8ebfd0a7155190b8665f8302a7f7abde03c0e71322",
+      "bytes": 18924
+    },
+    "reserved/seed_24201/appo/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24201/appo/invocation.json",
+      "sha256": "19a7de948e9594a07f4b25abe52a6cb4a8eb8098026b996a32b61498b1759f19",
+      "bytes": 2257
+    },
+    "reserved/seed_24201/appo/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24201/appo/policy.environment.json",
+      "sha256": "35df12ddfbd6bceefc1d5354996bc18ba346a94155a2f7e5fc16ad76267e97b7",
+      "bytes": 22781
+    },
+    "reserved/seed_24201/appo/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24201/appo/policy.episodes.csv",
+      "sha256": "8cd9e854e7a78910bc213da920c7d775dc25d73126b8ebd3b4e9ff2d54d6f550",
+      "bytes": 4768
+    },
+    "reserved/seed_24201/appo/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24201/appo/policy.summary.json",
+      "sha256": "0d779e8057a36efb0ad344b9cfee31d1ab620f4b3353fb8fe0abe28ba3d2bf19",
+      "bytes": 2832
+    },
+    "reserved/seed_24201/appo/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24201/appo/success.csv",
+      "sha256": "1f4bb6d0915f0bc0b4d6a9e49b923e6cc5093b8ed479b080343d758afd473c1e",
+      "bytes": 28
+    },
+    "reserved/seed_24201/baseline/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24201/baseline/initial_scene.json",
+      "sha256": "63cb144ea4f05dc1daf51d8ebfd0a7155190b8665f8302a7f7abde03c0e71322",
+      "bytes": 18924
+    },
+    "reserved/seed_24201/baseline/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24201/baseline/invocation.json",
+      "sha256": "208a55964c95aabdbe87865b5c901d6bf8d219d181b4f80f7311dfb0d6896f4c",
+      "bytes": 2282
+    },
+    "reserved/seed_24201/baseline/model_36825.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24201/baseline/model_36825.environment.json",
+      "sha256": "35df12ddfbd6bceefc1d5354996bc18ba346a94155a2f7e5fc16ad76267e97b7",
+      "bytes": 22781
+    },
+    "reserved/seed_24201/baseline/model_36825.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24201/baseline/model_36825.episodes.csv",
+      "sha256": "029fc0d6e7d7c0e309f4039dc91ef15da5fc774b1062498e39e142932d445a6c",
+      "bytes": 4756
+    },
+    "reserved/seed_24201/baseline/model_36825.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24201/baseline/model_36825.summary.json",
+      "sha256": "cd9f960c400ca58d1582011a5041aa09a2c593a889ff56bb540df1e48cbd6e2d",
+      "bytes": 2857
+    },
+    "reserved/seed_24201/baseline/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24201/baseline/success.csv",
+      "sha256": "918c5e0a9346950ddb1a3d460a7f00a3707638c3131f3e6f4610ce95afc74567",
+      "bytes": 29
+    },
+    "reserved/seed_24201/candidate/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24201/candidate/initial_scene.json",
+      "sha256": "63cb144ea4f05dc1daf51d8ebfd0a7155190b8665f8302a7f7abde03c0e71322",
+      "bytes": 18924
+    },
+    "reserved/seed_24201/candidate/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24201/candidate/invocation.json",
+      "sha256": "274f5214d4cd6113a4822a6c3535718ca50915dbc3cf40c3569f718b3c23f941",
+      "bytes": 2412
+    },
+    "reserved/seed_24201/candidate/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24201/candidate/policy.environment.json",
+      "sha256": "35df12ddfbd6bceefc1d5354996bc18ba346a94155a2f7e5fc16ad76267e97b7",
+      "bytes": 22781
+    },
+    "reserved/seed_24201/candidate/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24201/candidate/policy.episodes.csv",
+      "sha256": "626ad2313924ec80440034684f4f020dabaa1d0fbe61d1ee150f3cd54de568f7",
+      "bytes": 4779
+    },
+    "reserved/seed_24201/candidate/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24201/candidate/policy.summary.json",
+      "sha256": "8a0419e94c3e88407e9317e9504cac243b11efc35ccc11ce9a5893406e527151",
+      "bytes": 2877
+    },
+    "reserved/seed_24201/candidate/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24201/candidate/success.csv",
+      "sha256": "1f4bb6d0915f0bc0b4d6a9e49b923e6cc5093b8ed479b080343d758afd473c1e",
+      "bytes": 28
+    },
+    "reserved/seed_24201/comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24201/comparison.json",
+      "sha256": "c799d1258a7dd1a57315f97034ff42bf13a3bf24cecf532ac631729ba4992c5f",
+      "bytes": 14225
+    },
+    "reserved/seed_24201/crazyflow/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24201/crazyflow/initial_scene.json",
+      "sha256": "63cb144ea4f05dc1daf51d8ebfd0a7155190b8665f8302a7f7abde03c0e71322",
+      "bytes": 18924
+    },
+    "reserved/seed_24201/crazyflow/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24201/crazyflow/invocation.json",
+      "sha256": "c90b274502a83caf684e15f798988d21cf4179d46da559d0a05973fd25538721",
+      "bytes": 2282
+    },
+    "reserved/seed_24201/crazyflow/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24201/crazyflow/policy.environment.json",
+      "sha256": "35df12ddfbd6bceefc1d5354996bc18ba346a94155a2f7e5fc16ad76267e97b7",
+      "bytes": 22781
+    },
+    "reserved/seed_24201/crazyflow/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24201/crazyflow/policy.episodes.csv",
+      "sha256": "4a791141e6b6c48278f3ebf189d67513af6e23a84116245ca857941738cea193",
+      "bytes": 4709
+    },
+    "reserved/seed_24201/crazyflow/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24201/crazyflow/policy.summary.json",
+      "sha256": "ea9c010312c442b39c8f8a6acfc0e59547c0e0fd240b75c668f6397ec6572125",
+      "bytes": 2839
+    },
+    "reserved/seed_24201/crazyflow/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24201/crazyflow/success.csv",
+      "sha256": "0cdf90b83ba6a37d02b14d3a8552f9c1e48ede613e07278ded2284a77aa47c84",
+      "bytes": 29
+    },
+    "reserved/seed_24201/fixed-comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24201/fixed-comparison.json",
+      "sha256": "4afb6da42eed50e9284dff62b5f7cd702a2404471b0870911535468f903b047d",
+      "bytes": 11164
+    },
+    "reserved/seed_24202/appo/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24202/appo/initial_scene.json",
+      "sha256": "88525870964288775a7fe57c7bf5ea7db7010619b2ff97d0754a14a53fc70640",
+      "bytes": 18922
+    },
+    "reserved/seed_24202/appo/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24202/appo/invocation.json",
+      "sha256": "a6210f393df7cc0d65007213c615a3ba8bbba1e571f641dfe7f9f848e25e07d2",
+      "bytes": 2257
+    },
+    "reserved/seed_24202/appo/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24202/appo/policy.environment.json",
+      "sha256": "a3e16e14c865fb0c49363b6ae51e3a1db9c4d9e7e9275cb7abc6909578f7142b",
+      "bytes": 22781
+    },
+    "reserved/seed_24202/appo/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24202/appo/policy.episodes.csv",
+      "sha256": "b53a10311d20353de61c1e8ae5418455a8f5d0d29b07b3c67ffaebf19a38f073",
+      "bytes": 4743
+    },
+    "reserved/seed_24202/appo/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24202/appo/policy.summary.json",
+      "sha256": "ce04bb7ac7ae4a1874f34666aa04b2d0c70c8be2a6f22effb2c3bc1b315257c7",
+      "bytes": 2808
+    },
+    "reserved/seed_24202/appo/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24202/appo/success.csv",
+      "sha256": "b2e91821876ab86e6308e4314cf763c0a5a44d2b8c2be771d24d7962f2e87d97",
+      "bytes": 25
+    },
+    "reserved/seed_24202/baseline/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24202/baseline/initial_scene.json",
+      "sha256": "88525870964288775a7fe57c7bf5ea7db7010619b2ff97d0754a14a53fc70640",
+      "bytes": 18922
+    },
+    "reserved/seed_24202/baseline/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24202/baseline/invocation.json",
+      "sha256": "8276b31fc6c63ce92f1b296be61805420c3c64735b31e38767940a5bd780d186",
+      "bytes": 2282
+    },
+    "reserved/seed_24202/baseline/model_36825.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24202/baseline/model_36825.environment.json",
+      "sha256": "a3e16e14c865fb0c49363b6ae51e3a1db9c4d9e7e9275cb7abc6909578f7142b",
+      "bytes": 22781
+    },
+    "reserved/seed_24202/baseline/model_36825.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24202/baseline/model_36825.episodes.csv",
+      "sha256": "51779e84ae8938f8937ac25d691a6f66baf3c1f6824fb9c32f2c8f08a0fa7fd7",
+      "bytes": 4709
+    },
+    "reserved/seed_24202/baseline/model_36825.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24202/baseline/model_36825.summary.json",
+      "sha256": "201647a58f12cd243ef67f4bc14adb9f84ad2ed7655672772d63d8916f7f6963",
+      "bytes": 2818
+    },
+    "reserved/seed_24202/baseline/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24202/baseline/success.csv",
+      "sha256": "918c5e0a9346950ddb1a3d460a7f00a3707638c3131f3e6f4610ce95afc74567",
+      "bytes": 29
+    },
+    "reserved/seed_24202/candidate/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24202/candidate/initial_scene.json",
+      "sha256": "88525870964288775a7fe57c7bf5ea7db7010619b2ff97d0754a14a53fc70640",
+      "bytes": 18922
+    },
+    "reserved/seed_24202/candidate/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24202/candidate/invocation.json",
+      "sha256": "fcd7bbf56297f6e4636d4cb96ab092e4ff3442db6c561c0c51ab69ddb475feed",
+      "bytes": 2412
+    },
+    "reserved/seed_24202/candidate/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24202/candidate/policy.environment.json",
+      "sha256": "a3e16e14c865fb0c49363b6ae51e3a1db9c4d9e7e9275cb7abc6909578f7142b",
+      "bytes": 22781
+    },
+    "reserved/seed_24202/candidate/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24202/candidate/policy.episodes.csv",
+      "sha256": "116bad52b33701bbf7740120b6fc08e563af54a59cfe8286eefc94a670351440",
+      "bytes": 4751
+    },
+    "reserved/seed_24202/candidate/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24202/candidate/policy.summary.json",
+      "sha256": "f70042f10226f5dda1af188c3a895ab787ceced53a91ac681ae9087bc0fd5410",
+      "bytes": 2864
+    },
+    "reserved/seed_24202/candidate/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24202/candidate/success.csv",
+      "sha256": "b2e91821876ab86e6308e4314cf763c0a5a44d2b8c2be771d24d7962f2e87d97",
+      "bytes": 25
+    },
+    "reserved/seed_24202/comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24202/comparison.json",
+      "sha256": "3e0f122cb407c31edb69bc1fc48c4f9f85890650644f06bd2a06c02ad32617d9",
+      "bytes": 14126
+    },
+    "reserved/seed_24202/crazyflow/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24202/crazyflow/initial_scene.json",
+      "sha256": "88525870964288775a7fe57c7bf5ea7db7010619b2ff97d0754a14a53fc70640",
+      "bytes": 18922
+    },
+    "reserved/seed_24202/crazyflow/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24202/crazyflow/invocation.json",
+      "sha256": "e7dead7a18657f2bb54eb51b0c940c1996d18ed533c60253af347ff0a4d7332e",
+      "bytes": 2282
+    },
+    "reserved/seed_24202/crazyflow/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24202/crazyflow/policy.environment.json",
+      "sha256": "a3e16e14c865fb0c49363b6ae51e3a1db9c4d9e7e9275cb7abc6909578f7142b",
+      "bytes": 22781
+    },
+    "reserved/seed_24202/crazyflow/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24202/crazyflow/policy.episodes.csv",
+      "sha256": "83068cfe171f6b40711585ba6985406fab3216dcfe57b6a07c99ba233deabe11",
+      "bytes": 4752
+    },
+    "reserved/seed_24202/crazyflow/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24202/crazyflow/policy.summary.json",
+      "sha256": "dd44dbb4239fbf7d9df8a29a368863a3e85125c6c1c18bd7ad294b45c87c823c",
+      "bytes": 2816
+    },
+    "reserved/seed_24202/crazyflow/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24202/crazyflow/success.csv",
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51",
+      "bytes": 29
+    },
+    "reserved/seed_24202/fixed-comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24202/fixed-comparison.json",
+      "sha256": "94270a70d6b1f5685074b0cb77fce4a2f68cbdf0b0b73f882e7a3008eac6d2f7",
+      "bytes": 11078
+    },
+    "reserved/seed_24203/appo/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24203/appo/initial_scene.json",
+      "sha256": "3859dbcac91cb118857a0bef017d32a69b4beb769b4d45277b450dbf9c2c2d0f",
+      "bytes": 18831
+    },
+    "reserved/seed_24203/appo/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24203/appo/invocation.json",
+      "sha256": "c1ba175b60f8e51555b057be4996f287d69a0da38c0536e778c4db94d74538e9",
+      "bytes": 2257
+    },
+    "reserved/seed_24203/appo/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24203/appo/policy.environment.json",
+      "sha256": "47e58dc74b68c739784a1ae5f0e9a974da187d7c1ee4f6e0e5d0c9b95597b3d3",
+      "bytes": 22781
+    },
+    "reserved/seed_24203/appo/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24203/appo/policy.episodes.csv",
+      "sha256": "abda35deb13d7eadd10da17f41d2874d346898bd37b58834d234936477577491",
+      "bytes": 4730
+    },
+    "reserved/seed_24203/appo/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24203/appo/policy.summary.json",
+      "sha256": "c230d3249958f3671de819efb9683165d9047961142e6e449a871a9db1899c34",
+      "bytes": 2822
+    },
+    "reserved/seed_24203/appo/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24203/appo/success.csv",
+      "sha256": "1f4bb6d0915f0bc0b4d6a9e49b923e6cc5093b8ed479b080343d758afd473c1e",
+      "bytes": 28
+    },
+    "reserved/seed_24203/baseline/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24203/baseline/initial_scene.json",
+      "sha256": "3859dbcac91cb118857a0bef017d32a69b4beb769b4d45277b450dbf9c2c2d0f",
+      "bytes": 18831
+    },
+    "reserved/seed_24203/baseline/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24203/baseline/invocation.json",
+      "sha256": "86e9365259d689623cdede30d02e9ebe5e9c2acb407d6e7cdbcbca321cce2990",
+      "bytes": 2282
+    },
+    "reserved/seed_24203/baseline/model_36825.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24203/baseline/model_36825.environment.json",
+      "sha256": "47e58dc74b68c739784a1ae5f0e9a974da187d7c1ee4f6e0e5d0c9b95597b3d3",
+      "bytes": 22781
+    },
+    "reserved/seed_24203/baseline/model_36825.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24203/baseline/model_36825.episodes.csv",
+      "sha256": "1c3ab611574fd1faa87cd0031a3f514319508dffa5a49afe9d4a61041ccf1a5f",
+      "bytes": 4806
+    },
+    "reserved/seed_24203/baseline/model_36825.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24203/baseline/model_36825.summary.json",
+      "sha256": "3eb74f69b6543cbffd5af0a60a138b8e61ced1c9de26d628caff7e488425c8d9",
+      "bytes": 2842
+    },
+    "reserved/seed_24203/baseline/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24203/baseline/success.csv",
+      "sha256": "918c5e0a9346950ddb1a3d460a7f00a3707638c3131f3e6f4610ce95afc74567",
+      "bytes": 29
+    },
+    "reserved/seed_24203/candidate/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24203/candidate/initial_scene.json",
+      "sha256": "3859dbcac91cb118857a0bef017d32a69b4beb769b4d45277b450dbf9c2c2d0f",
+      "bytes": 18831
+    },
+    "reserved/seed_24203/candidate/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24203/candidate/invocation.json",
+      "sha256": "e0411a6a59ac6378eaa6effd7c3d9563d6e620cd2e7508bda25c599212f5dcc0",
+      "bytes": 2412
+    },
+    "reserved/seed_24203/candidate/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24203/candidate/policy.environment.json",
+      "sha256": "47e58dc74b68c739784a1ae5f0e9a974da187d7c1ee4f6e0e5d0c9b95597b3d3",
+      "bytes": 22781
+    },
+    "reserved/seed_24203/candidate/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24203/candidate/policy.episodes.csv",
+      "sha256": "7f9a528dffbaeb3e2a13fe4a4d14a45cb34d5875bb75a86e76e44726bba53467",
+      "bytes": 4728
+    },
+    "reserved/seed_24203/candidate/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24203/candidate/policy.summary.json",
+      "sha256": "ae6ad6b68efb629a0052960a23a1269d1f985ff28e5630028bbb73dc312b5913",
+      "bytes": 2861
+    },
+    "reserved/seed_24203/candidate/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24203/candidate/success.csv",
+      "sha256": "0cdf90b83ba6a37d02b14d3a8552f9c1e48ede613e07278ded2284a77aa47c84",
+      "bytes": 29
+    },
+    "reserved/seed_24203/comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24203/comparison.json",
+      "sha256": "8cdbd3459b1103b8b40c4fa81a5cd98c034dd507c569dc3ec14728d42b95d944",
+      "bytes": 14181
+    },
+    "reserved/seed_24203/crazyflow/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24203/crazyflow/initial_scene.json",
+      "sha256": "3859dbcac91cb118857a0bef017d32a69b4beb769b4d45277b450dbf9c2c2d0f",
+      "bytes": 18831
+    },
+    "reserved/seed_24203/crazyflow/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24203/crazyflow/invocation.json",
+      "sha256": "86f2c458ccf0c1ae4e521b54464f030211c4c03ff78dcef4b32f4c6e956a09b8",
+      "bytes": 2282
+    },
+    "reserved/seed_24203/crazyflow/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24203/crazyflow/policy.environment.json",
+      "sha256": "47e58dc74b68c739784a1ae5f0e9a974da187d7c1ee4f6e0e5d0c9b95597b3d3",
+      "bytes": 22781
+    },
+    "reserved/seed_24203/crazyflow/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24203/crazyflow/policy.episodes.csv",
+      "sha256": "f4fc481f7e22bb2cbbaa368863ba27381bae4fc6f5f6534469089176f3ff6169",
+      "bytes": 4697
+    },
+    "reserved/seed_24203/crazyflow/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24203/crazyflow/policy.summary.json",
+      "sha256": "4ef9e0ad66e97cc32ad09975561e1a76c1e3ffc7babbd15d96496a26a4c897b2",
+      "bytes": 2836
+    },
+    "reserved/seed_24203/crazyflow/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24203/crazyflow/success.csv",
+      "sha256": "1f4bb6d0915f0bc0b4d6a9e49b923e6cc5093b8ed479b080343d758afd473c1e",
+      "bytes": 28
+    },
+    "reserved/seed_24203/fixed-comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24203/fixed-comparison.json",
+      "sha256": "1be89f5605eb99d3c04b29b78c77cb83b553c77077eb2983caca17288db35ccc",
+      "bytes": 11136
+    },
+    "reserved/seed_24204/appo/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24204/appo/initial_scene.json",
+      "sha256": "208710ba3c71acdf1c0337aa80c2e9527f45e4f83befc6e5377d188465096bc0",
+      "bytes": 18866
+    },
+    "reserved/seed_24204/appo/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24204/appo/invocation.json",
+      "sha256": "151a374a4a202cdf2aac66d0d1ec83863bc23f9db35245ab687dee5a2bdba7d6",
+      "bytes": 2257
+    },
+    "reserved/seed_24204/appo/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24204/appo/policy.environment.json",
+      "sha256": "8c87056816ea1249f6bd1178a677b06e6faaa20ba97e7124284e40966db06f26",
+      "bytes": 22781
+    },
+    "reserved/seed_24204/appo/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24204/appo/policy.episodes.csv",
+      "sha256": "ef1c79e66fe241a2e8c3b82aff41e2c4e7ee42654ad192f1f446914b14e2d7f0",
+      "bytes": 4705
+    },
+    "reserved/seed_24204/appo/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24204/appo/policy.summary.json",
+      "sha256": "2dfe23671cb2d82837b6ddf5d8838b21235a9eab8a41c5418a0ecebdf032dc1c",
+      "bytes": 2814
+    },
+    "reserved/seed_24204/appo/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24204/appo/success.csv",
+      "sha256": "b2e91821876ab86e6308e4314cf763c0a5a44d2b8c2be771d24d7962f2e87d97",
+      "bytes": 25
+    },
+    "reserved/seed_24204/baseline/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24204/baseline/initial_scene.json",
+      "sha256": "208710ba3c71acdf1c0337aa80c2e9527f45e4f83befc6e5377d188465096bc0",
+      "bytes": 18866
+    },
+    "reserved/seed_24204/baseline/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24204/baseline/invocation.json",
+      "sha256": "3b6c6e620a0c0f186834adddf7517ff1e0d3681bf1775ef964d3a4d8c0778036",
+      "bytes": 2281
+    },
+    "reserved/seed_24204/baseline/model_36825.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24204/baseline/model_36825.environment.json",
+      "sha256": "8c87056816ea1249f6bd1178a677b06e6faaa20ba97e7124284e40966db06f26",
+      "bytes": 22781
+    },
+    "reserved/seed_24204/baseline/model_36825.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24204/baseline/model_36825.episodes.csv",
+      "sha256": "614cf1e4d5dbd836f44805b483a5ba3ea5b5a9a1e40a73e3de2bb2ef18aaa8f9",
+      "bytes": 4786
+    },
+    "reserved/seed_24204/baseline/model_36825.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24204/baseline/model_36825.summary.json",
+      "sha256": "4cfb28c1a5e3db4c8c9fd2b9c53d8fa92683c63562fa939049c1ed293c00e79f",
+      "bytes": 2848
+    },
+    "reserved/seed_24204/baseline/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24204/baseline/success.csv",
+      "sha256": "918c5e0a9346950ddb1a3d460a7f00a3707638c3131f3e6f4610ce95afc74567",
+      "bytes": 29
+    },
+    "reserved/seed_24204/candidate/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24204/candidate/initial_scene.json",
+      "sha256": "208710ba3c71acdf1c0337aa80c2e9527f45e4f83befc6e5377d188465096bc0",
+      "bytes": 18866
+    },
+    "reserved/seed_24204/candidate/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24204/candidate/invocation.json",
+      "sha256": "4bb7f31458dad440ae74c4065cf9d65f27d653a17bf2f32c45a58ae7b9fa3885",
+      "bytes": 2412
+    },
+    "reserved/seed_24204/candidate/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24204/candidate/policy.environment.json",
+      "sha256": "8c87056816ea1249f6bd1178a677b06e6faaa20ba97e7124284e40966db06f26",
+      "bytes": 22781
+    },
+    "reserved/seed_24204/candidate/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24204/candidate/policy.episodes.csv",
+      "sha256": "e078e1ee93eebc08f00cd2077be880fbeb9c0fb17ad1546d03324d4ee5c6228f",
+      "bytes": 4738
+    },
+    "reserved/seed_24204/candidate/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24204/candidate/policy.summary.json",
+      "sha256": "ad55606299da82bc603a9922f6d9fd03c19b6241eb8f7331d623a5db7b2e3c09",
+      "bytes": 2893
+    },
+    "reserved/seed_24204/candidate/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24204/candidate/success.csv",
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51",
+      "bytes": 29
+    },
+    "reserved/seed_24204/comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24204/comparison.json",
+      "sha256": "38d5661a12178f3b2858412d90897f4d3b954e58a8460bc02fd69de976536da4",
+      "bytes": 14213
+    },
+    "reserved/seed_24204/crazyflow/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24204/crazyflow/initial_scene.json",
+      "sha256": "208710ba3c71acdf1c0337aa80c2e9527f45e4f83befc6e5377d188465096bc0",
+      "bytes": 18866
+    },
+    "reserved/seed_24204/crazyflow/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24204/crazyflow/invocation.json",
+      "sha256": "c32524c8408ccb841366b2751aa8359ad5ae3a8ea2303cbed0bda2531e53b01e",
+      "bytes": 2282
+    },
+    "reserved/seed_24204/crazyflow/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24204/crazyflow/policy.environment.json",
+      "sha256": "8c87056816ea1249f6bd1178a677b06e6faaa20ba97e7124284e40966db06f26",
+      "bytes": 22781
+    },
+    "reserved/seed_24204/crazyflow/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24204/crazyflow/policy.episodes.csv",
+      "sha256": "e7d9f572ae72a64123bd4824f7294f903fc03dc18aab2402f19d4347bc120491",
+      "bytes": 4742
+    },
+    "reserved/seed_24204/crazyflow/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24204/crazyflow/policy.summary.json",
+      "sha256": "30de79c46cd05c0d5ceac1983e4f039193459ee9ca378c096a6cd519bfd486fd",
+      "bytes": 2838
+    },
+    "reserved/seed_24204/crazyflow/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24204/crazyflow/success.csv",
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51",
+      "bytes": 29
+    },
+    "reserved/seed_24204/fixed-comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24204/fixed-comparison.json",
+      "sha256": "f933aa82a99b8b88930c64d3cc712e271cd1f9932d46fcd8572c6e86564c755f",
+      "bytes": 11136
+    },
+    "reserved/seed_24205/appo/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24205/appo/initial_scene.json",
+      "sha256": "54a3daa624e4cd9c24d2a23aad1b823608573d7c8d877f01962f2cd7b3a0b753",
+      "bytes": 18940
+    },
+    "reserved/seed_24205/appo/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24205/appo/invocation.json",
+      "sha256": "6e5d3d52367c4ce227d4634d72d193261f5e60a722d16ecce6b2683a49b404af",
+      "bytes": 2256
+    },
+    "reserved/seed_24205/appo/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24205/appo/policy.environment.json",
+      "sha256": "0cfcfe1bf7142b90814eb088ccbf57b1c37145565b396af4c7e7d4de346d1a71",
+      "bytes": 22781
+    },
+    "reserved/seed_24205/appo/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24205/appo/policy.episodes.csv",
+      "sha256": "6cf9cff6e236d2c534fed4470c3fe7dc68d4486cd9a30c3155fbb60b82c8603d",
+      "bytes": 4674
+    },
+    "reserved/seed_24205/appo/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24205/appo/policy.summary.json",
+      "sha256": "d12e63a224233c59768c5750e052dfd76a830bfc2fa21fb68322cc92ffef81ef",
+      "bytes": 2834
+    },
+    "reserved/seed_24205/appo/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24205/appo/success.csv",
+      "sha256": "1f4bb6d0915f0bc0b4d6a9e49b923e6cc5093b8ed479b080343d758afd473c1e",
+      "bytes": 28
+    },
+    "reserved/seed_24205/baseline/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24205/baseline/initial_scene.json",
+      "sha256": "54a3daa624e4cd9c24d2a23aad1b823608573d7c8d877f01962f2cd7b3a0b753",
+      "bytes": 18940
+    },
+    "reserved/seed_24205/baseline/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24205/baseline/invocation.json",
+      "sha256": "a6ebc7fd061031fa25dece6a3aa3dd5f978193ea271185ce6168126a0165924f",
+      "bytes": 2282
+    },
+    "reserved/seed_24205/baseline/model_36825.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24205/baseline/model_36825.environment.json",
+      "sha256": "0cfcfe1bf7142b90814eb088ccbf57b1c37145565b396af4c7e7d4de346d1a71",
+      "bytes": 22781
+    },
+    "reserved/seed_24205/baseline/model_36825.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24205/baseline/model_36825.episodes.csv",
+      "sha256": "9a399f16c0c6de87ad1bd8051df3c8b06f1088806377a7e9bcfb4559d753a337",
+      "bytes": 4675
+    },
+    "reserved/seed_24205/baseline/model_36825.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24205/baseline/model_36825.summary.json",
+      "sha256": "60d9f87a22b3b9b1ddc61f8c83f62d1d5ab39ca6150905263d1dac9abda3fa2d",
+      "bytes": 2826
+    },
+    "reserved/seed_24205/baseline/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24205/baseline/success.csv",
+      "sha256": "918c5e0a9346950ddb1a3d460a7f00a3707638c3131f3e6f4610ce95afc74567",
+      "bytes": 29
+    },
+    "reserved/seed_24205/candidate/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24205/candidate/initial_scene.json",
+      "sha256": "54a3daa624e4cd9c24d2a23aad1b823608573d7c8d877f01962f2cd7b3a0b753",
+      "bytes": 18940
+    },
+    "reserved/seed_24205/candidate/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24205/candidate/invocation.json",
+      "sha256": "d9c0930c64aca0ce6d2c24b963a684cd27836de543e26da32ced5fb6446da135",
+      "bytes": 2412
+    },
+    "reserved/seed_24205/candidate/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24205/candidate/policy.environment.json",
+      "sha256": "0cfcfe1bf7142b90814eb088ccbf57b1c37145565b396af4c7e7d4de346d1a71",
+      "bytes": 22781
+    },
+    "reserved/seed_24205/candidate/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24205/candidate/policy.episodes.csv",
+      "sha256": "5cef3b4c9608f913b7ad02e016ffc623bfa7eec88eff836e178900ed1099ba74",
+      "bytes": 4754
+    },
+    "reserved/seed_24205/candidate/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24205/candidate/policy.summary.json",
+      "sha256": "62b6c9bba7f520c1ff51cc36f935178195357f5725458af7d2ef3c6788ff8a75",
+      "bytes": 2865
+    },
+    "reserved/seed_24205/candidate/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24205/candidate/success.csv",
+      "sha256": "b2e91821876ab86e6308e4314cf763c0a5a44d2b8c2be771d24d7962f2e87d97",
+      "bytes": 25
+    },
+    "reserved/seed_24205/comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24205/comparison.json",
+      "sha256": "97c4616b8b34d7d248d2bd4f366b466a80a1e4f1a4c60da9f8148625a27b92fc",
+      "bytes": 14171
+    },
+    "reserved/seed_24205/crazyflow/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24205/crazyflow/initial_scene.json",
+      "sha256": "54a3daa624e4cd9c24d2a23aad1b823608573d7c8d877f01962f2cd7b3a0b753",
+      "bytes": 18940
+    },
+    "reserved/seed_24205/crazyflow/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24205/crazyflow/invocation.json",
+      "sha256": "4181e95162609ada2c89d5b6bd82d3c1bc9feb8e8c758e6c96c6d1dd257d57c0",
+      "bytes": 2281
+    },
+    "reserved/seed_24205/crazyflow/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24205/crazyflow/policy.environment.json",
+      "sha256": "0cfcfe1bf7142b90814eb088ccbf57b1c37145565b396af4c7e7d4de346d1a71",
+      "bytes": 22781
+    },
+    "reserved/seed_24205/crazyflow/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24205/crazyflow/policy.episodes.csv",
+      "sha256": "ac83e33bbf028e534f9ef571d80c4344b97cd76e04addc98515bb4d8ba670c7f",
+      "bytes": 4612
+    },
+    "reserved/seed_24205/crazyflow/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24205/crazyflow/policy.summary.json",
+      "sha256": "d1ea751ace5c9b8e35073ec89be32be47f36949c216ed9d6bd91371655909053",
+      "bytes": 2826
+    },
+    "reserved/seed_24205/crazyflow/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24205/crazyflow/success.csv",
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51",
+      "bytes": 29
+    },
+    "reserved/seed_24205/fixed-comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24205/fixed-comparison.json",
+      "sha256": "ee6812a78727030b6790b8e95e2e2de09889e83368309b91e8456ff24c7ce997",
+      "bytes": 11122
+    },
+    "reserved/seed_24206/appo/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24206/appo/initial_scene.json",
+      "sha256": "db638f28affaca5b41556cba006fd0b2327ee2a218300f78405d3e5695d0cd17",
+      "bytes": 18879
+    },
+    "reserved/seed_24206/appo/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24206/appo/invocation.json",
+      "sha256": "21fcc2e2a8b46e2003650921bfed3b5c2fd0882652d4ca7fee44320998bbbf21",
+      "bytes": 2257
+    },
+    "reserved/seed_24206/appo/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24206/appo/policy.environment.json",
+      "sha256": "d91fb0e9ef69597ea09852155611975099144067040987b7869150b866dea39b",
+      "bytes": 22781
+    },
+    "reserved/seed_24206/appo/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24206/appo/policy.episodes.csv",
+      "sha256": "9af3e5ef72169aa0a2045c2fe5955fb707357781fe52a39bd9d550cbf28c714c",
+      "bytes": 4724
+    },
+    "reserved/seed_24206/appo/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24206/appo/policy.summary.json",
+      "sha256": "1f8c4c2205e47b2395bed0dc753fdb06abbc7979f8e65b107c23ea855beed642",
+      "bytes": 2836
+    },
+    "reserved/seed_24206/appo/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24206/appo/success.csv",
+      "sha256": "b2e91821876ab86e6308e4314cf763c0a5a44d2b8c2be771d24d7962f2e87d97",
+      "bytes": 25
+    },
+    "reserved/seed_24206/baseline/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24206/baseline/initial_scene.json",
+      "sha256": "db638f28affaca5b41556cba006fd0b2327ee2a218300f78405d3e5695d0cd17",
+      "bytes": 18879
+    },
+    "reserved/seed_24206/baseline/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24206/baseline/invocation.json",
+      "sha256": "64737941b49ccee76ec849b97b3395fd9c869e52eeb76e0a02d9ba73be1989af",
+      "bytes": 2282
+    },
+    "reserved/seed_24206/baseline/model_36825.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24206/baseline/model_36825.environment.json",
+      "sha256": "d91fb0e9ef69597ea09852155611975099144067040987b7869150b866dea39b",
+      "bytes": 22781
+    },
+    "reserved/seed_24206/baseline/model_36825.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24206/baseline/model_36825.episodes.csv",
+      "sha256": "043dad1cd8ba027988bc8fc87c0fd454915a3f8d899aabbcfbd6e5600f902fc2",
+      "bytes": 4744
+    },
+    "reserved/seed_24206/baseline/model_36825.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24206/baseline/model_36825.summary.json",
+      "sha256": "22cccd09cd197bd4b575467abd73e05b39ffd8540cb4520123741f8a3b5fea2c",
+      "bytes": 2849
+    },
+    "reserved/seed_24206/baseline/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24206/baseline/success.csv",
+      "sha256": "efb6cfec2d7bfbbba722747e0f4051abc9952cb4a6112ebbf54e3ec4ca665c8e",
+      "bytes": 33
+    },
+    "reserved/seed_24206/candidate/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24206/candidate/initial_scene.json",
+      "sha256": "db638f28affaca5b41556cba006fd0b2327ee2a218300f78405d3e5695d0cd17",
+      "bytes": 18879
+    },
+    "reserved/seed_24206/candidate/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24206/candidate/invocation.json",
+      "sha256": "d9ab1f54aa909017e3bd31812e40285f8cf039650e6746043249e5094d23d35b",
+      "bytes": 2412
+    },
+    "reserved/seed_24206/candidate/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24206/candidate/policy.environment.json",
+      "sha256": "d91fb0e9ef69597ea09852155611975099144067040987b7869150b866dea39b",
+      "bytes": 22781
+    },
+    "reserved/seed_24206/candidate/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24206/candidate/policy.episodes.csv",
+      "sha256": "1ba50d7ebaa47a0baac5ccd1d1565add3f230f8f543b4f03c9325ed93dca47e5",
+      "bytes": 4695
+    },
+    "reserved/seed_24206/candidate/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24206/candidate/policy.summary.json",
+      "sha256": "619d184306ce80ddd0c641b3bc2c7f0e078a5c6733a68652202636c544340c0c",
+      "bytes": 2872
+    },
+    "reserved/seed_24206/candidate/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24206/candidate/success.csv",
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51",
+      "bytes": 29
+    },
+    "reserved/seed_24206/comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24206/comparison.json",
+      "sha256": "b8d73a4d2fce482aa350edffab59c61f2acc630e3b77b13f7c630ec248e90335",
+      "bytes": 14235
+    },
+    "reserved/seed_24206/crazyflow/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24206/crazyflow/initial_scene.json",
+      "sha256": "db638f28affaca5b41556cba006fd0b2327ee2a218300f78405d3e5695d0cd17",
+      "bytes": 18879
+    },
+    "reserved/seed_24206/crazyflow/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24206/crazyflow/invocation.json",
+      "sha256": "92684447dc8999e4a1e58d6541f9758f84f3c2b8eb46f1654a8d232dd96169a2",
+      "bytes": 2281
+    },
+    "reserved/seed_24206/crazyflow/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24206/crazyflow/policy.environment.json",
+      "sha256": "d91fb0e9ef69597ea09852155611975099144067040987b7869150b866dea39b",
+      "bytes": 22781
+    },
+    "reserved/seed_24206/crazyflow/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24206/crazyflow/policy.episodes.csv",
+      "sha256": "64a09bd57cc93ac3d9f6a21ffec2c3bc8759536374064d87f8d1b6a891241245",
+      "bytes": 4689
+    },
+    "reserved/seed_24206/crazyflow/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24206/crazyflow/policy.summary.json",
+      "sha256": "ae6579f5da4bbf7d8ea0289d28f613bfb67e2b4dff0e2e7ae4c1fab6c791ddbc",
+      "bytes": 2858
+    },
+    "reserved/seed_24206/crazyflow/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24206/crazyflow/success.csv",
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51",
+      "bytes": 29
+    },
+    "reserved/seed_24206/fixed-comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24206/fixed-comparison.json",
+      "sha256": "2191aa8799dad18626bb39c0fd8fcba282b8203ed450c416026f41093a6e8138",
+      "bytes": 11179
+    },
+    "reserved/seed_24207/appo/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24207/appo/initial_scene.json",
+      "sha256": "3ec6dd50924e0a59845860403990af59a81ef3d34b79b8c7261369e54bd76900",
+      "bytes": 18881
+    },
+    "reserved/seed_24207/appo/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24207/appo/invocation.json",
+      "sha256": "8992eabbe120daf9ac3361ca9722ad4c194d5b464cc5587e6360330279f09eba",
+      "bytes": 2257
+    },
+    "reserved/seed_24207/appo/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24207/appo/policy.environment.json",
+      "sha256": "a660a931b206c8af960a020e9bfa0ce0d25a33f9977a859372bb4f03d265d9e6",
+      "bytes": 22781
+    },
+    "reserved/seed_24207/appo/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24207/appo/policy.episodes.csv",
+      "sha256": "addc6448fadd84131820a0afcaa9317dd6dd58b1096c0438eb776812132fc9af",
+      "bytes": 4759
+    },
+    "reserved/seed_24207/appo/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24207/appo/policy.summary.json",
+      "sha256": "cf92bff4b055e5587b6c3479a1cc548dea394a3dd3b6fac23c1a2e335c4329ef",
+      "bytes": 2847
+    },
+    "reserved/seed_24207/appo/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24207/appo/success.csv",
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51",
+      "bytes": 29
+    },
+    "reserved/seed_24207/baseline/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24207/baseline/initial_scene.json",
+      "sha256": "3ec6dd50924e0a59845860403990af59a81ef3d34b79b8c7261369e54bd76900",
+      "bytes": 18881
+    },
+    "reserved/seed_24207/baseline/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24207/baseline/invocation.json",
+      "sha256": "5514f68025921cb45bca1245c87c6fb8f9bde7b403af5a7932a97ce13f135f18",
+      "bytes": 2282
+    },
+    "reserved/seed_24207/baseline/model_36825.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24207/baseline/model_36825.environment.json",
+      "sha256": "a660a931b206c8af960a020e9bfa0ce0d25a33f9977a859372bb4f03d265d9e6",
+      "bytes": 22781
+    },
+    "reserved/seed_24207/baseline/model_36825.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24207/baseline/model_36825.episodes.csv",
+      "sha256": "7683de9128ce37e7dc23d958a208897e4d6254e0ecc480a72900359611d599ec",
+      "bytes": 4730
+    },
+    "reserved/seed_24207/baseline/model_36825.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24207/baseline/model_36825.summary.json",
+      "sha256": "787a2af9632a8fca735e4d36f9a5bf064b09b79b6a1d76d52d9bdff8a8aecb57",
+      "bytes": 2837
+    },
+    "reserved/seed_24207/baseline/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24207/baseline/success.csv",
+      "sha256": "918c5e0a9346950ddb1a3d460a7f00a3707638c3131f3e6f4610ce95afc74567",
+      "bytes": 29
+    },
+    "reserved/seed_24207/candidate/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24207/candidate/initial_scene.json",
+      "sha256": "3ec6dd50924e0a59845860403990af59a81ef3d34b79b8c7261369e54bd76900",
+      "bytes": 18881
+    },
+    "reserved/seed_24207/candidate/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24207/candidate/invocation.json",
+      "sha256": "34baccdefc60046f89a3c3b4cb1b7a0325d9419b66f85808d377877ace8fe706",
+      "bytes": 2412
+    },
+    "reserved/seed_24207/candidate/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24207/candidate/policy.environment.json",
+      "sha256": "a660a931b206c8af960a020e9bfa0ce0d25a33f9977a859372bb4f03d265d9e6",
+      "bytes": 22781
+    },
+    "reserved/seed_24207/candidate/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24207/candidate/policy.episodes.csv",
+      "sha256": "64738ddb2127c153083b50090c2b038f6c79c2ffaca00d67212bfdf40f9021ce",
+      "bytes": 4740
+    },
+    "reserved/seed_24207/candidate/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24207/candidate/policy.summary.json",
+      "sha256": "3f69e608a01bf3e7e4720fd131c4ce698e5385c485847e25e40d24817e47f58f",
+      "bytes": 2886
+    },
+    "reserved/seed_24207/candidate/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24207/candidate/success.csv",
+      "sha256": "b4e8e6b804bb817dd115efab6b4cd5adc6280d6da7dcbc4f636f5ddbaaffab51",
+      "bytes": 29
+    },
+    "reserved/seed_24207/comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24207/comparison.json",
+      "sha256": "b56da15b51e53f2b6d050dfd28cb2986838e9466c1447be6209dca8272ad2678",
+      "bytes": 14232
+    },
+    "reserved/seed_24207/crazyflow/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24207/crazyflow/initial_scene.json",
+      "sha256": "3ec6dd50924e0a59845860403990af59a81ef3d34b79b8c7261369e54bd76900",
+      "bytes": 18881
+    },
+    "reserved/seed_24207/crazyflow/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24207/crazyflow/invocation.json",
+      "sha256": "b33f104c6d2e207a460b907d2dd3a81e420be281c79c9422b2a12bb4de375551",
+      "bytes": 2282
+    },
+    "reserved/seed_24207/crazyflow/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24207/crazyflow/policy.environment.json",
+      "sha256": "a660a931b206c8af960a020e9bfa0ce0d25a33f9977a859372bb4f03d265d9e6",
+      "bytes": 22781
+    },
+    "reserved/seed_24207/crazyflow/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24207/crazyflow/policy.episodes.csv",
+      "sha256": "7fa8710404db012d124de1e931551a2285d3a4c28358678014a8de067e998f08",
+      "bytes": 4773
+    },
+    "reserved/seed_24207/crazyflow/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24207/crazyflow/policy.summary.json",
+      "sha256": "03f536b925e8a63646901a4da67ecb03be2d6df48fad66372ef3eacb52447180",
+      "bytes": 2842
+    },
+    "reserved/seed_24207/crazyflow/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24207/crazyflow/success.csv",
+      "sha256": "b2e91821876ab86e6308e4314cf763c0a5a44d2b8c2be771d24d7962f2e87d97",
+      "bytes": 25
+    },
+    "reserved/seed_24207/fixed-comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24207/fixed-comparison.json",
+      "sha256": "a67bb4795c435d5c38986fcc660b6c74090dec5d348a1699c57dc6ded05ca3b0",
+      "bytes": 11162
+    },
+    "reserved/seed_24208/appo/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24208/appo/initial_scene.json",
+      "sha256": "33a7d8dacc8cb1ab13674cc6b7aa280cdb2397bc4b1082777bdb86c5601de0d2",
+      "bytes": 18917
+    },
+    "reserved/seed_24208/appo/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24208/appo/invocation.json",
+      "sha256": "dbc1f5b3a6bc49f273404fdb74f4231514b55e9ac8a32f07d4e0d2718145ea03",
+      "bytes": 2257
+    },
+    "reserved/seed_24208/appo/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24208/appo/policy.environment.json",
+      "sha256": "1a82cfd28c23026f579ac1dfe3cb9670431bf3b50a7d503794260c234f74ba6d",
+      "bytes": 22781
+    },
+    "reserved/seed_24208/appo/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24208/appo/policy.episodes.csv",
+      "sha256": "51f0b19ecda94f529de92d809eb224705f5fbc9bf60880dff7d0fac0a225b6f8",
+      "bytes": 4737
+    },
+    "reserved/seed_24208/appo/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24208/appo/policy.summary.json",
+      "sha256": "a79f3a63d7cfbdb7b40028e98cf5459f73a736f8187d9b7f068d33bb55814578",
+      "bytes": 2854
+    },
+    "reserved/seed_24208/appo/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24208/appo/success.csv",
+      "sha256": "0cdf90b83ba6a37d02b14d3a8552f9c1e48ede613e07278ded2284a77aa47c84",
+      "bytes": 29
+    },
+    "reserved/seed_24208/baseline/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24208/baseline/initial_scene.json",
+      "sha256": "33a7d8dacc8cb1ab13674cc6b7aa280cdb2397bc4b1082777bdb86c5601de0d2",
+      "bytes": 18917
+    },
+    "reserved/seed_24208/baseline/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24208/baseline/invocation.json",
+      "sha256": "cf736cf8d8557d0b8b8833444b731b2ede388b812618258ab14c106b8511f735",
+      "bytes": 2282
+    },
+    "reserved/seed_24208/baseline/model_36825.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24208/baseline/model_36825.environment.json",
+      "sha256": "1a82cfd28c23026f579ac1dfe3cb9670431bf3b50a7d503794260c234f74ba6d",
+      "bytes": 22781
+    },
+    "reserved/seed_24208/baseline/model_36825.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24208/baseline/model_36825.episodes.csv",
+      "sha256": "c31ed346e033f88ab6266bba63124b05ed6496f25da07117d12499a52ebf11de",
+      "bytes": 4723
+    },
+    "reserved/seed_24208/baseline/model_36825.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24208/baseline/model_36825.summary.json",
+      "sha256": "9c97fd6d5642d2c510cee5f1ff592245c9953fd06f7b0c6b992b011df4f046e2",
+      "bytes": 2863
+    },
+    "reserved/seed_24208/baseline/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24208/baseline/success.csv",
+      "sha256": "efb6cfec2d7bfbbba722747e0f4051abc9952cb4a6112ebbf54e3ec4ca665c8e",
+      "bytes": 33
+    },
+    "reserved/seed_24208/candidate/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24208/candidate/initial_scene.json",
+      "sha256": "33a7d8dacc8cb1ab13674cc6b7aa280cdb2397bc4b1082777bdb86c5601de0d2",
+      "bytes": 18917
+    },
+    "reserved/seed_24208/candidate/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24208/candidate/invocation.json",
+      "sha256": "f9b1fb5de4009ef3b660d025b89c725528d6deddf9913132009e5d7c9566904a",
+      "bytes": 2412
+    },
+    "reserved/seed_24208/candidate/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24208/candidate/policy.environment.json",
+      "sha256": "1a82cfd28c23026f579ac1dfe3cb9670431bf3b50a7d503794260c234f74ba6d",
+      "bytes": 22781
+    },
+    "reserved/seed_24208/candidate/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24208/candidate/policy.episodes.csv",
+      "sha256": "68c4662a2df615aa85b08efe06af4f95ffde4ea2f67d04fbeba760c40b201885",
+      "bytes": 4703
+    },
+    "reserved/seed_24208/candidate/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24208/candidate/policy.summary.json",
+      "sha256": "ea6363b8a3f09d97dedee034d4de69b2ab6e58a10467dc6c388a524dcb6d8938",
+      "bytes": 2904
+    },
+    "reserved/seed_24208/candidate/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24208/candidate/success.csv",
+      "sha256": "1f4bb6d0915f0bc0b4d6a9e49b923e6cc5093b8ed479b080343d758afd473c1e",
+      "bytes": 28
+    },
+    "reserved/seed_24208/comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24208/comparison.json",
+      "sha256": "8b988e5a6114daaec921c58eeb70767fabf9ce802e6a66f4085838f01a809f59",
+      "bytes": 14319
+    },
+    "reserved/seed_24208/crazyflow/initial_scene.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24208/crazyflow/initial_scene.json",
+      "sha256": "33a7d8dacc8cb1ab13674cc6b7aa280cdb2397bc4b1082777bdb86c5601de0d2",
+      "bytes": 18917
+    },
+    "reserved/seed_24208/crazyflow/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24208/crazyflow/invocation.json",
+      "sha256": "c19388dce3635808c76b4b2523a83208204c4a393dcbdcafed8bd9fa65041b97",
+      "bytes": 2281
+    },
+    "reserved/seed_24208/crazyflow/policy.environment.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24208/crazyflow/policy.environment.json",
+      "sha256": "1a82cfd28c23026f579ac1dfe3cb9670431bf3b50a7d503794260c234f74ba6d",
+      "bytes": 22781
+    },
+    "reserved/seed_24208/crazyflow/policy.episodes.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24208/crazyflow/policy.episodes.csv",
+      "sha256": "cf4619bf757e8f57f1df0fc3262c9c0392f22f0e4916e97f63f21e8c8db673c5",
+      "bytes": 4762
+    },
+    "reserved/seed_24208/crazyflow/policy.summary.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24208/crazyflow/policy.summary.json",
+      "sha256": "0c8d98486f904ae1273f60accd39c690f07c93d40b24266701cd678e2d9eb3d4",
+      "bytes": 2878
+    },
+    "reserved/seed_24208/crazyflow/success.csv": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24208/crazyflow/success.csv",
+      "sha256": "0cdf90b83ba6a37d02b14d3a8552f9c1e48ede613e07278ded2284a77aa47c84",
+      "bytes": 29
+    },
+    "reserved/seed_24208/fixed-comparison.json": {
+      "original_path": "outputs/appo-validation-20261204/reserved/seed_24208/fixed-comparison.json",
+      "sha256": "6b58850195452304ca7c4a41c1ca39f4d8d6d75508525eb762f02ee5c686c5f3",
+      "bytes": 11231
+    },
+    "incumbent-native-gui/display-after.txt": {
+      "original_path": "outputs/appo-validation-20261204/incumbent-native-gui/display-after.txt",
+      "sha256": "bff27630edb2632bc6615a37da78c83a1b25dcca0ea9e19b12e6a7d85d530d6e",
+      "bytes": 1132
+    },
+    "incumbent-native-gui/display-before.txt": {
+      "original_path": "outputs/appo-validation-20261204/incumbent-native-gui/display-before.txt",
+      "sha256": "bff27630edb2632bc6615a37da78c83a1b25dcca0ea9e19b12e6a7d85d530d6e",
+      "bytes": 1132
+    },
+    "incumbent-native-gui/native-mujoco/docker-commands.jsonl": {
+      "original_path": "outputs/appo-validation-20261204/incumbent-native-gui/native-mujoco/docker-commands.jsonl",
+      "sha256": "7b0f13c0078faefc2df2b6e79b05c0ad126e7cd2433634d0ba765cc1b4dacb6c",
+      "bytes": 1732
+    },
+    "incumbent-native-gui/native-mujoco/gui-report.json": {
+      "original_path": "outputs/appo-validation-20261204/incumbent-native-gui/native-mujoco/gui-report.json",
+      "sha256": "b163836e5d58ad62e1c19f45fbd70250b8a199fbaafdd0a0298c17c397a53544",
+      "bytes": 8807
+    },
+    "incumbent-native-gui/native-mujoco/invocation.json": {
+      "original_path": "outputs/appo-validation-20261204/incumbent-native-gui/native-mujoco/invocation.json",
+      "sha256": "3d2c1ff01e6487f198d8c7a32e29f11dc79828cc579e7d9962024e17e3d0011b",
+      "bytes": 2289
+    },
+    "incumbent-native-gui/summary.json": {
+      "original_path": "outputs/appo-validation-20261204/incumbent-native-gui/summary.json",
+      "sha256": "ceb57dbf5cac7c43eae4a3e844602c5c9b9c5fe1e0d9d2e47b876cad99180375",
+      "bytes": 3527
+    },
+    "evaluation-source/sim2sim/evaluate.py": {
+      "original_path": "outputs/appo-validation-20261204/evaluation-source/sim2sim/evaluate.py",
+      "sha256": "cea3d5f093582997fddac5233fa0c079cbdcd7c4d226dfb46d6bdb84761c5e09",
+      "bytes": 4138
+    },
+    "evaluation-source/sim2sim/npz_policy.py": {
+      "original_path": "outputs/appo-validation-20261204/evaluation-source/sim2sim/npz_policy.py",
+      "sha256": "505f9b8daa0cf6b333cf966094bb717f07b3db7fdf96d9faed82af902e67313a",
+      "bytes": 3141
+    },
+    "evaluation-source/sim2sim/play.py": {
+      "original_path": "outputs/appo-validation-20261204/evaluation-source/sim2sim/play.py",
+      "sha256": "a3882e7f5d9fa68ee80a774f3dbaa7aeb3ef00c24e4dc8443f73acfd713afd5a",
+      "bytes": 2158
+    },
+    "evaluation-source/sim2sim/provenance.json": {
+      "original_path": "outputs/appo-validation-20261204/evaluation-source/sim2sim/provenance.json",
+      "sha256": "2f9051b692e26df0364c34dcbfc6d94cf21022f5e8b666ceb90db177018d47d7",
+      "bytes": 14692
+    },
+    "evaluation-source/sim2sim/run.py": {
+      "original_path": "outputs/appo-validation-20261204/evaluation-source/sim2sim/run.py",
+      "sha256": "1e7d285b78dacdaa51c001dba73059a1450dd93cdd5cee06fcd0cd71402bd2ea",
+      "bytes": 14847
+    },
+    "evaluation-source/sim2sim/summarize_comparison.py": {
+      "original_path": "outputs/appo-validation-20261204/evaluation-source/sim2sim/summarize_comparison.py",
+      "sha256": "36f6330a82d1adff9ee65508b8b35a7013d4e7947ab769db3dc879609546ce11",
+      "bytes": 14331
+    },
+    "evaluation-source/sim2sim/torch_policy.py": {
+      "original_path": "outputs/appo-validation-20261204/evaluation-source/sim2sim/torch_policy.py",
+      "sha256": "19a51db317e68e89ae1368e71ecea0cb34e475f9ea543065f5875c2458c1287b",
+      "bytes": 6631
+    },
+    "frozen-models/appo/source.json": {
+      "original_path": "outputs/appo-validation-20261204/frozen-models/appo/source.json",
+      "sha256": "c5a072229705c1db7a1a1ed4d8121d3c8b797764b33618faef374ba60b37490d",
+      "bytes": 53628
+    },
+    "frozen-models/baseline/source.json": {
+      "original_path": "outputs/appo-validation-20261204/frozen-models/baseline/source.json",
+      "sha256": "87daedb2379127777896f6380e1402333967b3490228a71ffbd5bf8fdbde9f5d",
+      "bytes": 7448
+    },
+    "frozen-models/crazyflow/source.json": {
+      "original_path": "outputs/appo-validation-20261204/frozen-models/crazyflow/source.json",
+      "sha256": "f131231a620ddb844a04add71dafe2b71dbb838dcf799ad518bc59de7afa0e35",
+      "bytes": 7813
+    },
+    "rejected-round1/quality-summary.json": {
+      "original_path": "outputs/appo-validation-20261204/suspended-round-7e3/quality-summary.json",
+      "sha256": "07c91820358906e67737fd24a8d352e545bc9c978e056bdb9eabc727ad6f79b8",
+      "bytes": 7383
+    },
+    "rejected-round1/publication-reference.json": {
+      "original_path": "outputs/appo-validation-20261204/suspended-round-7e3/publication-reference.json",
+      "sha256": "64b676e3b8281959595a8864d646f9fe974e254674ef5b873d8d757e1d37fdfc",
+      "bytes": 873
+    },
+    "rejected-round1/executed-reader-binding.json": {
+      "original_path": "outputs/appo-validation-20261204/suspended-round-7e3/executed-reader-binding.json",
+      "sha256": "f316574561fdb804c73151fc4221f13e79c14a80f10341ea2835d404851bdff5",
+      "bytes": 1276
+    },
+    "training/source-manifest.json": {
+      "original_path": "outputs/verification-20261204/round2/source-manifest.json",
+      "sha256": "bfb703e0b8e5524156e2a5e22f95f046e8a627a9e835c4724817b37173f19caf",
+      "bytes": 74740
+    },
+    "training/audit-matrix.json": {
+      "original_path": "outputs/verification-20261204/round2/audit-matrix.json",
+      "sha256": "4ffeedc8bbe9f6b1c77881923525067ac156883006ae711396e237820cdfc2fc",
+      "bytes": 3600
+    },
+    "training/training-audit.json": {
+      "original_path": "outputs/verification-20261204/round2/training-audit.json",
+      "sha256": "d95c0bc8d395b0839d700b9e0d98c227866cc61c4786dcc0177dec312b14d7b9",
+      "bytes": 28908
+    },
+    "training/training-audit-execution.json": {
+      "original_path": "outputs/verification-20261204/round2/training-audit-execution.json",
+      "sha256": "3353c46d0cfce8bbfb7c148625b2cf43f693981a76585556d704d6e0efcb4fc6",
+      "bytes": 2149
+    },
+    "training/fresh-lambda100-seed42/config.json": {
+      "original_path": "outputs/verification-20261204/round2/remote/runs/fresh-lambda100-seed42/config.json",
+      "sha256": "9afc6c5e4042b3eece4357a219733183290f693b65d174eface227d60cfab0df",
+      "bytes": 15253
+    },
+    "training/fresh-lambda100-seed42/result.json": {
+      "original_path": "outputs/verification-20261204/round2/remote/runs/fresh-lambda100-seed42/result.json",
+      "sha256": "85220527f4d53db3fc1ea0c5547286f1b25d62b0a6c0cd9cc7b5f61bb12d82da",
+      "bytes": 15814
+    },
+    "training/fresh-lambda100-seed42/export-status.json": {
+      "original_path": "outputs/verification-20261204/round2/remote/runs/fresh-lambda100-seed42/export-status.json",
+      "sha256": "c88c9cdc357a4798b597ce936db84bfd1d3976628773752f08db531d84be0135",
+      "bytes": 140
+    },
+    "training/fresh-lambda100-seed42/training-endpoints.jsonl": {
+      "original_path": "outputs/appo-validation-20261204/round2/package-generated/fresh-lambda100-seed42-training-endpoints.jsonl",
+      "sha256": "d6055661a1b061bc606bdcba500a498b35b2b30c1f11c1472622551584a76b54",
+      "bytes": 11329
+    },
+    "training/fresh-lambda100-seed42/training-endpoints-origin.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/package-generated/fresh-lambda100-seed42-training-endpoints-origin.json",
+      "sha256": "4c71b48676ac9760111354df69652e4238d8275ff2628e25f83d78e964ebd921",
+      "bytes": 493
+    },
+    "training/fresh-lambda095-seed42/config.json": {
+      "original_path": "outputs/verification-20261204/round2/remote/runs/fresh-lambda095-seed42/config.json",
+      "sha256": "000099ace6a2fd171b923352e8fe48b3ff819351f30949e2d16dd3a3a08212e6",
+      "bytes": 15254
+    },
+    "training/fresh-lambda095-seed42/result.json": {
+      "original_path": "outputs/verification-20261204/round2/remote/runs/fresh-lambda095-seed42/result.json",
+      "sha256": "db77f4565f4e17f97f2243b4557c284dcb5aa6dc07679da39e45c39245abccbe",
+      "bytes": 15816
+    },
+    "training/fresh-lambda095-seed42/export-status.json": {
+      "original_path": "outputs/verification-20261204/round2/remote/runs/fresh-lambda095-seed42/export-status.json",
+      "sha256": "0e3f6b2a41fef697c64ccb81ff48e03ec182e41253c07799797d30988d85751e",
+      "bytes": 140
+    },
+    "training/fresh-lambda095-seed42/training-endpoints.jsonl": {
+      "original_path": "outputs/appo-validation-20261204/round2/package-generated/fresh-lambda095-seed42-training-endpoints.jsonl",
+      "sha256": "f70d13e75c944256d310a5bd51be35451988013baf1d75ba8e0d102d2818224e",
+      "bytes": 11326
+    },
+    "training/fresh-lambda095-seed42/training-endpoints-origin.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/package-generated/fresh-lambda095-seed42-training-endpoints-origin.json",
+      "sha256": "1490aa0eeb643ba34e825b1a5b876f81fc51d37ff43b3f7d34cd0005a12e7911",
+      "bytes": 493
+    },
+    "training/fresh-lambda100-seed43/config.json": {
+      "original_path": "outputs/verification-20261204/round2/remote/runs/fresh-lambda100-seed43/config.json",
+      "sha256": "4a287e80f2b11abddb5ceebba14dd790522211f80c26e48a530b3e04aa4d9ff1",
+      "bytes": 15253
+    },
+    "training/fresh-lambda100-seed43/result.json": {
+      "original_path": "outputs/verification-20261204/round2/remote/runs/fresh-lambda100-seed43/result.json",
+      "sha256": "3fa5a45a4ff66c9b1cec6877ac217d395f6129d600550b16271afde367dd942b",
+      "bytes": 15814
+    },
+    "training/fresh-lambda100-seed43/export-status.json": {
+      "original_path": "outputs/verification-20261204/round2/remote/runs/fresh-lambda100-seed43/export-status.json",
+      "sha256": "1bae9eb26cf8ad1aeeb25fc4e284f81680e5e48853fe237aee335134efb1ebd1",
+      "bytes": 140
+    },
+    "training/fresh-lambda100-seed43/training-endpoints.jsonl": {
+      "original_path": "outputs/appo-validation-20261204/round2/package-generated/fresh-lambda100-seed43-training-endpoints.jsonl",
+      "sha256": "d351eeef6f2b17e87f6df30343e20c3704fc1907e8e5703cbdaf6db004cee754",
+      "bytes": 11311
+    },
+    "training/fresh-lambda100-seed43/training-endpoints-origin.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/package-generated/fresh-lambda100-seed43-training-endpoints-origin.json",
+      "sha256": "88f17dcbe115237260ef4b6ce1f91b5c46ce37845b750930c136b7394a767853",
+      "bytes": 493
+    },
+    "training/resume-lambda100-seed42/config.json": {
+      "original_path": "outputs/verification-20261204/round2/remote/runs/resume-lambda100-seed42/config.json",
+      "sha256": "9afc6c5e4042b3eece4357a219733183290f693b65d174eface227d60cfab0df",
+      "bytes": 15253
+    },
+    "training/resume-lambda100-seed42/result.json": {
+      "original_path": "outputs/verification-20261204/round2/remote/runs/resume-lambda100-seed42/result.json",
+      "sha256": "c2cb75ca9b99561599ed8e868e363054697cb7a7db5c8959968f10272441e499",
+      "bytes": 15814
+    },
+    "training/resume-lambda100-seed42/export-status.json": {
+      "original_path": "outputs/verification-20261204/round2/remote/runs/resume-lambda100-seed42/export-status.json",
+      "sha256": "4f62096ff6ae829c12e20e1509a2b50b1d230a27539f2b8e51bcbb3f21d02a0b",
+      "bytes": 140
+    },
+    "training/resume-lambda100-seed42/training-endpoints.jsonl": {
+      "original_path": "outputs/appo-validation-20261204/round2/package-generated/resume-lambda100-seed42-training-endpoints.jsonl",
+      "sha256": "3c6ecc492c73f83db674a6e56b6ff9079221a78ffca30c03bc15bdf2f10e54ff",
+      "bytes": 11046
+    },
+    "training/resume-lambda100-seed42/training-endpoints-origin.json": {
+      "original_path": "outputs/appo-validation-20261204/round2/package-generated/resume-lambda100-seed42-training-endpoints-origin.json",
+      "sha256": "215e1d6f49293448460df6b647673222d24344535cc2fb6ccfc99c1348123c3d",
+      "bytes": 494
+    },
+    "evidence-index.json": {
+      "original_path": null,
+      "generated_from": "All other zip entry records",
+      "bytes": 170145,
+      "sha256": "2c344c50c78a83e50dd7f8de1374056c887b4e06b961ef2f6319c7c41106639a"
+    }
+  }
+}

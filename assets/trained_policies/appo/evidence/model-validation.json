@@ -1,0 +1,50 @@
+{
+  "v2-gpu4-lambda100": {
+    "iteration": 3250,
+    "algorithm": "APPO",
+    "policy_steps_per_environment": 390120,
+    "transitions": 798965760,
+    "sha256": {
+      "policy.npz": "74247e85a2f56f2ba524e0c6ff32a739b64eae67aca3c3904d1214e933af4895",
+      "policy.pt": "0b7cd5b358aef3d914a5bd3dced27654d81a52127863d409ef410c1a4f007e82",
+      "checkpoint.msgpack": "e03a3ca8673d1ba85c72bb9500732fa3675a8b5b7be89e9e764ea84c8d1e5def"
+    },
+    "source_npz_hash_matches_pt": true,
+    "actor_and_normalizer_arrays_equal": true,
+    "actor_probe_deterministic_bitwise": true,
+    "normalizer_fixed_during_probe": true,
+    "actor_probe_finite": true,
+    "npz_pt_probe_max_abs_error": 4.76837158203125e-07,
+    "vtrace_lambda": 1.0,
+    "requested_mdp_sha256": "ce4dfcf673c3d2942e046d512a2b6764980f7f5d3d07c8320c901dc378474896",
+    "effective_mdp_sha256": "b62933292cffd198fd77117c9238f01c3046f7677299382033cd144e2c901928",
+    "normalizer_count": 100001792.0,
+    "training_source_sha256": "0b32961b09eb83ec3d7387e73e6d4bab90a6571ab0ce593e1b2eef1cffcb88d9",
+    "accepted_segments_nominal_policy_steps": 390000,
+    "physical_parameters_provenance": "Materialized and frozen native physics parameter table; model_params_path=None; no synthetic identification fit used for training"
+  },
+  "v2-gpu7-lambda095": {
+    "iteration": 3250,
+    "algorithm": "APPO",
+    "policy_steps_per_environment": 390000,
+    "transitions": 798720000,
+    "sha256": {
+      "policy.npz": "ba815b2f9f330919fc24b0087ae1394446094714dbed6392ae064c1e60192182",
+      "policy.pt": "4b65de44146c4aa1d263e96b3f41c83c006d9cd62f8beedd2280b7107ef68f6d",
+      "checkpoint.msgpack": "e2bc089a398be4bffb935e3f65ae52c81d4cca813098926093b851b7584426bf"
+    },
+    "source_npz_hash_matches_pt": true,
+    "actor_and_normalizer_arrays_equal": true,
+    "actor_probe_deterministic_bitwise": true,
+    "normalizer_fixed_during_probe": true,
+    "actor_probe_finite": true,
+    "npz_pt_probe_max_abs_error": 7.152557373046875e-07,
+    "vtrace_lambda": 0.95,
+    "requested_mdp_sha256": "ce4dfcf673c3d2942e046d512a2b6764980f7f5d3d07c8320c901dc378474896",
+    "effective_mdp_sha256": "b62933292cffd198fd77117c9238f01c3046f7677299382033cd144e2c901928",
+    "normalizer_count": 100001792.0,
+    "training_source_sha256": "0b32961b09eb83ec3d7387e73e6d4bab90a6571ab0ce593e1b2eef1cffcb88d9",
+    "accepted_segments_nominal_policy_steps": 390000,
+    "physical_parameters_provenance": "Materialized and frozen native physics parameter table; model_params_path=None; no synthetic identification fit used for training"
+  }
+}

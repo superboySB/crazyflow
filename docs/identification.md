@@ -8,7 +8,7 @@
 
 `./crazyrl identify flight/rotor/static/drag` 要求两份文件，是本项目为保留独立检验而采用的**入口工程选择，不是官方算法强制**。推荐另一次飞行作为 valid；复制 train 或换个文件名没有验证意义。程序检查路径和数据格式，不能自动证明采集独立。如果目前只有一段，也可通过低层接口先拟合，明确记录“没有独立验证”，之后再补采。
 
-物理曲线日志记录机械 RPM/IMU/台架量；闭环诊断日志记录位置/姿态/指令。二者的 train/valid 都是辨识用文件，默认 PPO 不读取它们。
+物理曲线日志记录机械 RPM/IMU/台架量；闭环诊断日志记录位置/姿态/指令。二者的 train/valid 都是辨识用文件，默认 APPO 不读取它们。
 
 ## 1. 按顺序测量并导出第一性原理物理表
 
@@ -173,7 +173,7 @@ docker run --rm --init --user "$(id -u):$(id -g)" -e JAX_PLATFORMS=cpu \
 
 两者各自在 `outputs/measurements/` 创建唯一子目录，不覆盖实测文件。`check` 生成机械 RPM/IMU、旋翼瞬态与可选台架合成表，检查第一性原理曲线/升降速导出；`drag-check` 用官方 `so_rpy_rotor_drag` 前向模型的已知非零阻力/滞后，生成 15 s、100 Hz、seed 0/1 的两份位姿/指令日志，再拟合与验证。
 
-这两套中的 train/valid 都是**合成估计/验证数据，不是真实实飞，更不是 PPO 的训练数据集**。seed 1 改变激励相位，用来检查 seed 0 得到的参数在另一激励下的预测；仍是同一已知模型与参数，不能称为跨物理或硬件迁移验证。CSV 来源在同名 JSON 的 `synthetic`、`known_parameters` 等字段中，NPZ 还内嵌标记；物理清单保留未确认实测的标记，仅合成路径允许导出。
+这两套中的 train/valid 都是**合成估计/验证数据，不是真实实飞，更不是 APPO 的训练数据集**。seed 1 改变激励相位，用来检查 seed 0 得到的参数在另一激励下的预测；仍是同一已知模型与参数，不能称为跨物理或硬件迁移验证。CSV 来源在同名 JSON 的 `synthetic`、`known_parameters` 等字段中，NPZ 还内嵌标记；物理清单保留未确认实测的标记，仅合成路径允许导出。
 
 [示例目录](identification/examples/README.md)保留两份闭环 CSV 和来源 JSON，可直接查看列名、单位与真值。默认的低层 `identify synthetic` 仍是无阻力/滞后的 `so_rpy` 数据，不能冒充这份匹配例子。没有任何真实测量时，应保留官方默认来源，不能把合成例子的质量、J 或曲线称为实测。
 

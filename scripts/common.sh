@@ -8,6 +8,8 @@ CF_ROOT=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 CF_OUTPUTS=$(realpath -m -- "$CF_ROOT/outputs")
 CF_IMAGE=${CRAZYFLOW_IMAGE:-crazyflow:dani-crazyrl}
 CF_DEVICE_REQUEST=${CF_DEVICE_REQUEST:-auto}
+CF_GPU_ID=${CRAZYFLOW_GPU_ID:-0}
+CF_GPU_ARGS=(--gpus "device=$CF_GPU_ID")
 
 cf_die() { printf '错误：%s\n' "$*" >&2; exit 1; }
 cf_require_value() { [[ $# -gt 1 && -n $2 && $2 != --* ]] || cf_die "$1 需要一个值。"; }
@@ -27,19 +29,29 @@ cf_ensure_image() {
 }
 cf_select_device() {
   case "$CF_DEVICE_REQUEST" in auto|cpu|gpu) ;; *) cf_die '--device 只能是 auto、cpu 或 gpu。';; esac
-  local probe_log
+  [[ $CF_GPU_ID =~ ^[0-9]+$ || $CF_GPU_ID =~ ^GPU-[A-Za-z0-9-]+$ ]] || \
+    cf_die 'CRAZYFLOW_GPU_ID 必须选择一张 GPU 的编号或 GPU UUID。'
+  local probe_log gpu_mode
   probe_log=$(mktemp)
   if [[ $CF_DEVICE_REQUEST != cpu ]]; then
     printf '检测容器中的 GPU 与 JAX 计算能力…\n'
-    if docker run --rm --init --gpus all --shm-size=2g \
-        --user "$(id -u):$(id -g)" -e JAX_PLATFORMS=cuda "$CF_IMAGE" \
-        python -c 'import jax; import jax.numpy as jnp; assert jax.devices("gpu"); x=jnp.ones((8,8)); (x@x).block_until_ready(); print(jax.devices("gpu"))' \
-        >"$probe_log" 2>&1; then
-      CF_DEVICE=gpu
-      printf '使用 GPU：%s\n' "$(tail -n 1 "$probe_log")"
-      rm -f "$probe_log"
-      return
-    fi
+    for gpu_mode in toolkit cdi; do
+      if [[ $gpu_mode == toolkit ]]; then
+        CF_GPU_ARGS=(--gpus "device=$CF_GPU_ID")
+      else
+        CF_GPU_ARGS=(--device "nvidia.com/gpu=$CF_GPU_ID" -e NVIDIA_VISIBLE_DEVICES=void)
+      fi
+      if docker run --rm --init "${CF_GPU_ARGS[@]}" --shm-size=2g \
+          --user "$(id -u):$(id -g)" -e JAX_PLATFORMS=cuda -e CUDA_VISIBLE_DEVICES=0 "$CF_IMAGE" \
+          python -c 'import jax; import jax.numpy as jnp; assert len(jax.devices("gpu")) == 1; x=jnp.ones((8,8)); (x@x).block_until_ready(); print(jax.devices("gpu"))' \
+          >"$probe_log" 2>&1; then
+        CF_DEVICE=gpu
+        CF_GPU_MODE=$gpu_mode
+        printf '使用 GPU：%s\n' "$(tail -n 1 "$probe_log")"
+        rm -f "$probe_log"
+        return
+      fi
+    done
     if [[ $CF_DEVICE_REQUEST == gpu ]]; then
       tail -n 8 "$probe_log" >&2
       rm -f "$probe_log"
@@ -67,7 +79,7 @@ cf_runtime() {
 cf_run_args() {
   CF_RUN_ARGS=(--rm --init --user "$(id -u):$(id -g)" --shm-size=2g
     -v "$CF_OUTPUTS:/outputs" --workdir /opt/crazyflow
-    -e "JAX_COMPILATION_CACHE_DIR=/outputs/.cache/jax-$(id -u)"
+    -e "JAX_COMPILATION_CACHE_DIR=/outputs/.cache/jax-$(id -u)-${CF_DEVICE:-cpu}-$CF_GPU_ID"
     -e JAX_PERSISTENT_CACHE_MIN_COMPILE_TIME_SECS=0
     -e XLA_PYTHON_CLIENT_PREALLOCATE=false -e XLA_PYTHON_CLIENT_MEM_FRACTION=0.55
     -v "$CF_ROOT:/opt/crazyflow:ro")
@@ -75,13 +87,16 @@ cf_run_args() {
 cf_container() {
   cf_run_args
   if [[ $CF_DEVICE == gpu ]]; then
-    CF_RUN_ARGS+=(--gpus all -e JAX_PLATFORMS=cuda -e MUJOCO_GL=egl)
+    CF_RUN_ARGS+=("${CF_GPU_ARGS[@]}" -e CUDA_VISIBLE_DEVICES=0
+      -e JAX_PLATFORMS=cuda -e MUJOCO_GL=egl)
   else
     CF_RUN_ARGS+=(-e JAX_PLATFORMS=cpu -e MUJOCO_GL=osmesa)
   fi
   if [[ ${CF_GUARD_GPU:-0} == 1 && $CF_DEVICE == gpu ]]; then
     local container_name="crazyflow-tof-${BASHPID}-${RANDOM}"
     python3 "$CF_ROOT/scripts/guard_gpu.py" --name "$container_name" \
+      --gpu "$CF_GPU_ID" \
+      --cdi-image "$CF_IMAGE" \
       --output "$CF_MEMORY_LOG" -- docker run --name "$container_name" \
       "${CF_RUN_ARGS[@]}" "$CF_IMAGE" "$@"
   else
@@ -98,7 +113,7 @@ cf_container_gui() {
   CF_RUN_ARGS+=(--hostname "$(hostname)" -e "DISPLAY=$DISPLAY" -e MUJOCO_GL=glfw
     -v /tmp/.X11-unix:/tmp/.X11-unix:ro)
   if [[ $CF_DEVICE == gpu ]]; then
-    CF_RUN_ARGS+=(--gpus all -e JAX_PLATFORMS=cuda
+    CF_RUN_ARGS+=("${CF_GPU_ARGS[@]}" -e CUDA_VISIBLE_DEVICES=0 -e JAX_PLATFORMS=cuda
       -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics,display)
   else
     CF_RUN_ARGS+=(-e JAX_PLATFORMS=cpu)
@@ -150,7 +165,7 @@ cf_checkpoint_to_container() {
   esac
 }
 cf_bundled_policy() {
-  cf_checkpoint_to_container "$CF_ROOT/assets/trained_policies/crazyflow/policy.npz"
+  cf_checkpoint_to_container "$CF_ROOT/assets/trained_policies/appo/policy.npz"
 }
 cf_default_checkpoint() {
   if [[ -s $CF_OUTPUTS/.latest-policy ]]; then

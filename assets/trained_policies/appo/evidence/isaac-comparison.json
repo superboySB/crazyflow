@@ -1,0 +1,427 @@
+{
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "task": "baseline",
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    14201,
+    14202,
+    14203
+  ],
+  "policies": [
+    "baseline",
+    "crazyflow",
+    "appo"
+  ],
+  "num_envs_per_seed": 32,
+  "episodes_per_env": 1,
+  "episodes_per_policy": 256,
+  "checkpoint_sha256": {
+    "baseline": "7c3ecc53bf468989789b1deee0c3efd6856438604aa5b0f19e35693527d15cc3",
+    "crazyflow": "08427d6300d1cdec733c9050c7ebb1021ef59df0dee1c20f42fcbc47b46813d2",
+    "appo": "0b7cd5b358aef3d914a5bd3dced27654d81a52127863d409ef410c1a4f007e82"
+  },
+  "initial_scene_sha256": {
+    "42": "335e2762914080b46d410e7038ed8f26d0c19ea191fcff1729715d18f1509355",
+    "43": "552a8fe96b4ff63d61d62a68ce738d67e62e0401680dc749a0b31f896b0014cf",
+    "44": "afd9ca744f2a9f2af54440a4918d16899ff508177dab9d9b44cc58632b899851",
+    "45": "d4c5683daf58d9ee1c59b7eb984cd3770e2589f935e7ca46b895259d25146c51",
+    "46": "1cc1fc087b69f9a89625c72f2899375e79845c00f31e9b29db7e7c944b894dca",
+    "14201": "c0e5651befaf6f7185aec32cd5048a9d9d20d390fb1adfe2c7eb931c7ec8d2f1",
+    "14202": "fd934e670235807d5469472cda78aadd2eefbc1d822cb58a0a38ad230c799aee",
+    "14203": "768010f285f83b413da407c40c60ade584e890820ecfb0459629429b59826cd8"
+  },
+  "protocol": "Same seeded map, initial body states, goals, commanded speeds, controller mass/inertia, initial wind and thrust uncertainty; deterministic actor means; unchanged CrazyRL Isaac task. Later stochastic draws follow each policy's episode/reset progression under the same randomization laws.",
+  "sampling_note": "8 shared layouts with paired randomized starts/goals. Episodes within a layout are not independent map draws.",
+  "per_seed": [
+    {
+      "seed": 42,
+      "baseline": {
+        "successes": 31,
+        "collisions": 1,
+        "episodes": 32
+      },
+      "crazyflow": {
+        "successes": 31,
+        "collisions": 1,
+        "episodes": 32
+      },
+      "appo": {
+        "successes": 31,
+        "collisions": 1,
+        "episodes": 32
+      }
+    },
+    {
+      "seed": 43,
+      "baseline": {
+        "successes": 31,
+        "collisions": 1,
+        "episodes": 32
+      },
+      "crazyflow": {
+        "successes": 32,
+        "collisions": 0,
+        "episodes": 32
+      },
+      "appo": {
+        "successes": 31,
+        "collisions": 1,
+        "episodes": 32
+      }
+    },
+    {
+      "seed": 44,
+      "baseline": {
+        "successes": 31,
+        "collisions": 1,
+        "episodes": 32
+      },
+      "crazyflow": {
+        "successes": 30,
+        "collisions": 2,
+        "episodes": 32
+      },
+      "appo": {
+        "successes": 32,
+        "collisions": 0,
+        "episodes": 32
+      }
+    },
+    {
+      "seed": 45,
+      "baseline": {
+        "successes": 31,
+        "collisions": 1,
+        "episodes": 32
+      },
+      "crazyflow": {
+        "successes": 30,
+        "collisions": 2,
+        "episodes": 32
+      },
+      "appo": {
+        "successes": 31,
+        "collisions": 1,
+        "episodes": 32
+      }
+    },
+    {
+      "seed": 46,
+      "baseline": {
+        "successes": 31,
+        "collisions": 1,
+        "episodes": 32
+      },
+      "crazyflow": {
+        "successes": 29,
+        "collisions": 3,
+        "episodes": 32
+      },
+      "appo": {
+        "successes": 28,
+        "collisions": 4,
+        "episodes": 32
+      }
+    },
+    {
+      "seed": 14201,
+      "baseline": {
+        "successes": 32,
+        "collisions": 0,
+        "episodes": 32
+      },
+      "crazyflow": {
+        "successes": 32,
+        "collisions": 0,
+        "episodes": 32
+      },
+      "appo": {
+        "successes": 32,
+        "collisions": 0,
+        "episodes": 32
+      }
+    },
+    {
+      "seed": 14202,
+      "baseline": {
+        "successes": 32,
+        "collisions": 0,
+        "episodes": 32
+      },
+      "crazyflow": {
+        "successes": 30,
+        "collisions": 2,
+        "episodes": 32
+      },
+      "appo": {
+        "successes": 31,
+        "collisions": 1,
+        "episodes": 32
+      }
+    },
+    {
+      "seed": 14203,
+      "baseline": {
+        "successes": 31,
+        "collisions": 1,
+        "episodes": 32
+      },
+      "crazyflow": {
+        "successes": 29,
+        "collisions": 3,
+        "episodes": 32
+      },
+      "appo": {
+        "successes": 31,
+        "collisions": 1,
+        "episodes": 32
+      }
+    }
+  ],
+  "paired_success_outcomes": {
+    "baseline_vs_crazyflow": {
+      "both_success": 240,
+      "baseline_only_success": 10,
+      "crazyflow_only_success": 3,
+      "both_failure": 3
+    },
+    "baseline_vs_appo": {
+      "both_success": 243,
+      "baseline_only_success": 7,
+      "appo_only_success": 4,
+      "both_failure": 2
+    },
+    "crazyflow_vs_appo": {
+      "both_success": 238,
+      "crazyflow_only_success": 5,
+      "appo_only_success": 9,
+      "both_failure": 4
+    }
+  },
+  "baseline_provenance": {
+    "baseline": {
+      "description": "Official CrazyRL Isaac Lab PPO checkpoint",
+      "checkpoint": "assets/trained_policies/baseline/model_36825.pt",
+      "checkpoint_sha256": "7c3ecc53bf468989789b1deee0c3efd6856438604aa5b0f19e35693527d15cc3",
+      "source": "assets/trained_policies/baseline/evidence/manifest.json",
+      "upstream_project": "CrazyRL",
+      "upstream_revision": "9333442c18fa15799adac7e02988a978aeaf97b9",
+      "source_sha256": "87daedb2379127777896f6380e1402333967b3490228a71ffbd5bf8fdbde9f5d"
+    },
+    "crazyflow": {
+      "description": "Frozen native Crazyflow synchronous PPO checkpoint",
+      "checkpoint": "assets/trained_policies/crazyflow/policy.pt",
+      "checkpoint_sha256": "08427d6300d1cdec733c9050c7ebb1021ef59df0dee1c20f42fcbc47b46813d2",
+      "source": "assets/trained_policies/crazyflow/source.json",
+      "saved_iteration": 12750,
+      "environment_interactions": 3133440000,
+      "source_sha256": "f131231a620ddb844a04add71dafe2b71dbb838dcf799ad518bc59de7afa0e35"
+    }
+  },
+  "baseline": {
+    "episodes": 256,
+    "success_count": 250,
+    "success_rate": 0.9765625,
+    "collision_count": 6,
+    "collision_rate": 0.0234375,
+    "numerical_instability_count": 0,
+    "numerical_instability_rate": 0.0,
+    "timeout_count": 0,
+    "timeout_rate": 0.0,
+    "outcome_counts": {
+      "success": 250,
+      "collision": 6,
+      "numerical_instability": 0,
+      "timeout": 0,
+      "other_death": 0
+    },
+    "actual_speed_m_s": {
+      "time_weighted_mean": 0.7889283091356359,
+      "maximum_sampled": 1.6063337326049805
+    },
+    "cruising_speed_m_s": {
+      "samples": 32146,
+      "time_weighted_mean": 0.8131432629267797
+    },
+    "path_length_m": {
+      "mean": 7.394596669204475,
+      "median": 7.5604448318481445,
+      "p10": 2.3244253396987915,
+      "p90": 12.327183246612549,
+      "min": 0.028698107227683067,
+      "max": 17.407114028930664,
+      "total": 1893.0167473163456
+    },
+    "duration_s": {
+      "mean": 9.38046875,
+      "median": 8.4,
+      "p10": 3.2666666666666666,
+      "p90": 17.2,
+      "min": 0.13333333333333333,
+      "max": 28.133333333333333,
+      "total": 2401.4
+    },
+    "start_goal_distance_m": {
+      "mean": 7.457083561690524,
+      "median": 7.628573894500732,
+      "p10": 2.583871841430664,
+      "p90": 12.330245018005371,
+      "min": 0.3143308758735657,
+      "max": 17.511093139648438,
+      "total": 1909.0133917927742
+    },
+    "commanded_speed_m_s": {
+      "mean": 0.9856900025624782,
+      "median": 0.9899375140666962,
+      "p10": 0.5764508843421936,
+      "p90": 1.3959797024726868,
+      "min": 0.5000552535057068,
+      "max": 1.4988563060760498,
+      "total": 252.33664065599442
+    },
+    "evaluation_wall_time_s": 73.99710369110107
+  },
+  "crazyflow": {
+    "episodes": 256,
+    "success_count": 243,
+    "success_rate": 0.94921875,
+    "collision_count": 13,
+    "collision_rate": 0.05078125,
+    "numerical_instability_count": 0,
+    "numerical_instability_rate": 0.0,
+    "timeout_count": 0,
+    "timeout_rate": 0.0,
+    "outcome_counts": {
+      "success": 243,
+      "collision": 13,
+      "numerical_instability": 0,
+      "timeout": 0,
+      "other_death": 0
+    },
+    "actual_speed_m_s": {
+      "time_weighted_mean": 1.0241858266058588,
+      "maximum_sampled": 2.620925188064575
+    },
+    "cruising_speed_m_s": {
+      "samples": 25113,
+      "time_weighted_mean": 1.0405598367961824
+    },
+    "path_length_m": {
+      "mean": 7.49075614818139,
+      "median": 7.59370493888855,
+      "p10": 2.2646673917770386,
+      "p90": 12.66313648223877,
+      "min": 0.02984479069709778,
+      "max": 17.35210609436035,
+      "total": 1917.6335739344358
+    },
+    "duration_s": {
+      "mean": 7.31875,
+      "median": 6.666666666666667,
+      "p10": 2.3666666666666667,
+      "p90": 13.233333333333334,
+      "min": 0.13333333333333333,
+      "max": 19.4,
+      "total": 1873.6
+    },
+    "start_goal_distance_m": {
+      "mean": 7.457083561690524,
+      "median": 7.628573894500732,
+      "p10": 2.583871841430664,
+      "p90": 12.330245018005371,
+      "min": 0.3143308758735657,
+      "max": 17.511093139648438,
+      "total": 1909.0133917927742
+    },
+    "commanded_speed_m_s": {
+      "mean": 0.9856900025624782,
+      "median": 0.9899375140666962,
+      "p10": 0.5764508843421936,
+      "p90": 1.3959797024726868,
+      "min": 0.5000552535057068,
+      "max": 1.4988563060760498,
+      "total": 252.33664065599442
+    },
+    "evaluation_wall_time_s": 59.24023222923279
+  },
+  "appo": {
+    "episodes": 256,
+    "success_count": 247,
+    "success_rate": 0.96484375,
+    "collision_count": 9,
+    "collision_rate": 0.03515625,
+    "numerical_instability_count": 0,
+    "numerical_instability_rate": 0.0,
+    "timeout_count": 0,
+    "timeout_rate": 0.0,
+    "outcome_counts": {
+      "success": 247,
+      "collision": 9,
+      "numerical_instability": 0,
+      "timeout": 0,
+      "other_death": 0
+    },
+    "actual_speed_m_s": {
+      "time_weighted_mean": 1.0404350110833014,
+      "maximum_sampled": 2.675567865371704
+    },
+    "cruising_speed_m_s": {
+      "samples": 24592,
+      "time_weighted_mean": 1.0561557719025734
+    },
+    "path_length_m": {
+      "mean": 7.485626609057363,
+      "median": 7.623777151107788,
+      "p10": 2.3614033460617065,
+      "p90": 12.920186519622803,
+      "min": 0.03053372912108898,
+      "max": 20.465213775634766,
+      "total": 1916.3204119186848
+    },
+    "duration_s": {
+      "mean": 7.198958333333334,
+      "median": 6.433333333333334,
+      "p10": 2.2666666666666666,
+      "p90": 13.466666666666667,
+      "min": 0.13333333333333333,
+      "max": 20.866666666666667,
+      "total": 1842.9333333333334
+    },
+    "start_goal_distance_m": {
+      "mean": 7.457083561690524,
+      "median": 7.628573894500732,
+      "p10": 2.583871841430664,
+      "p90": 12.330245018005371,
+      "min": 0.3143308758735657,
+      "max": 17.511093139648438,
+      "total": 1909.0133917927742
+    },
+    "commanded_speed_m_s": {
+      "mean": 0.9856900025624782,
+      "median": 0.9899375140666962,
+      "p10": 0.5764508843421936,
+      "p90": 1.3959797024726868,
+      "min": 0.5000552535057068,
+      "max": 1.4988563060760498,
+      "total": 252.33664065599442
+    },
+    "evaluation_wall_time_s": 56.732913970947266
+  },
+  "success_rate_delta_percentage_points": -2.734375,
+  "collision_rate_delta_percentage_points": 2.734375,
+  "appo_delta_percentage_points": {
+    "baseline": {
+      "success_rate": -1.171875,
+      "collision_rate": 1.171875
+    },
+    "crazyflow": {
+      "success_rate": 1.5625,
+      "collision_rate": -1.5625
+    }
+  }
+}

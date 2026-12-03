@@ -1,0 +1,385 @@
+{
+  "mode": "live_closed_loop",
+  "flight_backend": "crazyflow",
+  "visualizer": "mujoco",
+  "frames": 60,
+  "seed": 14205,
+  "map_id": 1,
+  "steps_current_episode": 13,
+  "completed_episodes": 1,
+  "manual_resets": 1,
+  "exact_restarts": 1,
+  "last_outcome": "timeout",
+  "camera": "follow",
+  "sensor_display": "clean_ranges",
+  "sensor_packet": {
+    "clean_front": [
+      [
+        3.478081226348877,
+        3.208120822906494,
+        2.9772491455078125,
+        2.7774627208709717,
+        0.6595809459686279,
+        0.5934698581695557,
+        0.5661484599113464,
+        0.5597124099731445
+      ],
+      [
+        4.0,
+        4.0,
+        3.3933186531066895,
+        3.4162678718566895,
+        0.6466830968856812,
+        0.5913757681846619,
+        0.5683818459510803,
+        0.5660499334335327
+      ],
+      [
+        3.0343945026397705,
+        4.0,
+        3.4182817935943604,
+        4.0,
+        0.6372647881507874,
+        0.5897608995437622,
+        0.5714753270149231,
+        0.5736770033836365
+      ],
+      [
+        2.6021080017089844,
+        4.0,
+        3.443614959716797,
+        0.7655891180038452,
+        0.6296777725219727,
+        0.5896509289741516,
+        0.5754795670509338,
+        0.5822873711585999
+      ],
+      [
+        2.964799165725708,
+        4.0,
+        3.4710540771484375,
+        0.7191692590713501,
+        0.624577522277832,
+        0.5904747247695923,
+        0.5804905295372009,
+        0.5935676097869873
+      ],
+      [
+        2.784529447555542,
+        2.9977433681488037,
+        3.2460663318634033,
+        0.6961745023727417,
+        0.6210061311721802,
+        0.5919320583343506,
+        0.5860468149185181,
+        0.6077441573143005
+      ],
+      [
+        2.033921480178833,
+        2.145378351211548,
+        2.269636631011963,
+        0.6805008053779602,
+        0.6187320947647095,
+        0.5946012139320374,
+        0.5935021638870239,
+        0.6264153122901917
+      ],
+      [
+        1.6017462015151978,
+        1.6700743436813354,
+        1.7444192171096802,
+        0.669585108757019,
+        0.6173382997512817,
+        0.5979570746421814,
+        0.602576732635498,
+        0.6531395316123962
+      ]
+    ],
+    "clean_auxiliary": [
+      4.0,
+      2.8127365112304688,
+      4.0,
+      0.9696862101554871
+    ],
+    "policy_front": [
+      [
+        3.9058127403259277,
+        3.018447160720825,
+        3.148879289627075,
+        3.2293925285339355,
+        0.5884614586830139,
+        0.6385614275932312,
+        3.5925180912017822,
+        0.505028486251831
+      ],
+      [
+        3.9907190799713135,
+        3.658017873764038,
+        3.0112948417663574,
+        3.7677807807922363,
+        0.7604443430900574,
+        0.7052670121192932,
+        0.49562257528305054,
+        0.6849191784858704
+      ],
+      [
+        3.1915476322174072,
+        4.713574409484863,
+        3.7892024517059326,
+        3.992764949798584,
+        0.6098709106445312,
+        0.5958120226860046,
+        3.657876491546631,
+        0.5370159149169922
+      ],
+      [
+        2.422531843185425,
+        4.029400825500488,
+        4.113591194152832,
+        0.7842377424240112,
+        0.6917086243629456,
+        0.6582136154174805,
+        0.5827473402023315,
+        0.6637788414955139
+      ],
+      [
+        2.8640599250793457,
+        4.141850471496582,
+        3.4388537406921387,
+        0.7595712542533875,
+        0.6370289921760559,
+        0.5251840949058533,
+        0.5748176574707031,
+        0.484271377325058
+      ],
+      [
+        3.261796236038208,
+        2.882753610610962,
+        2.815837860107422,
+        0.5999923348426819,
+        0.513366162776947,
+        3.0776679515838623,
+        0.6047142744064331,
+        0.8251562714576721
+      ],
+      [
+        2.061575412750244,
+        2.0305216312408447,
+        2.381646156311035,
+        0.6777492165565491,
+        0.6243429183959961,
+        0.5644809603691101,
+        0.6242204308509827,
+        4.2181501388549805
+      ],
+      [
+        1.5405155420303345,
+        1.6080832481384277,
+        1.8752950429916382,
+        0.5775493383407593,
+        0.6133676767349243,
+        0.7981933355331421,
+        0.5231409072875977,
+        0.6612904667854309
+      ]
+    ],
+    "policy_auxiliary": [
+      3.9108378887176514,
+      2.881955623626709,
+      4.440788269042969,
+      0.8542080521583557
+    ]
+  },
+  "control_checks": [
+    "physics_held_across_paused_gui_frames",
+    "pause_resume_keys",
+    "new_pose_goal_same_maps",
+    "exact_episode_restart_key",
+    "clean_policy_sensor_toggle",
+    "three_camera_modes",
+    "mouse_orbit",
+    "mouse_pan",
+    "pan_target_preserved_after_pose_update",
+    "mouse_wheel_zoom",
+    "clickable_pause_resume",
+    "terminal_pose_and_packet_before_autoreset",
+    "continue_real_environment_autoreset"
+  ],
+  "self_test_forced_final_episode_tick": true,
+  "physical_config": {
+    "drone": "cf21B_500",
+    "dynamics_profile": "native",
+    "native_controller_profile": "native",
+    "crazyrl_mass": 0.0522,
+    "crazyrl_inertia": [
+      2.385273839094902e-05,
+      2.385273839094902e-05,
+      4.640838035013539e-05
+    ],
+    "crazyrl_com": [
+      0.0,
+      0.0,
+      0.0019310333735808038
+    ],
+    "crazyrl_angular_damping": 0.05,
+    "geometry_variant": "crazyrl",
+    "collision_shape": "body_support",
+    "integrator": "rk4",
+    "model_params_path": null,
+    "model_params": {
+      "gravity_vec": [
+        0.0,
+        0.0,
+        -9.81
+      ],
+      "mass": 0.0434,
+      "J": [
+        [
+          2.5e-05,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          2.8e-05,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          4.9e-05
+        ]
+      ],
+      "thrust_min": 0.02136263065537499,
+      "thrust_max": 0.2,
+      "L": 0.035355,
+      "prop_inertia": 3.893e-08,
+      "rpm2thrust": [
+        0.0,
+        -3.133427287299859e-07,
+        4.407354891648379e-10
+      ],
+      "rpm2torque": [
+        0.0,
+        1.65886356219615e-09,
+        2.4693477924534137e-12
+      ],
+      "rotor_dyn_coef": [
+        13.996001897562685,
+        0.00011093207920685363,
+        5.933168530682111,
+        0.00031951312393561264
+      ],
+      "mixing_matrix": [
+        [
+          -1.0,
+          -1.0,
+          1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          1.0,
+          1.0,
+          -1.0
+        ],
+        [
+          -1.0,
+          1.0,
+          -1.0,
+          1.0
+        ]
+      ],
+      "drag_matrix": [
+        [
+          -0.021643637770852733,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -0.021643637770852733,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -0.02477138502714662
+        ]
+      ]
+    },
+    "policy_hz": 15,
+    "physics_hz": 150,
+    "action_delay_steps": 4,
+    "history_length": 10,
+    "episode_seconds": 80.0,
+    "camera_max_distance": 4.0,
+    "camera_focal_length": 20.0,
+    "camera_aperture": 20.955,
+    "depth_invalid_rate_max": 0.15,
+    "observation_noise": true,
+    "domain_randomization": true,
+    "mass_randomization_percent": 0.2,
+    "wind_tau": 1.0,
+    "wind_sigma": 0.5,
+    "thrust_initial_min": 0.85,
+    "thrust_initial_max": 1.0,
+    "thrust_degradation_min": 0.1,
+    "thrust_degradation_max": 0.15,
+    "thrust_min_effectiveness": 0.7,
+    "desired_speed_min": 0.5,
+    "desired_speed_max": 1.5,
+    "goal_noise": 0.15,
+    "map_seed": 42,
+    "num_maps": 28,
+    "map_mode": "fixed_pool",
+    "map_layout": "mixed",
+    "map_density_grid": 3,
+    "map_pool_distances": [
+      1.5,
+      1.3,
+      1.1,
+      0.9,
+      0.7,
+      0.55,
+      0.4
+    ],
+    "maps_per_level": 4,
+    "enable_difficulty_curriculum": false,
+    "map_generation_reset_batches": 3000,
+    "obstacle_min_distance_min": 0.4,
+    "hover_hold_max_seconds": 2.0,
+    "hover_hold_increment_seconds": 0.1,
+    "map_size": 16.0,
+    "obstacle_min_distance": 1.5,
+    "obstacle_size_min": 0.4,
+    "obstacle_size_max": 0.8,
+    "floater_size_min": 0.4,
+    "floater_size_max": 0.8,
+    "spawn_clearance": 0.2,
+    "drone_radius": 0.055,
+    "hover_hold_seconds": 1.0,
+    "hover_distance": 0.5,
+    "hover_speed": 0.5,
+    "reward_distance": 8.0,
+    "reward_yaw": 0.3,
+    "reward_action": 0.05,
+    "reward_action_change": 0.5,
+    "reward_velocity_direction": 0.15,
+    "reward_speed_excess": 0.5,
+    "reward_speed_match": 0.0,
+    "reward_height": 0.25,
+    "reward_collision": 80.0,
+    "reward_esdf": 0.1,
+    "reward_success": 80.0,
+    "reward_profile": "navigation",
+    "reward_revision": "esdf_speed_v1",
+    "reward_progress": 4.0,
+    "reward_tracking": 0.75,
+    "reward_clearance": 0.1,
+    "reward_smooth": 0.15,
+    "reward_terminal": 80.0,
+    "reward_clearance_distance": 0.5,
+    "reward_heading": 0.5
+  }
+}

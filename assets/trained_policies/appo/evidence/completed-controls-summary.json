@@ -1,0 +1,44 @@
+{
+  "scope": "Completed single-GPU source-v1 0\u21923000, then source-v2 3000\u21923250 continuations. Formal candidate selection not yet made.",
+  "baseline_published_logged_training_seconds": 10812.003967827186,
+  "trials": {
+    "lambda100": {
+      "gpu": "4",
+      "final_iteration": 3250,
+      "fresh_samples_consumed": 798720000,
+      "collected_samples_through_final_packet": 798965760,
+      "environment_steps": 390120,
+      "policy_pt_sha256": "0b7cd5b358aef3d914a5bd3dced27654d81a52127863d409ef410c1a4f007e82",
+      "source_v2_sha256": "0b32961b09eb83ec3d7387e73e6d4bab90a6571ab0ce593e1b2eef1cffcb88d9",
+      "sum_logged_training_wall_seconds": 2552.640590822324,
+      "initial_launch_to_final_exit_seconds": 2849.574446,
+      "startup_note": "The logged timers exclude some environment construction. Launch-to-exit includes both startups and the coordination gap. The old published PPO only supplies its logged training time; do not present the ratio as a controlled minimum time-to-Isaac-quality experiment.",
+      "recent100_episode_weighted_training_success_rate": 0.9206442958377352,
+      "recent100_mean_collection_seconds": 0.7598762244917452,
+      "recent100_mean_learner_seconds": 0.1329450952447951,
+      "recent100_mean_cycle_seconds": 0.760214272774756,
+      "maximum_v2_behavior_logprob_error": 1.9073486328125e-06,
+      "dropped_batches_cumulative": 1,
+      "all_v2_diagnostics_finite": true
+    },
+    "lambda095": {
+      "gpu": "7",
+      "final_iteration": 3250,
+      "fresh_samples_consumed": 798720000,
+      "collected_samples_through_final_packet": 798720000,
+      "environment_steps": 390000,
+      "policy_pt_sha256": "4b65de44146c4aa1d263e96b3f41c83c006d9cd62f8beedd2280b7107ef68f6d",
+      "source_v2_sha256": "0b32961b09eb83ec3d7387e73e6d4bab90a6571ab0ce593e1b2eef1cffcb88d9",
+      "sum_logged_training_wall_seconds": 2583.2614025101066,
+      "initial_launch_to_final_exit_seconds": 2850.803602,
+      "startup_note": "The logged timers exclude some environment construction. Launch-to-exit includes both startups and the coordination gap. The old published PPO only supplies its logged training time; do not present the ratio as a controlled minimum time-to-Isaac-quality experiment.",
+      "recent100_episode_weighted_training_success_rate": 0.9332912218790627,
+      "recent100_mean_collection_seconds": 0.7646818737313151,
+      "recent100_mean_learner_seconds": 0.13443411111831666,
+      "recent100_mean_cycle_seconds": 0.7650969152338802,
+      "maximum_v2_behavior_logprob_error": 1.9073486328125e-06,
+      "dropped_batches_cumulative": 0,
+      "all_v2_diagnostics_finite": true
+    }
+  }
+}
