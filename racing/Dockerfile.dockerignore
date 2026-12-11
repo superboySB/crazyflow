@@ -1,0 +1,6 @@
+# The source is mounted at runtime. Never upload old experiments or Git history.
+**
+!racing/
+!racing/Dockerfile
+!racing/requirements.txt
+!racing/entrypoint.sh

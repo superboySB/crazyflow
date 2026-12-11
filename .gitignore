@@ -5,14 +5,12 @@ secrets
 **/*.secret
 saves
 .pytest_cache
+.ruff_cache/
 *.json
 **/*.csv
 .vscode
 build
 .venv
-!/.devcontainer/devcontainer.json
-!/.devcontainer/devcontainer.linux.json
-!/.devcontainer/devcontainer.wsl2.json
 **/*.pt
 tutorials/ppo/wandb
 dist
@@ -34,3 +32,10 @@ Thumbs.db
 
 # MuJoCo runtime warnings are archived with each reproduction run.
 MUJOCO_LOG.TXT
+
+# Local training/evaluation output, archived reports and generated results.
+/outputs/
+/racing/results/
+
+# Keep only the input reference provenance alongside reproducible source/config.
+!/racing/data/*.json

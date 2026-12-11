@@ -1,0 +1,2 @@
+# Constant actor LR; all other settings inherit the fixed common protocol.
+base = "common.toml"

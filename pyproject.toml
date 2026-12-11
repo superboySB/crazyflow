@@ -124,6 +124,7 @@ unfixable = []
 split-on-trailing-comma = false
 
 [tool.ruff.lint.per-file-ignores]
+"racing/*" = ["D", "ANN"] # Research PyTrees have shapes documented in the benchmark note.
 "benchmark/*" = ["D100", "D103"]
 "tests/*" = ["D100", "D103", "D104"]
 "examples/*" = ["D100", "D103"]
@@ -159,6 +160,7 @@ preview = ["pixi-build"]
 build-variants = { python = ["3.14.*"] }
 
 [tool.pixi.dependencies]
+python = "3.14.*"  # tensorstore has no Python 3.15 wheels yet
 pip = "*"
 ruff = "*"
 
@@ -176,47 +178,24 @@ jax-mps = "*"
 [tool.pixi.target.osx-arm64.activation.env]
 JAX_PLATFORMS = "cpu,mps"  # Use CPU by default, but keep MPS available
 
-# Keep upstream's Python 3.14 for non-GPU workflows while the research GPU
-# environment stays compatible with the archived PyTorch 2.8 CUDA 12.6 policies.
-[tool.pixi.feature.python-default.dependencies]
-python = "3.14.*"
-
 [tool.pixi.feature.gpu]
 platforms = ["linux-64"]
-
-[tool.pixi.feature.gpu.dependencies]
-# The research Docker image also installs PyTorch 2.8's CUDA 12.6 wheel.
-# Keep GPU environments on its supported Python version; other environments
-# retain upstream's Python range.
-python = "3.12.*"
-
-[tool.pixi.feature.gpu.pypi-dependencies]
-# Resolve the research policy runtime together with JAX's compatible CUDA 12 wheels.
-# Limit the PyTorch wheel index to this dependency and GPU environments.
-torch = { version = "==2.8.0+cu126", index = "https://download.pytorch.org/whl/cu126" }
-imageio-ffmpeg = "==0.6.0"
-# Keep the archived official-policy evaluation runner reproducible in clean images.
-fire = "==0.7.1"
-wandb = "==0.28.1"
-polars = "==1.44.2"
-toml = "==0.10.2"
-tqdm = "==4.70.1"
 
 [tool.pixi.feature.build.pypi-dependencies]
 build = ">=1.3"
 twine = ">=6.0"
 
 [tool.pixi.environments]
-default = { features = ["python-default"], solve-group = "default" }
-tests = { features = ["tests", "python-default"], solve-group = "default" }
-docs = { features = ["docs", "python-default"], solve-group = "default" }
-release = { features = ["build", "python-default"], solve-group = "default" }
+default = { solve-group = "default" }
+tests = { features = ["tests"], solve-group = "default" }
+docs = { features = ["docs"], solve-group = "default" }
+release = { features = ["build"], solve-group = "default" }
 # GPU environments do not work on osx-arm64 
 gpu = { features = ["gpu"], solve-group = "gpu" }
 benchmark = { features = ["benchmark", "gpu"], solve-group = "gpu" }
 gpu-tests = { features = ["tests", "gpu"], solve-group = "gpu" }
-dist = { features = ["dist", "python-default"], solve-group = "default" }
-fuzzing = { features = ["tests", "fuzzing", "python-default"], solve-group = "fuzzing" }
+dist = { features = ["dist"], solve-group = "default" }
+fuzzing = { features = ["tests", "fuzzing"], solve-group = "fuzzing" }
 
 [tool.pixi.feature.tests.dependencies]
 pytest = ">=8.4.1"

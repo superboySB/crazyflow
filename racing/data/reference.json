@@ -1,0 +1,102 @@
+{
+  "task": "Crazyflie adapted RATM trajectory tracking; gates are visualization only",
+  "source": "Race Against the Machine / autonomous flight-01a-ellipse",
+  "source_license": "CC BY 4.0",
+  "source_sha256": "58dd2ad4c47612992df7a3b1a3b675cd5cfb69522c24385482ae4e374307617e",
+  "upstream_preprocessing": {
+    "capture_hz": 275,
+    "gap_threshold_periods": 1.5,
+    "gaussian_sigma_s": 0.012,
+    "air_min_height_m": 0.5,
+    "control_dt_s": 0.01,
+    "original_samples": 6192,
+    "filled_samples": 6192,
+    "processed_original_frames": 1735
+  },
+  "adaptation": {
+    "spatial_scale": 0.25,
+    "time_scale": 4.0,
+    "source_origin": [
+      -0.002351969103811479,
+      -1.4592710677281913,
+      0.5009575652964996
+    ],
+    "destination_anchor": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "position_formula": "anchor + spatial_scale * (p_source(t/time_scale) - p_source(0))",
+    "position_retiming_interpolation": "C2 natural cubic spline; analytic first/second derivatives",
+    "yaw": "retimed original heading; roll/pitch reconstructed from required force",
+    "additional_yaw_gaussian_sigma_s": 0.15,
+    "drag_orientation_fixed_point_iterations": 64,
+    "reference_rpm_reset": "four equal RPMs providing reference FF collective thrust"
+  },
+  "physics": {
+    "drone": "cf21B_500",
+    "mass_kg": 0.0434,
+    "drag_matrix": [
+      [
+        -0.021643637770852733,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        -0.021643637770852733,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        -0.02477138502714662
+      ]
+    ],
+    "gravity_m_s2": [
+      0.0,
+      0.0,
+      -9.81
+    ],
+    "max_collective_thrust_N": 0.8,
+    "parameter_file": "crazyflow/dynamics/first_principles/params.toml",
+    "parameter_sha256": "a0c223122529424c353c5820d64ee68e81156b75f137a9439a39d0c109926c7a"
+  },
+  "feasibility": {
+    "frames": 6937,
+    "duration_s": 69.36,
+    "top_speed_m_s": 1.354090678823752,
+    "peak_acceleration_m_s2": 1.0665949787071118,
+    "min_height_m": 1.0,
+    "minimum_thrust_N": 0.4153775545314193,
+    "maximum_thrust_N": 0.43975139750368086,
+    "maximum_thrust_fraction": 0.5496892468796011,
+    "maximum_abs_body_rate_rad_s": 2.7405207819720774,
+    "maximum_force_residual_N": 1.6661489011727965e-16,
+    "maximum_acceleration_residual_m_s2": 4.4382913693337284e-15,
+    "peak_rigid_body_torque_Nm": [
+      0.0005167990434978101,
+      0.0010175012526727552,
+      0.0004958286768292663
+    ],
+    "native_allocation_motor_force_range_N": [
+      0.07973185715227647,
+      0.12767747913755026
+    ],
+    "native_allocation_motor_force_bounds_N": [
+      0.02136263065537499,
+      0.2
+    ],
+    "native_allocation_bounds_pass": true,
+    "maximum_required_native_p_rate_offset_rad_s": [
+      0.11974411439552039,
+      0.2357585369605042,
+      0.5699348550003621
+    ],
+    "native_p_rate_offset_and_pwm_bounds_pass": true,
+    "native_allocation_vs_physical_yaw_torque_peak_difference_Nm": 6.954985982069199e-06,
+    "collective_and_rate_bounds_pass": true,
+    "scope": "Continuous force alignment, rigid-body torque under native static allocation, and P-servo rate/PWM bounds; ignores rotor gyroscopic/reaction terms and motor lag and is not sufficient to prove closed-loop feasibility."
+  },
+  "processed_reference_sha256": "1c9acc014b4e9f7304503e3fb7b7d76c098379a407139e54008b714346c351cd"
+}
