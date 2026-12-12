@@ -14,6 +14,7 @@ from . import physics as ph
 from . import policy as net
 from . import task
 from .rollout import rollout
+from .tb import log_record
 
 
 def optimizer(lr, steps):
@@ -141,6 +142,7 @@ def run(args):
                 raise ArithmeticError("Non-finite training result")
             with (out / "curve.jsonl").open("a") as f:
                 f.write(json.dumps(record) + "\n")
+            log_record(out, record, config)
             if (success, -cost) > best:
                 best = (success, -cost)
                 net.save(out / "best.npz", kind, carry[0])

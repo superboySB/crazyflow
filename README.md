@@ -1,21 +1,27 @@
 # Crazyflow 钻缝 · dani-zuanfeng
 
-从 `dani-crazyrl` 的 `ad34cee` 分出。任务是让已经向前飞行的 Crazyflie 穿过暗室中倾斜的矩形发光窄缝。训练和评测使用单卡 JAX 与 Crazyflow 第一性原理动力学，MuJoCo 用于交互回放和独立 RGB 相机闭环。仓库包含 20 个可直接运行的策略、训练曲线、评测结果和复跑脚本，无需 Isaac Lab、ROS、ToF 或深度相机。
+**推荐 [robustgru.npz](assets/rgb2/robustgru.npz)**。策略只接收 48 × 36 RGB、roll 和 pitch，无需 VIO。场景为暗室中的单个青色发光框，机体以约 2 m/s 进入任务，控制频率为 25 Hz。这个 GRU 学生从全状态教师在线蒸馏，再通过 Crazyflow 的动力学和可微 RGB 相机微调。推理时教师、位置、速度、航向、参考轨迹、门姿和深度均不参与计算。策略自己维护上一条控制指令和循环记忆，底层姿态环仍使用陀螺仪角速度反馈。
 
-| 优先目标 | 推荐权重 | 输入和表现 |
-|---|---|---|
-| 穿越成功率 | [refine.npz](assets/policies/refine.npz) | 轨迹优化 + 全状态 BPTT。标准门 8192/8192，8 cm 门和 1.5 倍扰动同时施加时 7896/8192 |
-| 降低对 VIO 的依赖 | [rgb.npz](assets/policies/rgb.npz) | RGB、roll、pitch 和自身动作历史。标准门 7919/8192。换成 MuJoCo 相机重新闭环 232/256 |
+| 相机与策略 | 11 cm | 8 cm | 11 cm + 1.5 倍扰动 | 8 cm + 1.5 倍扰动 |
+|---|---:|---:|---:|---:|
+| JAX · 原 RGB | 7919/8192 (96.67%) | 4936/8192 (60.25%) | 6286/8192 (76.73%) | 2783/8192 (33.97%) |
+| JAX · **robustgru** | 8177/8192 (99.82%) | 7956/8192 (97.12%) | 7942/8192 (96.95%) | 6811/8192 (83.14%) |
+| MuJoCo · 原 RGB | 931/1024 (90.92%) | 408/1024 (39.84%) | 708/1024 (69.14%) | 225/1024 (21.97%) |
+| MuJoCo · **robustgru** | 993/1024 (96.97%) | 876/1024 (85.55%) | 930/1024 (90.82%) | 694/1024 (67.77%) |
 
-**结果只适用于仿真。** 状态版需要相对位置、速度、门姿、RPM 等信息。视觉版从 48 × 36 三通道像素计算图像矩，策略不读取位置、线速度、角速度、门角、参考轨迹或深度。相机版在更窄的门和强风中仍容易撞框。
+[第二批独立测试](docs/rgb2/fresh.csv)使用 8192 个新场景，标准门通过 8180/8192，8 cm 门通过 7989/8192。两批黑屏对照均为 0/8192。[相机对照](docs/rgb2/camera.csv)使用 4 个种子各 256 次，由 MuJoCo 逐帧生成 8 位 RGB 像素，再交给同一策略重算动作。两组相机都用 Crazyflow 原生动力学和相同的 150 Hz 有向盒碰撞判据。**结果仅代表仿真**。标准门是 40 × 11 cm、门角在 ±30° 内的静态门。1.5 倍扰动同时加大风、推力效率损失和控制器参数误差。
 
-[![MuJoCo 回放与同步 RGB 画面](assets/preview.png)](assets/demo.mp4)
+在 JAX 的联合压力测试中，[`precise`](assets/rgb2/precise.npz) 达到 7088/8192（86.52%）。它换到 MuJoCo 开发集后标准门通过 231/256，低于 `robustgru` 的 251/256。推荐模型按[两种相机的验证分数](docs/rgb2/selection.json)各占一半选定。
 
-[观看三个连续种子的 RGB 策略回放](assets/demo.mp4) · [交互指南](docs/gui.md) · [轨迹优化](docs/reference.md) · [视觉前端](docs/vision.md) · [算法与动力学](docs/methods.md)
+[![视觉训练曲线与双相机对照](docs/rgb2/curves.png)](docs/rgb2/README.md)
+
+[12 组训练与复核](docs/rgb2/README.md) · [独立 NumPy 推理](docs/deploy.md) · [蒸馏方法](docs/dagger.md) · [TensorBoard](docs/tensorboard.md) · [MuJoCo 交互](docs/gui.md) · [视觉前端](docs/vision.md) · [轨迹优化](docs/reference.md) · [算法与动力学](docs/methods.md)
+
+[![推荐模型回放与同步 RGB](assets/rgb2/preview.png)](assets/rgb2/demo.mp4)
 
 ## 1．构建 Docker
 
-从仓库根目录执行。宿主只用现有 Docker，GPU 训练需要驱动和 NVIDIA Container Toolkit。依赖安装在镜像里。脚本默认使用 CPU，`GPU=0` 指定本机第 0 号卡，`GPU=7` 指定服务器第 7 号卡，每个容器仅见一张卡。
+分支从 `dani-crazyrl` 的 `ad34cee` 建立，沿用 Crazyflow 的姿态环，项目无需 Isaac Lab、ROS 或深度相机。从仓库根目录执行。宿主只用现有 Docker，GPU 训练需要驱动和 NVIDIA Container Toolkit。依赖安装在镜像里。脚本默认使用 CPU，`GPU=0` 指定本机第 0 号卡，`GPU=7` 指定服务器第 7 号卡，每个容器仅见一张卡。
 
 ```bash
 ./gap build
@@ -25,11 +31,18 @@ GPU=0 ./gap python -c 'import jax; print(jax.devices())'
 
 默认镜像为 `crazyflow:dani-zuanfeng`，可用 `GAP_IMAGE` 改名。工作树只读挂载，运行输出写到 `outputs/`。切换分支或修改源码后使用当前工作树。依赖改变需重建镜像。
 
-## 2．运行已有策略
+## 2．运行推荐策略
 
 ```bash
-./gap play --checkpoint assets/policies/rgb.npz --seed 33
-./gap play --checkpoint assets/policies/refine.npz --roll -25 --height .08 --domain 1.5
+./gap evaluate --checkpoint assets/rgb2/robustgru.npz
+./gap tensorboard --logdir docs/rgb2/tensorboard
+```
+
+TensorBoard 在 [127.0.0.1:6006](http://127.0.0.1:6006/) 监听。选择 `dagger`、`recurrent` 和 `robustgru`，查看 `validation/success`、`validation/narrow`、`validation/gust`、`validation/combined`。每段步数独立计数。按 Ctrl+C 退出。交互回放与三段连续种子的[示例视频](assets/rgb2/demo.mp4)可使用下面的命令重建。
+
+```bash
+./gap play --checkpoint assets/rgb2/robustgru.npz --seed 33
+./gap play --checkpoint assets/rgb2/robustgru.npz --roll -25 --height .08 --domain 1.5
 ```
 
 需要 Linux X11 或 XWayland。按 R 重新抽样，A/D 调门角，W/S 调门高，I/J/K/L 移动起点，Space 暂停，G 跳到门面，B 显示碰撞盒，C 换相机。鼠标可移动视角和拖动时间轴。修改场景会按当前权重重新计算整段闭环。
@@ -37,13 +50,26 @@ GPU=0 ./gap python -c 'import jax; print(jax.devices())'
 没有显示器时可导出截图和视频。
 
 ```bash
-./gap play --checkpoint assets/policies/rgb.npz --seed 33 --roll -25 \
+./gap play --checkpoint assets/rgb2/robustgru.npz --seed 33 --roll -25 \
   --at .59 --record outputs/preview.png
-./gap play --checkpoint assets/policies/rgb.npz --seed 33 --episodes 3 \
+./gap play --checkpoint assets/rgb2/robustgru.npz --seed 33 --episodes 3 \
   --fps 25 --record outputs/demo.mp4
 ```
 
 ## 3．测试和复核
+
+```bash
+./gap python scripts/verify_rgb.py
+GPU=0 ./gap compare --output outputs/rgb-test --episodes 8192 --seed 714203 --batch 512 \
+  assets/policies/rgb.npz assets/rgb2/*.npz
+./gap python scripts/verify_rgb.py --episodes outputs/rgb-test
+./gap python -m zuanfeng.camera_check --checkpoint assets/policies/rgb.npz assets/rgb2/robustgru.npz \
+  --episodes 256 --seeds 77431 81137 94207 94651 --suite --output outputs/rgb-camera.json
+```
+
+[详细实验记录](docs/rgb2/README.md)包含新种子复测、姿态噪声、权重来源和完整曲线。下方保留第一轮 20 个模型的复现入口。
+
+### 第一轮测试
 
 单个模型的默认快速评测为 4096 个回合。下方显式指定本次正式评测的种子、批量和样本数。保持 batch 不变才能复用同一组随机场景。新输出目录需尚不存在。
 
@@ -71,6 +97,18 @@ GPU=0 ./gap compare --output outputs/heldout
 
 ## 4．训练
 
+推荐路线从仓库的 `refine.npz` 教师开始。每条命令单独运行，选择尚未存在的输出目录。`smoke` 每段只走一次更新，用于测试链路。`all` 包含这次 12 项实验和失败对照。训练实时写入 TensorBoard，可在另一终端用 `./gap tensorboard --logdir outputs/winner` 查看。
+
+```bash
+GPU=0 scripts/rgb.sh outputs/smoke smoke
+GPU=0 scripts/rgb.sh outputs/winner
+GPU=0 scripts/rgb.sh outputs/all-rgb all
+```
+
+[脚本](scripts/rgb.sh)包含每步参数和各阶段选用的检查点。推荐路线完成后可直接运行 `./gap play --checkpoint outputs/winner/policies/robustgru.npz`。从零重训状态教师的命令见下方的 `pipeline.sh`。
+
+### 第一轮训练
+
 先从短训看 `curve.jsonl`，再决定要不要增加预算。每轮每个环境飞 32 个决策步。下方从零训练状态策略，再用它蒸馏一个视觉学生。
 
 ```bash
@@ -82,7 +120,7 @@ GPU=0 ./gap train --method bptt --obs rgb --teacher outputs/my-state/last.npz \
 ./gap play --checkpoint outputs/my-student/best.npz
 ```
 
-只复跑两个推荐方案的最后一个训练阶段，可以直接用仓库中的上游权重。
+只复跑第一轮两个方案的最后一个训练阶段，可以直接用仓库中的上游权重。
 
 ```bash
 GPU=0 ./gap train --method bptt --init assets/policies/robust.npz \
@@ -110,7 +148,7 @@ GPU=0 scripts/pipeline.sh outputs/reproduce
 scripts/cloud.sh push
 ssh tencent-231 'cd projects/dani-zuanfeng && ./gap build'
 ssh tencent-231 'cd projects/dani-zuanfeng && GPU=7 ./gap python -c "import jax; print(jax.devices())"'
-ssh tencent-231 'cd projects/dani-zuanfeng && GPU=7 scripts/pipeline.sh outputs/reproduce'
+ssh tencent-231 'cd projects/dani-zuanfeng && GPU=7 scripts/rgb.sh outputs/winner'
 scripts/cloud.sh pull
 ```
 
@@ -120,7 +158,7 @@ scripts/cloud.sh pull
 ssh tencent-231 'cd projects/dani-zuanfeng && GAP_BASE=crazyflow:dani-crazyrl scripts/offline.sh'
 ```
 
-## 6．实验结果
+## 6．第一轮实验与全状态基线
 
 标准场景为 40 × 11 cm 静态门，roll 在 ±30° 内均匀采样，起点约在门前 1.5 m，初速约 2 m/s。压力测试缩短净高至 8 cm 或将推力效率损失、控制器参数误差和风强度同时放大到 1.5 倍。每个条件使用同一批 8192 个场景。碰撞盒取 [MuJoCo 机型](assets/drones/cf21B_500.xml) 的 140 × 140 × 40 mm 有向盒，每 1/150 秒检查门板重叠与净空。所有失败均在分母内。
 
@@ -148,7 +186,7 @@ ssh tencent-231 'cd projects/dani-zuanfeng && GAP_BASE=crazyflow:dani-crazyrl sc
 | RGB 加光学随机化 `aug` | 95.06% | 53.89% | 66.97% | 24.95% |
 | **RGB 加净空代价 `rgb`** | **96.67%** | **60.25%** | **76.73%** | **33.97%** |
 
-标准门上，将推荐 RGB 策略的输入画面置黑后，只剩 1/8192 成功。另用种子 77431 在 256 个场景上逐帧切换到独立 MuJoCo 渲染，解析相机成功 243 次，MuJoCo 成功 232 次。两者都用理想 roll/pitch 和同一物理模型，不代表实飞，也没有验证动态门或 90° 大角度翻滚。
+标准门上，将第一轮 `rgb.npz` 策略的输入画面置黑后，只剩 1/8192 成功。另用种子 77431 在 256 个场景上逐帧切换到独立 MuJoCo 渲染，解析相机成功 243 次，MuJoCo 成功 232 次。两者都用理想 roll/pitch 和同一物理模型，不代表实飞，也没有验证动态门或 90° 大角度翻滚。
 
 [逐模型结果 CSV](docs/results/summary.csv) · [JSON](docs/results/summary.json) · [训练设置、曲线和哈希](docs/results/training.json) · [独立相机对照](docs/results/camera-rgb.json)
 

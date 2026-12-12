@@ -22,3 +22,4 @@ references
 reports
 *.msgpack
 !assets/policies/*.npz
+!assets/rgb2/*.npz

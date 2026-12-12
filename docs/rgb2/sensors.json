@@ -1,0 +1,64 @@
+{
+  "checkpoint": "assets/rgb2/robustgru.npz",
+  "sha256": "538c5dea35ca9a44575727169b893131750cacd08dd94220da790a01869da0c9",
+  "device": "NVIDIA RTX PRO 5000 72GB Blackwell",
+  "seed": 851027,
+  "batch": 512,
+  "episodes": 8192,
+  "results": [
+    {
+      "case": "ideal",
+      "bias_bound_deg": 0.0,
+      "noise_std_deg": 0.0,
+      "success": 8180,
+      "collision": 12,
+      "nonfinite": 0,
+      "success_rate": 0.99853515625
+    },
+    {
+      "case": "small_noise",
+      "bias_bound_deg": 0.0,
+      "noise_std_deg": 0.1,
+      "success": 8179,
+      "collision": 13,
+      "nonfinite": 0,
+      "success_rate": 0.9984130859375
+    },
+    {
+      "case": "noise",
+      "bias_bound_deg": 0.0,
+      "noise_std_deg": 0.3,
+      "success": 8159,
+      "collision": 33,
+      "nonfinite": 0,
+      "success_rate": 0.9959716796875
+    },
+    {
+      "case": "bias",
+      "bias_bound_deg": 0.5,
+      "noise_std_deg": 0.0,
+      "success": 8178,
+      "collision": 14,
+      "nonfinite": 0,
+      "success_rate": 0.998291015625
+    },
+    {
+      "case": "both",
+      "bias_bound_deg": 0.5,
+      "noise_std_deg": 0.3,
+      "success": 8160,
+      "collision": 32,
+      "nonfinite": 0,
+      "success_rate": 0.99609375
+    },
+    {
+      "case": "zero_angles",
+      "bias_bound_deg": 0.0,
+      "noise_std_deg": 0.0,
+      "success": 36,
+      "collision": 8112,
+      "nonfinite": 0,
+      "success_rate": 0.00439453125
+    }
+  ]
+}

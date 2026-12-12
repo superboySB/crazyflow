@@ -79,10 +79,52 @@ def visual_observation(image, rp, prev, history):
 
 
 def command(base, raw):
+    if raw.shape[-1] == 8:
+        # Start with the narrow command range of the original visual actor.
+        # A second zero-initialized head can use the rest of the actuator range.
+        base = base + jnp.array([0.22, 0.24, 0.25, 0.21]) * jnp.tanh(raw[..., 4:])
+        raw = raw[..., :4]
     return jnp.clip(base + SCALE * jnp.tanh(raw), -LIMIT.at[3].set(0.0), LIMIT)
 
 
+def expand_rgb(params, frames):
+    """Add zero-connected history and a new action head without changing the initial policy."""
+    if isinstance(params, dict):
+        raise ValueError("--frames only applies to a feed-forward RGB policy")
+    layers = list(params)
+    w, b = layers[0]
+    extra = frames * (FEATURE_DIM + 6) - w.shape[0]
+    if extra < 0:
+        raise ValueError("history cannot be truncated during expansion")
+    layers[0] = jnp.pad(w, ((0, extra), (0, 0))), b
+    w, b = layers[-1]
+    if b.size == 4:
+        layers[-1] = jnp.pad(w, ((0, 0), (0, 4))), jnp.pad(b, (0, 4))
+    return tuple(layers)
+
+
+def empty_history(params, batch):
+    if isinstance(params, dict):
+        from . import dagger
+
+        return dagger.empty_history(params, batch)
+    return jnp.zeros((batch, params[0][0].shape[0]))
+
+
+def visual_step(params, image, rp, prev, history):
+    """One RGB inference. This function has no simulator state or reference inputs."""
+    if isinstance(params, dict):
+        from . import dagger
+
+        return dagger.step(params, image, rp, prev, history)
+    obs = visual_observation(image, rp, prev, history)
+    return command(ph.NEUTRAL, mlp(params, obs)), obs
+
+
 def save(path, kind, params):
+    if isinstance(params, dict):
+        np.savez(path, kind=kind, **{k: np.asarray(v) for k, v in params.items()})
+        return
     arrays = {f"{n}{i}": np.asarray(a) for i, pair in enumerate(params) for n, a in zip("wb", pair)}
     np.savez(path, kind=kind, **arrays)
 
@@ -94,6 +136,8 @@ def load_policy(path):
         kind = str(d["kind"])
         if kind not in ("rgb", "state"):
             raise ValueError(f"Unknown policy kind {kind}")
+        if kind == "rgb" and "gru_w" in d:
+            return kind, {k: jnp.asarray(d[k]) for k in d.files if k != "kind"}
         params = tuple(
             (jnp.asarray(d[f"w{i}"]), jnp.asarray(d[f"b{i}"]))
             for i in range((len(d.files) - 1) // 2)

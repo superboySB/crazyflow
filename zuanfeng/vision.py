@@ -24,6 +24,48 @@ def _plane(height: int, width: int) -> tuple[jax.Array, jax.Array]:
     )
 
 
+def _solid_coverage(normal, u, v, distance, origin_u, origin_v, half, thickness):
+    """Four sub-pixel samples of a solid rectangular frame for training.
+
+    A ray lights up if its segment inside the wall slab intersects the outer
+    rectangle without lying entirely inside the aperture. Testing both ends
+    accounts for the visible side faces. This has no useful pixel gradient.
+    """
+    y, z = _plane(HEIGHT, WIDTH)
+    distance = distance[:, None, None]
+
+    def sample(offset):
+        def project(axis):
+            return (
+                axis[:, 0, None, None]
+                + axis[:, 1, None, None] * (y + offset[0] / FOCAL)
+                + axis[:, 2, None, None] * (z + offset[1] / FOCAL)
+            )
+
+        facing = project(normal)
+        inv = 1 / jnp.maximum(facing, 1e-6)
+        near = jnp.maximum(distance - thickness, 0.005) * inv
+        far = (distance + thickness) * inv
+
+        def interval(axis, origin, radius):
+            slope = project(axis)
+            origin = origin[:, None, None]
+            radius = radius[:, None, None]
+            outer = radius + LED_WIDTH
+            safe = jnp.where(jnp.abs(slope) < 1e-8, 1e-8, slope)
+            a, b = (-outer - origin) / safe, (outer - origin) / safe
+            edge = jnp.maximum(jnp.abs(origin + near * slope), jnp.abs(origin + far * slope))
+            return jnp.minimum(a, b), jnp.maximum(a, b), edge >= radius
+
+        a, b, horizontal = interval(u, origin_u, half[:, 0])
+        c, d, vertical = interval(v, origin_v, half[:, 1])
+        inside = jnp.maximum(near, jnp.maximum(a, c)) <= jnp.minimum(far, jnp.minimum(b, d))
+        return inside & (facing > 0) & (horizontal | vertical)
+
+    pattern = jnp.array([[-1.0, 3.0], [3.0, 1.0], [-3.0, -1.0], [1.0, -3.0]]) / 8
+    return jax.vmap(sample)(pattern).mean(0)
+
+
 def render(
     pos: jax.Array,
     rotation: jax.Array,
@@ -32,6 +74,9 @@ def render(
     key: jax.Array | None = None,
     *,
     augment: bool = False,
+    solid: int = 0,
+    wall_half: float = 0.01,
+    pixel_jitter: float = 0.16,
 ) -> jax.Array:
     """Render [N,36,48,3] linear RGB in [0,1], without a depth image.
 
@@ -39,6 +84,8 @@ def render(
     rotation [N,3,3], gap roll [N] in radians, clear half sizes [N,2] in m.
     The gap lies in the world YZ plane and its LEDs face the approach (-X).
     Supply one PRNG key to randomize the exposure, channel gains and sensor noise.
+    During training the first solid cameras can instead use hard LED edges.
+    Pixel jitter is the maximum principal-point shift of augmented soft cameras.
     """
     y, z = _plane(HEIGHT, WIDTH)
     c, s = jnp.cos(roll), jnp.sin(roll)
@@ -67,7 +114,7 @@ def render(
         jitter = jax.random.uniform(optics, (4, pos.shape[0], 1, 1), minval=-1.0, maxval=1.0)
         psf = 0.57 + 0.28 * jitter[0]
         width = LED_WIDTH * (1.1 + 0.22 * jitter[1])
-        y, z = y + 0.16 * jitter[2] / FOCAL, z + 0.16 * jitter[3] / FOCAL
+        y, z = y + pixel_jitter * jitter[2] / FOCAL, z + pixel_jitter * jitter[3] / FOCAL
         facing = project(normal)
     variance = jnp.square(width * facing) / 12.0 + 1e-10
 
@@ -82,6 +129,21 @@ def render(
     outline = jnp.minimum(du, dv)
     glow = jnp.exp(-0.5 * jnp.square(outline))
     glow = jnp.where((distance[:, None, None] > 0) & (facing > 0), glow, 0.0)
+    if solid:
+        # Straight-through estimator. Vary the optics per episode and keep the
+        # smooth camera's local derivative even on a hard visibility change.
+        coverage = _solid_coverage(
+            normal[:solid],
+            u[:solid],
+            v[:solid],
+            distance[:solid],
+            origin_u[:solid],
+            origin_v[:solid],
+            half[:solid],
+            wall_half,
+        )
+        correction = jax.lax.stop_gradient(coverage - glow[:solid])
+        glow = jnp.concatenate((glow[:solid] + correction, glow[solid:]), axis=0)
     color = jnp.asarray(LED_RGB)
     black = 0.012
     if key is not None:

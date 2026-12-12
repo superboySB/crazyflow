@@ -3,7 +3,7 @@
 先按[项目说明](../README.md)准备 Docker。桌面窗口需要 Linux 的 X11 或 XWayland 会话。在仓库根目录运行下列命令可以打开 RGB 策略的一个随机回合。
 
 ```bash
-./gap play --checkpoint assets/policies/rgb.npz --seed 33
+./gap play --checkpoint assets/rgb2/robustgru.npz --seed 33
 ```
 
 同一个种子可以对照状态策略，也可以固定门的滚转角、净高和起点偏移。
@@ -48,7 +48,7 @@
 服务器可以通过软件 OpenGL 导出 PNG 和 MP4，无需桌面。PNG 默认保存最靠近门平面的子步，添加 `--at 0.59` 可指定仿真秒数。MP4 使用连续种子，每段回放结束后停留 0.6 秒。默认半速、25 FPS，`--fps 50` 可提高帧率。
 
 ```bash
-./gap play --checkpoint assets/policies/rgb.npz --seed 33 --headless \
+./gap play --checkpoint assets/rgb2/robustgru.npz --seed 33 --headless \
   --camera gate --record outputs/gap.png
 
 ./gap play --checkpoint assets/policies/bptt.npz --seed 33 --episodes 3 \

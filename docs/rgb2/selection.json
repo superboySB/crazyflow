@@ -1,0 +1,67 @@
+{
+  "seed": 158134,
+  "episodes": 256,
+  "candidates": {
+    "robustgru": {
+      "validation": 0.9552734375,
+      "mujoco_hits": {
+        "standard": 251,
+        "narrow": 226,
+        "gust": 238,
+        "combined": 173
+      },
+      "sha256": "538c5dea35ca9a44575727169b893131750cacd08dd94220da790a01869da0c9",
+      "camera_score": 0.88984375,
+      "score": 0.92255859375
+    },
+    "solid": {
+      "validation": 0.8875,
+      "mujoco_hits": {
+        "standard": 252,
+        "narrow": 215,
+        "gust": 237,
+        "combined": 168
+      },
+      "sha256": "9a5841f72967a7268ba4cef406da9472179669db8ff4c55070fab408baa7b439",
+      "camera_score": 0.878125,
+      "score": 0.8828125
+    },
+    "precise": {
+      "validation": 0.9662109375,
+      "mujoco_hits": {
+        "standard": 231,
+        "narrow": 204,
+        "gust": 215,
+        "combined": 157
+      },
+      "sha256": "a559cd5c71c9a1f388e6628d90087c6730ff6a0c912c679123c26a81a5ca8974",
+      "camera_score": 0.8109375,
+      "score": 0.88857421875
+    },
+    "mixed": {
+      "validation": 0.9517578125,
+      "mujoco_hits": {
+        "standard": 249,
+        "narrow": 213,
+        "gust": 229,
+        "combined": 166
+      },
+      "sha256": "73d71c69627135cb2070cd3bd39373e7b8aa78b2fa4b32214b2407524b521db5",
+      "camera_score": 0.8640625,
+      "score": 0.90791015625
+    },
+    "transfer": {
+      "validation": 0.2548828125,
+      "mujoco_hits": {
+        "standard": 94,
+        "narrow": 18,
+        "gust": 54,
+        "combined": 10
+      },
+      "sha256": "62a033b7299b2eaf28f44c652aab0d437f5120a5e84fb974fc8ae0f654664696",
+      "camera_score": 0.2109375,
+      "score": 0.23291015625
+    }
+  },
+  "winner": "robustgru"
+}

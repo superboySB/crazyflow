@@ -33,3 +33,7 @@ MUJOCO_LOG.TXT
 *.onnx
 !assets/policies/*.npz
 !assets/demo.mp4
+
+!assets/rgb2/*.npz
+!docs/rgb2/tensorboard/**/events.out.tfevents.*
+!assets/rgb2/demo.mp4
