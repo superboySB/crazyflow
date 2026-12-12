@@ -1,0 +1,10 @@
+# From the 60k forest checkpoint. Validation uses unmodified YOPO state draws.
+seed: 19
+batch_size: 32
+updates: 20000
+learning_rate: 0.000075
+perp_weight: 0.35
+launch_fraction: 0.25
+log_every: 100
+validate_every: 1000
+save_every: 5000

@@ -1,0 +1,56 @@
+[
+  {
+    "config": {
+      "seed": 0,
+      "batch_size": 32,
+      "updates": 60000,
+      "learning_rate": 0.00015,
+      "perp_weight": 0.0,
+      "log_every": 100,
+      "validate_every": 1000,
+      "save_every": 5000
+    },
+    "collection": {
+      "seed": 101,
+      "maps": 11,
+      "frames": 8192,
+      "batch": 64
+    },
+    "initial": "random",
+    "device": "NVIDIA RTX PRO 5000 72GB Blackwell",
+    "jax": "0.12.0.1",
+    "optax": "0.2.9",
+    "selected_step": 60000,
+    "selected_npz_sha256": "c9c63c39e6e431029bffe2e298bd70a36abff0fb96a69b7e145cc5320712ef25",
+    "elapsed_to_validation_s": 677.491121923551,
+    "event_sha256": "e80fcf8dc24322d442505e8b361a264277d34ff450903431a1d98786a8633cc2"
+  },
+  {
+    "config": {
+      "seed": 19,
+      "batch_size": 32,
+      "updates": 20000,
+      "learning_rate": 7.5e-05,
+      "perp_weight": 0.35,
+      "launch_fraction": 0.25,
+      "log_every": 100,
+      "validate_every": 1000,
+      "save_every": 5000
+    },
+    "collection": {
+      "seed": 601,
+      "maps": 17,
+      "frames": 6144,
+      "batch": 64,
+      "pillars": 4
+    },
+    "initial": "stage1/step-60000.npz",
+    "device": "NVIDIA RTX PRO 5000 72GB Blackwell",
+    "jax": "0.12.0.1",
+    "optax": "0.2.9",
+    "selected_step": 20000,
+    "selected_npz_sha256": "03ddc17211c2e87e039d3e633a0020a3367d44f92eed89542a5e6be31b19c055",
+    "elapsed_to_validation_s": 225.04048137553036,
+    "event_sha256": "5d658d4f64a763630a9cce856a2d9d12d63e6cddc6fb29257fe81f779689a9f0"
+  }
+]

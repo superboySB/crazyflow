@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "crazyflow"
 dynamic = ["version"]
-description = "JAX PPO ToF obstacle avoidance with native Crazyflow GPU dynamics."
+description = "JAX training for YOPO trajectory planning and Crazyflow ToF obstacle avoidance."
 authors = [{ name = "Martin Schuck" }, { name = "Marcel Rath" }]
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -94,6 +94,7 @@ exclude = [
     "dist",
     "site-packages",
     "sim2sim/reference",
+    "sim2sim/yopo/upstream",
     "venv",
 ]
 

@@ -1,0 +1,9 @@
+# Continue from an exported first-stage JAX policy, restarting AdamW.
+seed: 9
+batch_size: 32
+updates: 12000
+learning_rate: 0.000075
+perp_weight: 0.5
+log_every: 100
+validate_every: 1000
+save_every: 4000

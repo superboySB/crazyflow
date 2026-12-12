@@ -1,0 +1,10 @@
+# YOPO-Simple epoch50 uses perpendicular weight 0 (guidance_loss.py).
+# Keep the last entire forest out of the training sampler.
+seed: 0
+batch_size: 32
+updates: 60000
+learning_rate: 0.00015
+perp_weight: 0.0
+log_every: 100
+validate_every: 1000
+save_every: 5000

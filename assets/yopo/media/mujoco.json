@@ -1,0 +1,56 @@
+{
+  "mujoco": "4.0.0",
+  "models": {
+    "policy": "03ddc17211c2e87e039d3e633a0020a3367d44f92eed89542a5e6be31b19c055"
+  },
+  "start": [
+    -25.0,
+    0.0,
+    2.0
+  ],
+  "goal": [
+    25.0,
+    0.0,
+    2.0
+  ],
+  "arrival_radius_m": 5.0,
+  "envelope_radius_m": 0.322,
+  "timeout_s": 25,
+  "episodes": 1,
+  "rows": [
+    {
+      "seed": 25,
+      "map_sha256": "ced8c87ddb7e0063bb202f961147382e75ae2cf3938a60e4b56cd154c6e38567",
+      "policy": {
+        "initial_sha256": "614ab9338abd8b44e0378e3293eb1fcad9aafea3154080d5456c305f8c825f49",
+        "trace_sha256": "463ae5b10776abd886100ee115c04e71bc957d599e3d90a7ed4bf4acfae00454",
+        "seconds": 10.4,
+        "depth_frames": 343,
+        "distance_to_goal_m": 4.975125312805176,
+        "min_clearance_m": 0.6719175428744498,
+        "distance_flown_m": 52.00511169433594,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    }
+  ],
+  "summary": {
+    "policy": {
+      "center": {
+        "success": 1,
+        "collision": 0,
+        "timeout": 0
+      },
+      "sphere": {
+        "success": 1,
+        "collision": 0,
+        "timeout": 0
+      }
+    }
+  },
+  "completed": 1
+}

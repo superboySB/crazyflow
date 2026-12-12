@@ -26,3 +26,5 @@ references
 
 reports
 *.msgpack
+assets/yopo
+sim2sim/yopo

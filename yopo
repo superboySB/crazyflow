@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+# Docker-only front end. Paths are relative to the checkout, including outputs/.
+set -euo pipefail
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+root=$PWD
+image=${YOPO_IMAGE:-crazyflow:dani-yopo}
+gpu=${YOPO_GPU:-0}
+command=${1:-help}
+shift || true
+die() { printf '%s\n' "$*" >&2; exit 1; }
+case "$command" in
+  help|-h|--help)
+    cat <<'EOF'
+./yopo setup [--device gpu|cpu]
+./yopo collect [--output outputs/yopo-data] [--maps 11 --frames 8192]
+./yopo train --output outputs/my-yopo [--config config/yopo.yaml]
+./yopo validate assets/yopo/original/epoch50.pth outputs/my-yopo/policy.npz
+./yopo convert outputs/my-yopo/policy.npz outputs/my-yopo/converted.pth
+./yopo evaluate [--checkpoint assets/yopo/jax/policy.npz] [--episodes 10]
+./yopo play [--checkpoint assets/yopo/original/epoch50.pth] [--headless]
+./yopo sim2sim build | compare | play
+./yopo tensorboard [--logdir outputs/my-yopo] [--port 6007] [--stop]
+./yopo report outputs/yopo-evaluate/report.json
+./yopo curves [--output outputs/yopo-curves.png]
+./yopo verify
+./yopo test
+Set YOPO_GPU to a single GPU index. Default 0. See README.md for examples.
+EOF
+    exit 0 ;;
+  sim2sim) exec sim2sim/yopo/run.sh "$@" ;;
+  setup|collect|train|validate|verify|curves|report|convert|evaluate|play|test|tensorboard) ;;
+  *) die "未知命令 $command，请使用 ./yopo help" ;;
+esac
+
+mkdir -p outputs
+device=gpu
+gui=false
+[[ $command != play ]] || gui=true
+args=()
+while (($#)); do
+  case "$1" in
+    --device) device=${2:?--device gpu|cpu}; shift 2 ;;
+    --headless) gui=false; args+=("$1"); shift ;;
+    *) args+=("$1"); shift ;;
+  esac
+done
+[[ $device == gpu || $device == cpu ]] || die '--device gpu|cpu'
+[[ $gpu =~ ^[0-9]+$ ]] || die 'YOPO_GPU 必须是单个 GPU 编号'
+if [[ $command == setup ]]; then
+  docker build -f docker/crazyflow.Dockerfile -t "$image" .
+fi
+docker image inspect "$image" >/dev/null 2>&1 || die '请先运行 ./yopo setup'
+uid="$(id -u):$(id -g)"
+if [[ $command == tensorboard ]]; then
+  port=6007
+  logdir=assets/yopo/jax/tensorboard
+  stop=false
+  set -- "${args[@]}"
+  while (($#)); do
+    case "$1" in
+      --logdir) logdir=${2:?--logdir}; shift 2 ;;
+      --port) port=${2:?--port}; shift 2 ;;
+      --stop) stop=true; shift ;;
+      *) die "意外参数 $1" ;;
+    esac
+  done
+  [[ $port =~ ^[0-9]+$ ]] && ((port >= 1024 && port <= 65535)) || die '端口须在 1024–65535'
+  name=crazyflow-yopo-tensorboard-$port
+  if $stop; then
+    owner=$(docker inspect -f '{{index .Config.Labels "crazyflow.yopo"}}' "$name" 2>/dev/null || true)
+    [[ $owner == "$root" ]] || die '没有本项目启动的同端口服务'
+    docker rm -f "$name"
+    exit
+  fi
+  logdir=$(realpath -e "$logdir")
+  [[ -d $logdir && ($logdir == "$root"/outputs/* || $logdir == "$root"/assets/yopo/*) ]] || die '日志目录须在 outputs/ 或 assets/yopo/ 下'
+  docker run -d --rm --init --user "$uid" --name "$name" --label "crazyflow.yopo=$root" \
+    -p "127.0.0.1:$port:6006" -v "$logdir:/logs:ro" "$image" python -m tensorboard.main \
+    --logdir /logs --host 0.0.0.0 --port 6006 --load_fast false
+  echo "http://localhost:$port"
+  exit
+fi
+
+run=(--rm --init --user "$uid" --shm-size=2g -v "$root:/opt/crazyflow:ro"
+  -v "$root/outputs:/opt/crazyflow/outputs" -w /opt/crazyflow
+  -e OMP_NUM_THREADS=2 -e PYTHONDONTWRITEBYTECODE=1
+  -e JAX_COMPILATION_CACHE_DIR=/opt/crazyflow/outputs/.cache/yopo)
+if [[ $device == gpu ]]; then
+  run+=(--gpus "device=$gpu" -e JAX_PLATFORMS=cuda)
+else
+  run+=(-e JAX_PLATFORMS=cpu)
+fi
+if $gui; then
+  [[ -n ${DISPLAY:-} ]] || die 'GUI 需要 X11 DISPLAY，离屏运行使用 --headless'
+  run+=(-e DISPLAY --hostname "$(hostname)" -e MUJOCO_GL=glfw
+    -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics,display
+    -v /tmp/.X11-unix:/tmp/.X11-unix:ro)
+  auth=${XAUTHORITY:-$HOME/.Xauthority}
+  if [[ -f $auth ]]; then
+    run+=(-e XAUTHORITY=/tmp/host.xauthority -v "$auth:/tmp/host.xauthority:ro")
+  fi
+fi
+case "$command" in
+  setup) action=(python -c 'import jax, mujoco, torch, optax, tensorboard; print(jax.devices(), mujoco.__version__); (jax.numpy.ones(8)+1).block_until_ready()') ;;
+  test)
+    run+=(-e MUJOCO_GL=glfw)
+    action=(xvfb-run -a python -m pytest -o addopts= -p no:cacheprovider -q tests/test_yopo*.py)
+    ;;
+  evaluate|play) action=(python -m crazyflow.yopo.evaluate "$command") ;;
+  *) action=(python -m "crazyflow.yopo.$command") ;;
+esac
+exec docker run "${run[@]}" "$image" "${action[@]}" "${args[@]}"

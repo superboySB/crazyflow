@@ -37,3 +37,11 @@ MUJOCO_LOG.TXT
 !assets/trained_policies/crazyflow/policy.npz
 !assets/trained_policies/crazyflow/policy.pt
 !assets/trained_policies/baseline/model_36825.pt
+
+# YOPO-Simple reference and the paired JAX deployment.
+!assets/yopo/original/epoch50.pth
+!assets/yopo/jax/policy.npz
+!assets/yopo/jax/policy.pth
+!assets/yopo/jax/tensorboard/*/events.out.tfevents.*
+!assets/yopo/media/*.mp4
+!assets/yopo/original/tensorboard/events.out.tfevents.*

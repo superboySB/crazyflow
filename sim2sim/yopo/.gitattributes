@@ -1,0 +1,3 @@
+# Byte-for-byte excerpts from YOPO-Simple.
+upstream/** -text -whitespace
+*.ply binary

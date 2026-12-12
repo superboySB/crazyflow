@@ -1,0 +1,1750 @@
+{
+  "mujoco": "4.0.0",
+  "models": {
+    "policy": "03ddc17211c2e87e039d3e633a0020a3367d44f92eed89542a5e6be31b19c055",
+    "original": "09ec31094ed83e09702efc1facf18076564ebbe1afc164960c41036e16ba229f"
+  },
+  "start": [
+    -25.0,
+    0.0,
+    2.0
+  ],
+  "goal": [
+    25.0,
+    0.0,
+    2.0
+  ],
+  "arrival_radius_m": 5.0,
+  "envelope_radius_m": 0.322,
+  "timeout_s": 25,
+  "episodes": 50,
+  "rows": [
+    {
+      "seed": 5001,
+      "map_sha256": "2b192c882045fd8d3d07ea9babdbe9ab476eed7ed21ed121127466950b3b2357",
+      "policy": {
+        "initial_sha256": "53cd382b0d512a0ba8127a9accf43a6fc7e81674e474a9c1df21fe2789097fb3",
+        "trace_sha256": "153bff0b79ba7b43a2470c361440ec231690869667a1226d431de32482eca9c3",
+        "seconds": 8.72,
+        "depth_frames": 288,
+        "distance_to_goal_m": 4.997191429138184,
+        "min_clearance_m": 1.2294673424090705,
+        "distance_flown_m": 46.65547561645508,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "53cd382b0d512a0ba8127a9accf43a6fc7e81674e474a9c1df21fe2789097fb3",
+        "trace_sha256": "84185e6a53c5e468916fa43ee54c793937edded38b6ab2c13532b31981c3e582",
+        "seconds": 8.63,
+        "depth_frames": 285,
+        "distance_to_goal_m": 4.9676594734191895,
+        "min_clearance_m": 1.1462632069410563,
+        "distance_flown_m": 46.958885192871094,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5002,
+      "map_sha256": "726e7c208ae44e7bf11d963bfc377abeabd764fa448b421bbebbd60c8989f9f5",
+      "policy": {
+        "initial_sha256": "023ec19c82cce1249638f67dfe83368ef7b86090f444d9214e42b17297dce0bf",
+        "trace_sha256": "e1599fa8ebf1d22108c0ef96d5089949c20083f1657f0ad7ce656d7474228bce",
+        "seconds": 9.39,
+        "depth_frames": 310,
+        "distance_to_goal_m": 4.98729944229126,
+        "min_clearance_m": 1.3636248333392735,
+        "distance_flown_m": 49.80358123779297,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "023ec19c82cce1249638f67dfe83368ef7b86090f444d9214e42b17297dce0bf",
+        "trace_sha256": "c8f79fbd247d326034e27f2a0e395f055ec5a7fe1fa9edd8a5aa575a4b67d11c",
+        "seconds": 9.0,
+        "depth_frames": 297,
+        "distance_to_goal_m": 4.976573467254639,
+        "min_clearance_m": 1.0742229003684303,
+        "distance_flown_m": 49.3985710144043,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5003,
+      "map_sha256": "407eb6b2f8fcaec7293ceca2341e3076ccac23278d2ecd93467b13049937c13b",
+      "policy": {
+        "initial_sha256": "7e06f93b2b992cb6713791f6c52e8d3a9a179ce789512e0eb514251f8776ddab",
+        "trace_sha256": "ab57a681c5d5b77d6a51d0b64373f8d9f7cfa28a09b9fd04bd37a2891114ff46",
+        "seconds": 8.68,
+        "depth_frames": 287,
+        "distance_to_goal_m": 4.999100208282471,
+        "min_clearance_m": 1.4502259823548906,
+        "distance_flown_m": 46.917335510253906,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "7e06f93b2b992cb6713791f6c52e8d3a9a179ce789512e0eb514251f8776ddab",
+        "trace_sha256": "e2854a016652e9e937149797d5eddf6521f25186844083d04add4f395dfff228",
+        "seconds": 8.59,
+        "depth_frames": 284,
+        "distance_to_goal_m": 4.951664924621582,
+        "min_clearance_m": 1.0753739024602635,
+        "distance_flown_m": 46.53779983520508,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5004,
+      "map_sha256": "e26b7b15fc6bac7c36e39ba5e616c787d2e399a20a44b5ffe6c11c11417199d2",
+      "policy": {
+        "initial_sha256": "48f4e022f0a849df1edf55fab998a2b770d956e16cfcbcfc69194598689ae6f2",
+        "trace_sha256": "dbb1b18e479415d0b72e965fd7d9d583b4c8e7de2ceed2199d47060964efe327",
+        "seconds": 9.59,
+        "depth_frames": 317,
+        "distance_to_goal_m": 4.987857341766357,
+        "min_clearance_m": 0.49375431335908604,
+        "distance_flown_m": 49.48265838623047,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "48f4e022f0a849df1edf55fab998a2b770d956e16cfcbcfc69194598689ae6f2",
+        "trace_sha256": "7d17a591b9509c96817ac944b1c505a0daaa615ef3933edad8df63ab8f85d8b0",
+        "seconds": 8.68,
+        "depth_frames": 287,
+        "distance_to_goal_m": 4.974513053894043,
+        "min_clearance_m": 1.1553963684663764,
+        "distance_flown_m": 47.28785705566406,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5005,
+      "map_sha256": "cc104f053fce61d5eef57dcb93dd6d0b3a01502f6fa3664555c1c36d14e8f92a",
+      "policy": {
+        "initial_sha256": "86b16973ada97be22826375bbedf089a52288d28efb24b409558a82bbfef01a3",
+        "trace_sha256": "ab4842a53ffe26b366423df38fa1f8562c7ca839e6d14fe044d25f368d24c690",
+        "seconds": 8.51,
+        "depth_frames": 281,
+        "distance_to_goal_m": 4.95112943649292,
+        "min_clearance_m": 1.9948640648007734,
+        "distance_flown_m": 46.047080993652344,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "86b16973ada97be22826375bbedf089a52288d28efb24b409558a82bbfef01a3",
+        "trace_sha256": "179279fa0780d2b1e037f6fc9602d2472aa4ab211175be5689d8db3012197ff9",
+        "seconds": 8.52,
+        "depth_frames": 281,
+        "distance_to_goal_m": 4.957184791564941,
+        "min_clearance_m": 1.0836704814975997,
+        "distance_flown_m": 46.80164337158203,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5006,
+      "map_sha256": "34ce8d4acf8406ccd0cd9e9a852f60ec4b0555dd522bd51a592d3930f49f8fea",
+      "policy": {
+        "initial_sha256": "3c466d14646c01a4c822f296802d647edac5d7d7c57c39d43314c40fcb18a5ce",
+        "trace_sha256": "401b5e08be09de76b48ea7054fc7a20ff2852703c00dfcc19810caa448db8c9d",
+        "seconds": 10.37,
+        "depth_frames": 342,
+        "distance_to_goal_m": 4.991491317749023,
+        "min_clearance_m": 1.1297247620689992,
+        "distance_flown_m": 48.731712341308594,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "3c466d14646c01a4c822f296802d647edac5d7d7c57c39d43314c40fcb18a5ce",
+        "trace_sha256": "daa90671ae50b47744223207e528ccbba83c4b9f49557ccdfb9059bb0240792f",
+        "seconds": 8.55,
+        "depth_frames": 282,
+        "distance_to_goal_m": 4.974992275238037,
+        "min_clearance_m": 1.0058422575567014,
+        "distance_flown_m": 47.15522766113281,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5007,
+      "map_sha256": "f54cec5fd6e9bf72357a3126038ac6b062d962a253b8b7359ebe0faf18c2e346",
+      "policy": {
+        "initial_sha256": "8850821d10a8e3e653350594b9bdb384ec9e8c58db2414cd40dee0cf996fe2d6",
+        "trace_sha256": "4af8394d3e9071d048ea8299c1aee2c74e57fe71416468fcc4e922e261c59002",
+        "seconds": 9.08,
+        "depth_frames": 300,
+        "distance_to_goal_m": 4.965912818908691,
+        "min_clearance_m": 1.106233942459714,
+        "distance_flown_m": 47.152809143066406,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "8850821d10a8e3e653350594b9bdb384ec9e8c58db2414cd40dee0cf996fe2d6",
+        "trace_sha256": "2b868866c879bcca0fecb36e3483430038cefc7cae212b53491cd0e39693fe79",
+        "seconds": 8.55,
+        "depth_frames": 282,
+        "distance_to_goal_m": 4.981228828430176,
+        "min_clearance_m": 1.0974457007139173,
+        "distance_flown_m": 46.55949401855469,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5008,
+      "map_sha256": "3ca44c5b0a20bde15fa18a28f79f0b82ed4201b7ca15183de6ede26be883ad21",
+      "policy": {
+        "initial_sha256": "03d128fb87d6c0b6158601f77227c54668d19e229d3383f9afa74115d1bf71f5",
+        "trace_sha256": "577439943aa7f1da1497ce4bc8d3f1de7c6112c12ec40c3a2261ea39616259e1",
+        "seconds": 8.84,
+        "depth_frames": 292,
+        "distance_to_goal_m": 4.996596813201904,
+        "min_clearance_m": 1.0297543236617317,
+        "distance_flown_m": 46.436988830566406,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "03d128fb87d6c0b6158601f77227c54668d19e229d3383f9afa74115d1bf71f5",
+        "trace_sha256": "34329317914bc04722c03a9e2d7263605e16351aedf3194205372048b2f78296",
+        "seconds": 8.39,
+        "depth_frames": 277,
+        "distance_to_goal_m": 4.9678521156311035,
+        "min_clearance_m": 1.0673359868674608,
+        "distance_flown_m": 46.33772277832031,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5009,
+      "map_sha256": "77b48dcb7fe578538c02afe647ad7915a17a951f2f38d55765d7aef1b96dcfa0",
+      "policy": {
+        "initial_sha256": "2a79b8bab1e3fe1b0451c60ba3e441f95aba828bfa0c6cb9f36eb20eb9900ca3",
+        "trace_sha256": "18f7bf87eaf2473cf0bec73e35dd21dda7aa18084018f075ea009c14031914bb",
+        "seconds": 8.71,
+        "depth_frames": 288,
+        "distance_to_goal_m": 4.9565348625183105,
+        "min_clearance_m": 1.7120041100772623,
+        "distance_flown_m": 46.5906867980957,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "2a79b8bab1e3fe1b0451c60ba3e441f95aba828bfa0c6cb9f36eb20eb9900ca3",
+        "trace_sha256": "85b943b6494326530c6c6273ce4dc4d75df892bf6f2d43d12686ae0a4d8591ec",
+        "seconds": 8.5,
+        "depth_frames": 281,
+        "distance_to_goal_m": 4.9744038581848145,
+        "min_clearance_m": 1.3942554286775781,
+        "distance_flown_m": 47.15088653564453,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5010,
+      "map_sha256": "c0b19e13214bc06da72a3d0a065d0178d278f9f25f72ddbf79816d6e58ce8062",
+      "policy": {
+        "initial_sha256": "35aec90586166431887c7b358931335aab468a3ac79994d04b2c959cb859a66b",
+        "trace_sha256": "2a16ac2da2f89b28146f83b442678b46678baf89183f54a7ca62c34b4ce91d7d",
+        "seconds": 10.58,
+        "depth_frames": 349,
+        "distance_to_goal_m": 4.979937553405762,
+        "min_clearance_m": 1.551708670155463,
+        "distance_flown_m": 56.185150146484375,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "35aec90586166431887c7b358931335aab468a3ac79994d04b2c959cb859a66b",
+        "trace_sha256": "3b9a4f7930bc8432caa1769f4364f200618d3af50bce6402ed30e4e8804e94b0",
+        "seconds": 8.44,
+        "depth_frames": 279,
+        "distance_to_goal_m": 4.978297233581543,
+        "min_clearance_m": 1.5618853462651026,
+        "distance_flown_m": 46.223854064941406,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5011,
+      "map_sha256": "998854ba4571e89293c2bf93d5d5d7ff315cebd4d66444e339d7753e8c53b3d9",
+      "policy": {
+        "initial_sha256": "f0e29bf7e1f7859a3da3a7656be3ae2e944950e1d1ed4baa429b1739cfef8c3a",
+        "trace_sha256": "a6b4eb0e63b478598d5946ad8e3f40841ef9e465a10f4a06c09b2ad695b12c77",
+        "seconds": 9.14,
+        "depth_frames": 302,
+        "distance_to_goal_m": 4.97714376449585,
+        "min_clearance_m": 1.3605694872092136,
+        "distance_flown_m": 48.13336944580078,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "f0e29bf7e1f7859a3da3a7656be3ae2e944950e1d1ed4baa429b1739cfef8c3a",
+        "trace_sha256": "637c573db0ea1fa0b80b7c4c0dc9a813c930d9d8fede0fcb30e2f63558f71e70",
+        "seconds": 8.8,
+        "depth_frames": 291,
+        "distance_to_goal_m": 4.998148441314697,
+        "min_clearance_m": 0.8131485337325606,
+        "distance_flown_m": 48.60215759277344,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5012,
+      "map_sha256": "cbafaba92bb4f1ba7dd2c6d99cddb9fa9153a622a3fcedf959a407821af45f9c",
+      "policy": {
+        "initial_sha256": "ae72f5dd79ac367d628acc57f62f146063555959cd3879a083b86f4e06c25655",
+        "trace_sha256": "3df0607e8888dbb0c6cd3cfa82cf4a5e673828c1e69a019e7ab1760b90e873b7",
+        "seconds": 8.83,
+        "depth_frames": 292,
+        "distance_to_goal_m": 4.991192817687988,
+        "min_clearance_m": 1.4635543306088434,
+        "distance_flown_m": 47.449684143066406,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "ae72f5dd79ac367d628acc57f62f146063555959cd3879a083b86f4e06c25655",
+        "trace_sha256": "3342e44f5941c437ab4760ff435441a6c6c57f4149db15cf94df7631897c7226",
+        "seconds": 8.65,
+        "depth_frames": 286,
+        "distance_to_goal_m": 4.975996494293213,
+        "min_clearance_m": 1.2106487591530617,
+        "distance_flown_m": 47.374935150146484,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5013,
+      "map_sha256": "11eaf7e4b04e547cabb51e60fb8317c1007fb60398144885983c1aa1426f26f1",
+      "policy": {
+        "initial_sha256": "23690c926b422109381b0bd563530e9f20772dfc884a6c73e5008a700b3c8656",
+        "trace_sha256": "4a2c6270dd9a6963a6edf5f8aa6611dac6c93f2e9b1b5714362f1e99c3741d85",
+        "seconds": 8.66,
+        "depth_frames": 286,
+        "distance_to_goal_m": 4.99981164932251,
+        "min_clearance_m": 1.7405563917357356,
+        "distance_flown_m": 46.45014953613281,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "23690c926b422109381b0bd563530e9f20772dfc884a6c73e5008a700b3c8656",
+        "trace_sha256": "0eb8264375f924bcab3232b1dfe3e4733c56e5b1653bb4ecc9e38c955c0bcf48",
+        "seconds": 8.6,
+        "depth_frames": 284,
+        "distance_to_goal_m": 4.982490062713623,
+        "min_clearance_m": 1.6443384885787964,
+        "distance_flown_m": 47.00456237792969,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5014,
+      "map_sha256": "f82880af94c8a26f57e89a92cb5a619b334dea3796d689df8f56cefa2189f13e",
+      "policy": {
+        "initial_sha256": "c402802109d2e13c7c9da37573e3dec17e7e3f9d2395b9f83a28e9dd099e29c2",
+        "trace_sha256": "bceb14d7c8a94b644e5fec60c80774e6c628e8c1c4ded8857752f8bd4b33f623",
+        "seconds": 9.24,
+        "depth_frames": 305,
+        "distance_to_goal_m": 4.957385063171387,
+        "min_clearance_m": 1.479051177855539,
+        "distance_flown_m": 48.620243072509766,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "c402802109d2e13c7c9da37573e3dec17e7e3f9d2395b9f83a28e9dd099e29c2",
+        "trace_sha256": "2eaf8ed8b9b67cff9894a3448ef08e00c66358db0ef03b733f14c00c22fc270b",
+        "seconds": 8.59,
+        "depth_frames": 284,
+        "distance_to_goal_m": 4.98685359954834,
+        "min_clearance_m": 1.222255765583662,
+        "distance_flown_m": 46.89742660522461,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5015,
+      "map_sha256": "7b49b7c627ebe75c922e8d93cb2c4acd924e7c67ace9326f7d8885c8cb7a0b99",
+      "policy": {
+        "initial_sha256": "a7b13c93058f9a52bbb669518b090f12f2678e6eded392cd2a4aa012789aefa8",
+        "trace_sha256": "1a1a90c09d45a34876b488de2223de9e4a7331098846b64b6950540576daaaa8",
+        "seconds": 8.55,
+        "depth_frames": 282,
+        "distance_to_goal_m": 4.996644496917725,
+        "min_clearance_m": 1.848089694655362,
+        "distance_flown_m": 46.051551818847656,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "a7b13c93058f9a52bbb669518b090f12f2678e6eded392cd2a4aa012789aefa8",
+        "trace_sha256": "fb5aa000fc17a0c34a2566ddc0a1b575add3031c1895c5606ad791ab4a2544af",
+        "seconds": 8.66,
+        "depth_frames": 286,
+        "distance_to_goal_m": 4.972031593322754,
+        "min_clearance_m": 1.6312867403030396,
+        "distance_flown_m": 47.08310317993164,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5016,
+      "map_sha256": "6a2c4c27be80ba1c44fb2d55dc2592cf2f85b03d16e1005b7cf3526047ddc130",
+      "policy": {
+        "initial_sha256": "dd0fc852170eeaee0897cde8095ff902d284497be06ff34f94b4cc92d614b0d1",
+        "trace_sha256": "0df000fa2ae0e2d4602922a4c128d83a6f453ac2719d92460c72c6d6cbca2569",
+        "seconds": 9.16,
+        "depth_frames": 302,
+        "distance_to_goal_m": 4.967199325561523,
+        "min_clearance_m": 1.0975538060165535,
+        "distance_flown_m": 48.367919921875,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "dd0fc852170eeaee0897cde8095ff902d284497be06ff34f94b4cc92d614b0d1",
+        "trace_sha256": "d6dfa3715b2f74046a56f6501990a1f41f51b4599519dffccde8100d6a197aed",
+        "seconds": 8.87,
+        "depth_frames": 293,
+        "distance_to_goal_m": 4.980090141296387,
+        "min_clearance_m": 0.839209161491322,
+        "distance_flown_m": 48.96028137207031,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5017,
+      "map_sha256": "b469275dee6c00213b34a52b722990d0845ed233f9b1a2b2fefbea627034748d",
+      "policy": {
+        "initial_sha256": "a459b235a4e97e189023308d5060da5870ee22c0e6488bacbb90de2194eecca9",
+        "trace_sha256": "e495b12890a3ce22b8e8e905021860973527ff73dd2ffc7fc4869495d1ca6fd7",
+        "seconds": 8.88,
+        "depth_frames": 293,
+        "distance_to_goal_m": 4.986189365386963,
+        "min_clearance_m": 1.581646290873269,
+        "distance_flown_m": 48.12377166748047,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "a459b235a4e97e189023308d5060da5870ee22c0e6488bacbb90de2194eecca9",
+        "trace_sha256": "98036acbec00537efdb984f51c8ba627519081ba7c86d8983c5d52446e089a92",
+        "seconds": 8.66,
+        "depth_frames": 286,
+        "distance_to_goal_m": 4.965029239654541,
+        "min_clearance_m": 1.2573789458673617,
+        "distance_flown_m": 47.61163330078125,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5018,
+      "map_sha256": "6d5633b84c5e0424bcc68152d80544cdf0cbd532770755ce4adfb45958eec624",
+      "policy": {
+        "initial_sha256": "98e7d8f68a9ea9b8c09bd656e9587fbc453946bafe507afc5a5bcf6d03a3dcad",
+        "trace_sha256": "1b5670e95ce050311f149a1e5266019c9a9b1350d6ae02797605cbd465d9e4ea",
+        "seconds": 8.54,
+        "depth_frames": 282,
+        "distance_to_goal_m": 4.948892116546631,
+        "min_clearance_m": 1.4134050620666223,
+        "distance_flown_m": 46.090057373046875,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "98e7d8f68a9ea9b8c09bd656e9587fbc453946bafe507afc5a5bcf6d03a3dcad",
+        "trace_sha256": "067b124e22f0d6148f684eb1ace366b83f1abd8c0f2467af6a09fbe59e410c99",
+        "seconds": 8.5,
+        "depth_frames": 281,
+        "distance_to_goal_m": 4.986996173858643,
+        "min_clearance_m": 1.2314968690299883,
+        "distance_flown_m": 46.321563720703125,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5019,
+      "map_sha256": "ea5a9d943ced191855c65af7252ad1b93bc04ae2e363334d0c3a2b0776ad6704",
+      "policy": {
+        "initial_sha256": "d7ee9c2c2a0d562b7d09f7a7129dc8fecc1393dd0dc2c65c802d5f75b96cfab5",
+        "trace_sha256": "f66d2a32dd282aa88e5b1cd7642899f3fc5b97ec33bee4a9c54581c4ced3230c",
+        "seconds": 9.53,
+        "depth_frames": 315,
+        "distance_to_goal_m": 4.977624416351318,
+        "min_clearance_m": 1.7395432426899684,
+        "distance_flown_m": 51.86260986328125,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "d7ee9c2c2a0d562b7d09f7a7129dc8fecc1393dd0dc2c65c802d5f75b96cfab5",
+        "trace_sha256": "5a2ad1de9fa93930f0abae0d3baf190d4100af366ee2b8bc373f2723917847e5",
+        "seconds": 8.73,
+        "depth_frames": 288,
+        "distance_to_goal_m": 4.960394382476807,
+        "min_clearance_m": 1.6124135255813599,
+        "distance_flown_m": 47.85988998413086,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5020,
+      "map_sha256": "b170573ea87334fc2a9ea750001567303999d86325ee52c3a56a8372171602a4",
+      "policy": {
+        "initial_sha256": "bb2613e6477b2753f933f2f54cfeb7b50be1cc0a8d795a6f9e841abf1c4f15ab",
+        "trace_sha256": "d94f63448625a5bfbbd99f7cc61f0a4f2e5eb37d388560f55aab45c6bed0a770",
+        "seconds": 8.87,
+        "depth_frames": 293,
+        "distance_to_goal_m": 4.978508949279785,
+        "min_clearance_m": 1.0529948407138467,
+        "distance_flown_m": 47.216949462890625,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "bb2613e6477b2753f933f2f54cfeb7b50be1cc0a8d795a6f9e841abf1c4f15ab",
+        "trace_sha256": "f09d0697e21a10c7ee75471b42b587b3aad9e368577d1cc8de3648e273ba3d99",
+        "seconds": 12.99,
+        "depth_frames": 429,
+        "distance_to_goal_m": 4.974184036254883,
+        "min_clearance_m": 1.0684643182014555,
+        "distance_flown_m": 70.45457458496094,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5021,
+      "map_sha256": "b13ff87be6f3be88609c0bf8ac2e0031cc1752ca2606d2d8b232911dbb14c8e1",
+      "policy": {
+        "initial_sha256": "10561b544056700f54fc5a8d55ae829e2077f56f1d3f9e5132e4343ea51be01c",
+        "trace_sha256": "b3f60711a9fd1b92eeae46e52f052161fef94d411ba3b8d9cc0190227405d0bd",
+        "seconds": 8.83,
+        "depth_frames": 292,
+        "distance_to_goal_m": 4.9989094734191895,
+        "min_clearance_m": 1.0402527987472687,
+        "distance_flown_m": 46.877864837646484,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "10561b544056700f54fc5a8d55ae829e2077f56f1d3f9e5132e4343ea51be01c",
+        "trace_sha256": "8dbf4e895a6d21732b497d4c61eaa0cff35ff39b9e6eec655c0151130aa39a85",
+        "seconds": 8.59,
+        "depth_frames": 284,
+        "distance_to_goal_m": 4.9789228439331055,
+        "min_clearance_m": 0.9964365638546802,
+        "distance_flown_m": 47.131980895996094,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5022,
+      "map_sha256": "6e1192a4c4d21372e1a6a4554f4ff1d5a28d33ff443986723885ed8813d9cf77",
+      "policy": {
+        "initial_sha256": "edfca0e1512aac5241ed7f9b7da5f9ffc02214e48b9f175a4528162e95c1d28f",
+        "trace_sha256": "5b2728170dcfc3d32c476aebb4160cd031d689837268b0a8ee685a4aa6ef5b3d",
+        "seconds": 8.78,
+        "depth_frames": 290,
+        "distance_to_goal_m": 4.952761650085449,
+        "min_clearance_m": 1.5529777652710313,
+        "distance_flown_m": 47.40387725830078,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "edfca0e1512aac5241ed7f9b7da5f9ffc02214e48b9f175a4528162e95c1d28f",
+        "trace_sha256": "d342068c666335ff1fb5e5e1ed7a92b9a36a9a00c935d58e83d2bce1a19c5149",
+        "seconds": 8.66,
+        "depth_frames": 286,
+        "distance_to_goal_m": 4.969234466552734,
+        "min_clearance_m": 1.4616793508478962,
+        "distance_flown_m": 47.665321350097656,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5023,
+      "map_sha256": "b01ff541784bf57659eb64d06670a8d0f21348a6daaa47079abe37071ca7a025",
+      "policy": {
+        "initial_sha256": "ecf4b1c09490c234c47d40a31e3d59464acdb698e0e39a0f3a5536134fee12ae",
+        "trace_sha256": "775537ee67bd8967f9b30666304f473894e7bc459c08567087bfb345bf1bd8e7",
+        "seconds": 8.78,
+        "depth_frames": 290,
+        "distance_to_goal_m": 4.968225955963135,
+        "min_clearance_m": 1.6658894068783425,
+        "distance_flown_m": 47.24740219116211,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "ecf4b1c09490c234c47d40a31e3d59464acdb698e0e39a0f3a5536134fee12ae",
+        "trace_sha256": "8655b89a57d9f9c8092464ed42a595fb5a65ed619496becf97a9b643f5770e66",
+        "seconds": 8.54,
+        "depth_frames": 282,
+        "distance_to_goal_m": 4.9706830978393555,
+        "min_clearance_m": 1.3412388391419259,
+        "distance_flown_m": 46.8555793762207,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5024,
+      "map_sha256": "83226239fb52f0b3873d82bdc79018ef26f2d321bd45a97d5f187342e438ae43",
+      "policy": {
+        "initial_sha256": "52287f7dfc3b9beceee2c1c574dde3fcdb3f5cac86f2878e6e674e19caa1fb2e",
+        "trace_sha256": "a50caf8d2258d56a59f81c51b228be2d08d0a2bd4715bec414363da9b0ddea2b",
+        "seconds": 8.51,
+        "depth_frames": 281,
+        "distance_to_goal_m": 4.979334354400635,
+        "min_clearance_m": 1.6728539414941581,
+        "distance_flown_m": 45.83005142211914,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "52287f7dfc3b9beceee2c1c574dde3fcdb3f5cac86f2878e6e674e19caa1fb2e",
+        "trace_sha256": "7140f4fc9ad5756544382dd614e7e4f623b6c034a8034bb8c87e4f765318b46e",
+        "seconds": 8.45,
+        "depth_frames": 279,
+        "distance_to_goal_m": 4.963448524475098,
+        "min_clearance_m": 1.5810810327529907,
+        "distance_flown_m": 46.29191589355469,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5025,
+      "map_sha256": "325933053e59bfc3785e7da388843543648ee02c00b2259da8d9b151d1dc1fd4",
+      "policy": {
+        "initial_sha256": "db6416138311e2a73bd13a3d7020677d9b3b21719793a928988c626111c24cf5",
+        "trace_sha256": "abfa1763616cdcc7a7dbe7df682e52c658f9434dc78d1a33a29c1b200c66fb4e",
+        "seconds": 9.35,
+        "depth_frames": 309,
+        "distance_to_goal_m": 4.978580951690674,
+        "min_clearance_m": 1.0724962484662162,
+        "distance_flown_m": 49.80769348144531,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "db6416138311e2a73bd13a3d7020677d9b3b21719793a928988c626111c24cf5",
+        "trace_sha256": "7a56763caeba5fa7f429e4b7e125cf8374a418c0818310d62ad869c3e1951504",
+        "seconds": 8.67,
+        "depth_frames": 286,
+        "distance_to_goal_m": 4.955265998840332,
+        "min_clearance_m": 0.7229693892170207,
+        "distance_flown_m": 47.587398529052734,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5026,
+      "map_sha256": "73830f16b88d93b3e4f933895a7199a5afc72477975076d2489cf4d850f2319c",
+      "policy": {
+        "initial_sha256": "6af027578e8b1174c10b37c14833003d156fea265566d1f8f1de877cc2cce50a",
+        "trace_sha256": "82114fe7477c39d20ddfcacfd0ba063250270355a474b6a076126f1a7a94b7e1",
+        "seconds": 8.55,
+        "depth_frames": 282,
+        "distance_to_goal_m": 4.966670513153076,
+        "min_clearance_m": 1.64880386892632,
+        "distance_flown_m": 46.29724884033203,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "6af027578e8b1174c10b37c14833003d156fea265566d1f8f1de877cc2cce50a",
+        "trace_sha256": "7d835c4dcbacb8bbf2d6fac757475fd2d8303c557441b77aeda8cdac2cc4327f",
+        "seconds": 8.53,
+        "depth_frames": 282,
+        "distance_to_goal_m": 4.998797416687012,
+        "min_clearance_m": 1.4644546099307276,
+        "distance_flown_m": 46.66424560546875,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5027,
+      "map_sha256": "e04263f7d2b0c4e4685467e22aaf39825d2ca059110b0dd21c5483cfe28ff0be",
+      "policy": {
+        "initial_sha256": "18651de1779b0839ab6d6098aad3ac66471a5547ee4206851754a25363084417",
+        "trace_sha256": "4306813b7c284185c9ec541a2a4ffcf6ae7c5fca5e09887cbe78515f2ac88668",
+        "seconds": 8.89,
+        "depth_frames": 294,
+        "distance_to_goal_m": 4.965127468109131,
+        "min_clearance_m": 0.9633516222456828,
+        "distance_flown_m": 46.924774169921875,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "18651de1779b0839ab6d6098aad3ac66471a5547ee4206851754a25363084417",
+        "trace_sha256": "7b5bf1ac29e2af5d08e230add6b78c50429c506d56c9774de26217a769ceefd9",
+        "seconds": 8.62,
+        "depth_frames": 285,
+        "distance_to_goal_m": 4.967484951019287,
+        "min_clearance_m": 1.242791899646074,
+        "distance_flown_m": 46.87385559082031,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5028,
+      "map_sha256": "ee5dd89b33e575929062d2ee23cb7042dcc845b39f50933575d6d815d0876adb",
+      "policy": {
+        "initial_sha256": "73c92e42168aceb7d74502dfd4790572e6df5d2bac678c32a9ab9c976fee9205",
+        "trace_sha256": "a8888346f9283dfa9b5f8bc795e949c24b82c54be091a08eecfd50b9a185f7d8",
+        "seconds": 8.93,
+        "depth_frames": 295,
+        "distance_to_goal_m": 4.9869384765625,
+        "min_clearance_m": 1.270848450289803,
+        "distance_flown_m": 47.55929183959961,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "73c92e42168aceb7d74502dfd4790572e6df5d2bac678c32a9ab9c976fee9205",
+        "trace_sha256": "d8e2f37947442ddd74dffbe465d5a4faa836f4e8ea35fad03d6c8fa699e1ade7",
+        "seconds": 8.75,
+        "depth_frames": 289,
+        "distance_to_goal_m": 4.988165855407715,
+        "min_clearance_m": 1.1330071065054765,
+        "distance_flown_m": 47.96759796142578,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5029,
+      "map_sha256": "da204a318b016fcac220ab6b5e6f23c1ab43720577db997a71da45062e861b55",
+      "policy": {
+        "initial_sha256": "00dc77c417973c2aadc6e430ffbd75998d2de1a00387d4eebce80c9168e73d8c",
+        "trace_sha256": "88035280b8384267a6bcae3468873316f08ffe2f5dd398639de3175cc1f11891",
+        "seconds": 8.79,
+        "depth_frames": 290,
+        "distance_to_goal_m": 4.965211391448975,
+        "min_clearance_m": 1.101306378900368,
+        "distance_flown_m": 47.30908203125,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "00dc77c417973c2aadc6e430ffbd75998d2de1a00387d4eebce80c9168e73d8c",
+        "trace_sha256": "dcc1329199b0a6a47d8267f7a4ecabd3bc83f3e2b56a4474841670ee9016a33f",
+        "seconds": 9.98,
+        "depth_frames": 330,
+        "distance_to_goal_m": 4.985172748565674,
+        "min_clearance_m": 1.0282754568463444,
+        "distance_flown_m": 54.6021614074707,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5030,
+      "map_sha256": "be21a886c1852e96be493db0694eb9d3fc61c6bc11591ee5a6201ad60159d22c",
+      "policy": {
+        "initial_sha256": "d44c2277c43d683dabacc7ad04e5ddbc8876a129a76ed90b6200c13cc1bd4824",
+        "trace_sha256": "869433d019487da084f4d56c0ce92cb31d8479d9a449ed9f7de8c8c484d81aaa",
+        "seconds": 9.85,
+        "depth_frames": 325,
+        "distance_to_goal_m": 4.983706474304199,
+        "min_clearance_m": 1.2093280964300177,
+        "distance_flown_m": 51.13685607910156,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "d44c2277c43d683dabacc7ad04e5ddbc8876a129a76ed90b6200c13cc1bd4824",
+        "trace_sha256": "a5fb1edde39aad5808e5c7cbba9fa4ea5d55ddf998a5e0d04e6004920e72432f",
+        "seconds": 8.53,
+        "depth_frames": 282,
+        "distance_to_goal_m": 4.986375331878662,
+        "min_clearance_m": 1.1293431914568712,
+        "distance_flown_m": 46.5850944519043,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5031,
+      "map_sha256": "d506524e02328519acf4cf5b101b5709de22216b6362d8bdbec0da25aa2c8666",
+      "policy": {
+        "initial_sha256": "7740a62400ba05c552d131151ab98cfc0cb169c7f491e5097af3a8b17ce63294",
+        "trace_sha256": "5b641817a8c7f220d819f7d92fcefc56172866303f6b6af7c235c798008fc718",
+        "seconds": 8.85,
+        "depth_frames": 292,
+        "distance_to_goal_m": 4.989753723144531,
+        "min_clearance_m": 1.2343620250253047,
+        "distance_flown_m": 47.423038482666016,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "7740a62400ba05c552d131151ab98cfc0cb169c7f491e5097af3a8b17ce63294",
+        "trace_sha256": "195cf3c48610edcd3f77960a54f435d9013183de5a05d01c7a9d67139c8db115",
+        "seconds": 8.61,
+        "depth_frames": 284,
+        "distance_to_goal_m": 4.974420547485352,
+        "min_clearance_m": 1.1155905786587172,
+        "distance_flown_m": 47.04351806640625,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5032,
+      "map_sha256": "f0dd3420a734ac355318e09d9e005d24cbf6995be8ea4db223e2410555379e11",
+      "policy": {
+        "initial_sha256": "60de4d3051c757c7972780c874cf622c2d8d2d086b05cf15a0400369050d5852",
+        "trace_sha256": "43c900556a3988fe90764a7326f4500fbfb07228c6c5d377f40495c8b1a1df06",
+        "seconds": 8.91,
+        "depth_frames": 294,
+        "distance_to_goal_m": 4.971824645996094,
+        "min_clearance_m": 0.8895572861690224,
+        "distance_flown_m": 47.81935119628906,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "60de4d3051c757c7972780c874cf622c2d8d2d086b05cf15a0400369050d5852",
+        "trace_sha256": "b80595735807e3035fc9864a84e227acdc704156f87c4bfa0a0b5485258c0314",
+        "seconds": 8.67,
+        "depth_frames": 286,
+        "distance_to_goal_m": 4.95074987411499,
+        "min_clearance_m": 0.8320055839907903,
+        "distance_flown_m": 47.747337341308594,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5033,
+      "map_sha256": "8fa4ac8c0b1585a65aae2794ea778d3e53a882d82a807b26e516d9975e308d05",
+      "policy": {
+        "initial_sha256": "db6a55c46c5d21f59c80580c174e6604dcc36bb63b96a065b007b13dda41516a",
+        "trace_sha256": "4ea4ae2e55e8b35702d3f3f6f6f7058e20cbf6319e1432d8430d3593b3546ad2",
+        "seconds": 8.83,
+        "depth_frames": 292,
+        "distance_to_goal_m": 4.98706579208374,
+        "min_clearance_m": 0.747702523233758,
+        "distance_flown_m": 46.71070098876953,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "db6a55c46c5d21f59c80580c174e6604dcc36bb63b96a065b007b13dda41516a",
+        "trace_sha256": "5bfd173ccb7e1dc658302011024132633a656d7a3542bc3130fe201bcce9cfbb",
+        "seconds": 8.32,
+        "depth_frames": 275,
+        "distance_to_goal_m": 4.997673988342285,
+        "min_clearance_m": 0.6926430138858699,
+        "distance_flown_m": 45.75825500488281,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5034,
+      "map_sha256": "701b7768d8880eecf9da77534f30a89566fca24bf532fac82747633ccb121e6a",
+      "policy": {
+        "initial_sha256": "486ef67838e7afca1503fb0a6d104aec82e1eb3709b85a2ed5fb9beb8f668a08",
+        "trace_sha256": "99755978490052063b83efe372f47ebffe467a8cae5e03709bc417f7bab462e4",
+        "seconds": 8.47,
+        "depth_frames": 280,
+        "distance_to_goal_m": 4.968843460083008,
+        "min_clearance_m": 1.863911607037655,
+        "distance_flown_m": 45.80876922607422,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "486ef67838e7afca1503fb0a6d104aec82e1eb3709b85a2ed5fb9beb8f668a08",
+        "trace_sha256": "fc48bfac297e9e1ae462380d0662cb5b37038a02d71763ee15bddcb551db5bed",
+        "seconds": 8.57,
+        "depth_frames": 283,
+        "distance_to_goal_m": 4.989602088928223,
+        "min_clearance_m": 1.6346880197525024,
+        "distance_flown_m": 46.64008712768555,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5035,
+      "map_sha256": "38508f01e57c891a94a03c53786860f21f74916576bd51c517521259388f3b02",
+      "policy": {
+        "initial_sha256": "9e3c469f7cdad21948e3f9b8072a81ad02faa8f67fa559f8dc083d248085a0b3",
+        "trace_sha256": "cb8e44e08eba1cb437998dbce8611475204478388ce3a5261f9ac6fe01fb69b4",
+        "seconds": 8.6,
+        "depth_frames": 284,
+        "distance_to_goal_m": 4.947813510894775,
+        "min_clearance_m": 1.1545741402945138,
+        "distance_flown_m": 46.25602722167969,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "9e3c469f7cdad21948e3f9b8072a81ad02faa8f67fa559f8dc083d248085a0b3",
+        "trace_sha256": "1113cc7d60d0f208ba1b03c102cd557a14d6762c66e9f8826390f730f3d2c7e7",
+        "seconds": 8.45,
+        "depth_frames": 279,
+        "distance_to_goal_m": 4.971427917480469,
+        "min_clearance_m": 1.1357959240821023,
+        "distance_flown_m": 45.81092834472656,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5036,
+      "map_sha256": "b9536f2db9aec2b9bf717dc6592eb5b61df05ee5713eefe200dc86e6c9357f6e",
+      "policy": {
+        "initial_sha256": "17e79fb88c72b3a9a29b7f9a28d3d4ea0c8e17a390ca99afae076bae7f0ad6f5",
+        "trace_sha256": "4c9f23a6e6d5c82b4931da0aabe7e6972fd70a6267dd7aeaf641abdd71ad6916",
+        "seconds": 8.56,
+        "depth_frames": 283,
+        "distance_to_goal_m": 4.975325584411621,
+        "min_clearance_m": 1.5558917771075471,
+        "distance_flown_m": 45.97263717651367,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "17e79fb88c72b3a9a29b7f9a28d3d4ea0c8e17a390ca99afae076bae7f0ad6f5",
+        "trace_sha256": "c3be4c6dfd8e18dda962fb3c0c7490cc1b1d75ab9f48590113c306216c8594f9",
+        "seconds": 8.62,
+        "depth_frames": 285,
+        "distance_to_goal_m": 4.976955890655518,
+        "min_clearance_m": 1.27460609335647,
+        "distance_flown_m": 46.347633361816406,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5037,
+      "map_sha256": "3b3979c2a51b566458e8d37ab4af601fb51c7f8a5c79a67ae4c05cd14b202e14",
+      "policy": {
+        "initial_sha256": "304fe48341369fd77fe7075fa019e8f3cb7ddec4a88577c0fce361390e99cc5f",
+        "trace_sha256": "03043965dcb844adb72752b51ff0f9558090b694cbc47e503c5ea8c8c2a498db",
+        "seconds": 8.57,
+        "depth_frames": 283,
+        "distance_to_goal_m": 4.999155044555664,
+        "min_clearance_m": 1.9603243668466794,
+        "distance_flown_m": 46.21355438232422,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "304fe48341369fd77fe7075fa019e8f3cb7ddec4a88577c0fce361390e99cc5f",
+        "trace_sha256": "c5d58525edd2860c607c5ce80dd1c8fd5ee6e061efb3ac0a7c65cf9178742fb6",
+        "seconds": 8.76,
+        "depth_frames": 289,
+        "distance_to_goal_m": 4.9863362312316895,
+        "min_clearance_m": 1.5979180335998535,
+        "distance_flown_m": 47.78656005859375,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5038,
+      "map_sha256": "49278bf795aba2851514efd39fda55e75e408ed2ca3eca871fd687b77a4c5ef0",
+      "policy": {
+        "initial_sha256": "7f7e794fa05f5357f66a419ceb76f17f59a34400b9508c10c284130714dd2490",
+        "trace_sha256": "733691d1bce1ebc97cabb1a7bcba1dea0b3d652caa494d4fadbe85661c0f0d7d",
+        "seconds": 8.68,
+        "depth_frames": 287,
+        "distance_to_goal_m": 4.951830863952637,
+        "min_clearance_m": 1.8256666338058551,
+        "distance_flown_m": 46.840126037597656,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "7f7e794fa05f5357f66a419ceb76f17f59a34400b9508c10c284130714dd2490",
+        "trace_sha256": "41dee70ff4b5c691c433777feed8a048fbe692e31bde8460b93699e2f05868ec",
+        "seconds": 8.49,
+        "depth_frames": 280,
+        "distance_to_goal_m": 4.976680278778076,
+        "min_clearance_m": 1.6279704570770264,
+        "distance_flown_m": 46.957183837890625,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5039,
+      "map_sha256": "e2de15d71d6723753bf31d748425dcdd5217ea6e7fba02fe07e60057b25160c5",
+      "policy": {
+        "initial_sha256": "2fc5c3ca40485301aef1594b8419ab543a75e41faa65eaa296ffb5b2ddc9fa5a",
+        "trace_sha256": "0fb848092fa74d20d6b9ce92789898699a9c09e56c39f571b300f53c2ff0111a",
+        "seconds": 8.61,
+        "depth_frames": 284,
+        "distance_to_goal_m": 4.976744174957275,
+        "min_clearance_m": 1.441712506675546,
+        "distance_flown_m": 46.819679260253906,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "2fc5c3ca40485301aef1594b8419ab543a75e41faa65eaa296ffb5b2ddc9fa5a",
+        "trace_sha256": "c26e4952c6280711eaa0e61aee1922275476421a70d05634b22699e1e2ed66ef",
+        "seconds": 8.57,
+        "depth_frames": 283,
+        "distance_to_goal_m": 4.9691572189331055,
+        "min_clearance_m": 1.3949259271377683,
+        "distance_flown_m": 46.843414306640625,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5040,
+      "map_sha256": "3ebcd5a12e9ac912d0400a9ef4fa08bc057cec1811924ec143dcf15ac4303a6c",
+      "policy": {
+        "initial_sha256": "0f117b44eebf70cd07afecba37f7cb275f74e9dc67e40d002cfcae8c7b1b9ff9",
+        "trace_sha256": "9147f5f4dc73abe4b6fd6f0cba94fa38d6fcb7dd80fd19a17e1d52038dc1bfee",
+        "seconds": 9.13,
+        "depth_frames": 301,
+        "distance_to_goal_m": 4.99683952331543,
+        "min_clearance_m": 1.095338586957637,
+        "distance_flown_m": 48.4620361328125,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "0f117b44eebf70cd07afecba37f7cb275f74e9dc67e40d002cfcae8c7b1b9ff9",
+        "trace_sha256": "99f438d11e34b9eb2896021f066c1f5356795d699710bdbfe2b221c01f63af00",
+        "seconds": 8.72,
+        "depth_frames": 288,
+        "distance_to_goal_m": 4.997287273406982,
+        "min_clearance_m": 1.0432764502922278,
+        "distance_flown_m": 47.76395797729492,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5041,
+      "map_sha256": "5bf589db2e97691d63cbc416a6ccb28518a3998fb334b849de429ca80be10165",
+      "policy": {
+        "initial_sha256": "2d770453192207517ea518889217d94bacb063b335b2987726b47eb1841e5685",
+        "trace_sha256": "72be4fb90e7621f746550899372bfc5055b67ee41a953e6508a5948bb4ed7816",
+        "seconds": 8.8,
+        "depth_frames": 291,
+        "distance_to_goal_m": 4.982774257659912,
+        "min_clearance_m": 1.2665167145419511,
+        "distance_flown_m": 46.95161819458008,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "2d770453192207517ea518889217d94bacb063b335b2987726b47eb1841e5685",
+        "trace_sha256": "33b89920738e5c05a2ac636528d87273781d224eddb641231d2d329c65f1fa35",
+        "seconds": 8.59,
+        "depth_frames": 284,
+        "distance_to_goal_m": 4.962105751037598,
+        "min_clearance_m": 0.941237721351867,
+        "distance_flown_m": 46.621337890625,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5042,
+      "map_sha256": "0ec1a895f3a418353c8980cd18edb34cad3215e2765369d88e684eff4c7732e0",
+      "policy": {
+        "initial_sha256": "4e21fd15d518c2361c2e03bc4664a477644b50c143895e400d16103e2ef53fda",
+        "trace_sha256": "25bb4baa5df439100606ab6377ba06189892f4aa00575f88d27b1f09a3d6a828",
+        "seconds": 8.64,
+        "depth_frames": 285,
+        "distance_to_goal_m": 4.978379249572754,
+        "min_clearance_m": 1.5426209123106556,
+        "distance_flown_m": 46.23834228515625,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "4e21fd15d518c2361c2e03bc4664a477644b50c143895e400d16103e2ef53fda",
+        "trace_sha256": "fdf241cabc29180b3b3c57544bc69c0cdb92886f3bb552fe5efa7e49a26efa22",
+        "seconds": 8.41,
+        "depth_frames": 278,
+        "distance_to_goal_m": 4.965795993804932,
+        "min_clearance_m": 1.288933138831633,
+        "distance_flown_m": 46.36379623413086,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5043,
+      "map_sha256": "73467bcd9ebdb7675939234a283182eb46d94bf51d00ae8db8983529fcdbcea6",
+      "policy": {
+        "initial_sha256": "c79a5501d0717a3865eff517b09a859bd6c02b5d2fc3e821345c46803befbe07",
+        "trace_sha256": "cc9e222c0e0ab364572f7847def30cc1bba0e60561da7ef8c203293742660649",
+        "seconds": 8.59,
+        "depth_frames": 284,
+        "distance_to_goal_m": 4.954629421234131,
+        "min_clearance_m": 2.0,
+        "distance_flown_m": 46.244544982910156,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "c79a5501d0717a3865eff517b09a859bd6c02b5d2fc3e821345c46803befbe07",
+        "trace_sha256": "c07f6ff5806a396815914cb52a24cc116c5902f2742d57c3adad21eb3816b690",
+        "seconds": 8.52,
+        "depth_frames": 281,
+        "distance_to_goal_m": 4.959529399871826,
+        "min_clearance_m": 1.3406413763884661,
+        "distance_flown_m": 46.6138916015625,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5044,
+      "map_sha256": "afa41a8dbdfa0fafaace2e9cf2820c5af925b6a621bae1692b1d1762c353bcb4",
+      "policy": {
+        "initial_sha256": "ab8a9ba1533454aa063d70cd085c6564c0501440699e75f84bb72dfd871e4074",
+        "trace_sha256": "91712e01f324567d2e97c48feb73673ccf7ded98e1c34e3f884017e46f512fdd",
+        "seconds": 8.85,
+        "depth_frames": 292,
+        "distance_to_goal_m": 4.992048263549805,
+        "min_clearance_m": 1.1054090222760509,
+        "distance_flown_m": 48.04742431640625,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "ab8a9ba1533454aa063d70cd085c6564c0501440699e75f84bb72dfd871e4074",
+        "trace_sha256": "95e994c3a3ee029eabd9719bf7dae101443b4bcff36bf266590b5dbcae52d6e5",
+        "seconds": 8.8,
+        "depth_frames": 291,
+        "distance_to_goal_m": 4.995610237121582,
+        "min_clearance_m": 1.0495089441531658,
+        "distance_flown_m": 48.202178955078125,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5045,
+      "map_sha256": "0a0272fe9ea4c0f549e0d7f5d647b24d43fa96f18fa8ae978e9188c51f946ba7",
+      "policy": {
+        "initial_sha256": "f704083e9d266e14e760bc52dc58533e9f13975385789c8fbf56a2be8b7ce0df",
+        "trace_sha256": "4f69768da99dcd983c094c7dea692dc6355ca20d1d7b5258002974e6596f6db6",
+        "seconds": 8.73,
+        "depth_frames": 288,
+        "distance_to_goal_m": 4.998627185821533,
+        "min_clearance_m": 1.517656436105739,
+        "distance_flown_m": 47.26782989501953,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "f704083e9d266e14e760bc52dc58533e9f13975385789c8fbf56a2be8b7ce0df",
+        "trace_sha256": "aef6cb5f1b8da4fa968fa5f11e12ef5c3a7cb944d5e131b96507c920c35ff03d",
+        "seconds": 8.63,
+        "depth_frames": 285,
+        "distance_to_goal_m": 4.9954705238342285,
+        "min_clearance_m": 0.9810701852481998,
+        "distance_flown_m": 46.870697021484375,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5046,
+      "map_sha256": "a5cf6fc40116f8ed1fba79b9fd1ad538c85c286eef3c563b4192478c8f6d5711",
+      "policy": {
+        "initial_sha256": "ab72f2419a6552686e26f162fb9abdf486933961119ca350dd5668633b4eb4f1",
+        "trace_sha256": "a681e7703bcc8a022f5897db597cf0bb738204ebd432d40987878432f79ff4a3",
+        "seconds": 8.95,
+        "depth_frames": 296,
+        "distance_to_goal_m": 4.998836994171143,
+        "min_clearance_m": 1.1994711750888771,
+        "distance_flown_m": 46.37683868408203,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "ab72f2419a6552686e26f162fb9abdf486933961119ca350dd5668633b4eb4f1",
+        "trace_sha256": "30a4cb76a05babd5c537d3020078be0523f8e18ff2eca8ce397395a0c57db918",
+        "seconds": 8.7,
+        "depth_frames": 287,
+        "distance_to_goal_m": 4.9605255126953125,
+        "min_clearance_m": 1.0601505517868042,
+        "distance_flown_m": 47.351226806640625,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5047,
+      "map_sha256": "22cdd804bfd173681f71982fb7c52eb67a6836ba7e7a9dc347da83a30642ab8c",
+      "policy": {
+        "initial_sha256": "d46c326ab72fa7a44fff0b30a26898c81583bccc52e6393f968f2a3390df416a",
+        "trace_sha256": "bd38429cc24c58daaefd2bd9e3bc16e67f34eeec2da0e18e3c454980cc4d8983",
+        "seconds": 8.9,
+        "depth_frames": 294,
+        "distance_to_goal_m": 4.95637321472168,
+        "min_clearance_m": 1.6672744649013453,
+        "distance_flown_m": 48.12236022949219,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "d46c326ab72fa7a44fff0b30a26898c81583bccc52e6393f968f2a3390df416a",
+        "trace_sha256": "d13b5a5ccc57116148f5d631c79a4f725045afb440ac7b8a37de4b834f154500",
+        "seconds": 8.71,
+        "depth_frames": 288,
+        "distance_to_goal_m": 4.96671199798584,
+        "min_clearance_m": 0.8902910283391259,
+        "distance_flown_m": 47.7795524597168,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5048,
+      "map_sha256": "44b1fe98ed994ecf52b429dbc92c5f6762ab91a5ecaf3622cf2b4b98e8182740",
+      "policy": {
+        "initial_sha256": "6cf16063a6415941fd52d27a5b3f305516bfc13535c37780223c6096b73048f8",
+        "trace_sha256": "e2d8240cf860d560f2ec8e13524de79deaeb10ced3232af9990449c73d2f191a",
+        "seconds": 9.49,
+        "depth_frames": 313,
+        "distance_to_goal_m": 4.995123386383057,
+        "min_clearance_m": 1.9512605154320972,
+        "distance_flown_m": 49.149620056152344,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "6cf16063a6415941fd52d27a5b3f305516bfc13535c37780223c6096b73048f8",
+        "trace_sha256": "812dbe7a9723f4c12efd0bb5fc26738715887e4456c1dac79481207387329183",
+        "seconds": 12.9,
+        "depth_frames": 426,
+        "distance_to_goal_m": 4.987207412719727,
+        "min_clearance_m": 1.3975232864391731,
+        "distance_flown_m": 67.87879943847656,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5049,
+      "map_sha256": "a4224eb5d2481354d068bf1afac480a88921db3134472d203e3354ad6ad86680",
+      "policy": {
+        "initial_sha256": "b3cdaa519eec3425103d1ba78cdc1400349bc87663cc3571d4a599ce1c4db510",
+        "trace_sha256": "6783707ddbfc1a7759153d31cd9b23ce3b3fbd0c14c83c0fc366b3f0ed0dab97",
+        "seconds": 10.07,
+        "depth_frames": 332,
+        "distance_to_goal_m": 4.992552280426025,
+        "min_clearance_m": 1.6871211237027288,
+        "distance_flown_m": 52.78939437866211,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "b3cdaa519eec3425103d1ba78cdc1400349bc87663cc3571d4a599ce1c4db510",
+        "trace_sha256": "3904200f51ac76c8115e5407fc5744321363a0bcaa2539ef1a6326d9211677e7",
+        "seconds": 8.53,
+        "depth_frames": 282,
+        "distance_to_goal_m": 4.957696437835693,
+        "min_clearance_m": 0.45033152318520103,
+        "distance_flown_m": 46.76966094970703,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    },
+    {
+      "seed": 5050,
+      "map_sha256": "32ac24f625eb5490ed1f7bd4c9fa3ab8df371172808f648f5f8dcfda32220a09",
+      "policy": {
+        "initial_sha256": "0a9e4af570d22550b2f3ff1c6479f31b1f549a4f6620194296c88bba073bfaf5",
+        "trace_sha256": "3a5cfb7bfc3745cf0e9ca97be723c84d3b07cd303d0bee7e81b5e7019c93702e",
+        "seconds": 8.74,
+        "depth_frames": 289,
+        "distance_to_goal_m": 4.980302333831787,
+        "min_clearance_m": 1.0478821551438502,
+        "distance_flown_m": 47.148841857910156,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      },
+      "original": {
+        "initial_sha256": "0a9e4af570d22550b2f3ff1c6479f31b1f549a4f6620194296c88bba073bfaf5",
+        "trace_sha256": "a4b56462ec87e455599069729f482654c2731c02c19090b3344a9b18de4fc499",
+        "seconds": 8.63,
+        "depth_frames": 285,
+        "distance_to_goal_m": 4.993227481842041,
+        "min_clearance_m": 0.9865679327148367,
+        "distance_flown_m": 46.8237419128418,
+        "first_contact_s": {
+          "center": null,
+          "sphere": null
+        },
+        "center": "success",
+        "sphere": "success"
+      }
+    }
+  ],
+  "summary": {
+    "policy": {
+      "center": {
+        "success": 50,
+        "collision": 0,
+        "timeout": 0
+      },
+      "sphere": {
+        "success": 50,
+        "collision": 0,
+        "timeout": 0
+      }
+    },
+    "original": {
+      "center": {
+        "success": 50,
+        "collision": 0,
+        "timeout": 0
+      },
+      "sphere": {
+        "success": 50,
+        "collision": 0,
+        "timeout": 0
+      }
+    }
+  },
+  "completed": 50
+}

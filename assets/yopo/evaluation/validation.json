@@ -1,0 +1,47 @@
+{
+  "collection": {
+    "seed": 601,
+    "maps": 17,
+    "frames": 6144,
+    "batch": 64,
+    "pillars": 4
+  },
+  "held_out_seed": 617,
+  "config": {
+    "seed": 19,
+    "batch_size": 32,
+    "updates": 20000,
+    "learning_rate": 7.5e-05,
+    "perp_weight": 0.35,
+    "launch_fraction": 0.25,
+    "log_every": 100,
+    "validate_every": 1000,
+    "save_every": 5000
+  },
+  "results": [
+    {
+      "file": "epoch50.pth",
+      "sha256": "09ec31094ed83e09702efc1facf18076564ebbe1afc164960c41036e16ba229f",
+      "metrics": {
+        "accel": 0.22635598480701447,
+        "goal": 0.640540361404419,
+        "safety": 1.9815318584442139,
+        "score": 0.42394834756851196,
+        "smooth": 0.4162764251232147,
+        "trajectory": 3.264704704284668
+      }
+    },
+    {
+      "file": "policy.npz",
+      "sha256": "03ddc17211c2e87e039d3e633a0020a3367d44f92eed89542a5e6be31b19c055",
+      "metrics": {
+        "accel": 0.21246406435966492,
+        "goal": 0.6310937404632568,
+        "safety": 2.041011333465576,
+        "score": 0.10683481395244598,
+        "smooth": 0.40586724877357483,
+        "trajectory": 3.290436267852783
+      }
+    }
+  ]
+}
