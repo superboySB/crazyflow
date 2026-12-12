@@ -30,6 +30,16 @@ def dataset(path):
     return meta, tuple(jnp.stack(items) for items in zip(*shards))
 
 
+def epoch_split(maps: int, frames: int, batch: int) -> tuple[jax.Array, jax.Array]:
+    """Hold out 10% in each map, using the same frame split across maps as upstream."""
+    if frames < 10 or frames % 10 or maps * (frames // 10) % batch:
+        raise ValueError("Epoch training needs a 90/10 split with complete batches")
+    order = jax.random.permutation(jax.random.key(0), frames)
+    indices = jnp.arange(maps)[:, None] * frames + order[None]
+    held = frames // 10
+    return indices[:, held:].reshape(-1), indices[:, :held].reshape(-1, batch)
+
+
 def launch_samples(obs, rot, key, fraction):
     """Include stationary and low-speed starts, retaining the camera tilt and YOPO costs."""
     count = int(obs.shape[0] * fraction)
@@ -46,18 +56,21 @@ def launch_samples(obs, rot, key, fraction):
     return obs.at[hover:count, :6].multiply(scale)
 
 
-def loops(cfg, optimizer):
+def loops(cfg, optimizer, *, selection_metrics=False):
     batch = cfg["batch_size"]
 
-    def objective(params, stats, data, key, training):
+    def objective(params, stats, data, key, training, indices):
         depth, pos, rot, fields = data
         map_key, index_key, state_key = jax.random.split(key, 3)
-        ids = (
-            jax.random.randint(map_key, (batch,), 0, depth.shape[0] - 1)
-            if training
-            else jnp.full((batch,), depth.shape[0] - 1, jnp.int32)
-        )
-        idx = jax.random.randint(index_key, (batch,), 0, depth.shape[1])
+        if indices is None:
+            ids = (
+                jax.random.randint(map_key, (batch,), 0, depth.shape[0] - 1)
+                if training
+                else jnp.full((batch,), depth.shape[0] - 1, jnp.int32)
+            )
+            idx = jax.random.randint(index_key, (batch,), 0, depth.shape[1])
+        else:
+            ids, idx = jnp.divmod(indices, depth.shape[1])
         pos, rot = pos[ids, idx], rot[ids, idx]
         image = depth[ids, idx, :, :, None].astype(jnp.float32) / 65535.0
         obs = planner.sample_obs(state_key, rot)
@@ -65,31 +78,41 @@ def loops(cfg, optimizer):
             obs = launch_samples(obs, rot, jax.random.fold_in(key, 11), cfg["launch_fraction"])
         pred, new_stats = model.apply(params, stats, image, planner.prepare_input(obs), training)
         value, metrics = planner.loss(
-            pred, pos, rot, obs, lambda p: world.query_esdf(fields, ids, p), cfg["perp_weight"]
+            pred,
+            pos,
+            rot,
+            obs,
+            lambda p: world.query_esdf(fields, ids, p),
+            cfg["perp_weight"],
+            cfg.get("accel_weight", 1.0),
+            selection_metrics=selection_metrics and not training,
         )
         return value, (metrics, new_stats)
 
     @partial(jax.jit, donate_argnums=(0,))
-    def update(state, data):
-        def step(carry, _):
+    def update(state, data, indices=None):
+        def step(carry, selected):
             params, stats, opt_state, key = carry
             key, subkey = jax.random.split(key)
             (_, (metrics, stats)), grads = jax.value_and_grad(objective, has_aux=True)(
-                params, stats, data, subkey, True
+                params, stats, data, subkey, True, selected
             )
             updates, opt_state = optimizer.update(grads, opt_state, params)
             params = optax.apply_updates(params, updates)
             metrics["grad_norm"] = optax.global_norm(grads)
             return (params, stats, opt_state, key), metrics
 
-        state, metrics = jax.lax.scan(step, state, None, length=cfg["log_every"])
+        state, metrics = jax.lax.scan(step, state, indices, length=cfg["log_every"])
         return state, jax.tree.map(jnp.mean, metrics)
 
     @jax.jit
-    def validate(params, stats, data):
+    def validate(params, stats, data, indices=None):
         # Fix the validation views and state draws across all checkpoints.
-        keys = jax.random.split(jax.random.key(cfg["seed"] + 1), max(1, 1024 // batch))
-        metrics = jax.lax.map(lambda k: objective(params, stats, data, k, False)[1][0], keys)
+        count = max(1, 1024 // batch) if indices is None else len(indices)
+        keys = jax.random.split(jax.random.key(cfg["seed"] + 1), count)
+        metrics = jax.lax.map(
+            lambda x: objective(params, stats, data, x[0], False, x[1])[1][0], (keys, indices)
+        )
         return jax.tree.map(jnp.mean, metrics)
 
     return update, validate
@@ -100,6 +123,19 @@ def train(args):
     for name, value in vars(args).items():
         if name in cfg and value is not None:
             cfg[name] = value
+    train_ids = val_ids = None
+    if "epochs" in cfg:
+        if "updates" in cfg or args.updates is not None:
+            raise ValueError("Choose either epochs or updates")
+        meta = json.loads((args.data / "collection.json").read_text())
+        batch = cfg["batch_size"]
+        if min(batch, cfg["log_every"], cfg["epochs"]) < 1:
+            raise ValueError("batch_size, log_every and epochs must be positive")
+        train_ids, val_ids = epoch_split(meta["maps"], meta["frames"], batch)
+        steps_per_epoch = train_ids.size // batch
+        if steps_per_epoch % cfg["log_every"]:
+            raise ValueError("Steps per epoch must be divisible by log_every")
+        cfg["updates"] = cfg["epochs"] * steps_per_epoch
     for name in ("updates", "batch_size", "log_every", "validate_every", "save_every"):
         if cfg[name] < 1:
             raise ValueError(f"{name} must be positive")
@@ -109,6 +145,8 @@ def train(args):
         raise ValueError("learning_rate must be positive, perp_weight must be nonnegative")
     if not 0 <= cfg.get("launch_fraction", 0) <= 1:
         raise ValueError("launch_fraction must be between zero and one")
+    if not 0 <= cfg.get("accel_weight", 1.0) < np.inf:
+        raise ValueError("accel_weight must be nonnegative")
     start = time.monotonic()
     meta, data = dataset(args.data)
     args.output.mkdir(parents=True, exist_ok=False)
@@ -145,12 +183,19 @@ def train(args):
             print(json.dumps(dict(step=step, elapsed=elapsed, split=name, **values)), file=f)
 
     try:
-        report(0, "Eval", validate(*state[:2], data))
+        report(0, "Eval", validate(*state[:2], data, val_ids))
+        chunk = None
         for step in range(cfg["log_every"], cfg["updates"] + 1, cfg["log_every"]):
-            state, metrics = update(state, data)
+            if train_ids is not None:
+                epoch, start_step = divmod(step - cfg["log_every"], steps_per_epoch)
+                if start_step == 0:
+                    order_key = jax.random.fold_in(jax.random.key(cfg["seed"] + 2), epoch)
+                    order = jax.random.permutation(order_key, train_ids).reshape(-1, batch)
+                chunk = order[start_step : start_step + cfg["log_every"]]
+            state, metrics = update(state, data, chunk)
             report(step, "Train", metrics)
             if step % cfg["validate_every"] == 0 or step == cfg["updates"]:
-                report(step, "Eval", validate(*state[:2], data))
+                report(step, "Eval", validate(*state[:2], data, val_ids))
             if step % cfg["save_every"] == 0 or step == cfg["updates"]:
                 writer.flush()
                 model.save(args.output / f"step-{step}.npz", *state[:2])

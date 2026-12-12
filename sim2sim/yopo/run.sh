@@ -7,10 +7,11 @@ case ${1:-} in
         shift
         exec docker build --network host --tag "$image" "$@" sim2sim/yopo
         ;;
-    test|compare|play) ;;
+    test|compare|play|camera) ;;
     *)
         echo "Usage: ./yopo sim2sim build [docker build options]"
         echo "       ./yopo sim2sim test"
+        echo "       ./yopo sim2sim camera"
         echo "       ./yopo sim2sim {compare|play} --policy FILE [--seed 3] [--episodes 1] [--workers 1] [--maze-type 5] [--output outputs/yopo-sim2sim] [--gui]"
         exit 2
         ;;
@@ -23,6 +24,14 @@ opts=(--rm --init --user "$(id -u):$(id -g)" --gpus "device=$gpu"
       --volume "$PWD:/work:ro" --volume "$PWD/outputs:/work/outputs:rw")
 if [[ $1 == test ]]; then
     exec docker run "${opts[@]}" --entrypoint xvfb-run "$image" -a python /sim/smoke.py
+fi
+if [[ $1 == camera ]]; then
+    [[ $# == 1 ]] || { echo "Usage: ./yopo sim2sim camera" >&2; exit 2; }
+    opts+=(-w /work --entrypoint python)
+    docker run "${opts[@]}" -e PYTHONPATH=/sim:/sim/upstream/YOPO "$image" \
+        sim2sim/yopo/camera.py native
+    exec docker run "${opts[@]}" -e PYTHONPATH=/work -e JAX_PLATFORMS=cuda \
+        "${YOPO_IMAGE:-crazyflow:dani-yopo}" sim2sim/yopo/camera.py jax
 fi
 for option in "$@"; do
     if [[ $option == --gui ]]; then

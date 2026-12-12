@@ -18,7 +18,7 @@ case "$command" in
 ./yopo convert outputs/my-yopo/policy.npz outputs/my-yopo/converted.pth
 ./yopo evaluate [--checkpoint assets/yopo/jax/policy.npz] [--episodes 10]
 ./yopo play [--checkpoint assets/yopo/original/epoch50.pth] [--headless]
-./yopo sim2sim build | compare | play
+./yopo sim2sim build | test | compare | play | camera
 ./yopo tensorboard [--logdir outputs/my-yopo] [--port 6007] [--stop]
 ./yopo report outputs/yopo-evaluate/report.json
 ./yopo curves [--output outputs/yopo-curves.png]

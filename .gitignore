@@ -42,6 +42,10 @@ MUJOCO_LOG.TXT
 !assets/yopo/original/epoch50.pth
 !assets/yopo/jax/policy.npz
 !assets/yopo/jax/policy.pth
+!assets/yopo/evaluation/cave-io.npz
+!assets/yopo/epoch50/epoch50.npz
+!assets/yopo/epoch50/epoch50.pth
+!assets/yopo/epoch50/tensorboard/events.out.tfevents.*
 !assets/yopo/jax/tensorboard/*/events.out.tfevents.*
 !assets/yopo/media/*.mp4
 !assets/yopo/original/tensorboard/events.out.tfevents.*

@@ -171,3 +171,19 @@ def test_zero_error_gradient_and_safety_scale() -> None:
     np.testing.assert_allclose(metrics["safety"], np.exp(1.2 / 0.6), rtol=1e-6)
     np.testing.assert_allclose(grad[..., :9], 0)
     np.testing.assert_allclose(grad[..., 9], -1 / 15, atol=1e-7)
+
+
+def test_score_selection_is_audited_without_changing_loss() -> None:
+    # The second frame chooses the more expensive of two stationary candidates.
+    pred = jnp.zeros((2, 3, 5, 10)).at[..., 2].set(-1.0).at[..., 9].set(3.0)
+    pred = pred.at[0, 0, 0, 9].set(1.0).at[1, 0, 1, 9].set(1.0)
+    distances = jnp.zeros((2, 15 * 30)).at[:, :30].set(planner.D0)
+    args = (pred, jnp.zeros((2, 3)), jnp.tile(jnp.eye(3), (2, 1, 1)), jnp.zeros((2, 9)))
+    base, _ = planner.loss(*args, lambda _: distances)
+    result, info = planner.loss(*args, lambda _: distances, selection_metrics=True)
+    np.testing.assert_array_equal(result, base)
+    expected = (1.0 + np.exp(2.0)) / 2
+    np.testing.assert_allclose(info["selected_cost"], expected, rtol=1e-6)
+    np.testing.assert_allclose(info["selected_safety"], expected, rtol=1e-6)
+    np.testing.assert_allclose(info["cost_above_minimum"], expected - 1, rtol=1e-6)
+    np.testing.assert_allclose(info["minimum_cost_match"], 0.5)

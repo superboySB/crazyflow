@@ -37,11 +37,22 @@ def images(grid, pos, rot):
     return jnp.rint(d * (65535.0 / 20.0)).astype(jnp.uint16)
 
 
-def collect(path, seed, maps, frames, batch, pillars=0):
+def collect(
+    path: Path,
+    seed: int,
+    maps: int,
+    frames: int,
+    batch: int,
+    pillars: int = 0,
+    precision: str | None = None,
+) -> None:
+    """Keep different camera precision settings in separate collections."""
     path.mkdir(exist_ok=True, parents=True)
     if min(maps, frames, batch) < 1 or frames % batch:
         raise ValueError("maps and frames must be positive, frames must be divisible by batch")
     config = dict(seed=seed, maps=maps, frames=frames, batch=batch)
+    if precision is not None:
+        config["precision"] = precision
     if not 0 <= pillars < maps:
         raise ValueError("Reserve the final forest for validation")
     if pillars:
@@ -51,6 +62,11 @@ def collect(path, seed, maps, frames, batch, pillars=0):
         raise ValueError(f"Different collection already exists at {path}")
     meta.write_text(json.dumps(config, indent=2) + "\n")
     print(config, jax.devices())
+    with jax.default_matmul_precision(precision):
+        _collect_maps(path, seed, maps, frames, batch, pillars)
+
+
+def _collect_maps(path: Path, seed: int, maps: int, frames: int, batch: int, pillars: int) -> None:
     tree = world.tree_points()
     poses = jax.jit(world.sample_pose, static_argnums=2)
     for index in range(maps):
@@ -76,7 +92,8 @@ def collect(path, seed, maps, frames, batch, pillars=0):
             np.savez(dest, depth=depth, pos=pos, rot=rot, esdf=esdf)
         shard.with_suffix(".tmp").replace(shard)
         print(
-            f"{shard} in {time.monotonic() - start:.1f}s, mean depth {depth.mean() * 20 / 65535:.2f}m"
+            f"{shard} in {time.monotonic() - start:.1f}s, "
+            f"mean depth {depth.mean() * 20 / 65535:.2f}m"
         )
 
 
@@ -88,7 +105,12 @@ if __name__ == "__main__":
     parser.add_argument("--frames", type=int, default=8192)
     parser.add_argument("--batch", type=int, default=64)
     parser.add_argument(
+        "--precision", choices=["highest"], help="use full FP32 for map and camera rotations"
+    )
+    parser.add_argument(
         "--pillars", type=int, default=0, help="replace the first N maps with pillars"
     )
     args = parser.parse_args()
-    collect(args.output, args.seed, args.maps, args.frames, args.batch, args.pillars)
+    collect(
+        args.output, args.seed, args.maps, args.frames, args.batch, args.pillars, args.precision
+    )

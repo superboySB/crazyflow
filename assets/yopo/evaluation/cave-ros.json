@@ -1,0 +1,133 @@
+{
+  "source": "efb91d61e6d0ef4d71f91a836831cbc3537b5a85",
+  "models": {
+    "policy": "9cdbce7576e8a3d70ddb03f254fe9f590a2bbee8b4faab2dad06530bd7ed83cd",
+    "original": "09ec31094ed83e09702efc1facf18076564ebbe1afc164960c41036e16ba229f"
+  },
+  "goal": [
+    50.0,
+    0.0,
+    2.0
+  ],
+  "arrival_radius_m": 5.0,
+  "maze_type": 1,
+  "seed": 6002,
+  "runtime": {
+    "ros": "ROS 1.15.15, Debian 12, headless Docker",
+    "renderer": "sensor_simulator_cuda",
+    "planner": "test_yopo_ros.py",
+    "torch": "2.7.0+cpu",
+    "opencv_header": "opencv2/core.hpp",
+    "controller": "simulator_attitude_control.launch"
+  },
+  "test_yopo_ros_sha256": "0d542eb8f7f66af7494c2663bc03ca36b1983b301a80e10e9aedaa847d92ff70",
+  "original_cpu_repacked_tensors_verified_equal": 133,
+  "metric": "First position command received to first odometry within 5 m, native center collision counter only",
+  "flights": {
+    "policy": {
+      "loaded_sha256": "9cdbce7576e8a3d70ddb03f254fe9f590a2bbee8b4faab2dad06530bd7ed83cd",
+      "processing_time_warnings": 0,
+      "maze_type": 1,
+      "seed": 6002,
+      "trial": 2,
+      "reached": true,
+      "first_cmd_position": [
+        0.0,
+        0.0,
+        2.0080003151050856
+      ],
+      "arrival_xyz": [
+        45.39913614709012,
+        -1.5801304834379233,
+        3.0939033420049236
+      ],
+      "arrival_distance": 4.986119238380894,
+      "wall_time_until_goal_seconds": 14.343197449008585,
+      "first_counter": 0,
+      "last_counter": 0,
+      "first_nonzero_counter_s": null,
+      "control_messages": 718,
+      "total_depth_frames": 506,
+      "total_odom": 2507,
+      "total_collision_samples": 1534,
+      "last_flag": 0
+    },
+    "original": {
+      "loaded_sha256": "ef18a6a39bc3c02c4eec28a2eb41a6d0ecd7523eba7695ca657d9e25dc048bd9",
+      "processing_time_warnings": 1,
+      "maze_type": 1,
+      "seed": 6002,
+      "trial": 3,
+      "reached": true,
+      "first_cmd_position": [
+        0.0,
+        0.0,
+        2.0080003450120207
+      ],
+      "arrival_xyz": [
+        45.425538981085644,
+        -1.8635252495660712,
+        2.5001355030952044
+      ],
+      "arrival_distance": 4.96473115997166,
+      "wall_time_until_goal_seconds": 9.2452091830055,
+      "first_counter": 0,
+      "last_counter": 0,
+      "first_nonzero_counter_s": null,
+      "control_messages": 463,
+      "total_depth_frames": 330,
+      "total_odom": 1996,
+      "total_collision_samples": 1004,
+      "last_flag": 0
+    },
+    "recording": {
+      "loaded_sha256": "9cdbce7576e8a3d70ddb03f254fe9f590a2bbee8b4faab2dad06530bd7ed83cd",
+      "processing_time_warnings": 19,
+      "maze_type": 1,
+      "seed": 6002,
+      "trial": 2,
+      "reached": true,
+      "first_cmd_position": [
+        0.0,
+        0.0,
+        2.0080001059030907
+      ],
+      "arrival_xyz": [
+        45.32815477190509,
+        -1.5688888668400676,
+        2.801730478832493
+      ],
+      "arrival_distance": 4.993027325426616,
+      "wall_time_until_goal_seconds": 13.60756631300319,
+      "first_counter": 0,
+      "last_counter": 0,
+      "first_nonzero_counter_s": null,
+      "control_messages": 679,
+      "total_depth_frames": 458,
+      "total_odom": 2391,
+      "total_collision_samples": 1378,
+      "last_flag": 0,
+      "depth_rx_hz": 32.98201120889535,
+      "odom_rx_hz": 99.98691197680046,
+      "control_rx_hz": 49.839911690027854,
+      "collision_rx_hz": 99.2192904051008,
+      "depth_seq_gap_count": 0,
+      "n_commands_all_flags": 692,
+      "first_cmd_s": 10.06088974600425,
+      "goal_s": 23.66845605900744
+    }
+  },
+  "config_sha256": "bee59e251f18242e024d2bce09b59b40c2f7d20b241bcaefe6b81da831a05c30",
+  "recording_cuda_replay_at_matching_odom_stamps": {
+    "map_sha256": "8e720de3230516d88657dc56fa47fa38139be6843478ef1ffd351ce3a25fd7bf",
+    "frames": 458,
+    "pixels": 6595200,
+    "equal": 6595200,
+    "mean_abs_m": 0.0,
+    "p99_abs_m": 0.0,
+    "max_abs_m": 0.0,
+    "over_10cm": 0,
+    "over_1m": 0,
+    "raw_32fc1_sha256": "3c5e0a46a4236eda8a501d8a07804307aad83c08f9e8582d7ea6fb2a7c13d6d4"
+  }
+}

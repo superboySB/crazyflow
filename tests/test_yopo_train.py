@@ -11,6 +11,18 @@ import yaml
 from crazyflow.yopo import collect, planner, train, world
 
 
+def test_epoch_split_and_budget():
+    cfg = yaml.safe_load(Path("config/yopo-epoch50.yaml").read_text())
+    training, validation = train.epoch_split(10, 10000, cfg["batch_size"])
+    assert validation.shape == (625, 16)
+    assert len(training) // cfg["batch_size"] == cfg["validate_every"] == 5625
+    assert len(training) * cfg["epochs"] == 4_500_000
+    np.testing.assert_array_equal(np.sort(np.r_[training, validation.ravel()]), np.arange(100000))
+    np.testing.assert_array_equal(np.bincount(validation.ravel() // 10000), [1000] * 10)
+    with pytest.raises(ValueError, match="90/10"):
+        train.epoch_split(3, 81, 16)
+
+
 def test_launch_states_preserve_heading_tilt_and_other_samples():
     rot = world.rotation(jnp.broadcast_to(jnp.array([0.1, -0.2, 1.2]), (32, 3)))
     obs = planner.sample_obs(jax.random.key(7), rot)
@@ -51,6 +63,8 @@ def test_no_vehicle_parameter_in_training():
         assert set(cfg) <= {
             "seed",
             "updates",
+            "epochs",
+            "accel_weight",
             "learning_rate",
             "batch_size",
             "perp_weight",

@@ -1,0 +1,11 @@
+# YOPO-Simple public training code (efb91d6), including the active loss weights.
+# 10 maps x 10,000 frames, 90% train, 10% validation in each map.
+seed: 0
+batch_size: 16
+epochs: 50
+learning_rate: 0.00015
+perp_weight: 0.5
+accel_weight: 1.0
+log_every: 125
+validate_every: 5625
+save_every: 28125

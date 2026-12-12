@@ -11,10 +11,12 @@ import pytest
 import torch
 import yaml
 
-from crazyflow.yopo import model
+from crazyflow.yopo import model, planner
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGINAL = ROOT / "assets/yopo/original/epoch50.pth"
+TRAINED = ROOT / "assets/yopo/jax/policy.pth"
+EPOCH50 = ROOT / "assets/yopo/epoch50/epoch50.pth"
 UPSTREAM = ROOT / "sim2sim/yopo/upstream/YOPO"
 
 
@@ -45,8 +47,7 @@ def test_checkpoint_round_trip(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    "training, source",
-    [(False, ORIGINAL), (True, ORIGINAL), (False, ROOT / "assets/yopo/jax/policy.pth")],
+    "training, source", [(False, ORIGINAL), (True, ORIGINAL), (False, TRAINED), (False, EPOCH50)]
 )
 def test_agreement(monkeypatch: pytest.MonkeyPatch, training: bool, source: Path) -> None:
     policy = native_model(monkeypatch)
@@ -74,6 +75,42 @@ def test_agreement(monkeypatch: pytest.MonkeyPatch, training: bool, source: Path
     )
     for name, value in policy.named_buffers():
         np.testing.assert_allclose(updated[name], value.numpy(), atol=1e-5, rtol=1e-4, err_msg=name)
+
+
+@pytest.mark.parametrize("source", [ORIGINAL, TRAINED, EPOCH50])
+def test_cave_inference(monkeypatch: pytest.MonkeyPatch, source: Path) -> None:
+    """Check all 15 body-frame PVA candidates and the selected one on native cave frames."""
+    with np.load(ROOT / "assets/yopo/evaluation/cave-io.npz", allow_pickle=False) as data:
+        assert int(data["seed"]) == 6002
+        np.testing.assert_array_equal(data["frame"], np.arange(426))
+        depth, obs = data["depth"].astype(np.float32) / 255, data["obs"]
+    n = len(obs)
+    assert depth.shape == (426, 96, 160) and obs.shape == (426, 9)
+    assert 0 <= depth.min() <= depth.max() <= 1
+    policy = native_model(monkeypatch).eval()
+    policy.load_state_dict(torch.load(source, weights_only=True, map_location="cpu"), strict=True)
+    with torch.inference_mode():
+        # normalize_obs writes in place, so the reference must receive its own copy.
+        end, score = policy.inference(torch.from_numpy(depth[:, None]), torch.tensor(obs))
+    expected = end.movedim(1, -1).reshape(n, 15, 3, 3).numpy()
+    costs = score.reshape(n, 15).numpy()
+    weights = model.load(source if source == ORIGINAL else source.with_suffix(".npz"))
+    output, _ = jax.jit(model.apply)(*weights, depth[..., None], planner.prepare_input(obs))
+    # World and body frames coincide here, as YopoNetwork.inference returns relative PVA.
+    pose = jnp.zeros((n, 3)), jnp.broadcast_to(jnp.eye(3), (n, 3, 3))
+    actual, scores = planner.decode(output, *pose)
+    selected = costs.argmin(axis=1)
+    print(
+        f"{source.parent.name} max absolute PVA error {np.abs(expected - actual).max():.3g}, "
+        f"score error {np.abs(costs - scores).max():.3g}, "
+        f"matching selections {np.sum(scores.argmin(axis=1) == selected)}/{n}"
+    )
+    np.testing.assert_allclose(actual, expected, atol=3e-5, rtol=0)
+    np.testing.assert_allclose(scores, costs, atol=2e-5, rtol=0)
+    np.testing.assert_array_equal(scores.argmin(axis=1), selected)
+    np.testing.assert_allclose(
+        planner.best(output, *pose), expected[np.arange(n), selected], atol=3e-5, rtol=0
+    )
 
 
 def test_scratch_train_and_export(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

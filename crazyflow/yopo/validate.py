@@ -1,4 +1,4 @@
-"""Score one or more deployments on the fixed held-out JAX forest and state draws."""
+"""Score deployments on the fixed validation frames and state draws of a training recipe."""
 
 import argparse
 import hashlib
@@ -21,19 +21,36 @@ def main():
     args = parser.parse_args()
     cfg = yaml.safe_load(args.config.read_text())
     meta = json.loads((args.data / "collection.json").read_text())
-    held_out = meta["maps"] - 1
-    shard = read_shard(args.data / f"forest-{held_out:03d}.npz", meta["frames"])
-    batch = jax.device_put(tuple(x[None] for x in shard))
-    _, validate = train.loops(cfg, None)
-    record = dict(collection=meta, held_out_seed=meta["seed"] + held_out, config=cfg, results=[])
+    record = dict(collection=meta, config=cfg, results=[])
+    indices = None
+    if "epochs" in cfg:
+        _, indices = train.epoch_split(meta["maps"], meta["frames"], cfg["batch_size"])
+        _, batch = train.dataset(args.data)
+        record["held_out_per_map"] = meta["frames"] // 10
+    else:
+        held_out = meta["maps"] - 1
+        shard = read_shard(args.data / f"forest-{held_out:03d}.npz", meta["frames"])
+        batch = jax.device_put(tuple(x[None] for x in shard))
+        record["held_out_seed"] = meta["seed"] + held_out
+    _, validate = train.loops(cfg, None, selection_metrics=True)
     for path in args.models:
-        metrics = {k: float(v) for k, v in validate(*model.load(path), batch).items()}
-        print(path.name, metrics)
+        metrics = {k: float(v) for k, v in validate(*model.load(path), batch, indices).items()}
+        selection = {
+            key: metrics.pop(key)
+            for key in (
+                "selected_cost",
+                "selected_safety",
+                "cost_above_minimum",
+                "minimum_cost_match",
+            )
+        }
+        print(path.name, metrics, selection)
         record["results"].append(
             dict(
                 file=path.name,
                 sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                 metrics=metrics,
+                selection=selection,
             )
         )
     args.output.parent.mkdir(parents=True, exist_ok=True)

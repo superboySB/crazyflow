@@ -1,0 +1,36 @@
+{
+  "seed": 6002,
+  "maze_type": 1,
+  "source": "efb91d61e6d0ef4d71f91a836831cbc3537b5a85",
+  "map_sha256": "8e720de3230516d88657dc56fa47fa38139be6843478ef1ffd351ce3a25fd7bf",
+  "trace_sha256": "7a0b3639101265a657ae0d85c0c8e7fe6f2c3a9e0489359e86fbb45e452f2111",
+  "fixture_sha256": "e5761f40615d7e86284ea9117c9dac485d73142140ada84b9c21f1fc98a65e9e",
+  "ros_frames": 458,
+  "ros_depth_bit_exact": true,
+  "jax_device": "NVIDIA GeForce RTX 4070 Ti SUPER",
+  "jax_version": "0.12.0.1",
+  "shape": [
+    426,
+    96,
+    160
+  ],
+  "pixels": 6543360,
+  "default": {
+    "mean_abs_m": 0.0071257492266752044,
+    "p99_abs_m": 0.0922088623046875,
+    "max_abs_m": 18.832767486572266,
+    "over_10cm": 22204,
+    "over_1m": 6298,
+    "uint8_equal": 6444435,
+    "uint8_within_one": 6514806
+  },
+  "highest": {
+    "mean_abs_m": 6.141061293845194e-05,
+    "p99_abs_m": 8.106231689453125e-06,
+    "max_abs_m": 14.848695755004883,
+    "over_10cm": 148,
+    "over_1m": 47,
+    "uint8_equal": 6542445,
+    "uint8_within_one": 6543131
+  }
+}

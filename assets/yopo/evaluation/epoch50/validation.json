@@ -1,0 +1,77 @@
+{
+  "collection": {
+    "seed": 3,
+    "maps": 10,
+    "frames": 10000,
+    "batch": 80,
+    "precision": "highest"
+  },
+  "config": {
+    "seed": 0,
+    "batch_size": 16,
+    "epochs": 50,
+    "learning_rate": 0.00015,
+    "perp_weight": 0.5,
+    "accel_weight": 1.0,
+    "log_every": 125,
+    "validate_every": 5625,
+    "save_every": 28125
+  },
+  "results": [
+    {
+      "file": "original.pth",
+      "sha256": "09ec31094ed83e09702efc1facf18076564ebbe1afc164960c41036e16ba229f",
+      "metrics": {
+        "accel": 0.2264673262834549,
+        "goal": 0.6965275406837463,
+        "safety": 1.9838351011276245,
+        "score": 0.4358952045440674,
+        "smooth": 0.41702914237976074,
+        "trajectory": 3.323859214782715
+      },
+      "selection": {
+        "selected_cost": 2.8506059646606445,
+        "selected_safety": 1.8640425205230713,
+        "cost_above_minimum": 0.11838468909263611,
+        "minimum_cost_match": 0.23179998993873596
+      }
+    },
+    {
+      "file": "two-stage.npz",
+      "sha256": "03ddc17211c2e87e039d3e633a0020a3367d44f92eed89542a5e6be31b19c055",
+      "metrics": {
+        "accel": 0.21146215498447418,
+        "goal": 0.6902911067008972,
+        "safety": 2.036965847015381,
+        "score": 0.11286476999521255,
+        "smooth": 0.4057508111000061,
+        "trajectory": 3.344470262527466
+      },
+      "selection": {
+        "selected_cost": 2.857266664505005,
+        "selected_safety": 1.8832374811172485,
+        "cost_above_minimum": 0.1306634396314621,
+        "minimum_cost_match": 0.22849999368190765
+      }
+    },
+    {
+      "file": "policy.npz",
+      "sha256": "2a23bc41a6e29985db58b383512a7ef61a1827d391fc721739816ed081ef7af6",
+      "metrics": {
+        "accel": 0.2133268564939499,
+        "goal": 0.6862761378288269,
+        "safety": 2.0173914432525635,
+        "score": 0.10438645631074905,
+        "smooth": 0.3913988769054413,
+        "trajectory": 3.3083932399749756
+      },
+      "selection": {
+        "selected_cost": 2.82768177986145,
+        "selected_safety": 1.8782960176467896,
+        "cost_above_minimum": 0.11412807554006577,
+        "minimum_cost_match": 0.2549000084400177
+      }
+    }
+  ],
+  "held_out_per_map": 1000
+}

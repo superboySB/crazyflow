@@ -11,6 +11,8 @@
 
 自检会核验原版权重 SHA-256、悬停漂移、深度与触碰判据，在 Xvfb 打开深度图窗口，并验证同一模型重复两次穿越默认森林的完整轨迹一致。无需宿主显示器。
 
+另有一项[跨镜像相机检查](../../docs/yopo.md#用两次溶洞飞行核对传感器和模型)。先运行 `./yopo setup` 构建 JAX 镜像，再运行 `./yopo sim2sim camera`。它核对 6002 号溶洞的地图和轨迹哈希，在实录 ROS 位姿上重算原始深度，再用另一段配对飞行对照默认精度和完整 FP32 的 JAX 采集。结果写到 `outputs/yopo-camera/report.json`。不同 GPU 和工具链可能改变浮点结果。
+
 ## 运行
 
 在同一批原生地图上比较两套权重。第一条使用自训模型，第二条使用附带的 JAX 训练模型。两条命令都自动加载原版 `assets/yopo/original/epoch50.pth`。
@@ -18,6 +20,7 @@
 ```bash
 ./yopo sim2sim compare --policy outputs/my-yopo/policy.pth --seed 21 --episodes 10 --workers 3 --output outputs/my-native
 ./yopo sim2sim compare --policy assets/yopo/jax/policy.pth --seed 4001 --episodes 100 --workers 4 --save-traces --output outputs/yopo-native
+./yopo sim2sim compare --policy assets/yopo/jax/policy.pth --maze-type 1 --seed 6001 --episodes 100 --workers 4 --save-traces --output outputs/yopo-cave
 ```
 
 在支持 X11 的桌面实时查看原生 CUDA 深度、位置、速度和目标距离。Esc 退出。去掉 `--gui` 即可无头单独测一个模型。
@@ -52,6 +55,38 @@
 - **sphere** 使用原机臂长 0.26 m 加桨半径 0.062 m 得到 0.322 m 的保守外包络。通过 [envelope.cu](envelope.cu) 逐个检查邻近占据体素的轴对齐立方体是否与球相交。第一次接触后这一项即判失败，继续仿真以独立统计中心指标。该附加指标不改变深度、策略或训练 ESDF。它也不等同于机身精确网格碰撞。
 
 `first_contact_s` 是各口径的首次接触时间，0 表示出生时已接触。`straight_line_hit` 是独立诊断，沿理想直飞路径从 x=0 到 x=45 m 每隔 0.05 m 检查一次。它不影响计分。
+
+## 在已有的 YOPO Docker 中运行原版 ROS 1
+
+有带 ROS Noetic、CUDA、Torch、tmux 和 RViz 的 YOPO 镜像时，可直接把导出的 `.pth` 放到独立副本。以下准备命令从 crazyflow 根目录运行。它读取本地 YOPO 仓库的固定提交，保留当前分支和原有权重。第一次对比使用两阶段模型，也可把 `policy` 换成另一个导出的 Torch 权重。
+
+```bash
+mkdir -p outputs
+copy=$(mktemp -d "$PWD/outputs/YOPO-Simple.XXXXXX")
+git -C "$HOME/projects/YOPO" archive efb91d61e6d0ef4d71f91a836831cbc3537b5a85 | tar -xf - -C "$copy"
+policy=assets/yopo/jax/policy.pth
+install -D -m 0644 "$policy" "$copy/YOPO/saved/YOPO_2/epoch50.pth"
+sed -i -e 's/^maze_type:.*/maze_type: 1/' -e 's/^seed:.*/seed: 6002/' "$copy/Simulator/src/config/config.yaml"
+echo "$copy"
+```
+
+用现有 YOPO Docker 启动参数，在新容器中将工程目录挂载改为 `-v "$copy:/workspace/YOPO"`，保留 GPU、X11 和显示授权设置。以下在该容器内执行。试验编号 2 的文件名按原版启动脚本要求使用 `epoch50.pth`，实际训练量由所选权重决定。
+
+```bash
+cd /workspace/YOPO
+source /opt/ros/noetic/setup.bash
+(cd Controller && catkin_make)
+(cd Simulator && catkin_make)
+bash tools/launch_sim.sh --trial 2 --epoch 50
+```
+
+在 tmux 会话中按 Ctrl+C 结束后，再执行 `bash tools/launch_sim.sh --trial 1 --epoch 50` 对照原版。两次均可观察 `/sim/odom`、`/depth_image`、`/so3_control/pos_cmd` 和 `/yopo/collision_counter_total`。原生 ROS 仅报告中心占据计数。需要在多张地图上同时统计球接触、超时和配对胜负时用本页的 `sim2sim compare`。
+
+### 实际录像环境
+
+本次验证用独立的 Debian 12 无头容器，运行 ROS 1.15.15、原版 `simulator_attitude_control.launch`、`sensor_simulator_cuda`、`test_yopo_ros.py`。两个 OpenCV 头文件引用换为 `opencv2/core.hpp`，配置改为溶洞和种子 6002，规划脚本和控制算法保持原样。CUDA 渲染深度，Torch 2.7.0 在 CPU 上推理。自训权重直接加载，原版 CUDA 存档先映射到 CPU 重存并逐项核对 133 个张量完全相等。上面的 Noetic GUI 启动方式检查了副本和脚本参数，实录未使用 Noetic 镜像或 RViz。
+
+自动起飞后，按第一条位置指令至首次里程计进入目标 5 m 内的接收时间差计时。独立录像的订阅者收到连续 458 帧，约 32.98 Hz，里程计约 99.99 Hz，控制约 49.84 Hz。记录器收到的图像数不能代替规划器处理帧数。实时调度与计算耗时都会改变轨迹，见[三次记录与模型摘要](../../assets/yopo/evaluation/cave-ros.json)。
 
 ## 上游许可
 

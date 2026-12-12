@@ -197,6 +197,8 @@ def loss(
     obs_b: Array,
     distance_fn: Callable[[Array], Array],
     perp_weight: float = 0.5,
+    accel_weight: float = 1.0,
+    selection_metrics: bool = False,
 ) -> tuple[Array, dict[str, Array]]:
     """Evaluate the YOPO-Simple objective, including all 15 candidates per example.
 
@@ -216,7 +218,7 @@ def loss(
         return jnp.sum(jnp.square(weighted), axis=(-2, -1))
 
     smooth = 10.0 / SPEED**5 * integral(_JERK)
-    accel = 1.0 / SPEED**3 * integral(_ACCEL)
+    accel = accel_weight / SPEED**3 * integral(_ACCEL)
     offsets = jnp.matmul(_POINTS, boundary, precision="highest")
     points = offsets.reshape(batch, NUM_PRIMITIVES * SAMPLES, 3) + pos[:, None]
     distance = distance_fn(points).reshape(batch, NUM_PRIMITIVES, SAMPLES)
@@ -232,7 +234,7 @@ def loss(
     cost = smooth + safety + goal + accel
     trajectory = jnp.mean(cost)
     score = jnp.mean(_smooth_l1(scores - jax.lax.stop_gradient(cost)))
-    return trajectory + score, {
+    metrics = {
         "trajectory": trajectory,
         "score": score,
         "smooth": jnp.mean(smooth),
@@ -240,3 +242,15 @@ def loss(
         "goal": jnp.mean(goal),
         "accel": jnp.mean(accel),
     }
+    if selection_metrics:
+        # Inference sees only scores. Use the ESDF afterwards to audit its choice.
+        chosen = jnp.argmin(scores, axis=1)
+        ids = jnp.arange(batch)
+        selected = cost[ids, chosen]
+        metrics.update(
+            selected_cost=selected.mean(),
+            selected_safety=safety[ids, chosen].mean(),
+            cost_above_minimum=(selected - cost.min(axis=1)).mean(),
+            minimum_cost_match=(chosen == jnp.argmin(cost, axis=1)).mean(),
+        )
+    return trajectory + score, metrics

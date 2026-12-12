@@ -1,0 +1,72 @@
+{
+  "source": "efb91d61e6d0ef4d71f91a836831cbc3537b5a85",
+  "goal": [
+    50.0,
+    0.0,
+    2.0
+  ],
+  "arrival_radius_m": 5.0,
+  "maze_type": 1,
+  "seed": 6002,
+  "runtime": {
+    "ros": "ROS 1.15.15, Debian 12, headless Docker",
+    "renderer": "sensor_simulator_cuda",
+    "planner": "test_yopo_ros.py",
+    "torch": "2.7.0+cpu",
+    "opencv_header": "opencv2/core.hpp",
+    "controller": "simulator_attitude_control.launch"
+  },
+  "test_yopo_ros_sha256": "0d542eb8f7f66af7494c2663bc03ca36b1983b301a80e10e9aedaa847d92ff70",
+  "config_sha256": "bee59e251f18242e024d2bce09b59b40c2f7d20b241bcaefe6b81da831a05c30",
+  "metric": "First position command received to first odometry within 5 m, native center collision counter only",
+  "policy_sha256": "adf09d6180913ab3a37c2f27ab8b3d957fe28625cb4b07662bd9a355e678cfa5",
+  "processing_time_warnings": 0,
+  "flight": {
+    "maze_type": 1,
+    "seed": 6002,
+    "trial": 4,
+    "reached": true,
+    "first_cmd_position": [
+      0.0,
+      0.0,
+      2.008000365557166
+    ],
+    "arrival_xyz": [
+      45.35311891637813,
+      -1.6837037926321634,
+      2.662940097560526
+    ],
+    "arrival_distance": 4.986767674516256,
+    "wall_time_until_goal_seconds": 10.95958673900168,
+    "first_counter": 0,
+    "last_counter": 0,
+    "first_nonzero_counter_s": null,
+    "control_messages": 549,
+    "total_depth_frames": 399,
+    "total_odom": 2080,
+    "total_collision_samples": 1209,
+    "last_flag": 0,
+    "depth_rx_hz": 32.976676210158324,
+    "odom_rx_hz": 100.00001183265013,
+    "control_rx_hz": 50.001927306436244,
+    "collision_rx_hz": 100.08942458154439,
+    "depth_seq_gap_count": 0,
+    "n_commands_all_flags": 561,
+    "first_cmd_s": 9.582672074000584,
+    "goal_s": 20.542258813002263
+  },
+  "replayed_depth": {
+    "poses": 399,
+    "map_sha256": "8e720de3230516d88657dc56fa47fa38139be6843478ef1ffd351ce3a25fd7bf",
+    "pixels": 5745600,
+    "bit_exact": true,
+    "raw_32fc1_sha256": "95573cb2697bc59170937fca1b538a5c30a1ce5326410cda3d934b6a9e88c09e"
+  },
+  "offline_odom_replay": {
+    "samples": 1096,
+    "radius_m": 0.322,
+    "center_samples": 0,
+    "sphere_samples": 27,
+    "first_sphere_contact_s": 6.67976900699432
+  }
+}

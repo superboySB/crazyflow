@@ -1,0 +1,67 @@
+{
+  "config": {
+    "seed": 0,
+    "batch_size": 16,
+    "epochs": 50,
+    "learning_rate": 0.00015,
+    "perp_weight": 0.5,
+    "accel_weight": 1.0,
+    "log_every": 125,
+    "validate_every": 5625,
+    "save_every": 28125,
+    "updates": 281250
+  },
+  "collection": {
+    "seed": 3,
+    "maps": 10,
+    "frames": 10000,
+    "batch": 80,
+    "precision": "highest"
+  },
+  "initial": "random",
+  "device": "NVIDIA RTX PRO 5000 72GB Blackwell",
+  "jax": "0.12.0.1",
+  "optax": "0.2.9",
+  "seconds_to_final_eval": 3166.139850601554,
+  "npz_sha256": "2a23bc41a6e29985db58b383512a7ef61a1827d391fc721739816ed081ef7af6",
+  "pth_sha256": "adf09d6180913ab3a37c2f27ab8b3d957fe28625cb4b07662bd9a355e678cfa5",
+  "event_sha256": "668d616e6a0a39f9f7746ce0ad24253c440715a70dde15b13ccb49657dd668fa",
+  "flight_checks": [
+    {
+      "epoch": 5,
+      "step": 28125,
+      "npz_sha256": "48d8127ecc0ec45fcb57ad7a20adc4dedb59d788000b55a00868db5c7ed219e6",
+      "pth_sha256": "b73b0c2997809e87452413d248304df8387126e34e6de2240999b2c580ad0b3e"
+    },
+    {
+      "epoch": 10,
+      "step": 56250,
+      "npz_sha256": "9d18075a5d33774e9b3833207ccd17d3e02179614fb13011ad4428c551fb4745",
+      "pth_sha256": "079afc056a379d4ab9ed8400932a67b1b5a21c6f147684cf22771be29c6cd491"
+    },
+    {
+      "epoch": 20,
+      "step": 112500,
+      "npz_sha256": "04808d3c743af602913aaf5138c0889999624cb030221263a83d23684fa9ef96",
+      "pth_sha256": "95c28e178beae71bd15369df1ff9e0dcab3ce823df91f1b97b77e5be18c1aaad"
+    },
+    {
+      "epoch": 30,
+      "step": 168750,
+      "npz_sha256": "f18a2d15f4bb4788805ca3d16e2e98e620f7166705f1426eb574fcee5fcb0190",
+      "pth_sha256": "ff4a28d7b9a89fe33a924181a27a3901e266d0778751df6c0b691f071ffddb37"
+    },
+    {
+      "epoch": 40,
+      "step": 225000,
+      "npz_sha256": "36b29fb55f1a9b48e4c6fe71dbc0ef38b5e9a63d3d8c9c31aa5a783e047e467c",
+      "pth_sha256": "9ff6dd87297b5e500a6ac67219d0ce61ea2f8ac3cb5a6719e7359c7a11279b8a"
+    },
+    {
+      "epoch": 50,
+      "step": 281250,
+      "npz_sha256": "2a23bc41a6e29985db58b383512a7ef61a1827d391fc721739816ed081ef7af6",
+      "pth_sha256": "79ca46978b50160bd4a8c3d461d2c9df175098cbed632b729e94d7abc7241b3f"
+    }
+  ]
+}
