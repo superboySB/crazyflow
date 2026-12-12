@@ -1,6 +1,7 @@
 """Standalone NumPy RGB GRU for one 640×480 camera and measured roll/pitch."""
 
 import math
+from collections.abc import Mapping
 from pathlib import Path
 from types import ModuleType
 from typing import TypeVar
@@ -20,6 +21,11 @@ _BORDER = (np.abs(_Y) > (_WIDTH / 2 - 1) / _FOCAL) | (np.abs(_Z) > (_HEIGHT / 2 
 # Match physics.NEUTRAL for cf21B_500 and the RGB actor's action scaling.
 _NEUTRAL = np.array([0, 0, 0, 0.5491380095481873], np.float32)
 _SCALE = np.array([np.pi / 6, np.pi / 6, np.pi / 1.5, 0.5], np.float32)
+_WIDE_SCALE = np.array([np.deg2rad(50), np.deg2rad(50), np.pi / 1.5, 0.5], np.float32)
+_ACRO_SCALE = np.array([np.deg2rad(80), np.deg2rad(80), np.pi / 1.5, 0.5], np.float32)
+_RATE_SCALE = np.array([6.0, 6.0, np.pi / 1.5, 0.5], np.float32)
+_FAST_SCALE = np.array([10.0, 10.0, np.pi / 1.5, 0.5], np.float32)
+_RATE_HISTORY = np.array([0.3, 0.3, 3.0, 3.0], np.float32)
 _OFFSET = np.array([0, 0, 0, 0.5], np.float32)
 
 
@@ -236,12 +242,100 @@ def encode(rgb: np.ndarray, rp: np.ndarray) -> np.ndarray:
     return weight * corrected + (1 - weight) * features(rgb)
 
 
+def abs_roll_deg(q: _Array, rp: _Array, xp: ModuleType = np) -> _Array:
+    """Return the unsigned gate angle in [0, 90] degrees, or zero for an unreliable view.
+
+    Inputs are eight RGB moments (..., 8) and measured roll/pitch (..., 2) in radians.
+    Pass jax.numpy as xp for use inside JIT. The estimate assumes a roughly forward
+    heading and a complete view of the frame, as at the start of a flight.
+    """
+    q, rp = xp.asarray(q), xp.asarray(rp)
+    roll, pitch = rp[..., 0], rp[..., 1]
+    sr, cr = xp.sin(roll), xp.cos(roll)
+    sp, cp = xp.sin(pitch), xp.cos(pitch)
+    y, z = q[..., 0] / 3, q[..., 1] / 3
+    a, b = q[..., 5] / 0.91, q[..., 6] / 0.91
+
+    # Rotate the trace-normalized covariance into a level image.
+    c2, s2 = cr * cr - sr * sr, 2 * sr * cr
+    diff, cross = c2 * a - s2 * b, s2 * a + c2 * b
+    # At the centroid, the inverse pitch projection has Jacobian [[d,e],[0,1]]
+    # up to a scalar. Transform the covariance by J C J^T before finding its axis.
+    d = cp + sp * (sr * y + cr * z)
+    e = -sp * (cr * y - sr * z)
+    yy = d * d * (1 + diff) + 2 * d * e * cross + e * e * (1 - diff)
+    zz = 1 - diff
+    yz = d * cross + e * zz
+
+    # Require a confident, elongated image and mask before atan2 so blank frames
+    # also have a finite derivative under JAX.
+    valid = (q[..., 7] > 0.8) & (a * a + b * b > 0.01) & ((yy - zz) ** 2 + 4 * yz * yz > 0.04)
+    theta = xp.arctan2(xp.where(valid, 2 * yz, 0.0), xp.where(valid, yy - zz, 1.0))
+    return 0.5 * xp.rad2deg(xp.abs(theta))
+
+
+def route_index(q: _Array, rp: _Array, thresholds: _Array, xp: ModuleType = np) -> _Array:
+    """Choose the upper interval at each inclusive lower boundary, in degrees."""
+    angle = abs_roll_deg(q, rp, xp)[..., None]
+    # atan2 differs by a few float32 ulps between NumPy and JAX. Treat ties at
+    # that precision as equal, while keeping the zero-confidence fallback at 0.
+    return xp.sum((angle > 0) & (angle + 2e-5 >= thresholds), axis=-1)
+
+
 def _sigmoid(x: np.ndarray) -> np.ndarray:
     return 1 / (1 + np.exp(-np.clip(x, -88, 88)))
 
 
 def _elu(x: np.ndarray) -> np.ndarray:
     return np.maximum(x, 0) + np.expm1(np.minimum(x, 0))
+
+
+HEADS = {
+    "rgb": "out",
+    "rgb_rate": "rate",
+    "rgb_wide": "wide",
+    "rgb_acro": "acro",
+    "rgb_rate10": "rate10",
+}
+CONTROLS = {
+    "rate": "rate",
+    "wide": "attitude50",
+    "out": "attitude",
+    "acro": "attitude80",
+    "rate10": "rate10",
+}
+
+
+def head_name(params: Mapping[str, object]) -> str:
+    """Pick a static output head without adding any metadata to trainable parameters."""
+    if "thresholds" in params:
+        raise ValueError("A bundle has one output head per expert")
+    if "rate_w" in params:
+        return "rate"
+    if "rate10_w" in params:
+        return "rate10"
+    if "acro_w" in params:
+        return "acro"
+    return "wide" if "wide_w" in params else "out"
+
+
+def control_name(params: Mapping[str, object]) -> str:
+    """Return the common command convention with a distinct name for a bundle."""
+    if "thresholds" in params:
+        rate = "expert0_rate_w" in params or "expert0_rate10_w" in params
+        return "rate-multi" if rate else "attitude-multi"
+    return CONTROLS[head_name(params)]
+
+
+def experts(params: dict[str, _Array]) -> tuple[dict[str, _Array], ...]:
+    """Expose single-actor views of a validated bundle without copying layer arrays."""
+    if "thresholds" not in params:
+        return (params,)
+    result = []
+    for i in range(len(params["thresholds"]) + 1):
+        prefix = f"expert{i}_"
+        result.append({k[len(prefix) :]: v for k, v in params.items() if k.startswith(prefix)})
+    return tuple(result)
 
 
 def _gru(p: dict[str, np.ndarray], obs: np.ndarray, h: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -254,20 +348,22 @@ def _gru(p: dict[str, np.ndarray], obs: np.ndarray, h: np.ndarray) -> tuple[np.n
     keep = _sigmoid(z + rz)
     h = keep * h + (1 - keep) * np.tanh(n + _sigmoid(r + rr) * rn)
     latent = np.concatenate((_elu(linear(h, "hidden")), obs[-6:]))
-    mu = np.tanh(linear(_elu(linear(latent, "fuse")), "out"))
-    return _OFFSET + _SCALE * mu, h
+    head = head_name(p)
+    mu = np.tanh(linear(_elu(linear(latent, "fuse")), head))
+    scale = {
+        "out": _SCALE,
+        "rate": _RATE_SCALE,
+        "wide": _WIDE_SCALE,
+        "acro": _ACRO_SCALE,
+        "rate10": _FAST_SCALE,
+    }[head]
+    return _OFFSET + scale * mu, h
 
 
-def _load(checkpoint: str | Path) -> dict[str, np.ndarray]:
-    with np.load(checkpoint, allow_pickle=False) as data:
-        if "kind" not in data or str(data["kind"]) != "rgb":
-            raise ValueError("RGBPolicy requires a checkpoint with kind='rgb'")
-        names = {"embed", "gru", "recurrent", "hidden", "fuse", "out"}
-        keys = {name + suffix for name in names for suffix in ("_w", "_b")}
-        # Ignore the exploration variance in the original warm start.
-        if set(data.files) - {"kind", "log_std"} != keys:
-            raise ValueError("Expected an RGB GRU checkpoint")
-        p = {k: np.asarray(data[k], np.float32) for k in keys}
+def _validate_gru(p: dict[str, np.ndarray], head: str) -> None:
+    names = {"embed", "gru", "recurrent", "hidden", "fuse", head}
+    if set(p) != {name + suffix for name in names for suffix in ("_w", "_b")}:
+        raise ValueError("Expected an RGB GRU checkpoint")
     h = p["hidden_b"].size
     shapes = {
         "embed": (14, 128),
@@ -275,13 +371,43 @@ def _load(checkpoint: str | Path) -> dict[str, np.ndarray]:
         "recurrent": (h, 3 * h),
         "hidden": (h, h),
         "fuse": (h + 6, 128),
-        "out": (128, 4),
+        head: (128, 4),
     }
     for name, shape in shapes.items():
         if h == 0 or p[name + "_w"].shape != shape or p[name + "_b"].shape != shape[1:]:
             raise ValueError(f"Invalid RGB GRU layer {name}")
     if not all(np.isfinite(v).all() for v in p.values()):
         raise ValueError("Nonfinite policy weights")
+
+
+def validate_bundle(p: dict[str, np.ndarray]) -> None:
+    """Check a flat, numeric bundle of two to four actors sharing one action interface."""
+    cuts = p.get("thresholds")
+    if cuts is None or cuts.ndim != 1 or not 1 <= len(cuts) <= 3:
+        raise ValueError("Expected one to three angle thresholds for two to four experts")
+    if not np.all(np.diff(np.r_[0.0, cuts, 90.0]) > 0):
+        raise ValueError("Angle thresholds must increase strictly between 0 and 90 degrees")
+    actors = experts(p)
+    if sum(map(len, actors)) + 1 != len(p):
+        raise ValueError("Unexpected bundle entries or an incorrect number of experts")
+    for actor in actors:
+        _validate_gru(actor, head_name(actor))
+    if len({control_name(actor).startswith("rate") for actor in actors}) != 1:
+        raise ValueError("Cannot mix body rate and attitude experts")
+
+
+def _load(checkpoint: str | Path) -> dict[str, np.ndarray]:
+    with np.load(checkpoint, allow_pickle=False) as data:
+        kind = str(data["kind"]) if "kind" in data else ""
+        if kind not in HEADS and kind != "rgb_multi":
+            raise ValueError("RGBPolicy requires kind='rgb', a supported RGB head or 'rgb_multi'")
+        # Ignore the exploration variance in the original warm start.
+        skip = {"kind"} if kind == "rgb_multi" else {"kind", "log_std"}
+        p = {k: np.asarray(data[k], np.float32) for k in data.files if k not in skip}
+    if kind == "rgb_multi":
+        validate_bundle(p)
+    else:
+        _validate_gru(p, HEADS[kind])
     return p
 
 
@@ -290,28 +416,47 @@ class RGBPolicy:
 
     def __init__(self, checkpoint: str | Path) -> None:
         """Load a recurrent RGB actor from an NPZ, ready for the first image."""
-        self._params = _load(checkpoint)
+        params = _load(checkpoint)
+        self.control = control_name(params)
+        self.rate = self.control.startswith("rate")
+        self._experts = experts(params)
+        self._thresholds = params.get("thresholds")
         self.reset()
 
     def reset(self) -> None:
-        """Begin a new episode with zero memory and the nominal hover command."""
-        self._history = np.zeros_like(self._params["hidden_b"])
+        """Clear the first-frame expert choice, GRU state and previous command."""
+        self._selected: int | None = None
+        self._history: np.ndarray | None = None
         self._prev = _NEUTRAL.copy()
+
+    @property
+    def expert_index(self) -> int | None:
+        """Return the zero-based choice for this flight, or None before a valid prediction."""
+        return self._selected
 
     def predict(self, rgb: np.ndarray, roll: float, pitch: float) -> np.ndarray:
         """Consume one RGB frame and two angles in radians.
 
-        Returns the float32 roll and pitch commands (rad), yaw rate (rad/s)
-        and throttle (0 to 1). The next call assumes this command was executed.
+        With self.rate, returns body rates (rad/s) and normalized total thrust.
+        Otherwise returns roll and pitch (rad), yaw rate (rad/s) and throttle.
+        The next call assumes this command was executed.
         """
         if any(np.ndim(a) != 0 or np.asarray(a).dtype.kind not in "iuf" for a in (roll, pitch)):
             raise ValueError("Expected scalar roll and pitch angles in radians")
         rp = np.asarray([roll, pitch], np.float32)
         if not np.isfinite(rp).all():
             raise ValueError("Expected finite roll and pitch angles in radians")
-        obs = np.concatenate((encode(np.asarray(rgb), rp), rp * 3, (self._prev - _NEUTRAL) * 3))
-        action, history = _gru(self._params, obs, self._history)
+        q = encode(np.asarray(rgb), rp)
+        selected = self._selected
+        if selected is None:
+            selected = 0 if self._thresholds is None else int(route_index(q, rp, self._thresholds))
+        actor = self._experts[selected]
+        memory = self._history if self._history is not None else np.zeros_like(actor["hidden_b"])
+        history_scale = _RATE_HISTORY if self.rate else 3
+        obs = np.concatenate((q, rp * 3, (self._prev - _NEUTRAL) * history_scale))
+        action, history = _gru(actor, obs, memory)
         if not np.isfinite(action).all() or not np.isfinite(history).all():
             raise FloatingPointError("Nonfinite RGB policy output")
+        self._selected = selected
         self._prev, self._history = action.copy(), history
         return action

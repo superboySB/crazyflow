@@ -19,8 +19,17 @@ BLACK = np.zeros((480, 640, 3), np.uint8)
 
 
 def _parameters() -> dict[str, jax.Array]:
-    with np.load(CHECKPOINT, allow_pickle=False) as data:
-        return {k: jnp.asarray(data[k]) for k in data if k != "kind"}
+    return net.load_policy(CHECKPOINT)
+
+
+def _assert_commands(
+    policy: deploy.RGBPolicy, actual: np.ndarray, expected: np.ndarray | jax.Array, atol: float
+) -> None:
+    # Use a common 6 rad/s reference for rate channels, including the ±10 rad/s variants.
+    scale = np.ones(4, np.float32)
+    if policy.rate:
+        scale[:2] = net.RATE_SCALE[:2]
+    np.testing.assert_allclose(actual / scale, np.asarray(expected) / scale, rtol=0, atol=atol)
 
 
 def _image() -> np.ndarray:
@@ -73,7 +82,7 @@ def test_recurrent_actions_match_jax_with_and_without_visible_leds() -> None:
         image = deploy.encode(frame, np.asarray(rp[0]))[None]
         prev, memory = reference(params, image, rp, prev, memory)
         action = policy.predict(frame, *np.asarray(rp[0]))
-        np.testing.assert_allclose(action, prev[0], rtol=0, atol=1e-5)
+        _assert_commands(policy, action, prev[0], atol=1e-5)
 
 
 def test_reset_and_rejected_frames_do_not_leak_history() -> None:
@@ -101,7 +110,7 @@ def test_reset_and_rejected_frames_do_not_leak_history() -> None:
     np.testing.assert_array_equal(a.predict(frame, 0.15, -0.13), reference)
 
 
-def test_rejects_non_rgb_non_recurrent_and_invalid_weights(tmp_path: Path) -> None:
+def test_rejects_non_rgb_and_non_recurrent_weights(tmp_path: Path) -> None:
     path = tmp_path / "invalid.npz"
     params = _parameters()
     np.savez(path, kind="state", **params)
@@ -110,10 +119,26 @@ def test_rejects_non_rgb_non_recurrent_and_invalid_weights(tmp_path: Path) -> No
     np.savez(path, kind="rgb", w0=np.zeros((14, 4)), b0=np.zeros(4))
     with pytest.raises(ValueError, match="GRU"):
         deploy.RGBPolicy(path)
-    np.savez(path, kind="rgb", **{**params, "embed_w": np.zeros((17, 128))})
+
+
+@pytest.mark.parametrize(
+    ("kind", "head"),
+    [
+        ("rgb", "out"),
+        ("rgb_rate", "rate"),
+        ("rgb_wide", "wide"),
+        ("rgb_acro", "acro"),
+        ("rgb_rate10", "rate10"),
+    ],
+)
+def test_rejects_invalid_gru_weights(tmp_path: Path, kind: str, head: str) -> None:
+    path = tmp_path / "invalid.npz"
+    rate = net.init_rate(jax.random.key(57))
+    params = {k.replace("rate_", head + "_"): v for k, v in rate.items()}
+    np.savez(path, kind=kind, **{**params, "embed_w": np.zeros((17, 128))})
     with pytest.raises(ValueError, match="embed"):
         deploy.RGBPolicy(path)
-    np.savez(path, kind="rgb", **{**params, "out_b": np.full(4, np.nan)})
+    np.savez(path, kind=kind, **{**params, head + "_b": np.full(4, np.nan)})
     with pytest.raises(ValueError, match="Nonfinite"):
         deploy.RGBPolicy(path)
 
@@ -126,10 +151,31 @@ def test_replay_native_mujoco_rollout_without_state_input() -> None:
     frames = trace["rgb"]
     assert frames.dtype == np.uint8 and frames.shape == (ph.STEPS, 480, 640, 3)
     assert np.any(frames[0])
-    angles = np.asarray(ph.angles(trace["state"][:-1]))
+    angles = trace["roll_pitch"]
+    assert angles.shape == (ph.STEPS, 2)
+    np.testing.assert_allclose(angles, ph.angles(trace["state"][:-1]), atol=1e-6, rtol=0)
     policy = deploy.RGBPolicy(CHECKPOINT)
+    assert policy.control == trace["control"]
     commands = np.stack([policy.predict(rgb, *rp) for rgb, rp in zip(frames, angles, strict=True)])
-    np.testing.assert_allclose(commands, trace["action"], rtol=0, atol=2e-5)
+    _assert_commands(policy, commands, trace["action"], atol=2e-5)
+
+
+@pytest.mark.render
+@pytest.mark.parametrize("checkpoint", [CHECKPOINT, Path("assets/comparison.npz")])
+def test_steep_rgb_replay_matches_standalone_policy(checkpoint: Path) -> None:
+    from zuanfeng.evaluate import replay
+
+    p = net.load_policy(checkpoint)
+    assert "thresholds" in p
+    flight = replay(p, seed=417, roll=np.deg2rad(-64))
+    actor = deploy.RGBPolicy(checkpoint)
+    frames, angles = flight["rgb"], flight["roll_pitch"]
+    commands = np.stack([actor.predict(rgb, *rp) for rgb, rp in zip(frames, angles, strict=True)])
+    assert actor.expert_index == len(p["thresholds"])
+    # Independent float32 GRU recurrences feed their own outputs back for all
+    # 32 frames. Compare in the actual network units of the steepest head.
+    scale = np.asarray(net.FAST_SCALE if actor.rate else net.ACRO_SCALE)
+    np.testing.assert_allclose(commands / scale, flight["action"] / scale, atol=1e-4, rtol=0)
 
 
 @pytest.mark.render

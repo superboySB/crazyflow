@@ -39,6 +39,8 @@ def replay(monkeypatch: pytest.MonkeyPatch) -> Replay:
         seed: int,
         *,
         roll: float | None,
+        min_roll: float,
+        max_roll: float,
         height: float,
         domain: float,
         offset: tuple | None,
@@ -84,6 +86,9 @@ def test_interactive_edits_and_timeline(replay: Replay) -> None:
     replay.edit("A")
     assert replay.frame == 0 and not replay.paused
     assert replay.angle == pytest.approx(0.2 - np.deg2rad(5))
+    replay.flight["roll"] = np.deg2rad(88)
+    replay.edit("D")
+    assert replay.angle == pytest.approx(np.pi / 2)
     replay.edit("S")
     assert replay.height == pytest.approx(HEIGHT - 0.001)
     replay.height = 0.041

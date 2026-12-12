@@ -77,6 +77,10 @@ def test_bptt_finite_and_reference_does_not_enter_actor() -> None:
     np.testing.assert_array_equal(a.ticks, b.ticks)
     assert jnp.any(a.cost != b.cost)
 
+    # Training updates individual actors. Keep the gradient check independent
+    # of the packaged inference-only routing thresholds and checkpoint changes.
+    params = policy.init_rate(jax.random.key(123))
+
     def loss(p: policy.Params, remat: bool) -> jax.Array:
         tr = rollout(p, s, augment=True, stable_grad=True, remat=remat)
         return sum(v.mean() for v in train.costs(tr, s, 0.5))
@@ -89,6 +93,7 @@ def test_bptt_finite_and_reference_does_not_enter_actor() -> None:
 
     g, h = ravel_pytree(grads)[0], ravel_pytree(compact)[0]
     assert jnp.linalg.norm(g - h) < 0.005 * jnp.linalg.norm(g)
+    assert jnp.vdot(g, h) > 0.99995 * jnp.linalg.norm(g) * jnp.linalg.norm(h)
     for grad in jax.tree.leaves(grads):
         assert jnp.all(jnp.isfinite(grad))
     assert jnp.linalg.norm(grads["embed_w"][:8]) > 0

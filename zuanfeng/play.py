@@ -116,6 +116,8 @@ class Replay:
     path: bool = True
     box: bool = False
     auto: bool = False
+    min_roll: float = 0.0
+    max_roll: float = 30.0
 
     def load(self) -> None:
         """Run one new deterministic rollout with the current controls."""
@@ -126,6 +128,8 @@ class Replay:
             self.policy,
             self.seed,
             roll=self.angle,
+            min_roll=self.min_roll,
+            max_roll=self.max_roll,
             height=self.height,
             domain=self.domain,
             offset=self.offset,
@@ -177,7 +181,7 @@ class Replay:
         elif key in ("A", "D"):
             delta = -5 if key == "A" else 5
             degrees = np.rad2deg(self.flight["roll"]) + delta
-            self.angle = float(np.deg2rad(np.clip(degrees, -80, 80)))
+            self.angle = float(np.deg2rad(np.clip(degrees, -90, 90)))
         elif key in ("W", "S"):
             delta = 0.001 if key == "W" else -0.001
             self.height = float(np.clip(self.height + delta, *HEIGHT_RANGE))
@@ -213,6 +217,15 @@ def _panel(r: Replay, mode: str, height: int, width: int = PANEL) -> np.ndarray:
     roll, pitch, _ = Rotation.from_quat(state[3:7]).as_euler("xyz", degrees=True)
     speed = np.linalg.norm(state[7:10])
     gap = np.degrees(f["roll"])
+    control = {
+        "rate": "Body rates",
+        "rate10": "Body rates 10 rad/s",
+        "rate-multi": "Body rates / RGB",
+        "attitude-multi": "Attitude / RGB",
+        "attitude50": "Attitude 50°",
+        "attitude80": "Attitude 80°",
+        "attitude": "Attitude 30°",
+    }[f.get("control", "attitude")]
     w, h = np.rint(2000 * f["half"]).astype(int)
     status, color = ("PAUSED" if r.paused else "REPLAY"), cyan
     if k == r.last:
@@ -244,7 +257,7 @@ def _panel(r: Replay, mode: str, height: int, width: int = PANEL) -> np.ndarray:
         label(top, f"Gate    {w} × {h} mm      {gap:+.1f}°", cyan, 22, True)
         label(top + 38, f"Roll  {roll:+.1f}°       Pitch  {pitch:+.1f}°", text, 19)
         label(top + 70, f"Speed  {speed:.2f} m/s     Domain  {r.domain:g}×", text, 19)
-        label(height - 85, f"Seed {r.seed}     /     {r.speed:g}× playback", muted, 17)
+        label(height - 85, f"{control}   /   Seed {r.seed}   /   {r.speed:g}× playback", muted, 17)
         margin = ""
         if k == r.last and np.isfinite(f["margin"]):
             margin = f"    {1000 * f['margin']:+.1f} mm clearance"
@@ -262,7 +275,9 @@ def _panel(r: Replay, mode: str, height: int, width: int = PANEL) -> np.ndarray:
     if k >= r.crossing and np.isfinite(f["margin"]):
         gap_info = f"Min gap {1000 * f['margin']:+.1f} mm"
     label(425, f"Domain {r.domain:g}    /    {gap_info}", muted)
-    label(450, "Flight   /   dashed reference" if r.path else "Paths hidden", amber, 14)
+    label(
+        450, control + ("   /   dashed reference" if r.path else "   /   Paths hidden"), amber, 14
+    )
     for (x1, x2), title in zip(
         BUTTONS, ("Resume" if r.paused else "Pause", "Restart", "Random"), strict=True
     ):
@@ -635,6 +650,7 @@ def record(
         fps=fps,
         speed=r.speed,
         tick_dt=r.dt,
+        control=r.flight.get("control", "attitude"),
     )
     _gif(output)
     print(f"Saved {output}, {output.with_suffix('.gif')}, {fpv}, {raw}")
@@ -649,6 +665,12 @@ def main() -> None:
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--domain", type=float, default=1.0)
     p.add_argument("--height", type=float, default=HEIGHT, help="Clear height in m (0.041–0.09)")
+    p.add_argument(
+        "--min-roll", type=float, default=0.0, help="Minimum random absolute gate roll in degrees"
+    )
+    p.add_argument(
+        "--max-roll", type=float, default=30.0, help="Maximum random absolute gate roll in degrees"
+    )
     p.add_argument("--roll", type=float, help="Override gate roll in degrees")
     p.add_argument(
         "--offset", type=float, nargs=2, metavar=("Y", "Z"), help="Start offsets in metres"
@@ -669,6 +691,10 @@ def main() -> None:
     p.add_argument("--episodes", type=int, default=1, help="Consecutive episode seeds in MP4")
     p.add_argument("--headless", action="store_true", help="Default output is outputs/gap.png")
     args = p.parse_args()
+    if not 0 <= args.min_roll <= args.max_roll <= 90:
+        p.error("require 0 <= min-roll <= max-roll <= 90 degrees")
+    if args.roll is not None and not -90 <= args.roll <= 90:
+        p.error("require roll in [-90, 90] degrees")
     if args.headless and args.record is None:
         args.record = Path("outputs/gap.png")
     if args.at is not None and (
@@ -708,6 +734,8 @@ def main() -> None:
         np.deg2rad(args.roll) if args.roll is not None else None,
         args.offset,
         args.speed,
+        min_roll=args.min_roll,
+        max_roll=args.max_roll,
     )
     r.load()
     if args.record:

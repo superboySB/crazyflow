@@ -1,4 +1,4 @@
-"""Crazyflow free flight, with the dani-crazyrl native attitude controller."""
+"""Crazyflow free flight, with a shared angular velocity loop and mixer."""
 
 import math
 
@@ -53,11 +53,14 @@ def rpm(thrust: float | jax.Array) -> jax.Array:
     return jnp.where(thrust > 0, speed, 0.0)
 
 
-def controller(x: jax.Array, u: jax.Array, ratio: jax.Array) -> jax.Array:
-    """Map roll and pitch (rad), yaw rate (rad/s) and throttle to four motor RPM targets."""
+def controller(x: jax.Array, u: jax.Array, ratio: jax.Array, *, rate: bool = False) -> jax.Array:
+    """Run the shared rate loop and mixer, optionally bypassing the outer attitude loop."""
     w = x[..., 10:13]
-    error = (u[..., :2] - angles(x) + jnp.pi) % (2 * jnp.pi) - jnp.pi
-    rates = jnp.concatenate((20 * error - 0.5 * w[..., :2], u[..., 2:3]), -1)
+    if rate:
+        rates = u[..., :3]
+    else:
+        error = (u[..., :2] - angles(x) + jnp.pi) % (2 * jnp.pi) - jnp.pi
+        rates = jnp.concatenate((20 * error - 0.5 * w[..., :2], u[..., 2:3]), -1)
     alpha = (rates - w) * jnp.array([20.0, 20.0, 15.0])
     torque = (alpha @ P["J"].T + jnp.cross(w, w @ P["J"].T)) * ratio
     delta = torque @ ALLOC[:, 1:].T
@@ -78,7 +81,7 @@ def integrate(q: jax.Array, dr: jax.Array) -> jax.Array:
     return raw / jnp.linalg.norm(raw, axis=-1, keepdims=True)
 
 
-def tick(x: jax.Array, action: jax.Array, domain: jax.Array) -> jax.Array:
+def tick(x: jax.Array, action: jax.Array, domain: jax.Array, *, rate: bool = False) -> jax.Array:
     """Advance the rigid body and four rotors by one 150 Hz tick under wind and thrust loss."""
     ratio, efficiency, wind = domain[..., :1], domain[..., 1:2], domain[..., 2:]
     motors = x[..., 13:]
@@ -89,7 +92,7 @@ def tick(x: jax.Array, action: jax.Array, domain: jax.Array) -> jax.Array:
         x[..., 3:7],
         x[..., 7:10],
         x[..., 10:13],
-        controller(x, action, ratio),
+        controller(x, action, ratio, rate=rate),
         motors,
         dist_f=force,
         **P,
@@ -101,7 +104,7 @@ def tick(x: jax.Array, action: jax.Array, domain: jax.Array) -> jax.Array:
 
 
 def step(
-    x: jax.Array, prev: jax.Array, action: jax.Array, disturbance: jax.Array
+    x: jax.Array, prev: jax.Array, action: jax.Array, disturbance: jax.Array, *, rate: bool = False
 ) -> tuple[jax.Array, jax.Array]:
     """Return the final state and all six post-tick states for one 25 Hz decision.
 
@@ -110,7 +113,7 @@ def step(
 
     def body(carry: jax.Array, inputs: tuple[jax.Array, jax.Array]) -> tuple[jax.Array, jax.Array]:
         i, d = inputs
-        out = tick(carry, jnp.where(i < DELAY, prev, action), d)
+        out = tick(carry, jnp.where(i < DELAY, prev, action), d, rate=rate)
         return out, out
 
     return jax.lax.scan(body, x, (jnp.arange(TICKS), disturbance))

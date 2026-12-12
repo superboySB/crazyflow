@@ -18,6 +18,7 @@ from crazyflow.paths import resource_path
 from . import physics as ph
 from . import policy as net
 from . import task
+from .passage import event_loss
 from .rollout import Trace, rollout
 from .tb import log_record
 
@@ -58,12 +59,21 @@ FIELDS = (
 )
 
 
-def validation(params: net.Params, batch: int) -> jax.Array:
+def validation(
+    params: net.Params, batch: int, max_roll: float = 30.0, min_roll: float = 0.0
+) -> jax.Array:
     """Return metrics in FIELDS order, pairing the same initial flights across conditions."""
 
     def one(condition: jax.Array) -> jax.Array:
         h, d = condition
-        s = task.sample(jax.random.key(VALID_SEED), batch, domain=d, height=h)
+        s = task.sample(
+            jax.random.key(VALID_SEED),
+            batch,
+            domain=d,
+            height=h,
+            min_roll=min_roll,
+            max_roll=max_roll,
+        )
         tr = rollout(params, s)
         info = task.assess(tr.ticks, s)
         steep = jnp.abs(s.roll) > jnp.pi / 9
@@ -133,6 +143,12 @@ def crossing_loss(
     cent = a.center * (yz[..., 1] ** 2) + a.lat * (yz[..., 0] ** 2)
     align = a.angle * jnp.sum(dtheta**2, -1) + a.speed * vel**2
     terms = (near * (goal + cent + align)).sum(0)
+    if a.heading_penalty:
+        # Keep the optical axis close to the gate normal on approach. Heading
+        # is only used in the loss, never as feedback to the RGB actor.
+        approach = detach(jax.nn.softmax(-0.5 * ((x[..., 0] + 0.60) / 0.32) ** 2, axis=0))
+        side = ph.rotation(x)[..., 1, 0]
+        terms += a.heading_penalty * (approach * side**2).sum(0)
     frac = jnp.where(overlapping, (a.reserve - margin) / 0.005, -200.0)
     tail = detach(jax.nn.softmax(frac / a.temp, axis=0))
     excess = (a.temp * jax.nn.softplus(frac / a.temp)) ** 2
@@ -143,6 +159,10 @@ def crossing_loss(
     robust = a.delta * jnp.log1p(obj / a.delta)
     if a.edge:
         robust *= 1 + a.edge * ((scene.roll * 6 / jnp.pi) ** 2 - 1 / 3)
+    if a.recovery:
+        floor = jax.nn.relu(-1.22 - x[..., 2]).max(0)
+        missed = jax.nn.relu(0.40 - x[-1, :, 0])
+        robust += a.recovery * (jnp.log1p(floor**2) + jnp.log1p(missed**2))
     return robust.mean(), (
         tracker.mean(),
         terms.mean(),
@@ -165,8 +185,10 @@ def make_step(
         p, state, average = carry
 
         def loss(actor: net.Params) -> tuple[jax.Array, _CostTerms | _CrossingTerms]:
-            tr = rollout(actor, scene, augment=True, stable_grad=True, remat=args.remat)
+            tr = rollout(actor, scene, augment=args.augment, stable_grad=True, remat=args.remat)
             if args.vx:
+                if args.passage:
+                    return event_loss(tr, scene, args)
                 return crossing_loss(tr, scene, args)
             tracking, center, violation = costs(tr, scene, args.alignment)
             objective = args.tracking * tracking + center + args.clearance * violation
@@ -180,7 +202,7 @@ def make_step(
             new = {
                 key: (
                     v
-                    if key.startswith(("out", "fuse", "hidden"))
+                    if key.startswith(("out", "rate", "wide", "acro", "fuse", "hidden"))
                     else p[key] + args.wide * (v - p[key])
                 )
                 for key, v in new.items()
@@ -201,7 +223,19 @@ def make_step(
 
 def train(args: argparse.Namespace) -> None:
     """Train one stage and save its validation winner, final weights and learning curves."""
-    actor = net.load_policy(args.init)
+    actor = (
+        net.init_rate(jax.random.key(args.seed))
+        if args.init == "random-rate"
+        else net.load_policy(args.init)
+    )
+    if net.control_name(actor).endswith("-multi"):
+        raise ValueError("Train each image-selected policy separately before bundling")
+    if args.wide_attitude:
+        actor = net.widen_attitude(actor)
+    if args.attitude_80:
+        actor = net.widen_attitude(actor, 80)
+    if args.rate_10:
+        actor = net.widen_rate(actor)
     carry, advance, names = make_step(args, actor)
 
     def step(carry: _TrainingState, key: jax.Array) -> _StepResult:
@@ -218,6 +252,8 @@ def train(args: argparse.Namespace) -> None:
             height=height,
             domain=domain,
             heading_jitter=np.deg2rad(args.heading_jitter),
+            min_roll=args.min_roll,
+            max_roll=args.max_roll,
         )
         return advance(carry, scene)
 
@@ -227,14 +263,17 @@ def train(args: argparse.Namespace) -> None:
         **vars(args),
         "device": jax.devices()[0].device_kind,
         "obs": "rgb",
-        "init_hash": hashlib.sha256(Path(args.init).read_bytes()).hexdigest(),
+        "control": net.control_name(actor),
+        "init_hash": None
+        if args.init == "random-rate"
+        else hashlib.sha256(Path(args.init).read_bytes()).hexdigest(),
         "validation_seed": VALID_SEED,
         "jax": jax.__version__,
         "update_names": names,
     }
     (out / "config.json").write_text(json.dumps(config, indent=2) + "\n")
     print(json.dumps(config))
-    validate = jax.jit(lambda p: validation(p, args.val_batch))
+    validate = jax.jit(lambda p: validation(p, args.val_batch, args.max_roll, args.min_roll))
     key = jax.random.key(args.seed)
     start = time.monotonic()
     best = -np.inf
@@ -260,6 +299,8 @@ def train(args: argparse.Namespace) -> None:
             previous = i
         stats = np.asarray(validate(carry[2]))
         score = float(stats[:4] @ score_weights)
+        if net.is_rate(actor):
+            score -= 1e-5 * float(stats[7])
         row = dict(zip(FIELDS, map(float, stats), strict=True))
         row.update(
             score=score,
@@ -310,7 +351,45 @@ def main() -> None:
         type=float,
         help="Train with a uniform initial heading error in ±degrees. Validation stays fixed.",
     )
+    p.add_argument("--max-roll", type=float, help="Absolute gate roll limit in degrees")
+    p.add_argument("--heading-penalty", type=float, default=0.0)
+    p.add_argument("--augment", action=argparse.BooleanOptionalAction, default=True)
+    p.add_argument(
+        "--min-roll", type=float, default=0.0, help="Lower absolute gate roll in degrees"
+    )
+    p.add_argument(
+        "--passage",
+        action="store_true",
+        help="Differentiate through the interpolated crossing time",
+    )
+    p.add_argument(
+        "--recovery", type=float, default=0.0, help="Penalty for low altitude or incomplete passage"
+    )
+    p.add_argument("--edge", type=float, help="Weight large rolls more in speed stages [0, 3]")
+    p.add_argument("--vx", type=float, help="Target forward speed (m/s) in speed stages")
+    p.add_argument("--lat", type=float, help="Long-axis centering weight in speed stages")
+    for key in ("angle", "speed", "rates", "delta", "vpen", "center", "reserve"):
+        p.add_argument("--" + key, type=float)
+    p.add_argument(
+        "--wide-attitude",
+        action="store_true",
+        help="Compare 50-degree attitude limits using a 30-degree attitude checkpoint",
+    )
+    p.add_argument(
+        "--attitude-80", action="store_true", help="Raise attitude command limit to 80 degrees"
+    )
+    p.add_argument(
+        "--rate-10",
+        action="store_true",
+        help="Increase the roll and pitch rate command range to 10 rad/s",
+    )
     args = p.parse_args()
+    if sum([args.wide_attitude, args.attitude_80, args.rate_10]) > 1:
+        p.error("choose one action range")
+    if min(args.heading_penalty, args.recovery) < 0:
+        p.error("loss weights must be nonnegative")
+    if args.passage and (args.recovery or args.heading_penalty):
+        p.error("passage has its own recovery penalty and no heading term")
     defaults = dict(
         interval=100,
         ema=0.0,
@@ -321,10 +400,30 @@ def main() -> None:
         domain_min=0.85,
         alignment=0.0,
         heading_jitter=0.0,
+        max_roll=30.0,
     )
     initial = args.init
     for name in stages if args.recipe else [args.stage or "adapt"]:
         cfg = stages[name]
+        speed_keys = (
+            "edge",
+            "vx",
+            "lat",
+            "angle",
+            "speed",
+            "rates",
+            "delta",
+            "vpen",
+            "center",
+            "reserve",
+        )
+        if "vx" not in cfg and (
+            any(getattr(args, k) is not None for k in speed_keys)
+            or args.passage
+            or args.recovery
+            or args.heading_penalty
+        ):
+            p.error("speed objective weights require a speed stage")
         options = {**defaults, "val_batch": 1024 if "vx" in cfg else 512, **cfg}
         options.update({k: v for k, v in vars(args).items() if v is not None})
         options.update(stage=name, init=initial)
@@ -333,6 +432,12 @@ def main() -> None:
         a = argparse.Namespace(**options)
         if min(a.steps, a.interval, a.batch, a.val_batch, a.lr) <= 0:
             p.error("steps, interval, batch sizes and learning rate must be positive")
+        if not 0 <= a.min_roll <= a.max_roll <= 90:
+            p.error("require 0 <= min-roll <= max-roll <= 90 degrees")
+        if "vx" in cfg and (
+            a.edge > 3 or min(a.vx, a.delta) <= 0 or min(getattr(a, k) for k in speed_keys) < 0
+        ):
+            p.error("require nonnegative weights, edge <= 3, vx > 0, delta > 0")
         if not 0 <= a.heading_jitter <= 180:
             p.error("--heading-jitter must lie in [0, 180] degrees")
         if (
@@ -343,6 +448,8 @@ def main() -> None:
             p.error("invalid height/domain range or negative loss weight")
         train(a)
         initial = str(Path(a.output) / "best.npz")
+        # Subsequent recipe stages inherit the expanded output layer.
+        args.wide_attitude = args.attitude_80 = args.rate_10 = False
 
 
 if __name__ == "__main__":

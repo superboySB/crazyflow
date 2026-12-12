@@ -74,15 +74,19 @@ def advance(
     obs: jax.Array | np.ndarray,
     rp: jax.Array | np.ndarray,
     disturbance: jax.Array,
+    command_cap: float | None = None,
 ) -> tuple[jax.Array, jax.Array, jax.Array, jax.Array]:
     """Run one visual decision and return the new state, memory, command and physics ticks."""
     action, memory = net.visual_step(params, obs, rp, prev, memory)
-    y, ticks = ph.step(x, prev, action, disturbance)
+    if command_cap is not None:
+        # Feed the command actually sent to the controller back to the next GRU step.
+        action = action.at[:, :2].set(jnp.clip(action[:, :2], -command_cap, command_cap))
+    y, ticks = ph.step(x, prev, action, disturbance, rate=net.is_rate(params))
     return y, memory, action, ticks
 
 
 attitude = jax.jit(ph.angles)
-physics_step = jax.jit(ph.step)
+physics_step = jax.jit(ph.step, static_argnames=("rate",))
 
 
 def fly(
@@ -90,6 +94,8 @@ def fly(
     scene: task.Scene,
     record: bool = False,
     blind: bool = False,
+    clamp_30: bool = False,
+    base_limit: bool = False,
 ) -> dict[str, jax.Array | np.ndarray]:
     """Fly a batch using MuJoCo RGB and return the trajectory at every physics tick.
 
@@ -97,6 +103,15 @@ def fly(
     Recording also retains states, input frames, roll/pitch and commands at the decision rate.
     Blind evaluation zeros the RGB frames before encoding.
     """
+    if clamp_30 and (isinstance(params, list) or net.control_name(params) != "attitude50"):
+        raise ValueError("The 30-degree ablation requires a JAX attitude50 actor")
+    cap = math.pi / 6 if clamp_30 else None
+    if base_limit:
+        if isinstance(params, list) or net.control_name(params) not in ("attitude80", "rate10"):
+            raise ValueError(
+                "The base limit ablation requires a single JAX attitude80 or rate10 actor"
+            )
+        cap = 6.0 if net.is_rate(params) else math.radians(50)
     half, roll = np.asarray(scene.half), np.asarray(scene.roll)
     if not np.all(half == half[0]):
         raise ValueError("batched rendering requires a shared aperture size")
@@ -106,6 +121,8 @@ def fly(
     if isinstance(params, list):
         if len(params) != len(x):
             raise ValueError("one NumPy controller is required per camera stream")
+        if any(agent.control != params[0].control for agent in params):
+            raise ValueError("one batch requires the same controller interface")
         for agent in params:
             agent.reset()
     else:
@@ -127,11 +144,11 @@ def fly(
                     for agent, img, angles_in in zip(params, frames, rp, strict=True)
                 ]
                 action = jnp.asarray(np.stack(commands))
-                x, path = physics_step(x, prev, action, d)
+                x, path = physics_step(x, prev, action, d, rate=params[0].rate)
                 prev = action
             else:
                 obs = np.stack([deploy.encode(img, a) for img, a in zip(frames, rp, strict=True)])
-                x, memory, prev, path = advance(params, x, memory, prev, obs, rp, d)
+                x, memory, prev, path = advance(params, x, memory, prev, obs, rp, d, cap)
             ticks.append(path)
             if record:
                 states.append(np.asarray(x))

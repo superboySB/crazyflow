@@ -69,7 +69,7 @@ def rollout(
     def body(carry: _FlightState, i: jax.Array) -> tuple[_FlightState, Trace]:
         x, last, memory = carry
         action, memory = act(x, last, memory, i)
-        y, ticks = ph.step(x, last, action, scene.disturbances[i])
+        y, ticks = ph.step(x, last, action, scene.disturbances[i], rate=net.is_rate(params))
         cost = task.cost(y, scene.ref[i + 1], scene.roll, action, last, i)
         return (y, action, memory), Trace(cost, ticks)
 

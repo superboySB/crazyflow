@@ -39,9 +39,18 @@ case "${1:-}" in
       if [[ -f $auth ]]; then options+=(-v "$auth:/tmp/gap.auth:ro" -e XAUTHORITY=/tmp/gap.auth); fi
     fi
     set -- python -m zuanfeng.play "$@" ;;
-  train) shift; if [[ " $* " != *" --init "* && " $* " != *" --init="* && " $* " != *" --help "* ]]; then scripts/initial.sh; fi; set -- python -m zuanfeng.train "$@" ;;
+  identify) shift; exec scripts/identify.sh "$@" ;;
+  curriculum) shift; exec scripts/curriculum.sh "$@" ;;
+  steep) shift; exec scripts/steep.sh "$@" ;;
+  train|convert)
+    module=$1
+    shift
+    if [[ " $* " != *" --init "* && " $* " != *" --init="* && " $* " != *" --help "* ]]; then
+      if [[ $module == convert ]]; then scripts/initial.sh attitude; else scripts/initial.sh; fi
+    fi
+    set -- python -m "zuanfeng.$module" "$@" ;;
   evaluate) module=$1; shift; set -- python -m "zuanfeng.$module" "$@" ;;
   test) shift; set -- python -m pytest -p no:cacheprovider "$@" ;;
-  '') echo 'Usage: ./gap build|train|evaluate|play|test|tensorboard|python ...'; exit 0 ;;
+  ''|-h|--help) echo 'Usage: ./gap build|identify|steep|curriculum|convert|train|evaluate|play|test|tensorboard|python ...'; exit 0 ;;
 esac
 exec docker run "${options[@]}" "$image" "$@"

@@ -35,12 +35,15 @@ def sample(
     roll: float | jax.Array | None = None,
     offset: tuple[float, float] | jax.Array | None = None,
     heading_jitter: float = 0.0,
+    min_roll: float = 0.0,
+    max_roll: float = 30.0,
 ) -> Scene:
     """Sample independent flights with optional gate roll and initial (y, z) overrides.
 
     Roll is in radians and distances are in metres. Domain scales the wind, torque
     multiplier and thrust efficiency variations. Per-flight domain and height arrays
     have shapes (batch, 1) and (batch,) respectively.
+    The min_roll and max_roll bounds select the magnitude of gate roll in degrees.
     Heading jitter is a uniform initial yaw offset in ±radians, leaving world
     velocity and all other sampled quantities unchanged.
     """
@@ -50,7 +53,13 @@ def sample(
     if offset is not None:
         pos = pos.at[:, 1:].set(jnp.asarray(offset))
     vel = u[:, 3:6] * jnp.array([0.2, 0.15, 0.15]) + jnp.array([2.0, 0.0, 0.0])
-    tilt = u[:, 6] * jnp.pi / 6 if roll is None else jnp.full((batch,), roll, jnp.float32)
+    if roll is not None:
+        tilt = jnp.full((batch,), roll, jnp.float32)
+    elif min_roll == 0 and max_roll == 30:
+        tilt = u[:, 6] * jnp.pi / 6
+    else:
+        magnitude = min_roll + (max_roll - min_roll) * jnp.abs(u[:, 6])
+        tilt = jnp.deg2rad(jnp.copysign(magnitude, u[:, 6]))
     half = jnp.stack(
         [jnp.full((batch,), WIDTH * 0.5), jnp.broadcast_to(height * 0.5, (batch,))], -1
     )
