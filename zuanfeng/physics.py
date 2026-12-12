@@ -30,11 +30,13 @@ ALLOC = jnp.asarray(
 )
 
 
-def rotation(x):
+def rotation(x: jax.Array) -> jax.Array:
+    """Return body-to-world rotation matrices from the scalar-last state quaternions."""
     return Rotation.from_quat(x[..., 3:7]).as_matrix()
 
 
-def angles(x):
+def angles(x: jax.Array) -> jax.Array:
+    """Extract roll and pitch in radians along the last axis."""
     r = rotation(x)
     return jnp.stack(
         [
@@ -45,13 +47,14 @@ def angles(x):
     )
 
 
-def rpm(thrust):
+def rpm(thrust: float | jax.Array) -> jax.Array:
+    """Invert the per-motor thrust curve in newtons, returning zero RPM for idle motors."""
     speed = (-K1 + jnp.sqrt(jnp.maximum(K1**2 + 4 * K2 * (thrust - K0), 1e-18))) / (2 * K2)
     return jnp.where(thrust > 0, speed, 0.0)
 
 
-def controller(x, u, ratio):
-    """Physical rad, rad, rad/s and throttle to Crazyflow rotor RPM."""
+def controller(x: jax.Array, u: jax.Array, ratio: jax.Array) -> jax.Array:
+    """Map roll and pitch (rad), yaw rate (rad/s) and throttle to four motor RPM targets."""
     w = x[..., 10:13]
     error = (u[..., :2] - angles(x) + jnp.pi) % (2 * jnp.pi) - jnp.pi
     rates = jnp.concatenate((20 * error - 0.5 * w[..., :2], u[..., 2:3]), -1)
@@ -64,7 +67,7 @@ def controller(x, u, ratio):
     return rpm(jnp.maximum(base + delta / jnp.maximum(scale, 1.0), 0.0))
 
 
-def integrate(q, dr):
+def integrate(q: jax.Array, dr: jax.Array) -> jax.Array:
     """Right multiply the quaternion by Exp(dr), with a finite gradient at zero."""
     angle = jnp.sqrt(jnp.maximum(jnp.sum(dr**2, -1, keepdims=True), 1e-12))
     v, s = dr * (jnp.sin(0.5 * angle) / angle), jnp.cos(0.5 * angle)
@@ -75,7 +78,8 @@ def integrate(q, dr):
     return raw / jnp.linalg.norm(raw, axis=-1, keepdims=True)
 
 
-def tick(x, action, domain):
+def tick(x: jax.Array, action: jax.Array, domain: jax.Array) -> jax.Array:
+    """Advance the rigid body and four rotors by one 150 Hz tick under wind and thrust loss."""
     ratio, efficiency, wind = domain[..., :1], domain[..., 1:2], domain[..., 2:]
     motors = x[..., 13:]
     thrust = jnp.sum(K0 + motors * (K1 + K2 * motors), -1, keepdims=True)
@@ -96,10 +100,15 @@ def tick(x, action, domain):
     )
 
 
-def step(x, prev, action, disturbance):
-    """Apply the previous command for four 150 Hz ticks, then the current command."""
+def step(
+    x: jax.Array, prev: jax.Array, action: jax.Array, disturbance: jax.Array
+) -> tuple[jax.Array, jax.Array]:
+    """Return the final state and all six post-tick states for one 25 Hz decision.
 
-    def body(carry, inputs):
+    Apply the previous command for four 150 Hz ticks, then the current command.
+    """
+
+    def body(carry: jax.Array, inputs: tuple[jax.Array, jax.Array]) -> tuple[jax.Array, jax.Array]:
         i, d = inputs
         out = tick(carry, jnp.where(i < DELAY, prev, action), d)
         return out, out

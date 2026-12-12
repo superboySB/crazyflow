@@ -31,9 +31,6 @@ MUJOCO_LOG.TXT
 *.msgpack
 *.ckpt
 *.onnx
-!assets/policies/*.npz
-!assets/demo.mp4
-
-!assets/rgb2/*.npz
-!docs/rgb2/tensorboard/**/events.out.tfevents.*
-!assets/rgb2/demo.mp4
+!assets/policy.npz
+!assets/media/*.mp4
+!assets/tensorboard/**/events.out.tfevents.*

@@ -10,20 +10,40 @@ from . import reference
 
 N = ph.STEPS
 BOX = jnp.array([0.07, 0.07, 0.02])  # cf21B_500.xml, col_box half extents
-WALL_HALF = 0.01
+WIDTH = 0.64 * 0.14 / 0.34
+HEIGHT = 0.055
+WALL_HALF = 0.01 * 0.14 / 0.34
 
 
 class Scene(NamedTuple):
+    """Batched initial states, aperture geometry, disturbances, references and sensor keys."""
+
     initial: jax.Array
     roll: jax.Array
     half: jax.Array
     disturbances: jax.Array  # [time, ticks, batch, 5]
     ref: jax.Array  # [time+1, batch, 10]
-    ff: jax.Array  # [time, batch, 4], physical commands
     sensor_keys: jax.Array
 
 
-def sample(key, batch, *, domain=1.0, height=0.11, roll=None, offset=None):
+def sample(
+    key: jax.Array,
+    batch: int,
+    *,
+    domain: float | jax.Array = 1.0,
+    height: float | jax.Array = HEIGHT,
+    roll: float | jax.Array | None = None,
+    offset: tuple[float, float] | jax.Array | None = None,
+    heading_jitter: float = 0.0,
+) -> Scene:
+    """Sample independent flights with optional gate roll and initial (y, z) overrides.
+
+    Roll is in radians and distances are in metres. Domain scales the wind, torque
+    multiplier and thrust efficiency variations. Per-flight domain and height arrays
+    have shapes (batch, 1) and (batch,) respectively.
+    Heading jitter is a uniform initial yaw offset in ±radians, leaving world
+    velocity and all other sampled quantities unchanged.
+    """
     k1, k2, k3 = jax.random.split(key, 3)
     u = jax.random.uniform(k1, (batch, 12), minval=-1.0, maxval=1.0)
     pos = u[:, :3] * jnp.array([0.15, 0.18, 0.13]) + jnp.array([-1.5, 0.0, 0.0])
@@ -31,14 +51,19 @@ def sample(key, batch, *, domain=1.0, height=0.11, roll=None, offset=None):
         pos = pos.at[:, 1:].set(jnp.asarray(offset))
     vel = u[:, 3:6] * jnp.array([0.2, 0.15, 0.15]) + jnp.array([2.0, 0.0, 0.0])
     tilt = u[:, 6] * jnp.pi / 6 if roll is None else jnp.full((batch,), roll, jnp.float32)
-    half = jnp.stack([jnp.full((batch,), 0.20), jnp.broadcast_to(height * 0.5, (batch,))], -1)
+    half = jnp.stack(
+        [jnp.full((batch,), WIDTH * 0.5), jnp.broadcast_to(height * 0.5, (batch,))], -1
+    )
     q = jnp.broadcast_to(jnp.array([0.0, 0.0, 0.0, 1.0]), (batch, 4))
+    if heading_jitter:
+        half_angle = 0.5 * heading_jitter * u[:, 10]
+        q = q.at[:, 2:].set(jnp.stack((jnp.sin(half_angle), jnp.cos(half_angle)), axis=-1))
     motor = jnp.full((batch, 4), ph.rpm(ph.MASS * 9.81 / 4))
     x = jnp.concatenate((pos, q, vel, jnp.zeros_like(pos), motor), -1)
     alpha = jnp.exp(-ph.H)
     eps = jax.random.normal(k2, (N * ph.TICKS, batch, 3)) * 0.5 * jnp.sqrt(1 - alpha**2) * domain
 
-    def ou(w, innovation):
+    def ou(w: jax.Array, innovation: jax.Array) -> tuple[jax.Array, jax.Array]:
         y = alpha * w + innovation
         return y, y
 
@@ -49,13 +74,11 @@ def sample(key, batch, *, domain=1.0, height=0.11, roll=None, offset=None):
     eta = jnp.maximum(0.7, initial * (1 - decay) ** jnp.arange(1, N * ph.TICKS + 1)[:, None, None])
     d = jnp.concatenate((jnp.broadcast_to(ratio, eta.shape), eta, wind), -1)
     path = reference.plan(pos, vel, tilt, steps=N, dt=ph.DT)
-    ff = reference.feedforward(path, dt=ph.DT)[:N] * jnp.array(
-        [jnp.pi / 6, jnp.pi / 6, jnp.pi / 1.5, 1.0]
-    )
-    return Scene(x, tilt, half, d.reshape(N, ph.TICKS, batch, 5), path, ff, jax.random.split(k3, N))
+    return Scene(x, tilt, half, d.reshape(N, ph.TICKS, batch, 5), path, jax.random.split(k3, N))
 
 
-def frame(roll):
+def frame(roll: float | jax.Array) -> jax.Array:
+    """Rotate world coordinates into the gate's forward, wide and narrow axes."""
     s, c = jnp.sin(roll), jnp.cos(roll)
     z, o = jnp.zeros_like(s), jnp.ones_like(c)
     return jnp.stack(
@@ -63,8 +86,11 @@ def frame(roll):
     )
 
 
-def geometry(x, roll, half):
-    """Conservative enclosure of the entire oriented box while it overlaps the wall."""
+def geometry(x: jax.Array, roll: jax.Array, half: jax.Array) -> tuple[jax.Array, jax.Array]:
+    """Return wall overlap and signed aperture clearance for the full oriented box.
+
+    Clearance is in metres. A nonpositive value during overlap counts as a collision.
+    """
     basis = frame(roll)
     local = (basis @ x[..., :3, None])[..., 0]
     support = jnp.abs(basis @ ph.rotation(x)) @ BOX
@@ -73,7 +99,14 @@ def geometry(x, roll, half):
     return overlap, clearance
 
 
-def cost(x, target, tilt, action, previous, time):
+def cost(
+    x: jax.Array,
+    target: jax.Array,
+    tilt: jax.Array,
+    action: jax.Array,
+    previous: jax.Array,
+    time: int | jax.Array,
+) -> jax.Array:
     """Dense objective at t+1. Weight the short dimension and attitude near passage."""
     ep = x[..., :3] - target[..., :3]
     ev = x[..., 7:10] - target[..., 3:6]
@@ -91,8 +124,12 @@ def cost(x, target, tilt, action, previous, time):
     return tracking + near * passage + smooth
 
 
-def assess(ticks, scene):
-    """Every 1/150 s, including entry and exit. Keep all failed episodes in the denominator."""
+def assess(ticks: jax.Array, scene: Scene) -> dict[str, jax.Array]:
+    """Score all flights at 150 Hz and report minimum clearance and one-based event times.
+
+    The event is the first collision, or the first wall overlap for collision-free
+    flights. A value of -1 means the aircraft never overlapped the wall.
+    """
     states = ticks.reshape((-1,) + ticks.shape[-2:])
     overlap, margin = geometry(states, scene.roll, scene.half)
     hit = overlap & (margin <= 0)

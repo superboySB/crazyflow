@@ -11,8 +11,8 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-# Nominal cf21B_500 plant from config/vehicle.toml. The planner never observes
-# the randomized plant coefficients in a rollout.
+# Nominal cf21B_500 plant from config/dynamics/first_principles/params.toml.
+# The planner never observes the randomized plant coefficients in a rollout.
 MASS = 0.0434
 G = 9.81
 DRAG = 0.021643637770852733 / MASS
@@ -108,67 +108,3 @@ def plan(
     throttle = jnp.clip(force / MAX_THRUST, 0.0, 1.0)
     controls = jnp.stack([jnp.zeros_like(throttle), throttle], axis=-1)
     return jnp.concatenate([p, v, angles, controls], axis=-1)
-
-
-def feedforward(path: jax.Array, dt: float = 0.04) -> jax.Array:
-    """Approximate servo and motor lead for the normalized attitude action.
-
-    Returns [steps+1, batch, 4] roll/pitch in [-1,1], zero yaw rate and
-    collective in [0,1]. Inputs are the physical targets from plan().
-    """
-
-    def advance(values: jax.Array, seconds: float) -> jax.Array:
-        offset = seconds / dt
-        i = int(offset)
-        frac = offset - i
-        index = jnp.arange(path.shape[0]) + i
-        last = path.shape[0] - 1
-        return (1 - frac) * values[jnp.minimum(index, last)] + frac * values[
-            jnp.minimum(index + 1, last)
-        ]
-
-    angles = advance(path[..., 6:8], 0.1) / ANGLE_LIMIT
-    throttle = advance(path[..., 9:10], 0.05)
-    return jnp.concatenate([angles, path[..., 8:9], throttle], axis=-1)
-
-
-def observer_action(
-    x: jax.Array, memory: jax.Array, ref: jax.Array, ff: jax.Array, roll: jax.Array | None = None
-) -> tuple[jax.Array, jax.Array]:
-    """Track using measured state and a disturbance observer, without learned weights.
-
-    Pass scene.ref[t], scene.ff[t] in physical units and scene.roll. Initialize
-    [batch, 9] memory to zero at each reset. The three blocks hold previous
-    velocity, nominal acceleration and filtered acceleration mismatch.
-    """
-    from . import physics as ph
-
-    velocity = x[..., 7:10]
-    direction = ph.rotation(x)[..., 2]
-    motors = x[..., 13:]
-    lift = jnp.sum(ph.K0 + motors * (ph.K1 + ph.K2 * motors), axis=-1, keepdims=True) / ph.MASS
-    lift -= (DRAG_Z - DRAG) * jnp.sum(direction * velocity, axis=-1, keepdims=True)
-    nominal = lift * direction - jnp.array([0.0, 0.0, G]) - DRAG * velocity
-    # Compare a velocity difference with the trapezoidal integral of nominal
-    # acceleration. Neither the wind nor the actual efficiency is observed.
-    residual = (velocity - memory[..., :3]) / ph.DT - 0.5 * (nominal + memory[..., 3:6])
-    valid = jnp.any(memory != 0, axis=-1, keepdims=True)
-    estimate = jnp.where(valid, 0.9 * residual + 0.1 * memory[..., 6:], 0.0)
-    memory = jnp.concatenate([velocity, nominal, estimate], axis=-1)
-
-    ep = ref[..., :3] - x[..., :3]
-    ev = ref[..., 3:6] - velocity
-    # The vertical compensation also acts horizontally when tilted. Subtract
-    # that part before correcting the remaining horizontal acceleration.
-    beam = direction[..., :2] / jnp.maximum(0.4, direction[..., 2:])
-    horizontal = estimate[..., :2] - estimate[..., 2:] * beam
-    xy = ep[..., :2] + 0.3 * ev[..., :2] - horizontal / G
-    # Preserve the planned tilt just before reaching the wall. Use collective
-    # to center the narrow-axis position z*cos(roll) - y*sin(roll) instead.
-    xy *= 1.0 - jnp.exp(-0.5 * ((ref[..., :1] + 0.15) / 0.24) ** 2)
-    slope = 0.0 if roll is None else jnp.tan(roll)
-    z = 2.0 * (ep[..., 2] - slope * ep[..., 1]) + 0.65 * (ev[..., 2] - slope * ev[..., 1])
-    z -= (1.05 * ph.MASS / ph.MAX_THRUST) * estimate[..., 2]
-    correction = jnp.stack([-xy[..., 1], xy[..., 0], jnp.zeros_like(z), z], axis=-1)
-    upper = jnp.array([ANGLE_LIMIT, ANGLE_LIMIT, jnp.pi / 1.5, 1.0])
-    return jnp.clip(ff + correction, -upper.at[3].set(0.0), upper), memory

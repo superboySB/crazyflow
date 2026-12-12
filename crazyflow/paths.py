@@ -19,9 +19,7 @@ def resource_root() -> Path:
         root = Path(explicit).expanduser().resolve()
         if (root / "assets").is_dir() and (root / "config").is_dir():
             return root
-        raise FileNotFoundError(
-            f"CRAZYFLOW_RESOURCE_ROOT must contain assets/ and config/: {root}"
-        )
+        raise FileNotFoundError(f"CRAZYFLOW_RESOURCE_ROOT must contain assets/ and config/: {root}")
     module = Path(__file__).resolve()
     checkout = module.parents[1]
     if (

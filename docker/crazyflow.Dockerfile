@@ -32,18 +32,16 @@ RUN mkdir -p /usr/share/glvnd/egl_vendor.d \
         > /usr/share/glvnd/egl_vendor.d/10_nvidia.json
 
 COPY pyproject.toml README.md LICENSE ./
-COPY docs ./docs
 COPY config ./config
 COPY assets ./assets
-COPY scripts ./scripts
 COPY zuanfeng ./zuanfeng
 COPY crazyflow ./crazyflow
-COPY tests ./tests
 RUN python -m pip install --no-cache-dir --no-deps --no-build-isolation . \
     && python -m pip check \
     && JAX_PLATFORMS=cpu python -c "import jax, crazyflow; print(jax.devices())"
 
 # Persist only experiment outputs; the source and runtime are inside the image.
+COPY tests ./tests
 RUN mkdir -p /outputs && chmod 777 /outputs
 COPY docker/entrypoint.sh /usr/local/bin/crazyflow-entrypoint
 RUN chmod +x /usr/local/bin/crazyflow-entrypoint

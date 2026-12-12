@@ -1,13 +1,4 @@
 <mujoco model="cf21B">
-  <!--
-  Platform data not used by the simulation, kept for estimators, firmware and tooling:
-  rotor_dyn_coef_simple = 15.416891997523813
-  thrust_dyn_coef = 15.09965949800411
-  vmotor2thrust = [-0.014058926705279723, 0.04265273261724981, 0.0018327760144017432, 0.0020576974784587178]  # Index is order
-  vmotor2torque = [-0.00016088354909542246, 0.0003960426420309137, -4.6274122414327404e-5, 1.8490661674309596e-5]  # TODO, Index is order
-  vmotor2rpm = [2938.3995608848436, 6001.834195381014]  # Index is order
-  prop_radius = 27.5e-3 # TODO check
-  -->
   <compiler inertiafromgeom="false" meshdir="assets" autolimits="true" />
 
   <asset>
@@ -31,7 +22,6 @@
     <mesh name="battery" file="cf21B/cf21B_battery.stl" scale="1e-3 1e-3 1e-3"/>
     <mesh name="battery-holder" file="cf21B/cf21B_battery-holder.stl" scale="1e-3 1e-3 1e-3"/>
     <mesh name="led-diffuser" file="cf21B/cf_led-diffuser.stl" scale="1e-3 1e-3 1e-3"/>
-    <mesh name="cf21B_fused" file="cf21B/cf21B_fused.stl" scale="1e-3 1e-3 1e-3"/>
   </asset>
 
   <default>
@@ -50,7 +40,7 @@
     <body name="drone" pos="0 0 0.05" childclass="cf21B">
       <site name="CoM" />
       <inertial pos="0.0 0.0 0.0" mass="0.0434" diaginertia="2.3951e-5 2.3951e-5 3.2347e-5" />
-      
+
       <!-- Meshes -->
       <geom mesh="pcb" material="gray" class="visual" />
       <geom mesh="motors" material="black" class="visual" />
@@ -61,11 +51,7 @@
       <geom mesh="battery-holder" material="black" class="visual" />
       <geom name="led_top" mesh="led-diffuser" material="led_top" class="visual" pos="0 0 0.015" euler="180 0 0"/>
       <geom name="led_bot" mesh="led-diffuser" material="led_bot" class="visual" pos="0 0 -0.002"/>
-      
-      <!-- Collision geometry is estimated based on the visual mesh. We use a sphere for maximum
-       computational efficiency with larger swarms. Used by default-->
-      <geom  name="col_sphere" type="sphere" size="0.086" pos="0 0 0.02" class="collision" contype="1" conaffinity="1" />
-      <!-- For higher accuracy with lower performance, you can use a box. By default off. -->
+
       <geom  name="col_box" type="box" size="0.07 0.07 0.02" class="collision" rgba="0.5 0.5 0.5 0" contype="0" conaffinity="0" />
 
       <!-- Motors and Propellers -->
@@ -86,17 +72,6 @@
         <geom mesh="propR" material="green" class="visual"/>
       </body>
 
-      <!-- Cameras -->
-      <camera name="track_cam" pos="-1 0 .5" xyaxes="0 -1 0 1 0 2" mode="trackcom" />
-      <camera name="fpv_cam" pos="0.03 0 0" euler="0 -90 -90" fovy="70" resolution="640 480" />
-    </body>
-
-    <body name="drone_fused" pos="0 0 0.05" childclass="cf21B">
-      <inertial pos="0.0 0.0 0.0" mass="0.0434" diaginertia="2.3951e-5 2.3951e-5 3.2347e-5" />
-      <geom mesh="cf21B_fused" material="" class="visual" />
-      <geom name="col_sphere_fused" type="sphere" size="0.086" pos="0 0 0.02" class="collision" contype="1" conaffinity="1" />
-      <geom name="col_box_fused" type="box" size="0.07 0.07 0.02" class="collision" rgba="0.5 0.5 0.5 0" contype="0" conaffinity="0" />
     </body>
   </worldbody>
-
 </mujoco>

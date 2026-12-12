@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import subprocess
 import time
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
@@ -21,6 +22,7 @@ CAMERAS = ("follow", "gate", "overview", "fpv")
 PANEL = 320
 TIMELINE = 44
 MIN_SIZE = (920, 660)
+HEIGHT_RANGE = (0.041, 0.090)
 BUTTONS = ((16, 110), (116, 208), (214, 304))
 
 
@@ -30,26 +32,16 @@ def make_model(width: int, height: int) -> mujoco.MjModel:
 
     from crazyflow.paths import resource_path
     from zuanfeng.task import BOX
-    from zuanfeng.vision import FOCAL, HEIGHT, LED_RGB
+    from zuanfeng.vision import LED_RGB
 
     path = resource_path("assets/drones/cf21B_500.xml")
     root = ET.parse(path).getroot()
     root.find("compiler").set("meshdir", str(path.parent / "assets"))
     world = root.find("worldbody")
-    world.remove(world.find("body[@name='drone_fused']"))
     drone = world.find("body[@name='drone']")
     drone.set("mocap", "true")
-    drone.remove(drone.find("geom[@name='col_sphere']"))
     drone.find("geom[@name='col_box']").attrib.update(
         size=" ".join(map(str, np.asarray(BOX))), pos="0 0 0", rgba="1 .32 .14 .48"
-    )
-    ET.SubElement(
-        drone,
-        "camera",
-        name="nose",
-        pos="0 0 0",
-        xyaxes="0 -1 0 0 0 1",
-        fovy=str(np.degrees(2 * np.arctan(HEIGHT / (2 * FOCAL)))),
     )
     visual = ET.SubElement(root, "visual")
     ET.SubElement(visual, "global", offwidth=str(width), offheight=str(height), fovy="50")
@@ -112,7 +104,7 @@ def set_gate(model: mujoco.MjModel, data: mujoco.MjData, half: np.ndarray, roll:
 class Replay:
     """A change of scene reruns the actor. Seeking only changes the display index."""
 
-    policy: tuple[str, Any]
+    policy: dict
     seed: int
     height: float
     domain: float
@@ -128,6 +120,7 @@ class Replay:
     def load(self) -> None:
         """Run one new deterministic rollout with the current controls."""
         from zuanfeng.evaluate import replay
+        from zuanfeng.vision import HEIGHT, WIDTH
 
         self.flight = replay(
             self.policy,
@@ -139,12 +132,19 @@ class Replay:
         )
         self.states = np.concatenate((self.flight["state"][:1], self.flight["ticks"]))
         self.last = len(self.states) - 1
-        self.stride = self.last // len(self.flight["rgb"])
+        rgb = self.flight["rgb"]
+        if rgb.dtype != np.uint8 or rgb.shape[1:] != (HEIGHT, WIDTH, 3):
+            raise ValueError("Expected native OV5647 RGB samples")
+        self.stride, remainder = divmod(self.last, len(rgb))
+        if not self.stride or remainder:
+            raise ValueError("Expected an integral number of physics ticks per RGB decision")
         self.dt = float(self.flight["dt"]) / self.stride
         # The simulator scores contacts without applying an impact impulse.
         # Do not show the hypothetical free flight after a frame strike.
         if self.flight["collision"]:
             self.last = int(self.flight["event_tick"])
+        # The command at a contact exactly on a decision boundary is never issued.
+        self.decisions = (self.last + self.stride - 1) // self.stride
         self.crossing = int(np.argmin(abs(self.states[: self.last + 1, 0])))
         self.elapsed = 0
         self.paused = False
@@ -153,6 +153,16 @@ class Replay:
     def frame(self) -> int:
         """Return a recorded pose index, without synthesizing intermediate states."""
         return min(self.last, int(self.elapsed / self.dt + 1e-6))
+
+    @property
+    def decision(self) -> int:
+        """Index the most recent camera capture at or before the displayed pose."""
+        return min(self.frame // self.stride, self.decisions - 1)
+
+    @property
+    def rgb(self) -> np.ndarray:
+        """Return the unmodified policy input, including any black frames."""
+        return self.flight["rgb"][self.decision]
 
     def seek(self, frame: int) -> None:
         """Pause on an exact integration tick."""
@@ -169,8 +179,8 @@ class Replay:
             degrees = np.rad2deg(self.flight["roll"]) + delta
             self.angle = float(np.deg2rad(np.clip(degrees, -80, 80)))
         elif key in ("W", "S"):
-            delta = 0.005 if key == "W" else -0.005
-            self.height = float(np.clip(self.height + delta, 0.07, 0.20))
+            delta = 0.001 if key == "W" else -0.001
+            self.height = float(np.clip(self.height + delta, *HEIGHT_RANGE))
         elif key in ("I", "J", "K", "L"):
             y, z = self.flight["state"][0, 1:3]
             y += 0.05 * ((key == "J") - (key == "L"))
@@ -190,17 +200,16 @@ def _font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(str(Path(matplotlib.get_data_path()) / "fonts/ttf" / family), size)
 
 
-def _panel(r: Replay, mode: str, height: int) -> np.ndarray:
+def _panel(r: Replay, mode: str, height: int, width: int = PANEL) -> np.ndarray:
     from PIL import Image, ImageDraw
     from scipy.spatial.transform import Rotation
 
     bg, text, muted = "#101923", "#e4eef6", "#99b2c7"
     cyan, amber = "#42e5f8", "#ffb34a"
-    image = Image.new("RGB", (PANEL, height), bg)
+    image = Image.new("RGB", (width, height), bg)
     draw = ImageDraw.Draw(image)
     f, k = r.flight, r.frame
     state = r.states[k]
-    tick = min(k // r.stride, len(f["rgb"]) - 1)
     roll, pitch, _ = Rotation.from_quat(state[3:7]).as_euler("xyz", degrees=True)
     speed = np.linalg.norm(state[7:10])
     gap = np.degrees(f["roll"])
@@ -215,12 +224,37 @@ def _panel(r: Replay, mode: str, height: int) -> np.ndarray:
     def label(y: int, line: str, fill: str = muted, size: int = 14, bold: bool = False) -> None:
         draw.text((16, y), line, font=_font(size, bold), fill=fill, anchor="lt")
 
+    # For the recording give the camera the space normally used by the buttons.
+    hpx, wpx = r.rgb.shape[:2]
+    if width > PANEL:
+        from zuanfeng.vision import HFOV_DEG
+
+        label(17, "OV5647    /    ONBOARD RGB", cyan, 19, True)
+        label(
+            48,
+            f"{wpx} × {hpx}     {HFOV_DEG:g}° HFOV     {1 / f['dt']:g} Hz     "
+            f"t = {r.decision * f['dt']:.2f} s",
+            muted,
+            17,
+        )
+        camera_size = width - 32, (width - 32) * hpx // wpx
+        pixels = Image.fromarray(r.rgb).resize(camera_size, Image.Resampling.LANCZOS)
+        image.paste(pixels, (16, 82))
+        top = 82 + camera_size[1] + 20
+        label(top, f"Gate    {w} × {h} mm      {gap:+.1f}°", cyan, 22, True)
+        label(top + 38, f"Roll  {roll:+.1f}°       Pitch  {pitch:+.1f}°", text, 19)
+        label(top + 70, f"Speed  {speed:.2f} m/s     Domain  {r.domain:g}×", text, 19)
+        label(height - 85, f"Seed {r.seed}     /     {r.speed:g}× playback", muted, 17)
+        margin = ""
+        if k == r.last and np.isfinite(f["margin"]):
+            margin = f"    {1000 * f['margin']:+.1f} mm clearance"
+        label(height - 48, status + margin, color, 20, True)
+        return np.ascontiguousarray(np.asarray(image)[::-1])
+
     label(17, f"ZUANFENG    /    {status}", color, 17, True)
     label(46, f"Seed {r.seed}   {mode.upper()}   {r.speed:g}x   Auto {'on' if r.auto else 'off'}")
-    source = "RGB policy" if r.policy[0] == "rgb" else "State  /  RGB preview"
-    label(78, f"{source}   ·   t={tick * f['dt']:.2f}s", text, 14, True)
-    pixels = np.rint(np.clip(f["rgb"][tick], 0, 1) * 255).astype(np.uint8)
-    image.paste(Image.fromarray(pixels).resize((288, 216), Image.Resampling.NEAREST), (16, 101))
+    label(78, f"OV5647 RGB    {wpx} × {hpx}    {r.decision * f['dt']:.2f} s", text, 14, True)
+    image.paste(Image.fromarray(r.rgb).resize((288, 216), Image.Resampling.LANCZOS), (16, 101))
     label(337, f"Gate   {w} × {h} mm   {gap:+.1f}°", cyan, 16, True)
     label(366, f"Roll  {roll:+.1f}°      Pitch  {pitch:+.1f}°", text, 15)
     label(393, f"X  {state[0]:+.3f} m     Speed  {speed:.2f} m/s", text, 15)
@@ -271,10 +305,7 @@ class Viewer:
         cam = self.camera
         # Keep the front view behind the launch volume throughout the flight.
         self.model.vis.global_.fovy = 17 if mode == "gate" else 50
-        if mode == "fpv":
-            cam.type = self.mj.mjtCamera.mjCAMERA_FIXED
-            cam.fixedcamid = self.model.camera("nose").id
-        elif mode == "gate":
+        if mode == "gate":
             cam.azimuth, cam.elevation, cam.distance = 0, 0, 2.15
         elif mode == "overview":
             pos = self.r.states[: self.r.last + 1, :3]
@@ -305,7 +336,7 @@ class Viewer:
             mj.mjv_connector(geom, mj.mjtGeom.mjGEOM_CAPSULE, 0.002 if dashed else 0.003, a, b)
             scene.ngeom += 1
 
-    def draw(self, width: int, height: int) -> None:
+    def draw(self, width: int, height: int, *, movie: bool = False) -> None:
         """Draw a pose, its associated RGB observation and a clickable timeline."""
         r, mj = self.r, self.mj
         k, f = r.frame, r.flight
@@ -318,8 +349,7 @@ class Viewer:
         if self.mode == "follow" and not self.manual:
             self.camera.lookat[:] = pos * 0.67
             self.camera.distance = 0.53 + 0.93 * np.linalg.norm(pos)
-        self.options.geomgroup[2] = self.mode != "fpv"
-        self.options.geomgroup[3] = r.box and self.mode != "fpv"
+        self.options.geomgroup[3] = r.box
         mj.mjv_updateScene(
             self.model,
             self.data,
@@ -332,13 +362,21 @@ class Viewer:
         if r.path and self.mode != "fpv":
             self._trail(f["ref"][:, :3], True)
             self._trail(r.states[: k + 1, :3], False)
-        w, h = width - PANEL, height - TIMELINE
+        panel = min(672, 7 * width // 16, 32 + (height - 302) * 4 // 3) if movie else PANEL
+        w, h = width - panel, height - TIMELINE
         rect = mj.MjrRect
         mj.mjr_rectangle(rect(0, 0, w, height), 0.035, 0.06, 0.09, 1)
-        vw, vh = (min(w, 4 * h // 3), min(h, 3 * w // 4)) if self.mode == "fpv" else (w, h)
-        mj.mjr_render(rect((w - vw) // 2, TIMELINE + (h - vh) // 2, vw, vh), self.scene, self.ctx)
+        if self.mode == "fpv":
+            from PIL import Image
+
+            vw, vh = min(w, 4 * h // 3), min(h, 3 * w // 4)
+            pixels = Image.fromarray(r.rgb).resize((vw, vh), Image.Resampling.BILINEAR)
+            area = rect((w - vw) // 2, TIMELINE + (h - vh) // 2, vw, vh)
+            mj.mjr_drawPixels(np.asarray(pixels)[::-1].ravel(), None, area, self.ctx)
+        else:
+            mj.mjr_render(rect(0, TIMELINE, w, h), self.scene, self.ctx)
         mj.mjr_drawPixels(
-            _panel(r, self.mode, height).ravel(), None, rect(w, 0, PANEL, height), self.ctx
+            _panel(r, self.mode, height, panel).ravel(), None, rect(w, 0, panel, height), self.ctx
         )
         mj.mjr_rectangle(rect(0, TIMELINE - 7, w, 7), 0.16, 0.24, 0.31, 1)
         mj.mjr_rectangle(rect(0, TIMELINE - 7, w * k // r.last, 7), 0.98, 0.61, 0.18, 1)
@@ -348,7 +386,11 @@ class Viewer:
             mj.mjtGridPos.mjGRID_LEFT,
             rect(8, 0, w, TIMELINE - 7),
             f"  {k * r.dt:.2f} / {r.last * r.dt:.2f} s      Tick {k:02d} / {r.last:02d}     "
-            "Drag to seek    |    Left orbit     Right pan     Wheel zoom",
+            + (
+                "Flight path   /   dashed reference"
+                if movie
+                else "Drag to seek    |    Left orbit     Right pan     Wheel zoom"
+            ),
             "",
             self.ctx,
         )
@@ -401,6 +443,8 @@ def interactive(r: Replay, width: int, height: int, camera: str, frames: int | N
             r.speed = float(np.clip(r.speed * (2 if code == glfw.KEY_EQUAL else 0.5), 0.125, 4))
         elif glfw.KEY_A <= code <= glfw.KEY_Z and chr(code) in "RADWSIJKL":
             r.edit(chr(code))
+            # A fresh trajectory may have created an offscreen sensor context.
+            glfw.make_context_current(window)
             view.select(view.mode)
 
     def cursor(_window: Any, x: float, y: float) -> None:
@@ -478,6 +522,31 @@ def interactive(r: Replay, width: int, height: int, camera: str, frames: int | N
         glfw.terminate()
 
 
+def _gif(video: Path) -> None:
+    """Downsample the synchronized two-view recording for the README."""
+    import imageio_ffmpeg
+
+    # Limit palette generation to the scaled preview and avoid noisy dithering
+    # on the LED edges. GIF uses 10 ms units, so 12.5 fps is exactly representable.
+    subprocess.run(
+        [
+            imageio_ffmpeg.get_ffmpeg_exe(),
+            "-y",
+            "-v",
+            "error",
+            "-i",
+            str(video),
+            "-filter_complex",
+            "fps=12.5,scale=800:-2:flags=lanczos,split[a][b];"
+            "[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=none:diff_mode=rectangle",
+            "-loop",
+            "0",
+            str(video.with_suffix(".gif")),
+        ],
+        check=True,
+    )
+
+
 def record(
     r: Replay,
     width: int,
@@ -488,7 +557,7 @@ def record(
     fps: int = 25,
     at: float | None = None,
 ) -> None:
-    """Capture the nearest gate pose as a PNG or stream complete flights to MP4."""
+    """Capture one PNG or export the viewer, its synchronized RGB and raw samples."""
     import imageio.v2 as iio
     import mujoco as mj
 
@@ -500,7 +569,7 @@ def record(
 
     def capture(frame: int) -> np.ndarray:
         r.elapsed = frame * r.dt
-        view.draw(width, height)
+        view.draw(width, height, movie=output.suffix.lower() == ".mp4")
         pixels = np.empty((height, width, 3), np.uint8)
         mj.mjr_readPixels(pixels, None, mj.MjrRect(0, 0, width, height), view.ctx)
         return pixels[::-1]
@@ -509,33 +578,77 @@ def record(
         if output.suffix.lower() == ".png":
             tick = r.crossing if at is None else min(round(at / r.dt), r.last)
             iio.imwrite(output, capture(tick))
-        else:
-            # Avoid a pre-exec process group change after JAX workers have started.
-            os.environ.setdefault("IMAGEIO_FFMPEG_NO_PREVENT_SIGINT", "1")
-            with iio.get_writer(output, fps=fps, macro_block_size=1) as writer:
-                for episode in range(episodes):
-                    if episode:
-                        r.seed += 1
-                        r.load()
-                        view.select(camera)
-                    for k in np.arange(0, r.last, r.speed / (r.dt * fps)):
-                        writer.append_data(capture(round(k)))
-                    end = capture(r.last)
-                    for _ in range(round(0.6 * fps)):
-                        writer.append_data(end)
+            print(f"Saved {output}")
+            return
+        # The two videos share one clock, including the pause on the result.
+        # The NPZ contains each sensor exposure only once at the native rate.
+        os.environ.setdefault("IMAGEIO_FFMPEG_NO_PREVENT_SIGINT", "1")
+        fpv = output.with_name(output.stem + "-rgb.mp4")
+        samples = []
+        video_tick, video_to_rgb = [], []
+        first = 0
+        with (
+            iio.get_writer(output, fps=fps, macro_block_size=1, quality=8) as writer,
+            iio.get_writer(fpv, fps=fps, macro_block_size=1, quality=9) as sensor,
+        ):
+            for episode in range(episodes):
+                if episode:
+                    r.seed += 1
+                    r.load()
+                    context.make_current()
+                    view.select(camera)
+                n, f = r.decisions, r.flight
+                rp = f["roll_pitch"][:n]
+                samples.append(
+                    dict(
+                        seed=np.full(n, r.seed),
+                        decision=np.arange(n),
+                        time_s=np.arange(n) * f["dt"],
+                        rgb=f["rgb"][:n],
+                        roll_pitch=rp,
+                        action=f["action"][:n],
+                    )
+                )
+                ticks = np.arange(0, r.last, r.speed / (r.dt * fps))
+                ticks = np.floor(ticks + 1e-6).astype(int)
+                # Avoid an extra end hold when the floating step is 3 - epsilon.
+                for tick in np.r_[ticks[ticks < r.last], r.last]:
+                    frame = capture(int(tick))
+                    repeat = round(0.6 * fps) if tick == r.last else 1
+                    for _ in range(repeat):
+                        writer.append_data(frame)
+                        sensor.append_data(r.rgb)
+                        video_tick.append(tick)
+                        video_to_rgb.append(first + r.decision)
+                first += n
+                outcome = "passed" if f["success"] else "collision" if f["collision"] else "miss"
+                print(f"Seed {r.seed}  {outcome}  {n} RGB samples  {f['margin'] * 1000:+.2f} mm")
     finally:
         view.ctx.free()
         context.free()
-    print(f"Saved {output}")
+    raw = fpv.with_suffix(".npz")
+    np.savez_compressed(
+        raw,
+        **{key: np.concatenate([ep[key] for ep in samples]) for key in samples[0]},
+        video_to_rgb=video_to_rgb,
+        video_tick=video_tick,
+        fps=fps,
+        speed=r.speed,
+        tick_dt=r.dt,
+    )
+    _gif(output)
+    print(f"Saved {output}, {output.with_suffix('.gif')}, {fpv}, {raw}")
 
 
 def main() -> None:
     """Run a deterministic checkpoint replay in a window or a file."""
+    from zuanfeng.task import HEIGHT
+
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--checkpoint", type=Path, required=True)
+    p.add_argument("--checkpoint", type=Path, default=Path("assets/policy.npz"))
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--domain", type=float, default=1.0)
-    p.add_argument("--height", type=float, default=0.11, help="Clear opening height in metres")
+    p.add_argument("--height", type=float, default=HEIGHT, help="Clear height in m (0.041–0.09)")
     p.add_argument("--roll", type=float, help="Override gate roll in degrees")
     p.add_argument(
         "--offset", type=float, nargs=2, metavar=("Y", "Z"), help="Start offsets in metres"
@@ -544,7 +657,11 @@ def main() -> None:
     p.add_argument("--speed", type=float, default=0.5, help="Playback rate (0.125 to 4)")
     p.add_argument("--size", type=int, nargs=2, metavar=("WIDTH", "HEIGHT"), default=(1280, 720))
     p.add_argument("--gui-frames", type=int, help="Exit window after this many frames")
-    p.add_argument("--record", type=Path, help="Save .png or .mp4 offscreen")
+    p.add_argument(
+        "--record",
+        type=Path,
+        help="Save .png or .mp4 offscreen. MP4 also exports .gif, -rgb.mp4 and -rgb.npz",
+    )
     p.add_argument(
         "--at", type=float, help="PNG timestamp in simulation seconds (default: crossing)"
     )
@@ -564,8 +681,10 @@ def main() -> None:
     width, height = args.size
     if width < MIN_SIZE[0] or height < MIN_SIZE[1] or width % 2 or height % 2:
         p.error("--size requires even dimensions of at least 920 x 660")
-    if args.height <= 0 or args.domain < 0 or not 0.125 <= args.speed <= 4:
-        p.error("require height > 0, domain >= 0 and speed in [0.125, 4]")
+    if not HEIGHT_RANGE[0] <= args.height <= HEIGHT_RANGE[1]:
+        p.error("require height in [0.041, 0.090] m")
+    if not np.isfinite(args.domain) or args.domain < 0 or not 0.125 <= args.speed <= 4:
+        p.error("require domain >= 0 and speed in [0.125, 4]")
     if args.record and args.record.suffix.lower() not in (".mp4", ".png"):
         p.error("--record accepts a .png or .mp4 file")
     if args.episodes < 1 or (

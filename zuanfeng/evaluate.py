@@ -1,8 +1,8 @@
-"""Deterministic first-episode evaluation with paired scenes and substep checks."""
+"""Closed-loop tests of the RGB policy on unseen flights using native body geometry."""
 
 import argparse
+import hashlib
 import json
-from functools import partial
 from pathlib import Path
 
 import jax
@@ -10,142 +10,171 @@ import jax.numpy as jnp
 import numpy as np
 
 from . import physics as ph
+from . import policy as net
 from . import task
-from .policy import load_policy as load_policy
+from .camera import fly
+from .deploy import RGBPolicy
 from .rollout import rollout
 
+load_policy = net.load_policy
 
-@partial(jax.jit, static_argnames=("kind", "custom_roll", "custom_offset"))
-def _replay(params, key, domain, height, tilt, start, *, kind, custom_roll, custom_offset):
-    s = task.sample(
-        key,
-        1,
-        domain=domain,
-        height=height,
-        roll=tilt if custom_roll else None,
-        offset=start if custom_offset else None,
-    )
-    path = rollout(params, s, kind, record=True)
-    info = task.assess(path.ticks, s)
+
+def replay(
+    policy: net.Params,
+    seed: int,
+    *,
+    roll: float | None = None,
+    height: float = task.HEIGHT,
+    domain: float = 1.0,
+    offset: tuple[float, float] | list[float] | np.ndarray | None = None,
+) -> dict[str, np.ndarray | float | int | bool]:
+    """Record one MuJoCo camera flight with optional gate roll and lateral start offsets.
+
+    The roll_pitch array holds the exact two input angles for each recorded frame.
+    """
+    s = task.sample(jax.random.key(seed), 1, domain=domain, height=height, roll=roll, offset=offset)
+    path = fly(policy, s, record=True)
+    marks = task.assess(path["ticks"], s)
     return dict(
-        ticks=path.ticks[:, :, 0, :].reshape(-1, 17),
-        state=jnp.concatenate([s.initial[None], path.following], axis=0)[:, 0],
-        ref=s.ref[:, 0],
-        rgb=path.rgb[:, 0],
-        action=path.action[:, 0],
-        roll=s.roll[0],
-        half=s.half[0],
-        **{k: v[0] for k, v in info.items()},
+        dt=ph.DT,
+        ticks=np.asarray(path["ticks"]).reshape(-1, 17),
+        state=path["state"][:, 0],
+        action=path["action"][:, 0],
+        rgb=path["rgb"][:, 0],
+        roll_pitch=path["roll_pitch"][:, 0],
+        ref=np.asarray(s.ref[:, 0]),
+        roll=float(s.roll[0]),
+        half=np.asarray(s.half[0]),
+        **{k: np.asarray(v[0]).item() for k, v in marks.items()},
     )
 
 
-def replay(policy, seed, *, roll=None, height=0.11, domain=1.0, offset=None):
-    kind, params = policy
-    result = _replay(
-        params,
-        jax.random.key(seed),
-        float(domain),
-        float(height),
-        float(roll or 0.0),
-        jnp.asarray(offset if offset is not None else [0.0, 0.0]),
-        kind=kind,
-        custom_roll=roll is not None,
-        custom_offset=offset is not None,
-    )
-    return dict(dt=ph.DT, **{k: np.asarray(v) if v.ndim else v.item() for k, v in result.items()})
-
-
-@partial(jax.jit, static_argnames=("kind", "batch", "blind"))
-def _batch(params, key, height, domain, *, kind, batch, blind):
-    s = task.sample(key, batch, domain=domain, height=height)
-    trace = rollout(params, s, kind, blind=blind)
-    info = task.assess(trace.ticks, s)
-    x = trace.ticks.reshape(-1, batch, 17)
-    idx = jnp.argmin(jnp.abs(x[..., 0]), axis=0)
-    gate = x[idx, jnp.arange(batch)]
+@jax.jit
+def metrics(ticks: jax.Array, s: task.Scene) -> dict[str, jax.Array]:
+    """Assess all physics ticks and measure position, tilt and speed nearest the gate plane."""
+    info = task.assess(ticks, s)
+    x = ticks.reshape((-1, len(s.initial), 17))
+    gate = x[jnp.argmin(jnp.abs(x[..., 0]), axis=0), jnp.arange(x.shape[1])]
     local = (task.frame(s.roll) @ gate[..., :3, None])[..., 0]
     return dict(
         **info,
-        short_mm=jnp.abs(local[:, 2]) * 1000,
-        wide_mm=jnp.abs(local[:, 1]) * 1000,
         roll=s.roll,
-        tilt_error_deg=jnp.rad2deg(jnp.abs(ph.angles(gate)[:, 0] - s.roll)),
-        cost=trace.cost.mean(0),
-        exit_x=x[-1, :, 0],
+        short_mm=jnp.abs(local[:, 2]) * 1000,
+        tilt_error=jnp.rad2deg(jnp.abs(ph.angles(gate)[:, 0] - s.roll)),
         speed=gate[:, 7],
     )
 
 
-def evaluate(policy, *, seed=91371, episodes=4096, batch=512, height=0.11, domain=1.0, blind=False):
-    kind, params = policy
-    if min(episodes, batch, height) <= 0 or domain < 0:
-        raise ValueError("Use positive episodes, batch, height and nonnegative domain.")
-    if blind and kind != "rgb":
-        raise ValueError("The camera ablation requires an RGB policy.")
+def evaluate(
+    policy: net.Params | list[RGBPolicy],
+    *,
+    camera: str,
+    seed: int,
+    episodes: int,
+    batch: int,
+    height: float,
+    domain: float,
+    blind: bool = False,
+    heading_jitter: float = 0.0,
+) -> tuple[dict[str, str | int | float | bool | None], dict[str, np.ndarray]]:
+    """Return aggregate and per-flight metrics for a seeded batch of closed-loop trials.
+
+    Choose the native MuJoCo camera with `mujoco` or the analytic renderer with `jax`.
+    Keep the seed and batch size fixed when comparing policies on the same scenes.
+    Optional heading jitter is the half-range in degrees of the initial yaw error.
+    """
+    if isinstance(policy, list) and camera != "mujoco":
+        raise ValueError("the standalone NumPy policy needs full-resolution MuJoCo RGB")
+
+    @jax.jit
+    def analytic(p: net.Params, s: task.Scene) -> jax.Array:
+        return rollout(p, s, blind=blind).ticks
+
     parts = []
     for i in range((episodes + batch - 1) // batch):
-        key = jax.random.fold_in(jax.random.key(seed), i)
-        parts.append(
-            jax.device_get(
-                _batch(
-                    params, key, float(height), float(domain), kind=kind, batch=batch, blind=blind
-                )
-            )
+        s = task.sample(
+            jax.random.fold_in(jax.random.key(seed), i),
+            batch,
+            height=height,
+            domain=domain,
+            heading_jitter=np.deg2rad(heading_jitter),
         )
+        if camera == "mujoco":
+            ticks = fly(policy, s, blind=blind)["ticks"]
+        else:
+            ticks = analytic(policy, s)
+        parts.append(jax.device_get(metrics(ticks, s)))
     data = jax.tree.map(lambda *v: np.concatenate(v)[:episodes], *parts)
-    cross = np.isfinite(data["margin"])
     high = np.abs(data["roll"]) > np.deg2rad(20.0)
-
-    def mean(k):
-        return float(data[k][cross].mean()) if cross.any() else None
-
+    cross = np.isfinite(data["margin"])
     result = dict(
-        kind=kind,
-        domain=domain,
+        camera=camera,
+        actor="numpy" if isinstance(policy, list) else "jax",
         height=height,
+        domain=domain,
+        heading_jitter_deg=heading_jitter,
         blind=blind,
         seed=seed,
-        batch=batch,
         episodes=episodes,
+        batch=batch,
         success=int(data["success"].sum()),
-        success_rate=float(data["success"].mean()),
+        rate=float(data["success"].mean()),
         steep_episodes=int(high.sum()),
         steep_success=int(data["success"][high].sum()),
         collision=int(data["collision"].sum()),
-        reached=int(cross.sum()),
-        ground=int(data["grounded"].sum()),
+        passed=int(data["passed"].sum()),
+        grounded=int(data["grounded"].sum()),
         nonfinite=int((~data["valid"]).sum()),
-        margin_p05_mm=float(1000 * np.percentile(data["margin"][cross], 5))
-        if cross.any()
-        else None,
-        short_mae_mm=mean("short_mm"),
-        wide_mae_mm=mean("wide_mm"),
-        tilt_mae_deg=mean("tilt_error_deg"),
-        vx_mps=mean("speed"),
+        median_margin_mm=float(np.median(data["margin"][cross]) * 1000) if cross.any() else None,
+        short_mae_mm=float(data["short_mm"][cross].mean()) if cross.any() else None,
+        tilt_mae_deg=float(data["tilt_error"][cross].mean()) if cross.any() else None,
+        vx_mps=float(data["speed"][cross].mean()) if cross.any() else None,
     )
     return result, data
 
 
-def main():
+def main() -> None:
+    """Evaluate a checkpoint and optionally save summary JSON and per-episode arrays."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--checkpoint", required=True)
-    parser.add_argument("--seed", type=int, default=91371)
-    parser.add_argument("--episodes", type=int, default=4096)
-    parser.add_argument("--batch", type=int, default=512)
+    parser.add_argument("--checkpoint", type=Path, default=Path("assets/policy.npz"))
+    parser.add_argument("--camera", choices=["mujoco", "jax"], default="mujoco")
+    parser.add_argument("--actor", choices=["jax", "numpy"], default="jax")
+    parser.add_argument("--episodes", type=int, default=32)
+    parser.add_argument("--batch", type=int, default=16)
+    parser.add_argument("--seed", type=int, default=574031)
+    parser.add_argument("--height", type=float, default=task.HEIGHT)
     parser.add_argument("--domain", type=float, default=1.0)
-    parser.add_argument("--height", type=float, default=0.11)
+    parser.add_argument(
+        "--heading-jitter",
+        type=float,
+        default=0.0,
+        help="Uniform initial heading error in ±degrees. Does not change the policy inputs.",
+    )
     parser.add_argument("--blind", action="store_true")
-    parser.add_argument("--output")
-    args = vars(parser.parse_args())
-    policy = load_policy(args.pop("checkpoint"))
-    out = args.pop("output")
-    result, data = evaluate(policy, **args)
-    print(json.dumps(result, indent=2))
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    if min(args.episodes, args.batch, args.height) <= 0 or args.domain < 0:
+        parser.error("expected positive episodes, batch and height, and nonnegative domain")
+    if not 0 <= args.heading_jitter <= 180:
+        parser.error("--heading-jitter must lie in [0, 180] degrees")
+    checkpoint = args.checkpoint
+    out = args.output
+    if args.actor == "numpy" and args.camera != "mujoco":
+        parser.error("--actor numpy requires --camera mujoco")
+    policy = (
+        [RGBPolicy(checkpoint) for _ in range(args.batch)]
+        if args.actor == "numpy"
+        else load_policy(checkpoint)
+    )
+    del args.checkpoint, args.output, args.actor
+    row, raw = evaluate(policy, **vars(args))
+    row["sha256"] = hashlib.sha256(checkpoint.read_bytes()).hexdigest()
+    report = json.dumps(row, indent=2)
+    print(report)
     if out:
-        dst = Path(out)
-        dst.mkdir(parents=True, exist_ok=False)
-        (dst / "metrics.json").write_text(json.dumps(result, indent=2) + "\n")
-        np.savez_compressed(dst / "episodes.npz", **data)
+        out.mkdir(parents=True, exist_ok=False)
+        (out / "metrics.json").write_text(report + "\n")
+        np.savez_compressed(out / "episodes.npz", **raw)
 
 
 if __name__ == "__main__":

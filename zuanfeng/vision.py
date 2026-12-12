@@ -1,69 +1,38 @@
-"""JAX pinhole camera for an emissive gap and a pixel-only visual encoder.
+"""Calibrated pinhole RGB rendering and image-only measurements of the illuminated frame."""
 
-The renderer knows the scene. The encoder can equally take a real RGB image.
-Axes follow the Crazyflow body convention (+X forward, +Y left, +Z up).
-"""
+import json
+import math
 
 import jax
 import jax.numpy as jnp
 
-WIDTH, HEIGHT = 48, 36
-HFOV_DEG = 90.0
-FOCAL = WIDTH * 0.5  # pixels, square pixels at 90 degrees horizontal FoV
-LED_WIDTH = 0.018  # m, entirely outside the clear opening
+from crazyflow.paths import resource_path
+
+from .deploy import calibrate
+
+CAMERA = json.loads(resource_path("config/camera.json").read_text())
+WIDTH, HEIGHT = CAMERA["image_width"], CAMERA["image_height"]
+HFOV_DEG = CAMERA["hfov_deg"]
+FOCAL = 0.5 * WIDTH / math.tan(math.radians(HFOV_DEG) / 2)
+OFFSET = CAMERA["camera_offset"][0]
+LED_WIDTH = 0.008
 LED_RGB = (0.15, 0.90, 1.0)
-FEATURE_DIM = 8
-_PSF = 0.68  # pixel standard deviation of optical blur + anti-aliasing
+TRAIN_WIDTH, TRAIN_HEIGHT = 80, 60
+if (
+    CAMERA["camera_rpy"] != [0.0, 0.0, 0.0]
+    or CAMERA["camera_offset"][1:] != [0.0, 0.0]
+    or CAMERA["camera_intrinsics"] is not None
+):
+    raise ValueError("This task uses the forward-facing, rectified OV5647 preset")
 
 
 def _plane(height: int, width: int) -> tuple[jax.Array, jax.Array]:
-    """Return pixel centers in focal-length units, positive to left and up."""
+    """Return pixel centers in focal-length units, positive to the left and upward."""
+    f = FOCAL * width / WIDTH
     return (
-        (width / 2 - 0.5 - jnp.arange(width))[None, None, :] / (width / 2),
-        (height / 2 - 0.5 - jnp.arange(height))[None, :, None] / (width / 2),
+        (width / 2 - 0.5 - jnp.arange(width))[None, None, :] / f,
+        (height / 2 - 0.5 - jnp.arange(height))[None, :, None] / f,
     )
-
-
-def _solid_coverage(normal, u, v, distance, origin_u, origin_v, half, thickness):
-    """Four sub-pixel samples of a solid rectangular frame for training.
-
-    A ray lights up if its segment inside the wall slab intersects the outer
-    rectangle without lying entirely inside the aperture. Testing both ends
-    accounts for the visible side faces. This has no useful pixel gradient.
-    """
-    y, z = _plane(HEIGHT, WIDTH)
-    distance = distance[:, None, None]
-
-    def sample(offset):
-        def project(axis):
-            return (
-                axis[:, 0, None, None]
-                + axis[:, 1, None, None] * (y + offset[0] / FOCAL)
-                + axis[:, 2, None, None] * (z + offset[1] / FOCAL)
-            )
-
-        facing = project(normal)
-        inv = 1 / jnp.maximum(facing, 1e-6)
-        near = jnp.maximum(distance - thickness, 0.005) * inv
-        far = (distance + thickness) * inv
-
-        def interval(axis, origin, radius):
-            slope = project(axis)
-            origin = origin[:, None, None]
-            radius = radius[:, None, None]
-            outer = radius + LED_WIDTH
-            safe = jnp.where(jnp.abs(slope) < 1e-8, 1e-8, slope)
-            a, b = (-outer - origin) / safe, (outer - origin) / safe
-            edge = jnp.maximum(jnp.abs(origin + near * slope), jnp.abs(origin + far * slope))
-            return jnp.minimum(a, b), jnp.maximum(a, b), edge >= radius
-
-        a, b, horizontal = interval(u, origin_u, half[:, 0])
-        c, d, vertical = interval(v, origin_v, half[:, 1])
-        inside = jnp.maximum(near, jnp.maximum(a, c)) <= jnp.minimum(far, jnp.minimum(b, d))
-        return inside & (facing > 0) & (horizontal | vertical)
-
-    pattern = jnp.array([[-1.0, 3.0], [3.0, 1.0], [-3.0, -1.0], [1.0, -3.0]]) / 8
-    return jax.vmap(sample)(pattern).mean(0)
 
 
 def render(
@@ -74,125 +43,86 @@ def render(
     key: jax.Array | None = None,
     *,
     augment: bool = False,
-    solid: int = 0,
-    wall_half: float = 0.01,
-    pixel_jitter: float = 0.16,
 ) -> jax.Array:
-    """Render [N,36,48,3] linear RGB in [0,1], without a depth image.
+    """Render anti-aliased RGB on a smaller sensor grid with the same normalized calibration.
 
-    Inputs are camera position relative to the gap [N,3], body-to-world
-    rotation [N,3,3], gap roll [N] in radians, clear half sizes [N,2] in m.
-    The gap lies in the world YZ plane and its LEDs face the approach (-X).
-    Supply one PRNG key to randomize the exposure, channel gains and sensor noise.
-    During training the first solid cameras can instead use hard LED edges.
-    Pixel jitter is the maximum principal-point shift of augmented soft cameras.
+    Each scene supplies a gate-relative position, body-to-world rotation,
+    gate roll in radians and two aperture half-sizes in metres. The output
+    has shape (batch, 60, 80, 3) and values in [0, 1]. Supply a random key
+    for exposure variation and enable augmentation to vary blur and pixel centers.
     """
-    y, z = _plane(HEIGHT, WIDTH)
+    f = FOCAL * TRAIN_WIDTH / WIDTH
+    y, z = _plane(TRAIN_HEIGHT, TRAIN_WIDTH)
+    origin = pos + OFFSET * rotation[:, :, 0]
     c, s = jnp.cos(roll), jnp.sin(roll)
-    distance = -pos[:, 0]
-    normal = rotation[:, 0]
-    # Each row transforms a camera ray to its gate-frame component.
-    u = c[:, None] * rotation[:, 1] + s[:, None] * rotation[:, 2]
-    v = -s[:, None] * rotation[:, 1] + c[:, None] * rotation[:, 2]
-    origin_u = c * pos[:, 1] + s * pos[:, 2]
-    origin_v = -s * pos[:, 1] + c * pos[:, 2]
-
-    def project(line: jax.Array) -> jax.Array:
-        return line[:, 0, None, None] + line[:, 1, None, None] * y + line[:, 2, None, None] * z
-
-    facing = project(normal)
-    # For ray r=(1,y,z), the projected edges have homogeneous equations
-    # [(half +/- origin)*normal +/- distance*axis] dot r = 0.
-    # Evaluate the four signed line equations, including pixel footprint,
-    # directly in the image plane. No division by a grazing ray's cosine.
-    psf = _PSF
-    width = LED_WIDTH
+    u = (half[:, 0] + LED_WIDTH / 2)[:, None] * jnp.array([[-1, 1, 1, -1]])
+    v = (half[:, 1] + LED_WIDTH / 2)[:, None] * jnp.array([[-1, -1, 1, 1]])
+    points = jnp.stack(
+        (jnp.zeros_like(u), c[:, None] * u - s[:, None] * v, s[:, None] * u + c[:, None] * v), -1
+    )
+    ray = (points - origin[:, None, :]) @ rotation
+    # Protect against grazing views after the opening has left the frustum.
+    depth = jnp.maximum(ray[..., 0], 0.04)
+    uv = f * ray[..., 1:] / depth[..., None]
+    blur = 0.59
     if augment:
-        # Approximate the varying anti-aliasing kernel, emitting strip width
-        # and sub-pixel calibration error of a second rasterizer.
-        key, optics = jax.random.split(key)
-        jitter = jax.random.uniform(optics, (4, pos.shape[0], 1, 1), minval=-1.0, maxval=1.0)
-        psf = 0.57 + 0.28 * jitter[0]
-        width = LED_WIDTH * (1.1 + 0.22 * jitter[1])
-        y, z = y + pixel_jitter * jitter[2] / FOCAL, z + pixel_jitter * jitter[3] / FOCAL
-        facing = project(normal)
-    variance = jnp.square(width * facing) / 12.0 + 1e-10
+        key, k = jax.random.split(key)
+        jitter = jax.random.uniform(k, (3, len(pos), 1, 1), minval=-1.0, maxval=1.0)
+        blur = blur + 0.05 * jitter[0]
+        y = y + 0.025 * jitter[1] / f
+        z = z + 0.025 * jitter[2] / f
 
-    def edge(axis: jax.Array, origin: jax.Array, radius: jax.Array, sign: int) -> jax.Array:
-        line = (radius + LED_WIDTH / 2 + sign * origin)[:, None] * normal
-        line = line + (sign * distance)[:, None] * axis
-        blur = jnp.sum(jnp.square(line[:, 1:]), axis=-1)[:, None, None] * (psf / FOCAL) ** 2
-        return project(line) * jax.lax.rsqrt(variance + blur)
+    def bar(a: jax.Array, b: jax.Array, d: jax.Array) -> jax.Array:
+        dy, dz = (b - a)[:, 0, None, None], (b - a)[:, 1, None, None]
+        length = jnp.sqrt(dy * dy + dz * dz + 1e-6)
+        cy, cz = y * f - a[:, 0, None, None], z * f - a[:, 1, None, None]
+        dist = (dy * cz - dz * cy) / length
+        along = (dy * cy + dz * cz) / length
+        thickness = f * LED_WIDTH / d[:, None, None]
+        sigma = jnp.sqrt(blur**2 + thickness**2 / 12)
+        extent = jax.nn.sigmoid(1.8 * along / blur) - jax.nn.sigmoid(1.8 * (along - length) / blur)
+        return extent * jnp.exp(-0.5 * (dist / sigma) ** 2)
 
-    du = jnp.minimum(edge(u, origin_u, half[:, 0], 1), edge(u, origin_u, half[:, 0], -1))
-    dv = jnp.minimum(edge(v, origin_v, half[:, 1], 1), edge(v, origin_v, half[:, 1], -1))
-    outline = jnp.minimum(du, dv)
-    glow = jnp.exp(-0.5 * jnp.square(outline))
-    glow = jnp.where((distance[:, None, None] > 0) & (facing > 0), glow, 0.0)
-    if solid:
-        # Straight-through estimator. Vary the optics per episode and keep the
-        # smooth camera's local derivative even on a hard visibility change.
-        coverage = _solid_coverage(
-            normal[:solid],
-            u[:solid],
-            v[:solid],
-            distance[:solid],
-            origin_u[:solid],
-            origin_v[:solid],
-            half[:solid],
-            wall_half,
-        )
-        correction = jax.lax.stop_gradient(coverage - glow[:solid])
-        glow = jnp.concatenate((glow[:solid] + correction, glow[solid:]), axis=0)
-    color = jnp.asarray(LED_RGB)
-    black = 0.012
+    bars = jax.vmap(bar, in_axes=(1, 1, 1))(uv, jnp.roll(uv, -1, axis=1), depth)
+    glow = jnp.where(origin[:, 0, None, None] < 0, bars.sum(0), 0.0)
+    color = jnp.array(LED_RGB)
     if key is not None:
-        gains_key, noise_key = jax.random.split(key)
-        jitter = jax.random.uniform(gains_key, (pos.shape[0], 1, 1, 4), minval=-1.0, maxval=1.0)
-        color = color * (1 + 0.18 * jitter[..., :1] + 0.04 * jitter[..., 1:])
-        black = jax.random.uniform(noise_key, (*glow.shape, 1), minval=0.0, maxval=0.024)
-    return jnp.clip(black + glow[..., None] * color, 0.0, 1.0)
+        color = color * jax.random.uniform(key, (len(pos), 1, 1, 1), minval=0.92, maxval=1.07)
+    return jnp.clip(glow[..., None] * color, 0.0, 1.0)
 
 
 def features(rgb: jax.Array) -> jax.Array:
-    """Extract [N,8] from floating RGB [N,H,W,3] in [0,1], HFOV 90 degrees.
+    """Compute eight moments per image from a batch of floating RGB frames in [0, 1]."""
+    _, h, w, _ = rgb.shape
+    f = FOCAL * w / WIDTH
+    y, z = _plane(h, w)
+    weights = jax.nn.relu(0.45 * rgb[..., 1] + 0.55 * rgb[..., 2] - 0.5 * rgb[..., 0] - 0.015)
+    mass = weights.sum((-1, -2))
+    inv = 1 / jnp.maximum(mass, 0.01)
 
-    Order: centroid (left, up) x3, centroid divided by RMS radius, radius x4,
-    normalized second moment difference and cross term, confidence. The last
-    two moments encode roll modulo pi. Black frames give eight zeros.
-    """
-    if rgb.ndim != 4 or rgb.shape[-1] != 3:
-        raise ValueError("expected RGB frames [N,H,W,3]")
-    _, height, width, _ = rgb.shape
-    y, z = _plane(height, width)
-    weights = jax.nn.relu(0.45 * rgb[..., 1] + 0.55 * rgb[..., 2] - 0.5 * rgb[..., 0] - 0.055)
-    mass = weights.sum(axis=(-1, -2))
-    inv = 1.0 / jnp.maximum(mass, 1.0)
-
-    def moment(value: jax.Array) -> jax.Array:
-        return (weights * value).sum(axis=(-1, -2)) * inv
+    def moment(x: jax.Array) -> jax.Array:
+        return (weights * x).sum((-1, -2)) * inv
 
     cy, cz = moment(y), moment(z)
-    yy = moment(y * y) - cy * cy
-    zz = moment(z * z) - cz * cz
+    blur = (0.59 / f) ** 2 if w == TRAIN_WIDTH else 0.0
+    yy = moment(y * y) - cy * cy - blur
+    zz = moment(z * z) - cz * cz - blur
     yz = moment(y * z) - cy * cz
-    # A one-pixel floor avoids unstable normalization of isolated bright pixels.
-    trace = jnp.maximum(yy + zz, (2 / width) ** 2)
-    radius = jnp.sqrt(trace)
-    border = (jnp.abs(y) > 1 - 2 / width) | (jnp.abs(z) > (height - 2) / width)
+    tr = jnp.maximum(yy + zz, 0.0005)
+    r = jnp.sqrt(tr) * 1.51
+    border = (jnp.abs(y) > (w / 2 - 1) / f) | (jnp.abs(z) > (h / 2 - 1) / f)
     confidence = jax.nn.relu(1 - 5 * moment(border))
-    present = jnp.minimum(mass * 0.25, 1.0)
-    result = jnp.stack(
+    q = jnp.stack(
         [
             3 * cy,
             3 * cz,
-            jnp.clip(cy / radius, -4, 4),
-            jnp.clip(cz / radius, -4, 4),
-            4 * radius,
-            (yy - zz) / trace,
-            2 * yz / trace,
+            jnp.clip(cy / r, -4, 4),
+            jnp.clip(cz / r, -4, 4),
+            4 * r,
+            0.91 * (yy - zz) / tr,
+            0.91 * 2 * yz / tr,
             confidence,
         ],
         axis=-1,
-    )
-    return result * present[:, None]
+    ) * jnp.minimum(1.0, mass[:, None] / 4)
+    return calibrate(q, jnp) if w == WIDTH else q

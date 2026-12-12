@@ -19,23 +19,17 @@ else
 fi
 case "${1:-}" in
   build|setup) exec docker build -f docker/crazyflow.Dockerfile -t "$image" . ;;
-  identify) shift; exec scripts/identify.sh "$@" ;;
   tensorboard)
     shift
     port=${TB_PORT:-6006}
     [[ $port =~ ^[1-9][0-9]{0,4}$ && $port -le 65535 ]] || { echo 'Invalid TB_PORT' >&2; exit 2; }
     image=${TB_IMAGE:-$image}
     if [[ $# == 0 ]]; then
-      if [[ -d outputs/tensorboard ]]; then
-        set -- --logdir outputs/tensorboard
-      else
-        set -- --logdir docs/rgb2/tensorboard
-      fi
+      set -- --logdir assets/tensorboard
     fi
     options+=(-p "127.0.0.1:$port:6006")
     echo "TensorBoard http://127.0.0.1:$port"
     set -- tensorboard --host 0.0.0.0 --port 6006 --load_fast=false "$@" ;;
-  tb-export) shift; set -- python -m zuanfeng.tb "$@" ;;
   play)
     shift
     if [[ " $* " != *" --headless "* && " $* " != *" --record "* && " $* " != *" --record="* && " $* " != *" --help "* ]]; then
@@ -45,8 +39,9 @@ case "${1:-}" in
       if [[ -f $auth ]]; then options+=(-v "$auth:/tmp/gap.auth:ro" -e XAUTHORITY=/tmp/gap.auth); fi
     fi
     set -- python -m zuanfeng.play "$@" ;;
-  train|evaluate|compare) module=$1; shift; set -- python -m "zuanfeng.$module" "$@" ;;
+  train) shift; if [[ " $* " != *" --init "* && " $* " != *" --init="* && " $* " != *" --help "* ]]; then scripts/initial.sh; fi; set -- python -m zuanfeng.train "$@" ;;
+  evaluate) module=$1; shift; set -- python -m "zuanfeng.$module" "$@" ;;
   test) shift; set -- python -m pytest -p no:cacheprovider "$@" ;;
-  '') echo 'Usage: ./gap build|train|evaluate|compare|play|test|identify|tb-export|tensorboard|python ...'; exit 0 ;;
+  '') echo 'Usage: ./gap build|train|evaluate|play|test|tensorboard|python ...'; exit 0 ;;
 esac
 exec docker run "${options[@]}" "$image" "$@"

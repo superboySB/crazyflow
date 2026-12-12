@@ -1,8 +1,11 @@
-"""Train one JAX policy on a single device."""
+"""Single-GPU optimization of the RGB recurrent controller."""
 
 import argparse
+import hashlib
 import json
 import time
+import tomllib
+from collections.abc import Callable
 from pathlib import Path
 
 import jax
@@ -10,186 +13,336 @@ import jax.numpy as jnp
 import numpy as np
 import optax
 
+from crazyflow.paths import resource_path
+
 from . import physics as ph
 from . import policy as net
 from . import task
-from .rollout import rollout
+from .rollout import Trace, rollout
 from .tb import log_record
 
+type _TrainingState = tuple[net.Params, optax.OptState, net.Params]
+type _StepResult = tuple[_TrainingState, jax.Array]
+type _Advance = Callable[[_TrainingState, task.Scene], _StepResult]
+type _CostTerms = tuple[jax.Array, jax.Array, jax.Array]
+type _CrossingTerms = tuple[jax.Array, jax.Array, jax.Array, jax.Array]
 
-def optimizer(lr, steps):
+
+def optimizer(lr: float, steps: int) -> optax.GradientTransformation:
+    """Clip the global gradient norm before Adam with a stagewise cosine schedule."""
     return optax.chain(
         optax.clip_by_global_norm(1.0), optax.adam(optax.cosine_decay_schedule(lr, steps, 0.08))
     )
 
 
-def update(tx, params, state, grad):
+def update(
+    tx: optax.GradientTransformation, params: net.Params, state: optax.OptState, grad: net.Params
+) -> tuple[net.Params, optax.OptState]:
+    """Apply one gradient update and return the new policy and optimizer state."""
     delta, state = tx.update(grad, state, params)
     return optax.apply_updates(params, delta), state
 
 
-def make_bptt(args, actor, kind):
+VALID_SEED = 50291
+FIELDS = (
+    "success",
+    "limit",
+    "reference",
+    "gust",
+    "steep",
+    "margin_mm",
+    "tilt_deg",
+    "cost",
+    "collision",
+    "reached",
+)
+
+
+def validation(params: net.Params, batch: int) -> jax.Array:
+    """Return metrics in FIELDS order, pairing the same initial flights across conditions."""
+
+    def one(condition: jax.Array) -> jax.Array:
+        h, d = condition
+        s = task.sample(jax.random.key(VALID_SEED), batch, domain=d, height=h)
+        tr = rollout(params, s)
+        info = task.assess(tr.ticks, s)
+        steep = jnp.abs(s.roll) > jnp.pi / 9
+        x = tr.ticks.reshape((-1, batch, 17))
+        gate = x[jnp.argmin(jnp.abs(x[..., 0]), axis=0), jnp.arange(batch)]
+        tilt = jnp.abs(ph.angles(gate)[:, 0] - s.roll)
+        return jnp.array(
+            [
+                info["success"].mean(),
+                (steep & info["success"]).sum() / jnp.maximum(steep.sum(), 1),
+                jnp.where(jnp.isfinite(info["margin"]), info["margin"], -0.2).mean() * 1000,
+                jnp.rad2deg(tilt.mean()),
+                tr.cost.mean(),
+                info["collision"].mean(),
+                info["passed"].mean(),
+            ]
+        )
+
+    scores = jax.lax.map(
+        one,
+        jnp.array([[task.HEIGHT, 1.0], [0.05, 1.0], [0.22 * 0.04 / 0.13, 1.0], [task.HEIGHT, 1.5]]),
+    )
+    return jnp.concatenate([scores[:, 0], scores[0, 1:]])
+
+
+def costs(tr: Trace, s: task.Scene, alignment: float) -> _CostTerms:
+    """Penalize worst clearance at 150 Hz and misalignment near the aperture."""
+    x = tr.ticks.reshape((-1, tr.ticks.shape[2], 17))
+    overlap, margin = task.geometry(x, s.roll, s.half)
+    basis = task.frame(s.roll)
+    local = (basis @ x[..., :3, None])[..., 0]
+    mismatch = (basis @ ph.rotation(x))[..., 2, :2]
+    near = jax.lax.stop_gradient(jax.nn.softmax(-0.5 * (x[..., 0] / 0.055) ** 2, axis=0))
+    error = 1100 * local[..., 2] ** 2 + 12 * local[..., 1] ** 2 + 3 * jnp.sum(mismatch**2, -1)
+    if alignment:
+        # Short-axis velocity and projected box tilt must remain small at both edges.
+        speed = (basis @ x[..., 7:10, None])[..., 2, 0]
+        error += alignment * (
+            2.5 * speed**2 + 15 * jnp.sum(mismatch**2, -1) + 0.004 * jnp.sum(x[..., 10:12] ** 2, -1)
+        )
+    center = (near * error).sum(0)
+    deficit = jnp.where(overlap, 0.002 - margin, -1.0)
+    w = jax.lax.stop_gradient(jax.nn.softmax(deficit / 0.0009, axis=0))
+    loss = (w * (0.001 * jax.nn.softplus(deficit / 0.001) / 0.010) ** 2).sum(0)
+    return tr.cost.mean(0), center, loss
+
+
+def crossing_loss(
+    tr: Trace, scene: task.Scene, a: argparse.Namespace
+) -> tuple[jax.Array, _CrossingTerms]:
+    """Penalize tilt and clearance throughout the crossing with a robust loss.
+
+    Return the batch loss and the mean tracking cost, alignment cost, clearance
+    penalty and forward speed near the opening.
+    """
+    detach = jax.lax.stop_gradient
+    x = tr.ticks.reshape((-1, a.batch, 17))
+    overlapping, margin = task.geometry(x, scene.roll, scene.half)
+    basis = task.frame(scene.roll)
+    yz = (basis @ x[..., :3, None])[..., 1:, 0]
+    vel = (basis @ x[..., 7:10, None])[..., 2, 0]
+    dtheta = (basis @ ph.rotation(x))[..., 2, :2]
+    angular = x[..., 10:12]
+    near = detach(jax.nn.softmax(-0.5 * (x[..., 0] / 0.050) ** 2, axis=0))
+    # For training only, all 150 Hz states of the pass are supervised.
+    goal = a.vpen * (x[..., 7] - a.vx) ** 2 + a.rates * jnp.sum(angular**2, -1)
+    cent = a.center * (yz[..., 1] ** 2) + a.lat * (yz[..., 0] ** 2)
+    align = a.angle * jnp.sum(dtheta**2, -1) + a.speed * vel**2
+    terms = (near * (goal + cent + align)).sum(0)
+    frac = jnp.where(overlapping, (a.reserve - margin) / 0.005, -200.0)
+    tail = detach(jax.nn.softmax(frac / a.temp, axis=0))
+    excess = (a.temp * jax.nn.softplus(frac / a.temp)) ** 2
+    impact = a.clearance * (tail * excess).sum(0)
+    tracker = a.tracking * tr.cost.mean(0)
+    obj = terms + impact + tracker
+    # Use Cauchy-robust loss against large misses caused by motor saturation.
+    robust = a.delta * jnp.log1p(obj / a.delta)
+    if a.edge:
+        robust *= 1 + a.edge * ((scene.roll * 6 / jnp.pi) ** 2 - 1 / 3)
+    return robust.mean(), (
+        tracker.mean(),
+        terms.mean(),
+        impact.mean(),
+        (near * x[..., 7]).sum(0).mean(),
+    )
+
+
+def make_step(
+    args: argparse.Namespace, params: net.Params
+) -> tuple[_TrainingState, _Advance, list[str]]:
+    """Build a stage's initial state, differentiable update and metric names.
+
+    The state contains the training weights, Adam state and validation weights.
+    The last entry follows the moving average when the stage enables it.
+    """
     tx = optimizer(args.lr, args.steps)
-    teacher = net.load_policy(args.teacher)[1] if args.teacher else None
 
-    def train(carry, key):
-        params, opt = carry
-        height = 0.11
-        if args.augment:
-            key, k = jax.random.split(key)
-            height = jax.random.uniform(k, (args.batch,), minval=0.08, maxval=0.13)
-        s = task.sample(key, args.batch, domain=args.domain, height=height)
+    def advance(carry: _TrainingState, scene: task.Scene) -> _StepResult:
+        p, state, average = carry
 
-        def loss(p):
-            path = rollout(p, s, kind, augment=args.augment)
-            objective = path.cost.mean()
-            if args.focus:
-                # Time-independent passage penalty at all physics ticks. Stop
-                # gradients through weights to avoid rewarding slower flight.
-                x = path.ticks.reshape((-1, args.batch, 17))
-                w = jax.lax.stop_gradient(jax.nn.softmax(-0.5 * (x[..., 0] / 0.055) ** 2, axis=0))
-                local = (task.frame(s.roll) @ x[..., :3, None])[..., 0]
-                attitude = ph.angles(x)
-                tilt = (attitude[..., 0] - s.roll) ** 2 + attitude[..., 1] ** 2
-                penalty = 500 * local[..., 2] ** 2 + 5 * local[..., 1] ** 2 + 0.8 * tilt
-                objective += args.focus * (w * penalty).sum(0).mean()
-            if args.clearance:
-                # Minimize the worst penetration of a virtual 8 cm opening,
-                # leaving 6 mm reserve. Use a soft maximum for stable gradients.
-                x = path.ticks.reshape((-1, args.batch, 17))
-                hit, margin = task.geometry(x, s.roll, jnp.array([0.20, 0.04]))
-                deficit = jnp.where(hit, 0.006 - margin, -1.0)
-                weight = jax.lax.stop_gradient(jax.nn.softmax(deficit / 0.002, axis=0))
-                violation = 0.003 * jax.nn.softplus(deficit / 0.003)
-                objective += args.clearance * (weight * (violation / 0.02) ** 2).sum(0).mean()
-            if teacher is not None:
-                obs, base = net.observation(
-                    path.state, path.prev, s.ref[:-1], s.ff, s.roll, jnp.arange(task.N)[:, None]
+        def loss(actor: net.Params) -> tuple[jax.Array, _CostTerms | _CrossingTerms]:
+            tr = rollout(actor, scene, augment=True, stable_grad=True, remat=args.remat)
+            if args.vx:
+                return crossing_loss(tr, scene, args)
+            tracking, center, violation = costs(tr, scene, args.alignment)
+            objective = args.tracking * tracking + center + args.clearance * violation
+            robust = 0.4 * (jnp.sqrt(1 + objective / 0.2) - 1.0)
+            return robust.mean(), (tracking.mean(), center.mean(), violation.mean())
+
+        (value, parts), g = jax.value_and_grad(loss, has_aux=True)(p)
+        new, state = update(tx, p, state, g)
+        if args.wide != 1:
+            # Use a separate rate for the image embedding and recurrent layers.
+            new = {
+                key: (
+                    v
+                    if key.startswith(("out", "fuse", "hidden"))
+                    else p[key] + args.wide * (v - p[key])
                 )
-                desired = net.command(base, net.mlp(teacher, obs))
-                # A neutral-centred student cannot attain every FF+PD teacher
-                # action. Project labels to the student's physical action box.
-                desired = jnp.clip(desired, ph.NEUTRAL - net.SCALE, ph.NEUTRAL + net.SCALE)
-                imitation = ((path.action - jax.lax.stop_gradient(desired)) / net.SCALE) ** 2
-                objective += args.distill * imitation.mean()
-            return objective
+                for key, v in new.items()
+            }
+        if args.ema:
+            average = jax.tree.map(lambda x, y: x + (y - x) * (1 - args.ema), average, new)
+        else:
+            average = new
+        return (new, state, average), jnp.array([value, optax.global_norm(g), *parts])
 
-        value, g = jax.value_and_grad(loss)(params)
-        return update(tx, params, opt, g), jnp.array([value, optax.global_norm(g)])
-
-    return (actor, tx.init(actor)), train
-
-
-def metrics(params, key, kind, batch):
-    s = task.sample(key, batch)
-    path = rollout(params, s, kind)
-    info = task.assess(path.ticks, s)
-    return jnp.array([info["success"].mean(), info["collision"].mean(), path.cost.mean()])
+    return (
+        (params, tx.init(params), params),
+        advance,
+        ["objective", "gradient_norm", "tracking", "center", "violation"]
+        + (["vx"] if args.vx else []),
+    )
 
 
-def run(args):
+def train(args: argparse.Namespace) -> None:
+    """Train one stage and save its validation winner, final weights and learning curves."""
+    actor = net.load_policy(args.init)
+    carry, advance, names = make_step(args, actor)
+
+    def step(carry: _TrainingState, key: jax.Array) -> _StepResult:
+        # Preserve the random streams of the initial and high-speed curricula.
+        if args.vx:
+            k, d, h = jax.random.split(key, 3)
+        else:
+            k, h, d, _ = jax.random.split(key, 4)
+        height = jax.random.uniform(h, (args.batch,), minval=args.height_min, maxval=args.height)
+        domain = jax.random.uniform(d, (args.batch, 1), minval=args.domain_min, maxval=args.domain)
+        scene = task.sample(
+            k,
+            args.batch,
+            height=height,
+            domain=domain,
+            heading_jitter=np.deg2rad(args.heading_jitter),
+        )
+        return advance(carry, scene)
+
     out = Path(args.output)
     out.mkdir(parents=True, exist_ok=False)
-    backend = jax.devices()[0]
     config = {
         **vars(args),
-        "device": backend.device_kind,
+        "device": jax.devices()[0].device_kind,
+        "obs": "rgb",
+        "init_hash": hashlib.sha256(Path(args.init).read_bytes()).hexdigest(),
+        "validation_seed": VALID_SEED,
         "jax": jax.__version__,
-        "validation_domain": 1.0,
-        "box_half_m": task.BOX.tolist(),
+        "update_names": names,
     }
-    print(json.dumps(config))
     (out / "config.json").write_text(json.dumps(config, indent=2) + "\n")
-    t0 = time.monotonic()
-    init, key = jax.random.split(jax.random.key(args.seed))
-    kind = args.obs
-    dim = net.STATE_DIM if kind == "state" else net.RGB_DIM
-    actor = net.init(init, [dim, args.width, args.width, 4])
-    if args.init:
-        loaded, actor = net.load_policy(args.init)
-        if kind != loaded:
-            raise ValueError("initial policy observation mismatch")
-    if args.method == "bptt":
-        carry, train = make_bptt(args, actor, kind)
-    elif args.method == "ppo":
-        from .ppo import make_ppo
-
-        carry, train = make_ppo(args, actor, kind)
-    else:
-        from .world import make_world
-
-        carry, train = make_world(args, actor)
-    train_step = jax.jit(train)
-    validate = jax.jit(lambda p: metrics(p, jax.random.key(40001), kind, args.val_batch))
-    best = (-1.0, -np.inf)
+    print(json.dumps(config))
+    validate = jax.jit(lambda p: validation(p, args.val_batch))
+    key = jax.random.key(args.seed)
+    start = time.monotonic()
+    best = -np.inf
     values = None
-    for i in range(args.steps + 1):
+
+    @jax.jit
+    def chunk(carry: _TrainingState, indices: jax.Array) -> _StepResult:
+        return jax.lax.scan(lambda c, i: step(c, jax.random.fold_in(key, i)), carry, indices)
+
+    score_weights = np.array([0.80, 0.13, 0.02, 0.05] if args.vx else [0.55, 0.2, 0.1, 0.15])
+    previous = 0
+    elapsed = compilation = 0.0
+    for i in [0, *range(args.interval, args.steps, args.interval), args.steps]:
         if i:
-            carry, values = train_step(carry, jax.random.fold_in(key, i))
-        if i % args.interval == 0 or i == args.steps:
-            success, collision, cost = map(float, validate(carry[0]))
-            record = dict(
-                step=i,
-                success=success,
-                collision=collision,
-                cost=cost,
-                seconds=round(time.monotonic() - t0, 3),
-                samples=i * args.batch * task.N,
-                update=np.asarray(values).tolist() if i else [],
-            )
-            print(json.dumps(record))
-            if not np.isfinite(cost) or not np.isfinite(record["update"]).all():
-                raise ArithmeticError("Non-finite training result")
-            with (out / "curve.jsonl").open("a") as f:
-                f.write(json.dumps(record) + "\n")
-            log_record(out, record, config)
-            if (success, -cost) > best:
-                best = (success, -cost)
-                net.save(out / "best.npz", kind, carry[0])
-                (out / "best.json").write_text(json.dumps(record, indent=2) + "\n")
-            net.save(out / "last.npz", kind, carry[0])
+            indices = jnp.arange(previous + 1, i + 1, dtype=jnp.int32)
+            t = time.monotonic()
+            compiled = chunk.lower(carry, indices).compile()
+            compilation += time.monotonic() - t
+            t = time.monotonic()
+            carry, updates = jax.block_until_ready(compiled(carry, indices))
+            elapsed += time.monotonic() - t
+            values = np.asarray(updates).mean(0) if args.vx else np.asarray(updates)[-1]
+            previous = i
+        stats = np.asarray(validate(carry[2]))
+        score = float(stats[:4] @ score_weights)
+        row = dict(zip(FIELDS, map(float, stats), strict=True))
+        row.update(
+            score=score,
+            step=i,
+            seconds=round(time.monotonic() - start, 3),
+            train_seconds=elapsed,
+            compile_seconds=compilation,
+            decisions_per_second=i * args.batch * task.N / max(1.0e-9, elapsed),
+            peak_mib=(jax.devices()[0].memory_stats() or {}).get("peak_bytes_in_use", 0) / 2**20,
+            samples=i * args.batch * task.N,
+            update=np.asarray(values).tolist() if i else [],
+        )
+        if not np.isfinite(stats).all() or not np.isfinite(row["update"]).all():
+            raise ArithmeticError("nonfinite weights or metrics")
+        with (out / "curve.jsonl").open("a") as f:
+            f.write(json.dumps(row) + "\n")
+        log_record(out, row, config)
+        print(json.dumps(row))
+        if score > best:
+            best = score
+            (out / "best.json").write_text(json.dumps(row, indent=2) + "\n")
+            net.save(out / "best.npz", carry[2])
+        net.save(out / "last.npz", carry[2])
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--method", choices=["bptt", "ppo", "supermimic", "supertrack"], required=True
+def main() -> None:
+    """Run a selected stage or initialize each successive stage from its predecessor's winner."""
+    with resource_path("config/training.toml").open("rb") as f:
+        stages = tomllib.load(f)
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--init", default="outputs/initial.npz")
+    p.add_argument("--output", required=True, help="New run directory under outputs/")
+    group = p.add_mutually_exclusive_group()
+    group.add_argument("--stage", choices=list(stages), help="One stage, initialized from --init")
+    group.add_argument("--recipe", action="store_true", help="Train all stages in order")
+    p.add_argument(
+        "--remat",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Recompute RGB activations to save device memory",
     )
-    parser.add_argument("--obs", choices=["state", "rgb"], default="state")
-    parser.add_argument("--steps", type=int, default=512)
-    parser.add_argument("--interval", type=int, default=64)
-    parser.add_argument("--val-batch", type=int, default=1024)
-    parser.add_argument("--batch", type=int, default=512)
-    parser.add_argument("--width", type=int, default=128)
-    parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--lr", type=float, default=0.001)
-    parser.add_argument("--output", required=True)
-    parser.add_argument("--init")
-    parser.add_argument("--teacher")
-    parser.add_argument("--distill", type=float, default=0.6)
-    parser.add_argument("--domain", type=float, default=1.0)
-    parser.add_argument("--focus", type=float, default=0.0)
-    parser.add_argument("--clearance", type=float, default=0.0)
-    parser.add_argument("--augment", action="store_true")
-    args = parser.parse_args()
-    if args.augment and (args.obs != "rgb" or args.method != "bptt"):
-        parser.error("optics augmentation requires --obs rgb --method bptt")
-    if (
-        args.focus < 0
-        or args.clearance < 0
-        or args.domain < 0
-        or (args.method != "bptt" and (args.focus or args.clearance or args.domain != 1.0))
-    ):
-        parser.error("domain and focus overrides require BPTT and nonnegative values")
-    if args.teacher and (
-        args.obs != "rgb" or args.method != "bptt" or net.load_policy(args.teacher)[0] != "state"
-    ):
-        parser.error("distillation requires a state teacher and --obs rgb --method bptt")
-    if args.obs == "rgb" and args.method.startswith("super"):
-        parser.error("learned dynamics methods require state input")
-    if min(args.steps, args.interval, args.val_batch, args.batch, args.width, args.lr) <= 0:
-        parser.error("positive training parameters required")
-    run(args)
+    for key in ("batch", "steps", "interval", "val_batch", "seed"):
+        p.add_argument("--" + key.replace("_", "-"), type=int)
+    for key in ("lr", "height", "domain", "tracking", "clearance", "alignment"):
+        p.add_argument("--" + key, type=float)
+    p.add_argument(
+        "--heading-jitter",
+        type=float,
+        help="Train with a uniform initial heading error in ±degrees. Validation stays fixed.",
+    )
+    args = p.parse_args()
+    defaults = dict(
+        interval=100,
+        ema=0.0,
+        edge=0.0,
+        wide=1.0,
+        vx=0.0,
+        height_min=0.05,
+        domain_min=0.85,
+        alignment=0.0,
+        heading_jitter=0.0,
+    )
+    initial = args.init
+    for name in stages if args.recipe else [args.stage or "adapt"]:
+        cfg = stages[name]
+        options = {**defaults, "val_batch": 1024 if "vx" in cfg else 512, **cfg}
+        options.update({k: v for k, v in vars(args).items() if v is not None})
+        options.update(stage=name, init=initial)
+        if args.recipe:
+            options["output"] = str(Path(args.output) / name)
+        a = argparse.Namespace(**options)
+        if min(a.steps, a.interval, a.batch, a.val_batch, a.lr) <= 0:
+            p.error("steps, interval, batch sizes and learning rate must be positive")
+        if not 0 <= a.heading_jitter <= 180:
+            p.error("--heading-jitter must lie in [0, 180] degrees")
+        if (
+            a.height < a.height_min
+            or a.domain < a.domain_min
+            or min(a.alignment, a.tracking, a.clearance) < 0
+        ):
+            p.error("invalid height/domain range or negative loss weight")
+        train(a)
+        initial = str(Path(a.output) / "best.npz")
 
 
 if __name__ == "__main__":

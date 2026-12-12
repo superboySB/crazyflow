@@ -5,42 +5,34 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "crazyflow"
 dynamic = ["version"]
-description = "JAX narrow gap flight with native Crazyflow GPU dynamics."
+description = "RGB narrow-gap flight with Crazyflow dynamics, JAX and MuJoCo."
 authors = [{ name = "Martin Schuck" }, { name = "Marcel Rath" }]
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.12"
 dependencies = [
-    "numpy>=2.0",
-    "scipy>=1.17",
+    "numpy==2.5.5",
+    "scipy==1.18.1",
     "jax==0.12.0.1",
+    "optax==0.2.9",
     "mujoco==4.0.0",
-    "mujoco-mjx==4.0.0",
-    # The official simulator uses Gymnasium's MuJoCo rendering helper.
-    "gymnasium[mujoco]==1.4.0",
-    "imageio",
-    "imageio-ffmpeg",
-    "einops",
-    "flax==0.12.12",
-    "optax>=0.2.9",
-    "ml_collections",
-    "casadi",
-    "array-api-compat",
-    "array-api-extra",
-    # Official automatic identification imports matplotlib for optional fit plots.
-    "matplotlib",
-    "PyYAML==6.0.4",
-    "google-crc32c==1.9.0",
+    "glfw==2.11.0",
+    "pillow==13.0.0",
+    # The viewer uses Matplotlib's DejaVu fonts even in headless recordings.
+    "matplotlib==3.11.2",
+    "imageio==2.38.2",
+    "imageio-ffmpeg==0.8.1",
+    "tensorboard==2.21.0",
+    "protobuf==7.36.2",
 ]
 
 [project.optional-dependencies]
-monitor = ["tensorboard==2.21.0"]
 gpu = ["jax[cuda12]==0.12.0.1"]
-test = ["pytest", "pytest-timeout", "array-api-strict", "ruff"]
+test = ["pytest==9.2.0", "ruff==0.17.6"]
 
 [project.urls]
-Homepage = "https://github.com/learnsyslab/crazyflow"
-Repository = "https://github.com/learnsyslab/crazyflow"
+Repository = "https://github.com/superboySB/crazyflow/tree/dani-zuanfeng"
+Upstream = "https://github.com/learnsyslab/crazyflow"
 
 [tool.setuptools.packages]
 find = { include = ["crazyflow*", "zuanfeng*"] }
@@ -49,24 +41,16 @@ find = { include = ["crazyflow*", "zuanfeng*"] }
 version = { attr = "crazyflow.__version__" }
 
 [tool.setuptools.data-files]
-"share/crazyflow/assets" = ["assets/scene.xml"]
-"share/crazyflow/assets/drones" = ["assets/drones/*.xml"]
+"share/crazyflow/assets" = ["assets/policy.npz"]
+"share/crazyflow/assets/drones" = ["assets/drones/cf21B_500.xml"]
 "share/crazyflow/assets/drones/assets/cf21B" = ["assets/drones/assets/cf21B/*.stl"]
-"share/crazyflow/config" = ["config/*.yaml", "config/*.toml", "config/README.md"]
+"share/crazyflow/config" = ["config/camera.json", "config/training.toml"]
 "share/crazyflow/config/dynamics" = ["config/dynamics/params.toml"]
 "share/crazyflow/config/dynamics/first_principles" = ["config/dynamics/first_principles/params.toml"]
-"share/crazyflow/config/dynamics/so_rpy" = ["config/dynamics/so_rpy/params.toml"]
-"share/crazyflow/config/dynamics/so_rpy_rotor" = ["config/dynamics/so_rpy_rotor/params.toml"]
-"share/crazyflow/config/dynamics/so_rpy_rotor_drag" = ["config/dynamics/so_rpy_rotor_drag/params.toml"]
-"share/crazyflow/config/control/mellinger" = ["config/control/mellinger/params.toml"]
-"share/crazyflow/docs" = ["docs/*.md"]
-"share/crazyflow/docs/crazyflow_experiments_sysid" = ["docs/crazyflow_experiments_sysid/README.md", "docs/crazyflow_experiments_sysid/LICENSE", "docs/crazyflow_experiments_sysid/provenance.json"]
-"share/crazyflow/docs/identification/examples" = ["docs/identification/examples/*.md", "docs/identification/examples/*.csv", "docs/identification/examples/*.json"]
-
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["unit", "integration", "render"]
+markers = ["render: MuJoCo rendering and GUI tests"]
 addopts = "-m 'not render'"
 
 [tool.ruff]

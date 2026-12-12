@@ -7,10 +7,12 @@ remote=${GAP_DIR:-projects/dani-zuanfeng}
 [[ $server =~ ^[a-zA-Z0-9][a-zA-Z0-9@_.-]*$ && $remote =~ ^[a-zA-Z0-9][a-zA-Z0-9_./-]*$ && $remote != *..* ]] || exit 2
 case ${1:-} in
   push)
+    scripts/initial.sh
     ssh "$server" "mkdir -p $remote/outputs"
     rsync -az --exclude='__pycache__' --exclude='*.pyc' --exclude='.pytest_cache' \
-      .dockerignore README.md LICENSE assets config crazyflow docker docs gap pyproject.toml \
+      .dockerignore README.md LICENSE assets config crazyflow docker gap pyproject.toml \
       requirements-{cpu,gpu}.lock scripts tests zuanfeng "$server:$remote/"
+    rsync -az outputs/initial.npz "$server:$remote/outputs/"
     ;;
   pull)
     mkdir -p outputs/zuanfeng

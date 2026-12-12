@@ -5,8 +5,6 @@
 *.stl binary
 *.npz binary
 *.png binary
-# Preserve whitespace in the byte-identical upstream README.
-docs/crazyflow_experiments_sysid/README.md whitespace=-blank-at-eol
-
-# Python's CSV writer uses standard CRLF record endings.
-*.csv whitespace=cr-at-eol
+*.mp4 binary
+*.gif binary
+events.out.tfevents.* binary

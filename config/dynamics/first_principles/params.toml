@@ -1,36 +1,4 @@
-# Parameters of the first principles dynamics.
-#
-# [my_drone]
-# mass = 0.0                              # kg
-# J = [                                   # kg m^2, inertia matrix
-#     [1.0e-5, 0.0, 0.0],
-#     [0.0, 1.0e-5, 0.0],
-#     [0.0, 0.0, 2.0e-5]
-# ]
-# thrust_min = 0.0                        # N per motor
-# thrust_max = 0.0                        # N per motor
-# L = 0.0                                 # m, distance of the motors to the body axes
-# prop_inertia = 0.0                      # kg m^2, zero drops the gyroscopic and reaction torque of the propellers
-# rpm2thrust = [0.0, 0.0, 0.0]            # N, polynomial in RPM by index
-# rpm2torque = [0.0, 0.0, 0.0]            # Nm, polynomial in RPM by index
-# rotor_dyn_coef = [0.0, 0.0, 0.0, 0.0]   # The coefficients are [a,b,c,d], where a & b are the
-#                                         # linear & quadratic rise constants. c & d equally for fall.
-#                                         # [1/tau, 0.0, 1/tau, 0.0] is a symmetric first order
-#                                         # model with time constant tau.
-# mixing_matrix = [                       # motor locations relative to the CoM and turn directions 
-#     [-1.0, -1.0,  1.0,  1.0],
-#     [-1.0,  1.0,  1.0, -1.0],
-#     [-1.0,  1.0, -1.0,  1.0]
-# ]
-# drag_matrix = [                         # N/(m/s), zero disables drag
-#     [0.0, 0.0, 0.0],
-#     [0.0, 0.0, 0.0],
-#     [0.0, 0.0, 0.0]
-# ]
-#
-# Not every parameter has to be identified, but all of them have to be set. A symmetric first order
-# rotor model, no drag and no propeller gyroscopic torque are reasonable defaults for a new drone.
-
+# Crazyflow native first-principles coefficients and rotor order.
 [cf21B_500]
 mass = 0.0434
 J = [
@@ -42,8 +10,8 @@ thrust_min = 0.02136263065537499  # in N per motor
 thrust_max = 0.2  # in N per motor
 L = 0.035355
 prop_inertia = 38.93e-9
-rpm2thrust = [0.0, -3.133427287299859e-7, 4.407354891648379e-10] # TODO , Index is order
-rpm2torque = [0.0, 1.65886356219615e-9, 2.4693477924534137e-12] # TODO , Index is order
+rpm2thrust = [0.0, -3.133427287299859e-7, 4.407354891648379e-10]
+rpm2torque = [0.0, 1.65886356219615e-9, 2.4693477924534137e-12]
 rotor_dyn_coef = [ 13.996001897562685, 0.00011093207920685363, 5.933168530682111, 0.00031951312393561264,]
 mixing_matrix = [
     [-1.0, -1.0,  1.0,  1.0],
