@@ -1,0 +1,605 @@
+{
+  "initial": {
+    "models": 1,
+    "scenes": 512,
+    "missing": 3175,
+    "per_model": {
+      "clean": [
+        283
+      ],
+      "hold": [
+        0
+      ],
+      "weight0": [
+        0
+      ],
+      "image1": [
+        217
+      ],
+      "image10": [
+        206
+      ],
+      "weight10": [
+        224
+      ]
+    },
+    "counts": {
+      "clean": 283,
+      "hold": 0,
+      "weight0": 0,
+      "image1": 217,
+      "image10": 206,
+      "weight10": 224
+    },
+    "treatment_vs_reference": {
+      "weight10-vs-hold": {
+        "diff_pp": 43.75,
+        "wins": 224,
+        "losses": 0,
+        "positive_seeds": 1,
+        "ci95": [
+          39.453125,
+          48.046875
+        ]
+      },
+      "weight10-vs-image1": {
+        "diff_pp": 1.3671875,
+        "wins": 40,
+        "losses": 33,
+        "positive_seeds": 1,
+        "ci95": [
+          -1.953125,
+          4.6875
+        ]
+      },
+      "weight10-vs-weight0": {
+        "diff_pp": 43.75,
+        "wins": 224,
+        "losses": 0,
+        "positive_seeds": 1,
+        "ci95": [
+          39.453125,
+          48.046875
+        ]
+      }
+    }
+  },
+  "periodic": {
+    "models": 6,
+    "scenes": 192,
+    "missing": 1199,
+    "per_model": {
+      "clean": [
+        106,
+        106,
+        106,
+        106,
+        106,
+        106
+      ],
+      "hold": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "image1": [
+        73,
+        72,
+        69,
+        73,
+        69,
+        79
+      ],
+      "bc4": [
+        77,
+        72,
+        78,
+        75,
+        71,
+        77
+      ],
+      "bc4image": [
+        85,
+        77,
+        86,
+        78,
+        79,
+        78
+      ],
+      "bc4hidden": [
+        88,
+        82,
+        87,
+        85,
+        80,
+        79
+      ],
+      "weight10": [
+        82,
+        72,
+        83,
+        76,
+        74,
+        84
+      ]
+    },
+    "counts": {
+      "clean": 636,
+      "hold": 0,
+      "image1": 435,
+      "bc4": 450,
+      "bc4image": 483,
+      "bc4hidden": 501,
+      "weight10": 471
+    },
+    "treatment_vs_reference": {
+      "weight10-vs-hold": {
+        "diff_pp": 40.88541666666667,
+        "wins": 471,
+        "losses": 0,
+        "positive_seeds": 6,
+        "ci95": [
+          34.375,
+          47.482638888888886
+        ]
+      },
+      "weight10-vs-image1": {
+        "diff_pp": 3.125,
+        "wins": 101,
+        "losses": 65,
+        "positive_seeds": 5,
+        "ci95": [
+          -0.3472222222222222,
+          6.773003472222032
+        ]
+      },
+      "weight10-vs-bc4": {
+        "diff_pp": 1.8229166666666667,
+        "wins": 120,
+        "losses": 99,
+        "positive_seeds": 5,
+        "ci95": [
+          -2.6909722222222223,
+          6.423611111111111
+        ]
+      },
+      "bc4hidden-vs-bc4": {
+        "diff_pp": 4.427083333333334,
+        "wins": 128,
+        "losses": 77,
+        "positive_seeds": 6,
+        "ci95": [
+          0.08680555555555555,
+          8.940972222222221
+        ]
+      },
+      "bc4hidden-vs-bc4image": {
+        "diff_pp": 1.5625,
+        "wins": 73,
+        "losses": 55,
+        "positive_seeds": 6,
+        "ci95": [
+          -1.2152777777777777,
+          4.427083333333333
+        ]
+      },
+      "weight10-vs-bc4image": {
+        "diff_pp": -1.0416666666666665,
+        "wins": 78,
+        "losses": 90,
+        "positive_seeds": 1,
+        "ci95": [
+          -4.861111111111111,
+          2.7777777777777777
+        ]
+      }
+    }
+  },
+  "iid": {
+    "models": 6,
+    "scenes": 192,
+    "missing": 1230,
+    "per_model": {
+      "clean": [
+        106,
+        106,
+        106,
+        106,
+        106,
+        106
+      ],
+      "hold": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "image1": [
+        64,
+        56,
+        60,
+        66,
+        54,
+        62
+      ],
+      "bc4": [
+        48,
+        48,
+        46,
+        47,
+        53,
+        53
+      ],
+      "bc4image": [
+        61,
+        65,
+        74,
+        64,
+        66,
+        68
+      ],
+      "bc4hidden": [
+        68,
+        65,
+        72,
+        58,
+        69,
+        68
+      ],
+      "weight10": [
+        62,
+        62,
+        60,
+        58,
+        68,
+        68
+      ]
+    },
+    "counts": {
+      "clean": 636,
+      "hold": 30,
+      "image1": 362,
+      "bc4": 295,
+      "bc4image": 398,
+      "bc4hidden": 400,
+      "weight10": 378
+    },
+    "treatment_vs_reference": {
+      "weight10-vs-hold": {
+        "diff_pp": 30.208333333333332,
+        "wins": 348,
+        "losses": 0,
+        "positive_seeds": 6,
+        "ci95": [
+          24.21875,
+          36.197916666666664
+        ]
+      },
+      "weight10-vs-image1": {
+        "diff_pp": 1.3888888888888888,
+        "wins": 78,
+        "losses": 62,
+        "positive_seeds": 3,
+        "ci95": [
+          -2.34375,
+          5.555555555555555
+        ]
+      },
+      "weight10-vs-bc4": {
+        "diff_pp": 7.204861111111111,
+        "wins": 139,
+        "losses": 56,
+        "positive_seeds": 6,
+        "ci95": [
+          2.8645833333333335,
+          11.631944444444445
+        ]
+      },
+      "bc4hidden-vs-bc4": {
+        "diff_pp": 9.114583333333332,
+        "wins": 148,
+        "losses": 43,
+        "positive_seeds": 6,
+        "ci95": [
+          4.600694444444445,
+          13.88888888888889
+        ]
+      },
+      "bc4hidden-vs-bc4image": {
+        "diff_pp": 0.1736111111111111,
+        "wins": 63,
+        "losses": 61,
+        "positive_seeds": 2,
+        "ci95": [
+          -2.951388888888889,
+          3.298611111111111
+        ]
+      },
+      "weight10-vs-bc4image": {
+        "diff_pp": -1.7361111111111112,
+        "wins": 61,
+        "losses": 81,
+        "positive_seeds": 2,
+        "ci95": [
+          -5.555555555555555,
+          1.7361111111111112
+        ]
+      }
+    }
+  },
+  "replica_periodic": {
+    "models": 6,
+    "scenes": 512,
+    "missing": 3164,
+    "per_model": {
+      "bc4": [
+        188,
+        193,
+        172,
+        172,
+        187,
+        182
+      ],
+      "bc4image": [
+        205,
+        204,
+        185,
+        189,
+        211,
+        213
+      ],
+      "bc4hidden": [
+        207,
+        200,
+        212,
+        196,
+        216,
+        212
+      ]
+    },
+    "counts": {
+      "bc4": 1094,
+      "bc4image": 1207,
+      "bc4hidden": 1243
+    },
+    "treatment_vs_reference": {
+      "bc4hidden-vs-bc4": {
+        "diff_pp": 4.850260416666666,
+        "wins": 334,
+        "losses": 185,
+        "positive_seeds": 6,
+        "ci95": [
+          1.9856770833333333,
+          7.8125
+        ]
+      },
+      "bc4hidden-vs-bc4image": {
+        "diff_pp": 1.171875,
+        "wins": 183,
+        "losses": 147,
+        "positive_seeds": 4,
+        "ci95": [
+          -1.0416666666666667,
+          3.515625
+        ]
+      }
+    }
+  },
+  "replica_iid": {
+    "models": 6,
+    "scenes": 512,
+    "missing": 3183,
+    "per_model": {
+      "bc4": [
+        132,
+        127,
+        125,
+        129,
+        123,
+        120
+      ],
+      "bc4image": [
+        163,
+        167,
+        163,
+        154,
+        167,
+        153
+      ],
+      "bc4hidden": [
+        171,
+        157,
+        178,
+        166,
+        173,
+        162
+      ]
+    },
+    "counts": {
+      "bc4": 756,
+      "bc4image": 967,
+      "bc4hidden": 1007
+    },
+    "treatment_vs_reference": {
+      "bc4hidden-vs-bc4": {
+        "diff_pp": 8.170572916666668,
+        "wins": 385,
+        "losses": 134,
+        "positive_seeds": 6,
+        "ci95": [
+          5.37109375,
+          11.002604166666666
+        ]
+      },
+      "bc4hidden-vs-bc4image": {
+        "diff_pp": 1.3020833333333335,
+        "wins": 175,
+        "losses": 135,
+        "positive_seeds": 5,
+        "ci95": [
+          -0.7486979166666666,
+          3.256022135416596
+        ]
+      }
+    }
+  },
+  "fresh_periodic": {
+    "models": 6,
+    "scenes": 1024,
+    "missing": 6374,
+    "per_model": {
+      "image03": [
+        455,
+        454,
+        457,
+        463,
+        458,
+        446
+      ],
+      "image1": [
+        436,
+        445,
+        450,
+        450,
+        469,
+        437
+      ],
+      "weight10": [
+        480,
+        482,
+        471,
+        497,
+        480,
+        470
+      ],
+      "combined10": [
+        458,
+        484,
+        474,
+        476,
+        480,
+        476
+      ]
+    },
+    "counts": {
+      "image03": 2733,
+      "image1": 2687,
+      "weight10": 2880,
+      "combined10": 2848
+    },
+    "treatment_vs_reference": {
+      "weight10-vs-image1": {
+        "diff_pp": 3.1412760416666665,
+        "wins": 552,
+        "losses": 359,
+        "positive_seeds": 6,
+        "ci95": [
+          1.5132649739583337,
+          4.817708333333333
+        ]
+      },
+      "weight10-vs-image03": {
+        "diff_pp": 2.392578125,
+        "wins": 505,
+        "losses": 358,
+        "positive_seeds": 6,
+        "ci95": [
+          0.9761555989583337,
+          3.80859375
+        ]
+      },
+      "combined10-vs-image1": {
+        "diff_pp": 2.620442708333333,
+        "wins": 526,
+        "losses": 365,
+        "positive_seeds": 6,
+        "ci95": [
+          1.07421875,
+          4.166666666666667
+        ]
+      }
+    }
+  },
+  "fresh_iid": {
+    "models": 6,
+    "scenes": 1024,
+    "missing": 6313,
+    "per_model": {
+      "image03": [
+        386,
+        381,
+        373,
+        400,
+        381,
+        385
+      ],
+      "image1": [
+        400,
+        401,
+        396,
+        389,
+        388,
+        390
+      ],
+      "weight10": [
+        413,
+        407,
+        417,
+        413,
+        412,
+        430
+      ],
+      "combined10": [
+        410,
+        398,
+        409,
+        401,
+        410,
+        410
+      ]
+    },
+    "counts": {
+      "image03": 2306,
+      "image1": 2364,
+      "weight10": 2492,
+      "combined10": 2438
+    },
+    "treatment_vs_reference": {
+      "weight10-vs-image1": {
+        "diff_pp": 2.083333333333333,
+        "wins": 466,
+        "losses": 338,
+        "positive_seeds": 6,
+        "ci95": [
+          0.5859375,
+          3.61328125
+        ]
+      },
+      "weight10-vs-image03": {
+        "diff_pp": 3.02734375,
+        "wins": 497,
+        "losses": 311,
+        "positive_seeds": 6,
+        "ci95": [
+          1.4811197916666667,
+          4.573567708333333
+        ]
+      },
+      "combined10-vs-image1": {
+        "diff_pp": 1.2044270833333335,
+        "wins": 419,
+        "losses": 345,
+        "positive_seeds": 5,
+        "ci95": [
+          -0.21158854166666666,
+          2.5716145833333335
+        ]
+      }
+    }
+  }
+}

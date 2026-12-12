@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Run from the root of the ad34cee-based tree, with this directory under experiments/.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+image=${TOF_IMAGE:-crazyflow:jepa-tof}
+mkdir -p outputs
+if [[ ${1:-} == build ]]; then
+    docker build -t "$image" -f docker/crazyflow.Dockerfile .
+    exit
+fi
+if [[ ${1:-} == prepare ]]; then
+    teacher=assets/trained_policies/appo/policy.npz
+    sha=8863ec443359dc3050727edb5781a36c899d1c6b
+    if [[ ! -e $teacher ]]; then
+        git cat-file -e "$sha^{commit}" 2>/dev/null || git fetch origin "$sha"
+        mkdir -p "$(dirname "$teacher")"
+        git archive "$sha" "$teacher" | tar --keep-old-files -xf -
+    fi
+    echo "74247e85a2f56f2ba524e0c6ff32a739b64eae67aca3c3904d1214e933af4895  $teacher" | sha256sum -c -
+    exit
+fi
+args=(--rm -w /work -v "$PWD:/work:ro" -v "$PWD/outputs:/work/outputs"
+      --user "$(id -u):$(id -g)" -e HOME=/tmp -e OPENBLAS_NUM_THREADS=1 -e OMP_NUM_THREADS=1
+      -e XLA_PYTHON_CLIENT_PREALLOCATE=false -e JAX_COMPILATION_CACHE_DIR=/work/outputs/cache)
+if [[ ${TOF_GPU:-0} == cpu ]]; then
+    args+=(-e JAX_PLATFORMS=cpu)
+else
+    args+=(--gpus "device=${TOF_GPU:-0}" -e JAX_PLATFORMS=cuda)
+fi
+if [[ -n ${CLEANJEPA:-} ]]; then
+    args+=(-v "$CLEANJEPA:/clean:ro" -e PYTHONPATH=/work:/clean)
+else
+    args+=(-e PYTHONPATH=/work)
+fi
+exec docker run "${args[@]}" "$image" python "$@"

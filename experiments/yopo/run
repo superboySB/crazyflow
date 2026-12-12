@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=${YOPO_ROOT:-$PWD}
+here=$(cd "$(dirname "$0")" && pwd)
+cd "$root"
+sha256sum --check --quiet "$here/inputs.sha256"
+mkdir -p outputs
+run=(--rm --init --user "$(id -u):$(id -g)" --shm-size=2g --cpus="${YOPO_CPUS:-3}"
+  -v "$PWD:/opt/crazyflow:ro" -v "$PWD/outputs:/opt/crazyflow/outputs"
+  -v "$here:/experiment:ro" -w /opt/crazyflow
+  -e PYTHONPATH=/opt/crazyflow -e PYTHONDONTWRITEBYTECODE=1
+  -e OMP_NUM_THREADS=1 -e OPENBLAS_NUM_THREADS=1
+  -e "JAX_COMPILATION_CACHE_DIR=/opt/crazyflow/outputs/.cache/${YOPO_CACHE_ID:-yopo-jepa}"
+  -e XLA_PYTHON_CLIENT_PREALLOCATE=false -e "XLA_CLIENT_MEM_FRACTION=${YOPO_JAX_FRACTION:-0.072}"
+  --gpus "device=${YOPO_GPU:-0}" -e JAX_PLATFORMS=cuda)
+exec docker run "${run[@]}" "${YOPO_IMAGE:-crazyflow:dani-yopo}" python "$@"

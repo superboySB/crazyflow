@@ -38,3 +38,6 @@ MUJOCO_LOG.TXT
 !assets/media/demo-rgb.npz
 !assets/media/*.mp4
 !assets/tensorboard/**/events.out.tfevents.*
+
+# Small experiment artifacts used for inference and paired evaluation.
+!experiments/**/*.npz

@@ -1,0 +1,300 @@
+{
+  "probes": {
+    "source": {
+      "0": {
+        "r2": 0.6874062508223517,
+        "mae_m": 0.7460762808594166,
+        "excitation": 0.5027269721031189,
+        "centered": 0.7128466963768005
+      },
+      "0.5": {
+        "r2": 0.5835309490755729,
+        "mae_m": 0.8637214956805337,
+        "excitation": 0.4484837055206299,
+        "centered": 0.522612452507019
+      },
+      "0.65": {
+        "r2": 0.5276948193724689,
+        "mae_m": 0.9206743062833065,
+        "excitation": 0.40905746817588806,
+        "centered": 0.4486738443374634
+      }
+    },
+    "task": {
+      "0": {
+        "r2": 0.7234084252976779,
+        "mae_m": 0.6994986630385968,
+        "excitation": 0.46264469623565674,
+        "centered": 0.6315476497014364
+      },
+      "0.5": {
+        "r2": 0.6585605553524634,
+        "mae_m": 0.7732073498321715,
+        "excitation": 0.4807194769382477,
+        "centered": 0.6354999542236328
+      },
+      "0.65": {
+        "r2": 0.5863653888077054,
+        "mae_m": 0.8543224313687817,
+        "excitation": 0.4732949634393056,
+        "centered": 0.6175517837206522
+      }
+    },
+    "predict": {
+      "0": {
+        "r2": 0.7243397672512565,
+        "mae_m": 0.6983409533840065,
+        "excitation": 0.46137184898058575,
+        "centered": 0.6302597125371298
+      },
+      "0.5": {
+        "r2": 0.6608900092906552,
+        "mae_m": 0.7706762781448272,
+        "excitation": 0.4802359739939372,
+        "centered": 0.6381497184435526
+      },
+      "0.65": {
+        "r2": 0.58860217931341,
+        "mae_m": 0.8519393245038162,
+        "excitation": 0.4732181926568349,
+        "centered": 0.6213500301043192
+      }
+    },
+    "sadl": {
+      "0": {
+        "r2": 0.7232075712720252,
+        "mae_m": 0.7000197557276009,
+        "excitation": 0.46329853932062787,
+        "centered": 0.6326822439829508
+      },
+      "0.5": {
+        "r2": 0.6601517970266577,
+        "mae_m": 0.7718961754424101,
+        "excitation": 0.4829925795396169,
+        "centered": 0.6429093281428019
+      },
+      "0.65": {
+        "r2": 0.5878797329340469,
+        "mae_m": 0.8530196405786706,
+        "excitation": 0.47549231847127277,
+        "centered": 0.625433882077535
+      }
+    }
+  },
+  "flights": {
+    "flight-0.65-15401.json": {
+      "per_model": {
+        "source": {
+          "trials": 18,
+          "center": 12,
+          "envelope": 7,
+          "mean_min_clearance_m": 0.3330935324953445,
+          "mean_stop_s": 6.719444444444445
+        },
+        "task-3072": {
+          "trials": 18,
+          "center": 18,
+          "envelope": 17,
+          "mean_min_clearance_m": 0.7850770231676379,
+          "mean_stop_s": 8.776111111111112
+        },
+        "predict-3072": {
+          "trials": 18,
+          "center": 17,
+          "envelope": 16,
+          "mean_min_clearance_m": 0.7674303189328928,
+          "mean_stop_s": 8.822777777777778
+        },
+        "sadl-3072": {
+          "trials": 18,
+          "center": 18,
+          "envelope": 17,
+          "mean_min_clearance_m": 0.7549738809995121,
+          "mean_stop_s": 8.814444444444444
+        },
+        "task-3073": {
+          "trials": 18,
+          "center": 18,
+          "envelope": 17,
+          "mean_min_clearance_m": 0.8694215754015854,
+          "mean_stop_s": 8.86111111111111
+        },
+        "predict-3073": {
+          "trials": 18,
+          "center": 18,
+          "envelope": 18,
+          "mean_min_clearance_m": 0.8611772453407512,
+          "mean_stop_s": 8.81
+        },
+        "sadl-3073": {
+          "trials": 18,
+          "center": 18,
+          "envelope": 15,
+          "mean_min_clearance_m": 0.7485006379857858,
+          "mean_stop_s": 8.818333333333333
+        },
+        "task-3074": {
+          "trials": 18,
+          "center": 18,
+          "envelope": 18,
+          "mean_min_clearance_m": 0.846593224042973,
+          "mean_stop_s": 8.914444444444445
+        },
+        "predict-3074": {
+          "trials": 18,
+          "center": 18,
+          "envelope": 16,
+          "mean_min_clearance_m": 0.825078116096339,
+          "mean_stop_s": 8.920555555555556
+        },
+        "sadl-3074": {
+          "trials": 18,
+          "center": 18,
+          "envelope": 17,
+          "mean_min_clearance_m": 0.8307917343513327,
+          "mean_stop_s": 8.91
+        }
+      },
+      "methods": {
+        "source": {
+          "trials": 18,
+          "center": 12,
+          "envelope": 7,
+          "mean_min_clearance_m": 0.3330935324953445,
+          "mean_stop_s": 6.719444444444445
+        },
+        "task": {
+          "trials": 54,
+          "center": 54,
+          "envelope": 52,
+          "mean_min_clearance_m": 0.8336972742040655,
+          "mean_stop_s": 8.850555555555555
+        },
+        "predict": {
+          "trials": 54,
+          "center": 53,
+          "envelope": 50,
+          "mean_min_clearance_m": 0.8178952267899944,
+          "mean_stop_s": 8.851111111111111
+        },
+        "sadl": {
+          "trials": 54,
+          "center": 54,
+          "envelope": 49,
+          "mean_min_clearance_m": 0.7780887511122102,
+          "mean_stop_s": 8.847592592592592
+        }
+      },
+      "contrasts": {
+        "predict_minus_task": {
+          "changes": {
+            "3072": {
+              "wins": 0,
+              "losses": 1
+            },
+            "3073": {
+              "wins": 1,
+              "losses": 0
+            },
+            "3074": {
+              "wins": 0,
+              "losses": 2
+            }
+          },
+          "both_success": 49,
+          "paired_duration_s": 0.003469387755101967,
+          "envelope_rate": {
+            "mean_delta": -0.037037037037037035,
+            "map_bootstrap_95": [
+              -0.09259259259259259,
+              0.0
+            ],
+            "better_maps": 0,
+            "worse_maps": 2
+          },
+          "clearance_m": {
+            "mean_delta": -0.01580204741407112,
+            "map_bootstrap_95": [
+              -0.045311150132576215,
+              0.008932975364804143
+            ],
+            "better_maps": 8,
+            "worse_maps": 10
+          }
+        },
+        "sadl_minus_predict": {
+          "changes": {
+            "3072": {
+              "wins": 2,
+              "losses": 1
+            },
+            "3073": {
+              "wins": 0,
+              "losses": 3
+            },
+            "3074": {
+              "wins": 1,
+              "losses": 0
+            }
+          },
+          "both_success": 46,
+          "paired_duration_s": -0.009782608695652159,
+          "envelope_rate": {
+            "mean_delta": -0.018518518518518517,
+            "map_bootstrap_95": [
+              -0.12962962962962962,
+              0.07407407407407407
+            ],
+            "better_maps": 2,
+            "worse_maps": 2
+          },
+          "clearance_m": {
+            "mean_delta": -0.03980647567778416,
+            "map_bootstrap_95": [
+              -0.08635308864940744,
+              0.001471744887592025
+            ],
+            "better_maps": 6,
+            "worse_maps": 12
+          }
+        },
+        "sadl_minus_task": {
+          "changes": {
+            "3072": {
+              "wins": 1,
+              "losses": 1
+            },
+            "3073": {
+              "wins": 0,
+              "losses": 2
+            },
+            "3074": {
+              "wins": 0,
+              "losses": 1
+            }
+          },
+          "both_success": 48,
+          "paired_duration_s": -0.0031250000000001186,
+          "envelope_rate": {
+            "mean_delta": -0.05555555555555555,
+            "map_bootstrap_95": [
+              -0.14814814814814814,
+              0.0
+            ],
+            "better_maps": 0,
+            "worse_maps": 2
+          },
+          "clearance_m": {
+            "mean_delta": -0.05560852309185529,
+            "map_bootstrap_95": [
+              -0.10182565056779568,
+              -0.019413850495113925
+            ],
+            "better_maps": 5,
+            "worse_maps": 13
+          }
+        }
+      }
+    }
+  }
+}

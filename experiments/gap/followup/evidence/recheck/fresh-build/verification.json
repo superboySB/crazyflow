@@ -1,0 +1,10 @@
+{
+  "camera_frames": 26,
+  "drops": 6,
+  "max_action_error": 0.01865905523300171,
+  "max_gru_error": 0.013571709394454956,
+  "redacted_successes": 1921,
+  "n": 4096,
+  "high_action_error": 5.826354026794434e-06,
+  "high_gru_error": 8.031725883483887e-06
+}

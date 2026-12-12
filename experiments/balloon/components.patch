@@ -1,0 +1,79 @@
+--- a/experiments/balloon/train.py
++++ b/experiments/balloon/train.py
+@@ -34,7 +34,10 @@
+ 
+ 
+ def jepa(
+-    actor: PolicyParams, predictor: PolicyParams, trajectory: dict[str, jax.Array]
++    actor: PolicyParams,
++    predictor: PolicyParams,
++    trajectory: dict[str, jax.Array],
++    components: tuple[float, float] | jax.Array = (1.0, 1.0),
+ ) -> tuple[jax.Array, jax.Array]:
+     """Forward model conditioned on issued a_t. No gradient via flight or labels."""
+     x = jax.lax.stop_gradient(trajectory["observations"])
+@@ -44,7 +47,8 @@
+     pred = apply_policy(predictor, inputs)
+     mse = jnp.mean((pred - jax.lax.stop_gradient(z[1:])) ** 2)
+     spread = jnp.sqrt(jnp.var(z, axis=(0, 1)) + 1e-4)
+-    return mse + jnp.mean(jax.nn.relu(0.25 - spread)), mse
++    penalty = jnp.mean(jax.nn.relu(0.25 - spread))
++    return components[0] * mse + components[1] * penalty, mse
+ 
+ 
+ def main() -> None:
+@@ -60,7 +64,12 @@
+         action="store_true",
+         help="Train only the auxiliary arms when matching same-seed baseline arms already exist.",
+     )
++    parser.add_argument(
++        "--components", action="store_true", help="Pair spread-only and prediction-only"
++    )
+     args = parser.parse_args()
++    if args.components and args.jepa_only:
++        parser.error("Choose either --components or --jepa-only")
+     if not np.isfinite(args.weight) or args.weight <= 0 or min(args.batch, args.iterations) < 1:
+         parser.error("Weight, batch size and iterations must be positive")
+     if len(set(args.seeds)) != len(args.seeds):
+@@ -89,6 +98,9 @@
+         actor, predictor = params
+         batch = sample_batch(reset, cfg, args.batch, "noisy")
+         result = rollout(actor, batch, cfg, noise)
++        if args.components:
++            aux, mse = jepa(actor, predictor, result, weight)
++            return result["loss"] + args.weight * aux, (result["loss"], mse)
+         aux, mse = jepa(actor, predictor, result)
+         return result["loss"] + weight * aux, (result["loss"], mse)
+ 
+@@ -104,6 +116,8 @@
+     arms = [args.weight] if args.jepa_only else [0.0, args.weight]
+     seeds = np.repeat(args.seeds, len(arms))
+     weights = np.tile(arms, len(args.seeds)).astype("float32")
++    if args.components:
++        weights = np.tile([[0.0, 1.0], [1.0, 0.0]], (len(args.seeds), 1)).astype("float32")
+     keys, params, states = jax.jit(jax.vmap(init))(seeds)
+     update_all = jax.jit(jax.vmap(step))
+     print(f"{jax.devices()} {args}", flush=True)
+@@ -127,7 +141,11 @@
+                 print(json.dumps(record), file=f, flush=True)
+             if i % 100 == 0 or i == args.iterations:
+                 for j, (s, w) in enumerate(zip(seeds, weights, strict=True)):
+-                    path = args.output / f"{i}/{s}-{'jepa' if w else 'base'}.npz"
++                    if args.components:
++                        arm = "prediction" if w[0] else "spread"
++                    else:
++                        arm = "jepa" if w else "base"
++                    path = args.output / f"{i}/{s}-{arm}.npz"
+                     actor = jax.tree.map(lambda x: x[j], params[0])
+                     save_checkpoint(
+                         path,
+@@ -138,7 +156,8 @@
+                             "iterations": i,
+                             "training_scenario": "noisy",
+                             "batch_size": args.batch,
+-                            "jepa_weight": float(w),
++                            "jepa_weight": args.weight if args.components else float(w),
++                            **({"component": arm} if args.components else {}),
+                             "lr": settings["lr"],
+                         },
+                     )

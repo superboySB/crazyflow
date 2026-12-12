@@ -1,0 +1,22 @@
+{
+  "output": "outputs/repair-fresh",
+  "checkpoint": null,
+  "steps": 6000,
+  "batch": 1024,
+  "train_batches": 32,
+  "eval_batches": 32,
+  "eval_seed": 365019,
+  "probe_seed": 871227,
+  "seeds": [
+    921,
+    922,
+    923,
+    924,
+    925,
+    926
+  ],
+  "weights": [
+    0.0,
+    10.0
+  ]
+}

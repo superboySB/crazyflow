@@ -1,0 +1,637 @@
+{
+  "0-seed-8301": {
+    "per_model": {
+      "source": {
+        "q10_r2": 0.6874062508223517,
+        "excitation": 0.502726965601365,
+        "clean_teacher_mse": 0.0,
+        "offline_cost": 3.2731146812438965,
+        "offline_score": 0.11713966727256775,
+        "episodes": 12,
+        "center_success": 12,
+        "envelope_success": 12,
+        "min_clearance_m": 1.4006985003380796,
+        "time_to_stop_s": 8.831666666666667
+      },
+      "task-3072": {
+        "q10_r2": 0.7197053766612265,
+        "excitation": 0.4734613231296379,
+        "clean_teacher_mse": 0.05641259120161958,
+        "offline_cost": 3.336430072784424,
+        "offline_score": 0.1517937183380127,
+        "episodes": 12,
+        "center_success": 12,
+        "envelope_success": 12,
+        "min_clearance_m": 1.3051431424716555,
+        "time_to_stop_s": 9.378333333333334
+      },
+      "jepa-3072": {
+        "q10_r2": 0.7171305298079245,
+        "excitation": 0.4782790454345381,
+        "clean_teacher_mse": 0.04720211956733662,
+        "offline_cost": 3.3283135890960693,
+        "offline_score": 0.15305039286613464,
+        "episodes": 12,
+        "center_success": 12,
+        "envelope_success": 12,
+        "min_clearance_m": 1.315258528650971,
+        "time_to_stop_s": 9.749166666666667
+      },
+      "task-3073": {
+        "q10_r2": 0.7155652021838725,
+        "excitation": 0.47705485236503214,
+        "clean_teacher_mse": 0.04782756540142392,
+        "offline_cost": 3.3256301879882812,
+        "offline_score": 0.14754749834537506,
+        "episodes": 12,
+        "center_success": 12,
+        "envelope_success": 12,
+        "min_clearance_m": 1.2044511572323287,
+        "time_to_stop_s": 9.268333333333333
+      },
+      "jepa-3073": {
+        "q10_r2": 0.7159940090627281,
+        "excitation": 0.47416029724670894,
+        "clean_teacher_mse": 0.05044605563777703,
+        "offline_cost": 3.332508087158203,
+        "offline_score": 0.151223286986351,
+        "episodes": 12,
+        "center_success": 12,
+        "envelope_success": 12,
+        "min_clearance_m": 1.2572590964039305,
+        "time_to_stop_s": 9.276666666666667
+      },
+      "task-3074": {
+        "q10_r2": 0.7210164923906842,
+        "excitation": 0.4696448384576558,
+        "clean_teacher_mse": 0.0663334937285984,
+        "offline_cost": 3.351304531097412,
+        "offline_score": 0.15400414168834686,
+        "episodes": 12,
+        "center_success": 12,
+        "envelope_success": 12,
+        "min_clearance_m": 1.2618196841390312,
+        "time_to_stop_s": 9.384166666666667
+      },
+      "jepa-3074": {
+        "q10_r2": 0.7159714244649487,
+        "excitation": 0.4760506988553448,
+        "clean_teacher_mse": 0.04580123123154139,
+        "offline_cost": 3.333097219467163,
+        "offline_score": 0.15086032450199127,
+        "episodes": 12,
+        "center_success": 12,
+        "envelope_success": 12,
+        "min_clearance_m": 1.249702854794156,
+        "time_to_stop_s": 9.254166666666666
+      }
+    },
+    "method_means": {
+      "task": {
+        "q10_r2": 0.7187623570785944,
+        "excitation": 0.47338700465077527,
+        "clean_teacher_mse": 0.05685788344388063,
+        "offline_cost": 3.3377882639567056,
+        "offline_score": 0.15111511945724487,
+        "episodes": 12,
+        "center_success": 12,
+        "envelope_success": 12,
+        "min_clearance_m": 1.2571379946143384,
+        "time_to_stop_s": 9.34361111111111
+      },
+      "jepa": {
+        "q10_r2": 0.7163653211118671,
+        "excitation": 0.47616334717886394,
+        "clean_teacher_mse": 0.04781646881221835,
+        "offline_cost": 3.331306298573812,
+        "offline_score": 0.15171133478482565,
+        "episodes": 12,
+        "center_success": 12,
+        "envelope_success": 12,
+        "min_clearance_m": 1.274073493283019,
+        "time_to_stop_s": 9.426666666666668
+      }
+    },
+    "jepa_vs_task": {
+      "3072": {
+        "wins": 0,
+        "losses": 0
+      },
+      "3073": {
+        "wins": 0,
+        "losses": 0
+      },
+      "3074": {
+        "wins": 0,
+        "losses": 0
+      }
+    },
+    "paired": {
+      "sphere_pp": {
+        "jepa_minus_task": 0,
+        "map_percentile_95": null,
+        "maps_positive": 0,
+        "maps_negative": 0
+      },
+      "clearance_m": {
+        "jepa_minus_task": 0.016935498668680653,
+        "map_percentile_95": [
+          -0.03594060068650345,
+          0.07589124294313317
+        ],
+        "maps_positive": 5,
+        "maps_negative": 7
+      },
+      "stop_s": {
+        "jepa_minus_task": 0.08305555555555556,
+        "map_percentile_95": [
+          -0.1013888888888888,
+          0.33416666666666694
+        ],
+        "maps_positive": 8,
+        "maps_negative": 3
+      },
+      "both_success": {
+        "pairs": 36,
+        "jepa_minus_task_s": 0.08305555555555556
+      }
+    }
+  },
+  "0.25-seed-8301": {
+    "per_model": {
+      "source": {
+        "q10_r2": 0.6451738228869517,
+        "excitation": 0.5042075603149604,
+        "clean_teacher_mse": 0.3889223870974296,
+        "offline_cost": 4.089210033416748,
+        "offline_score": 0.830298662185669,
+        "episodes": 12,
+        "center_success": 12,
+        "envelope_success": 12,
+        "min_clearance_m": 1.2854440462596735,
+        "time_to_stop_s": 9.266666666666666
+      },
+      "task-3072": {
+        "q10_r2": 0.7091967476738774,
+        "excitation": 0.4907783808701582,
+        "clean_teacher_mse": 0.0917031204865861,
+        "offline_cost": 3.3886823654174805,
+        "offline_score": 0.19098350405693054,
+        "episodes": 12,
+        "center_success": 12,
+        "envelope_success": 12,
+        "min_clearance_m": 1.1832658671793643,
+        "time_to_stop_s": 9.236666666666666
+      },
+      "jepa-3072": {
+        "q10_r2": 0.7074476348577703,
+        "excitation": 0.4968254789300915,
+        "clean_teacher_mse": 0.08567153374488225,
+        "offline_cost": 3.3826444149017334,
+        "offline_score": 0.19282758235931396,
+        "episodes": 12,
+        "center_success": 12,
+        "envelope_success": 12,
+        "min_clearance_m": 1.2261458392671414,
+        "time_to_stop_s": 9.229166666666666
+      },
+      "task-3073": {
+        "q10_r2": 0.7052803025792637,
+        "excitation": 0.49577605804562574,
+        "clean_teacher_mse": 0.09397443099401803,
+        "offline_cost": 3.3876397609710693,
+        "offline_score": 0.19581857323646545,
+        "episodes": 12,
+        "center_success": 12,
+        "envelope_success": 12,
+        "min_clearance_m": 1.136213699922094,
+        "time_to_stop_s": 9.126666666666667
+      },
+      "jepa-3073": {
+        "q10_r2": 0.7065714288625993,
+        "excitation": 0.49329115484967256,
+        "clean_teacher_mse": 0.08592396765293804,
+        "offline_cost": 3.385249614715576,
+        "offline_score": 0.19456163048744202,
+        "episodes": 12,
+        "center_success": 12,
+        "envelope_success": 12,
+        "min_clearance_m": 1.2046769755906832,
+        "time_to_stop_s": 9.215
+      },
+      "task-3074": {
+        "q10_r2": 0.7105458207335995,
+        "excitation": 0.4871904779457062,
+        "clean_teacher_mse": 0.0946442986146936,
+        "offline_cost": 3.386314868927002,
+        "offline_score": 0.1813783347606659,
+        "episodes": 12,
+        "center_success": 12,
+        "envelope_success": 12,
+        "min_clearance_m": 1.184435215891441,
+        "time_to_stop_s": 8.806666666666667
+      },
+      "jepa-3074": {
+        "q10_r2": 0.7075317820618295,
+        "excitation": 0.4952948242956402,
+        "clean_teacher_mse": 0.0839003152158427,
+        "offline_cost": 3.3738720417022705,
+        "offline_score": 0.18098759651184082,
+        "episodes": 12,
+        "center_success": 12,
+        "envelope_success": 12,
+        "min_clearance_m": 1.1884785003947136,
+        "time_to_stop_s": 9.175833333333333
+      }
+    },
+    "method_means": {
+      "task": {
+        "q10_r2": 0.7083409569955802,
+        "excitation": 0.4912483056204967,
+        "clean_teacher_mse": 0.09344061669843258,
+        "offline_cost": 3.387545665105184,
+        "offline_score": 0.1893934706846873,
+        "episodes": 12,
+        "center_success": 12,
+        "envelope_success": 12,
+        "min_clearance_m": 1.1679715943309665,
+        "time_to_stop_s": 9.056666666666667
+      },
+      "jepa": {
+        "q10_r2": 0.707183615260733,
+        "excitation": 0.4951371526918014,
+        "clean_teacher_mse": 0.08516527220455433,
+        "offline_cost": 3.38058869043986,
+        "offline_score": 0.1894589364528656,
+        "episodes": 12,
+        "center_success": 12,
+        "envelope_success": 12,
+        "min_clearance_m": 1.206433771750846,
+        "time_to_stop_s": 9.206666666666667
+      }
+    },
+    "jepa_vs_task": {
+      "3072": {
+        "wins": 0,
+        "losses": 0
+      },
+      "3073": {
+        "wins": 0,
+        "losses": 0
+      },
+      "3074": {
+        "wins": 0,
+        "losses": 0
+      }
+    },
+    "paired": {
+      "sphere_pp": {
+        "jepa_minus_task": 0,
+        "map_percentile_95": null,
+        "maps_positive": 0,
+        "maps_negative": 0
+      },
+      "clearance_m": {
+        "jepa_minus_task": 0.03846217741987964,
+        "map_percentile_95": [
+          -0.026924170262905705,
+          0.10087885390932962
+        ],
+        "maps_positive": 9,
+        "maps_negative": 3
+      },
+      "stop_s": {
+        "jepa_minus_task": 0.15000000000000002,
+        "map_percentile_95": [
+          -0.005833333333333406,
+          0.432777777777778
+        ],
+        "maps_positive": 6,
+        "maps_negative": 4
+      },
+      "both_success": {
+        "pairs": 36,
+        "jepa_minus_task_s": 0.15000000000000002
+      }
+    }
+  },
+  "0.5-seed-8301": {
+    "per_model": {
+      "source": {
+        "q10_r2": 0.586998977641896,
+        "excitation": 0.44987150957921457,
+        "clean_teacher_mse": 0.6035653760953348,
+        "offline_cost": 4.438699245452881,
+        "offline_score": 1.3322551250457764,
+        "episodes": 12,
+        "center_success": 10,
+        "envelope_success": 10,
+        "min_clearance_m": 1.0913712568279725,
+        "time_to_stop_s": 8.265833333333333
+      },
+      "task-3072": {
+        "q10_r2": 0.6496724608052331,
+        "excitation": 0.49505446672379694,
+        "clean_teacher_mse": 0.22784575623485198,
+        "offline_cost": 3.6143875122070312,
+        "offline_score": 0.4562351107597351,
+        "episodes": 12,
+        "center_success": 12,
+        "envelope_success": 10,
+        "min_clearance_m": 1.003018871878777,
+        "time_to_stop_s": 9.003333333333334
+      },
+      "jepa-3072": {
+        "q10_r2": 0.6501502774031793,
+        "excitation": 0.5007294553192506,
+        "clean_teacher_mse": 0.22586647698989382,
+        "offline_cost": 3.61253023147583,
+        "offline_score": 0.45923730731010437,
+        "episodes": 12,
+        "center_success": 12,
+        "envelope_success": 11,
+        "min_clearance_m": 1.0486680245310531,
+        "time_to_stop_s": 8.983333333333334
+      },
+      "task-3073": {
+        "q10_r2": 0.645193925858687,
+        "excitation": 0.5010191784144955,
+        "clean_teacher_mse": 0.2384836417072397,
+        "offline_cost": 3.6301448345184326,
+        "offline_score": 0.4689476788043976,
+        "episodes": 12,
+        "center_success": 10,
+        "envelope_success": 10,
+        "min_clearance_m": 0.9629397531824407,
+        "time_to_stop_s": 8.1675
+      },
+      "jepa-3073": {
+        "q10_r2": 0.6495437249931344,
+        "excitation": 0.4992075930479504,
+        "clean_teacher_mse": 0.21995652402948832,
+        "offline_cost": 3.607473850250244,
+        "offline_score": 0.45394840836524963,
+        "episodes": 12,
+        "center_success": 11,
+        "envelope_success": 10,
+        "min_clearance_m": 1.006327242457021,
+        "time_to_stop_s": 8.726666666666667
+      },
+      "task-3074": {
+        "q10_r2": 0.6501756839275483,
+        "excitation": 0.4934007928721173,
+        "clean_teacher_mse": 0.22830729118782747,
+        "offline_cost": 3.616926431655884,
+        "offline_score": 0.4195275902748108,
+        "episodes": 12,
+        "center_success": 11,
+        "envelope_success": 11,
+        "min_clearance_m": 1.0787409308524802,
+        "time_to_stop_s": 8.919166666666667
+      },
+      "jepa-3074": {
+        "q10_r2": 0.6488682593787198,
+        "excitation": 0.4994703790878764,
+        "clean_teacher_mse": 0.22943770113284098,
+        "offline_cost": 3.617251396179199,
+        "offline_score": 0.4309643507003784,
+        "episodes": 12,
+        "center_success": 12,
+        "envelope_success": 10,
+        "min_clearance_m": 1.0134262626259898,
+        "time_to_stop_s": 8.929166666666667
+      }
+    },
+    "method_means": {
+      "task": {
+        "q10_r2": 0.6483473568638228,
+        "excitation": 0.49649147933680327,
+        "clean_teacher_mse": 0.2315455630433064,
+        "offline_cost": 3.620486259460449,
+        "offline_score": 0.4482367932796478,
+        "episodes": 12,
+        "center_success": 11,
+        "envelope_success": 10.333333333333334,
+        "min_clearance_m": 1.0148998519712327,
+        "time_to_stop_s": 8.696666666666667
+      },
+      "jepa": {
+        "q10_r2": 0.6495207539250112,
+        "excitation": 0.4998024758183591,
+        "clean_teacher_mse": 0.2250869007174077,
+        "offline_cost": 3.6124184926350913,
+        "offline_score": 0.44805002212524414,
+        "episodes": 12,
+        "center_success": 11.666666666666666,
+        "envelope_success": 10.333333333333334,
+        "min_clearance_m": 1.0228071765380213,
+        "time_to_stop_s": 8.879722222222222
+      }
+    },
+    "jepa_vs_task": {
+      "3072": {
+        "wins": 2,
+        "losses": 1
+      },
+      "3073": {
+        "wins": 0,
+        "losses": 0
+      },
+      "3074": {
+        "wins": 0,
+        "losses": 1
+      }
+    },
+    "paired": {
+      "sphere_pp": {
+        "jepa_minus_task": 0.0,
+        "map_percentile_95": [
+          -13.888888888888886,
+          11.111111111111109
+        ],
+        "maps_positive": 2,
+        "maps_negative": 1
+      },
+      "clearance_m": {
+        "jepa_minus_task": 0.007907324566788705,
+        "map_percentile_95": [
+          -0.08521279899057803,
+          0.0930902584568617
+        ],
+        "maps_positive": 6,
+        "maps_negative": 6
+      },
+      "stop_s": {
+        "jepa_minus_task": 0.1830555555555556,
+        "map_percentile_95": [
+          -0.07694444444444423,
+          0.5222222222222223
+        ],
+        "maps_positive": 5,
+        "maps_negative": 7
+      },
+      "both_success": {
+        "pairs": 29,
+        "jepa_minus_task_s": 0.1382758620689655
+      }
+    }
+  },
+  "0.5-seed-9301": {
+    "per_model": {
+      "source": {
+        "q10_r2": 0.586998977641896,
+        "excitation": 0.44987150957921457,
+        "clean_teacher_mse": 0.6035653760953348,
+        "offline_cost": 4.438699245452881,
+        "offline_score": 1.3322551250457764,
+        "episodes": 36,
+        "center_success": 34,
+        "envelope_success": 30,
+        "min_clearance_m": 0.8851820251742388,
+        "time_to_stop_s": 8.317222222222222
+      },
+      "task-3072": {
+        "q10_r2": 0.6496724608052331,
+        "excitation": 0.49505446672379694,
+        "clean_teacher_mse": 0.22784575623485198,
+        "offline_cost": 3.6143875122070312,
+        "offline_score": 0.4562351107597351,
+        "episodes": 36,
+        "center_success": 36,
+        "envelope_success": 34,
+        "min_clearance_m": 1.0343057398004687,
+        "time_to_stop_s": 8.702222222222222
+      },
+      "jepa-3072": {
+        "q10_r2": 0.6501502774031793,
+        "excitation": 0.5007294553192506,
+        "clean_teacher_mse": 0.22586647698989382,
+        "offline_cost": 3.61253023147583,
+        "offline_score": 0.45923730731010437,
+        "episodes": 36,
+        "center_success": 35,
+        "envelope_success": 34,
+        "min_clearance_m": 1.0460132634475723,
+        "time_to_stop_s": 8.53
+      },
+      "task-3073": {
+        "q10_r2": 0.645193925858687,
+        "excitation": 0.5010191784144955,
+        "clean_teacher_mse": 0.2384836417072397,
+        "offline_cost": 3.6301448345184326,
+        "offline_score": 0.4689476788043976,
+        "episodes": 36,
+        "center_success": 36,
+        "envelope_success": 34,
+        "min_clearance_m": 1.0174977345967955,
+        "time_to_stop_s": 8.671111111111111
+      },
+      "jepa-3073": {
+        "q10_r2": 0.6495437249931344,
+        "excitation": 0.4992075930479504,
+        "clean_teacher_mse": 0.21995652402948832,
+        "offline_cost": 3.607473850250244,
+        "offline_score": 0.45394840836524963,
+        "episodes": 36,
+        "center_success": 35,
+        "envelope_success": 34,
+        "min_clearance_m": 1.035839400522545,
+        "time_to_stop_s": 8.688055555555556
+      },
+      "task-3074": {
+        "q10_r2": 0.6501756839275483,
+        "excitation": 0.4934007928721173,
+        "clean_teacher_mse": 0.22830729118782747,
+        "offline_cost": 3.616926431655884,
+        "offline_score": 0.4195275902748108,
+        "episodes": 36,
+        "center_success": 36,
+        "envelope_success": 34,
+        "min_clearance_m": 1.0116658099742382,
+        "time_to_stop_s": 8.756944444444445
+      },
+      "jepa-3074": {
+        "q10_r2": 0.6488682593787198,
+        "excitation": 0.4994703790878764,
+        "clean_teacher_mse": 0.22943770113284098,
+        "offline_cost": 3.617251396179199,
+        "offline_score": 0.4309643507003784,
+        "episodes": 36,
+        "center_success": 36,
+        "envelope_success": 34,
+        "min_clearance_m": 1.041805168264355,
+        "time_to_stop_s": 8.68
+      }
+    },
+    "method_means": {
+      "task": {
+        "q10_r2": 0.6483473568638228,
+        "excitation": 0.49649147933680327,
+        "clean_teacher_mse": 0.2315455630433064,
+        "offline_cost": 3.620486259460449,
+        "offline_score": 0.4482367932796478,
+        "episodes": 36,
+        "center_success": 36,
+        "envelope_success": 34,
+        "min_clearance_m": 1.0211564281238341,
+        "time_to_stop_s": 8.710092592592593
+      },
+      "jepa": {
+        "q10_r2": 0.6495207539250112,
+        "excitation": 0.4998024758183591,
+        "clean_teacher_mse": 0.2250869007174077,
+        "offline_cost": 3.6124184926350913,
+        "offline_score": 0.44805002212524414,
+        "episodes": 36,
+        "center_success": 35.333333333333336,
+        "envelope_success": 34,
+        "min_clearance_m": 1.0412192774114908,
+        "time_to_stop_s": 8.632685185185185
+      }
+    },
+    "jepa_vs_task": {
+      "3072": {
+        "wins": 0,
+        "losses": 0
+      },
+      "3073": {
+        "wins": 0,
+        "losses": 0
+      },
+      "3074": {
+        "wins": 0,
+        "losses": 0
+      }
+    },
+    "paired": {
+      "sphere_pp": {
+        "jepa_minus_task": 0,
+        "map_percentile_95": null,
+        "maps_positive": 0,
+        "maps_negative": 0
+      },
+      "clearance_m": {
+        "jepa_minus_task": 0.0200628492876567,
+        "map_percentile_95": [
+          -0.008040844528119399,
+          0.05242814561104771
+        ],
+        "maps_positive": 20,
+        "maps_negative": 16
+      },
+      "stop_s": {
+        "jepa_minus_task": -0.07740740740740747,
+        "map_percentile_95": [
+          -0.19601851851851862,
+          -0.0013888888888890728
+        ],
+        "maps_positive": 5,
+        "maps_negative": 30
+      },
+      "both_success": {
+        "pairs": 102,
+        "jepa_minus_task_s": -0.016470588235294167
+      }
+    }
+  }
+}

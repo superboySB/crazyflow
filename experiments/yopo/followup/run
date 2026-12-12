@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+cd "${YOPO_ROOT:-$PWD}"
+author=$(realpath -e "${SADL_ROOT:?Set SADL_ROOT to the checked-out zju3dv/SADL repository}")
+sha256sum --check --quiet "$here/yopo.sha256"
+(cd "$author" && sha256sum --check --quiet "$here/author.sha256")
+mkdir -p outputs
+exec docker run --rm --init --user "$(id -u):$(id -g)" --cpus=3 --shm-size=2g \
+  -v "$PWD:/opt/crazyflow:ro" -v "$PWD/outputs:/opt/crazyflow/outputs" \
+  -v "$here:/experiment:ro" -v "$author:/author:ro" -w /opt/crazyflow \
+  -e PYTHONPATH=/opt/crazyflow:/author/src/model -e PYTHONDONTWRITEBYTECODE=1 \
+  -e OMP_NUM_THREADS=1 -e OPENBLAS_NUM_THREADS=1 -e MKL_NUM_THREADS=1 \
+  -e JAX_COMPILATION_CACHE_DIR=/opt/crazyflow/outputs/.cache/official-yopo \
+  -e XLA_PYTHON_CLIENT_PREALLOCATE=false -e XLA_CLIENT_MEM_FRACTION=0.135 \
+  --gpus "device=${YOPO_GPU:-0}" -e JAX_PLATFORMS=cuda \
+  "${YOPO_IMAGE:-crazyflow:dani-yopo}" python "$@"

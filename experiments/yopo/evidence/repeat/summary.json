@@ -1,0 +1,107 @@
+{
+  "0.5-seed-8301": {
+    "per_model": {
+      "source": {
+        "q10_r2": 0.586998977641896,
+        "excitation": 0.44987150957921457,
+        "clean_teacher_mse": 0.6035653760953348,
+        "offline_cost": 4.438699245452881,
+        "offline_score": 1.3322551250457764,
+        "episodes": 2,
+        "center_success": 1,
+        "envelope_success": 1,
+        "min_clearance_m": 0.36339285658882875,
+        "time_to_stop_s": 7.28
+      },
+      "task-3072": {
+        "q10_r2": 0.6500754648526471,
+        "excitation": 0.49302252044017647,
+        "clean_teacher_mse": 0.22474149084857623,
+        "offline_cost": 3.6091666221618652,
+        "offline_score": 0.4517948031425476,
+        "episodes": 2,
+        "center_success": 2,
+        "envelope_success": 1,
+        "min_clearance_m": 0.7101492602683376,
+        "time_to_stop_s": 10.805
+      },
+      "jepa-3072": {
+        "q10_r2": 0.651326778039166,
+        "excitation": 0.4966054327402903,
+        "clean_teacher_mse": 0.21889995509359844,
+        "offline_cost": 3.5995371341705322,
+        "offline_score": 0.4448103904724121,
+        "episodes": 2,
+        "center_success": 2,
+        "envelope_success": 2,
+        "min_clearance_m": 1.0715418182407859,
+        "time_to_stop_s": 11.065000000000001
+      }
+    },
+    "method_means": {
+      "task": {
+        "q10_r2": 0.6500754648526471,
+        "excitation": 0.49302252044017647,
+        "clean_teacher_mse": 0.22474149084857623,
+        "offline_cost": 3.6091666221618652,
+        "offline_score": 0.4517948031425476,
+        "episodes": 2,
+        "center_success": 2,
+        "envelope_success": 1,
+        "min_clearance_m": 0.7101492602683376,
+        "time_to_stop_s": 10.805
+      },
+      "jepa": {
+        "q10_r2": 0.651326778039166,
+        "excitation": 0.4966054327402903,
+        "clean_teacher_mse": 0.21889995509359844,
+        "offline_cost": 3.5995371341705322,
+        "offline_score": 0.4448103904724121,
+        "episodes": 2,
+        "center_success": 2,
+        "envelope_success": 2,
+        "min_clearance_m": 1.0715418182407859,
+        "time_to_stop_s": 11.065000000000001
+      }
+    },
+    "jepa_vs_task": {
+      "3072": {
+        "wins": 1,
+        "losses": 0
+      }
+    },
+    "paired": {
+      "sphere_pp": {
+        "jepa_minus_task": 50,
+        "map_percentile_95": [
+          0.0,
+          100.0
+        ],
+        "maps_positive": 1,
+        "maps_negative": 0
+      },
+      "clearance_m": {
+        "jepa_minus_task": 0.3613925579724483,
+        "map_percentile_95": [
+          0.0010102711800783482,
+          0.7217748447648182
+        ],
+        "maps_positive": 2,
+        "maps_negative": 0
+      },
+      "stop_s": {
+        "jepa_minus_task": 0.2599999999999998,
+        "map_percentile_95": [
+          0.0,
+          0.5199999999999996
+        ],
+        "maps_positive": 1,
+        "maps_negative": 0
+      },
+      "both_success": {
+        "pairs": 1,
+        "jepa_minus_task_s": 0.0
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "fit_seed": 6907,
+  "test_seed": 6908,
+  "eval_seeds": [
+    6905,
+    6906
+  ],
+  "policies": {
+    "45-prediction": {
+      "action_mse": 0.009402553550899029,
+      "hits": 362,
+      "n": 512
+    },
+    "45-spread": {
+      "action_mse": 0.010065970942378044,
+      "hits": 347,
+      "n": 512
+    },
+    "46-prediction": {
+      "action_mse": 0.00820858869701624,
+      "hits": 417,
+      "n": 512
+    },
+    "46-spread": {
+      "action_mse": 0.008578288368880749,
+      "hits": 409,
+      "n": 512
+    },
+    "47-prediction": {
+      "action_mse": 0.00998994056135416,
+      "hits": 245,
+      "n": 512
+    },
+    "47-spread": {
+      "action_mse": 0.010072124190628529,
+      "hits": 313,
+      "n": 512
+    }
+  }
+}

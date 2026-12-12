@@ -1,0 +1,11 @@
+{
+  "inputs": [
+    "outputs/official-first"
+  ],
+  "out": "outputs/official-first-eval",
+  "map": 9350,
+  "seed": 109,
+  "worlds": 512,
+  "extra": true,
+  "packet": null
+}

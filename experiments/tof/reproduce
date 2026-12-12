@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Full experiment, fixed directory names. Use a fresh checkout for a new run.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+run=experiments/tof/run
+"$run" prepare
+"$run" -c 'import jax; print(jax.devices(),jax.numpy.arange(3)*2)'
+"$run" experiments/tof/data.py --output outputs/teacher
+
+train() {
+    local folder=$1
+    shift
+    "$run" experiments/tof/train.py --data outputs/teacher --output "outputs/$folder" "$@"
+}
+evaluate() {
+    local folder=$1 out=$2
+    shift 2
+    "$run" experiments/tof/eval.py --models "outputs/$folder" --output "outputs/$out" "$@"
+}
+train pilot --seeds 10
+evaluate pilot pilot-eval --map-seed 6011 --seed 81 --worlds 512 --teachers
+train confirm --seeds 21 22 23 24 25 26
+evaluate confirm eval1 --teachers
+train small --seeds 21 22 23 24 25 26 --train-worlds 32 --batch 256 --steps 2000
+evaluate small small-eval
+train sun --seeds 21 22 23 --modes joint intact sadl --obs-history
+train weak --seeds 21 22 23 --modes joint intact sadl --obs-history --coeff .002
+train aligned --seeds 21 22 23 --modes intact sadl
+train aligned-low --seeds 21 22 23 --modes intact sadl --coeff .002
+for folder in sun weak aligned aligned-low; do
+    evaluate "$folder" "$folder-eval"
+done
+train replica --seeds 21 22 23 24 25 26 31 32 33 34 35 36 --teachers ppo --modes bc jepa
+evaluate replica replica-eval --map-seed 8281 --seed 97 --worlds 2048 --common-noise
+train sun-check --seeds 31 32 33 34 35 36 --teachers ppo --modes intact sadl --coeff .002
+evaluate sun-check sun-check-eval --map-seed 8281 --seed 97 --worlds 2048 --common-noise
+"$run" experiments/tof/report.py --output outputs/tof-report
+"$run" experiments/tof/probe.py --output outputs/tof-report/full-probe.csv
+"$run" experiments/tof/paired.py outputs/tof-report

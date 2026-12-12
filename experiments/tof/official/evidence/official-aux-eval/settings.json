@@ -1,0 +1,13 @@
+{
+  "inputs": [
+    "outputs/official-aux"
+  ],
+  "out": "outputs/official-aux-eval",
+  "map": 9414,
+  "seed": 112,
+  "worlds": 1024,
+  "extra": false,
+  "packet": null,
+  "readout": true,
+  "plan": null
+}

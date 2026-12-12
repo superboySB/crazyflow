@@ -1,0 +1,22 @@
+{
+  "models": "outputs/repair-confirm",
+  "controls": "outputs/repair-controls",
+  "output": "outputs/repair-robust",
+  "eval_seed": 242821,
+  "eval_batches": 32,
+  "seeds": [
+    911,
+    912,
+    913,
+    914,
+    915,
+    916
+  ],
+  "modes": [
+    "weight0",
+    "weight10",
+    "image1",
+    "image10",
+    "noaction"
+  ]
+}

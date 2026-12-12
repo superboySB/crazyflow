@@ -1,0 +1,321 @@
+{
+  "pilot": {
+    "train": {
+      "data": "outputs/teacher",
+      "output": "outputs/pilot",
+      "teachers": [
+        "ppo",
+        "appo"
+      ],
+      "seeds": [
+        10
+      ],
+      "modes": [
+        "bc",
+        "jepa",
+        "present",
+        "noaction",
+        "shuffle"
+      ],
+      "horizon": 4,
+      "coeff": 0.05,
+      "steps": 5000,
+      "batch": 1024
+    },
+    "eval": {
+      "models": "outputs/pilot",
+      "output": "outputs/pilot-eval",
+      "map_seed": 6011,
+      "seed": 81,
+      "worlds": 512,
+      "teachers": true
+    }
+  },
+  "replica": {
+    "train": {
+      "data": "outputs/teacher",
+      "output": "outputs/replica",
+      "teachers": [
+        "ppo"
+      ],
+      "seeds": [
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36
+      ],
+      "modes": [
+        "bc",
+        "jepa"
+      ],
+      "train_worlds": null,
+      "obs_history": false,
+      "horizon": 4,
+      "coeff": 0.05,
+      "steps": 5000,
+      "batch": 1024
+    },
+    "eval": {
+      "models": "outputs/replica",
+      "output": "outputs/replica-eval",
+      "map_seed": 8281,
+      "seed": 97,
+      "worlds": 2048,
+      "teachers": false,
+      "common_noise": true
+    }
+  },
+  "sun-check": {
+    "train": {
+      "data": "outputs/teacher",
+      "output": "outputs/sun-check",
+      "teachers": [
+        "ppo"
+      ],
+      "seeds": [
+        31,
+        32,
+        33,
+        34,
+        35,
+        36
+      ],
+      "modes": [
+        "intact",
+        "sadl"
+      ],
+      "train_worlds": null,
+      "obs_history": false,
+      "horizon": 4,
+      "coeff": 0.002,
+      "steps": 5000,
+      "batch": 1024
+    },
+    "eval": {
+      "models": "outputs/sun-check",
+      "output": "outputs/sun-check-eval",
+      "map_seed": 8281,
+      "seed": 97,
+      "worlds": 2048,
+      "teachers": false,
+      "common_noise": true
+    }
+  },
+  "confirm": {
+    "train": {
+      "data": "outputs/teacher",
+      "output": "outputs/confirm",
+      "teachers": [
+        "ppo",
+        "appo"
+      ],
+      "seeds": [
+        21,
+        22,
+        23,
+        24,
+        25,
+        26
+      ],
+      "modes": [
+        "bc",
+        "jepa",
+        "present",
+        "noaction",
+        "shuffle"
+      ],
+      "horizon": 4,
+      "coeff": 0.05,
+      "steps": 5000,
+      "batch": 1024
+    },
+    "eval": {
+      "models": "outputs/confirm",
+      "output": "outputs/eval1",
+      "map_seed": 6711,
+      "seed": 87,
+      "worlds": 1024,
+      "teachers": true
+    }
+  },
+  "small": {
+    "train": {
+      "data": "outputs/teacher",
+      "output": "outputs/small",
+      "teachers": [
+        "ppo",
+        "appo"
+      ],
+      "seeds": [
+        21,
+        22,
+        23,
+        24,
+        25,
+        26
+      ],
+      "modes": [
+        "bc",
+        "jepa",
+        "present",
+        "noaction",
+        "shuffle"
+      ],
+      "train_worlds": 32,
+      "horizon": 4,
+      "coeff": 0.05,
+      "steps": 2000,
+      "batch": 256
+    },
+    "eval": {
+      "models": "outputs/small",
+      "output": "outputs/small-eval",
+      "map_seed": 6711,
+      "seed": 87,
+      "worlds": 1024,
+      "teachers": false
+    }
+  },
+  "sun": {
+    "train": {
+      "data": "outputs/teacher",
+      "output": "outputs/sun",
+      "teachers": [
+        "ppo",
+        "appo"
+      ],
+      "seeds": [
+        21,
+        22,
+        23
+      ],
+      "modes": [
+        "joint",
+        "intact",
+        "sadl"
+      ],
+      "horizon": 4,
+      "coeff": 0.05,
+      "steps": 5000,
+      "batch": 1024,
+      "obs_history": true
+    },
+    "eval": {
+      "models": "outputs/sun",
+      "output": "outputs/sun-eval",
+      "map_seed": 6711,
+      "seed": 87,
+      "worlds": 1024,
+      "teachers": false
+    }
+  },
+  "weak": {
+    "train": {
+      "data": "outputs/teacher",
+      "output": "outputs/weak",
+      "teachers": [
+        "ppo",
+        "appo"
+      ],
+      "seeds": [
+        21,
+        22,
+        23
+      ],
+      "modes": [
+        "joint",
+        "intact",
+        "sadl"
+      ],
+      "train_worlds": null,
+      "horizon": 4,
+      "coeff": 0.002,
+      "steps": 5000,
+      "batch": 1024,
+      "obs_history": true
+    },
+    "eval": {
+      "models": "outputs/weak",
+      "output": "outputs/weak-eval",
+      "map_seed": 6711,
+      "seed": 87,
+      "worlds": 1024,
+      "teachers": false
+    }
+  },
+  "aligned": {
+    "train": {
+      "data": "outputs/teacher",
+      "output": "outputs/aligned",
+      "teachers": [
+        "ppo",
+        "appo"
+      ],
+      "seeds": [
+        21,
+        22,
+        23
+      ],
+      "modes": [
+        "intact",
+        "sadl"
+      ],
+      "train_worlds": null,
+      "obs_history": false,
+      "horizon": 4,
+      "coeff": 0.05,
+      "steps": 5000,
+      "batch": 1024
+    },
+    "eval": {
+      "models": "outputs/aligned",
+      "output": "outputs/aligned-eval",
+      "map_seed": 6711,
+      "seed": 87,
+      "worlds": 1024,
+      "teachers": false
+    }
+  },
+  "aligned-low": {
+    "train": {
+      "data": "outputs/teacher",
+      "output": "outputs/aligned-low",
+      "teachers": [
+        "ppo",
+        "appo"
+      ],
+      "seeds": [
+        21,
+        22,
+        23
+      ],
+      "modes": [
+        "intact",
+        "sadl"
+      ],
+      "train_worlds": null,
+      "obs_history": false,
+      "horizon": 4,
+      "coeff": 0.002,
+      "steps": 5000,
+      "batch": 1024
+    },
+    "eval": {
+      "models": "outputs/aligned-low",
+      "output": "outputs/aligned-low-eval",
+      "map_seed": 6711,
+      "seed": 87,
+      "worlds": 1024,
+      "teachers": false,
+      "common_noise": false
+    }
+  }
+}

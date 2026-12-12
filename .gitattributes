@@ -8,3 +8,6 @@
 *.mp4 binary
 *.gif binary
 events.out.tfevents.* binary
+# Retain CSV byte hashes and the required context prefixes in unified diffs.
+experiments/**/*.csv -text whitespace=cr-at-eol
+experiments/**/*.patch -text whitespace=-blank-at-eol

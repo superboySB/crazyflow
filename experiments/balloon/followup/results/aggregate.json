@@ -1,0 +1,1101 @@
+{
+  "demonstrations": {
+    "n": 2048,
+    "success": 1958,
+    "frames": 203084
+  },
+  "teacher": {
+    "author": {
+      "hits": 498,
+      "n": 512,
+      "moving_hits": 389,
+      "moving_n": 403,
+      "too_fast": 1,
+      "action_mse": 0.0,
+      "excitation": 0.31079971347544544,
+      "axis_r2": [
+        0.7865799360146214,
+        0.6816424419760118,
+        0.6298247423098899,
+        0.6177314908110151,
+        0.5671819814702233,
+        0.33260456637585056
+      ],
+      "position_r2": 0.6993490401001744,
+      "velocity_r2": 0.5058393462190297
+    },
+    "repeat": {
+      "hits": 487,
+      "n": 512,
+      "moving_hits": 383,
+      "moving_n": 408,
+      "too_fast": 0,
+      "action_mse": 0.0,
+      "excitation": 0.3031872898709234,
+      "axis_r2": [
+        0.8051502181351351,
+        0.7281959412358314,
+        0.6365148744411557,
+        0.634026763160112,
+        0.5857234632247985,
+        0.3339784336202606
+      ],
+      "position_r2": 0.7232870112707074,
+      "velocity_r2": 0.517909553335057
+    }
+  },
+  "initial": {
+    "seeds": [
+      81,
+      82,
+      83,
+      84
+    ],
+    "arms": {
+      "bc": {
+        "per_seed": [
+          486,
+          482,
+          482,
+          480
+        ],
+        "hits": 1930,
+        "n": 2048,
+        "moving_hits": 1505,
+        "moving_n": 1612,
+        "too_fast": 0,
+        "action_mse": 0.0018371102923993021,
+        "position_r2": 0.7192937678472966,
+        "velocity_r2": 0.5233922453543052,
+        "excitation": 0.24331215540457599
+      },
+      "wm": {
+        "per_seed": [
+          485,
+          483,
+          482,
+          483
+        ],
+        "hits": 1933,
+        "n": 2048,
+        "moving_hits": 1509,
+        "moving_n": 1612,
+        "too_fast": 0,
+        "action_mse": 0.0018774461350403726,
+        "position_r2": 0.7231917774069109,
+        "velocity_r2": 0.5270719743714837,
+        "excitation": 0.24590378734980128
+      },
+      "sadl": {
+        "per_seed": [
+          485,
+          484,
+          481,
+          482
+        ],
+        "hits": 1932,
+        "n": 2048,
+        "moving_hits": 1508,
+        "moving_n": 1612,
+        "too_fast": 0,
+        "action_mse": 0.0018785354623105377,
+        "position_r2": 0.7229710194566649,
+        "velocity_r2": 0.527106370170642,
+        "excitation": 0.253008081265959
+      },
+      "intact": {
+        "per_seed": [
+          488,
+          482,
+          480,
+          481
+        ],
+        "hits": 1931,
+        "n": 2048,
+        "moving_hits": 1506,
+        "moving_n": 1612,
+        "too_fast": 0,
+        "action_mse": 0.001882039912743494,
+        "position_r2": 0.7220948284712727,
+        "velocity_r2": 0.5272618230724408,
+        "excitation": 0.24940945109184243
+      },
+      "intact_sadl": {
+        "per_seed": [
+          486,
+          482,
+          480,
+          481
+        ],
+        "hits": 1929,
+        "n": 2048,
+        "moving_hits": 1504,
+        "moving_n": 1612,
+        "too_fast": 0,
+        "action_mse": 0.0018837024690583348,
+        "position_r2": 0.7217234416891856,
+        "velocity_r2": 0.5270869255287867,
+        "excitation": 0.2592314476254637
+      },
+      "bc-ridge": {
+        "per_seed": [
+          480,
+          477,
+          479,
+          484
+        ],
+        "hits": 1920,
+        "n": 2048,
+        "moving_hits": 1496,
+        "moving_n": 1612,
+        "too_fast": 2,
+        "action_mse": 0.0017032209725584835,
+        "position_r2": 0.7192937678472966,
+        "velocity_r2": 0.5233922453543052,
+        "excitation": 0.24331215540457599
+      },
+      "wm-ridge": {
+        "per_seed": [
+          481,
+          478,
+          479,
+          485
+        ],
+        "hits": 1923,
+        "n": 2048,
+        "moving_hits": 1498,
+        "moving_n": 1612,
+        "too_fast": 1,
+        "action_mse": 0.0017349176341667771,
+        "position_r2": 0.7231917774069109,
+        "velocity_r2": 0.5270719743714837,
+        "excitation": 0.24590378734980128
+      },
+      "sadl-ridge": {
+        "per_seed": [
+          480,
+          479,
+          481,
+          486
+        ],
+        "hits": 1926,
+        "n": 2048,
+        "moving_hits": 1501,
+        "moving_n": 1612,
+        "too_fast": 1,
+        "action_mse": 0.0017417130875401199,
+        "position_r2": 0.7229710194566649,
+        "velocity_r2": 0.527106370170642,
+        "excitation": 0.253008081265959
+      },
+      "intact-ridge": {
+        "per_seed": [
+          484,
+          480,
+          479,
+          486
+        ],
+        "hits": 1929,
+        "n": 2048,
+        "moving_hits": 1504,
+        "moving_n": 1612,
+        "too_fast": 1,
+        "action_mse": 0.0017322280909866095,
+        "position_r2": 0.7220948284712727,
+        "velocity_r2": 0.5272618230724408,
+        "excitation": 0.24940945109184243
+      },
+      "intact_sadl-ridge": {
+        "per_seed": [
+          483,
+          479,
+          481,
+          485
+        ],
+        "hits": 1928,
+        "n": 2048,
+        "moving_hits": 1504,
+        "moving_n": 1612,
+        "too_fast": 1,
+        "action_mse": 0.0017424242396373302,
+        "position_r2": 0.7217234416891856,
+        "velocity_r2": 0.5270869255287867,
+        "excitation": 0.2592314476254637
+      }
+    },
+    "paired": {
+      "bc->wm": {
+        "lost": 4,
+        "gained": 7,
+        "delta_pp": 0.146484375,
+        "interval_pp": [
+          -0.38428337574140925,
+          0.6772521257414092
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.390625,
+          0.634765625
+        ],
+        "positive_seeds": 2,
+        "tied_seeds": 1
+      },
+      "bc->sadl": {
+        "lost": 5,
+        "gained": 7,
+        "delta_pp": 0.09765625,
+        "interval_pp": [
+          -0.4406404973741441,
+          0.6359529973741441
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.439453125,
+          0.5859375
+        ],
+        "positive_seeds": 2,
+        "tied_seeds": 0
+      },
+      "bc->intact": {
+        "lost": 5,
+        "gained": 6,
+        "delta_pp": 0.048828125,
+        "interval_pp": [
+          -0.48193962574140925,
+          0.5795958757414092
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.439453125,
+          0.5859375
+        ],
+        "positive_seeds": 2,
+        "tied_seeds": 1
+      },
+      "bc->intact_sadl": {
+        "lost": 7,
+        "gained": 6,
+        "delta_pp": -0.048828125,
+        "interval_pp": [
+          -0.439891645573423,
+          0.342235395573423
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.5859375,
+          0.48828125
+        ],
+        "positive_seeds": 1,
+        "tied_seeds": 2
+      },
+      "wm->sadl": {
+        "lost": 2,
+        "gained": 1,
+        "delta_pp": -0.048828125,
+        "interval_pp": [
+          -0.3463828478181274,
+          0.2487265978181274
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.341796875,
+          0.20629882812497335
+        ],
+        "positive_seeds": 1,
+        "tied_seeds": 1
+      },
+      "wm->intact": {
+        "lost": 7,
+        "gained": 5,
+        "delta_pp": -0.09765625,
+        "interval_pp": [
+          -0.8374743657833408,
+          0.6421618657833408
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.68359375,
+          0.537109375
+        ],
+        "positive_seeds": 1,
+        "tied_seeds": 0
+      },
+      "sadl->intact_sadl": {
+        "lost": 6,
+        "gained": 3,
+        "delta_pp": -0.146484375,
+        "interval_pp": [
+          -0.537547895573423,
+          0.24457914557342297
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.5859375,
+          0.29296875
+        ],
+        "positive_seeds": 1,
+        "tied_seeds": 0
+      },
+      "intact->intact_sadl": {
+        "lost": 2,
+        "gained": 0,
+        "delta_pp": -0.09765625,
+        "interval_pp": [
+          -0.40844202200036206,
+          0.21312952200036206
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.439453125,
+          0.0
+        ],
+        "positive_seeds": 0,
+        "tied_seeds": 3
+      },
+      "bc->wm-ridge": {
+        "lost": 11,
+        "gained": 14,
+        "delta_pp": 0.146484375,
+        "interval_pp": [
+          -0.00890851100018103,
+          0.30187726100018103
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.537109375,
+          0.830078125
+        ],
+        "positive_seeds": 3,
+        "tied_seeds": 1
+      },
+      "bc->sadl-ridge": {
+        "lost": 9,
+        "gained": 15,
+        "delta_pp": 0.29296875,
+        "interval_pp": [
+          -0.01781702200036206,
+          0.6037545220003621
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.3527832031249997,
+          0.9765625
+        ],
+        "positive_seeds": 3,
+        "tied_seeds": 1
+      },
+      "bc->intact-ridge": {
+        "lost": 9,
+        "gained": 18,
+        "delta_pp": 0.439453125,
+        "interval_pp": [
+          -0.09131462574140925,
+          0.9702208757414092
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.29296875,
+          1.171875
+        ],
+        "positive_seeds": 3,
+        "tied_seeds": 1
+      },
+      "bc->intact_sadl-ridge": {
+        "lost": 13,
+        "gained": 21,
+        "delta_pp": 0.390625,
+        "interval_pp": [
+          0.1368694797607205,
+          0.6443805202392795
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.341796875,
+          1.171875
+        ],
+        "positive_seeds": 4,
+        "tied_seeds": 0
+      },
+      "wm->sadl-ridge": {
+        "lost": 2,
+        "gained": 5,
+        "delta_pp": 0.146484375,
+        "interval_pp": [
+          -0.24457914557342297,
+          0.537547895573423
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.244140625,
+          0.5859375
+        ],
+        "positive_seeds": 3,
+        "tied_seeds": 0
+      },
+      "wm->intact-ridge": {
+        "lost": 8,
+        "gained": 14,
+        "delta_pp": 0.29296875,
+        "interval_pp": [
+          -0.1082539563985393,
+          0.6941914563985393
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.29296875,
+          0.9765625
+        ],
+        "positive_seeds": 3,
+        "tied_seeds": 1
+      },
+      "sadl->intact_sadl-ridge": {
+        "lost": 11,
+        "gained": 13,
+        "delta_pp": 0.09765625,
+        "interval_pp": [
+          -0.4406404973741441,
+          0.6359529973741441
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.537109375,
+          0.78125
+        ],
+        "positive_seeds": 1,
+        "tied_seeds": 2
+      },
+      "intact->intact_sadl-ridge": {
+        "lost": 5,
+        "gained": 4,
+        "delta_pp": -0.048828125,
+        "interval_pp": [
+          -0.5150067830005431,
+          0.41735053300054314
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.48828125,
+          0.439453125
+        ],
+        "positive_seeds": 1,
+        "tied_seeds": 0
+      }
+    }
+  },
+  "replication": {
+    "seeds": [
+      85,
+      86,
+      87,
+      88
+    ],
+    "arms": {
+      "bc": {
+        "per_seed": [
+          468,
+          477,
+          478,
+          476
+        ],
+        "hits": 1899,
+        "n": 2048,
+        "moving_hits": 1486,
+        "moving_n": 1632,
+        "too_fast": 1,
+        "action_mse": 0.0017299464670941234,
+        "position_r2": 0.7450332233534395,
+        "velocity_r2": 0.539449814720542,
+        "excitation": 0.23538612050316554
+      },
+      "sadl": {
+        "per_seed": [
+          470,
+          479,
+          478,
+          478
+        ],
+        "hits": 1905,
+        "n": 2048,
+        "moving_hits": 1493,
+        "moving_n": 1632,
+        "too_fast": 2,
+        "action_mse": 0.0017781852802727371,
+        "position_r2": 0.7488684965576569,
+        "velocity_r2": 0.5455336937466901,
+        "excitation": 0.24411733881136702
+      },
+      "intact": {
+        "per_seed": [
+          468,
+          479,
+          478,
+          477
+        ],
+        "hits": 1902,
+        "n": 2048,
+        "moving_hits": 1489,
+        "moving_n": 1632,
+        "too_fast": 1,
+        "action_mse": 0.0017736480804160237,
+        "position_r2": 0.747307968257922,
+        "velocity_r2": 0.5421240900979574,
+        "excitation": 0.24115653229811998
+      },
+      "intact_sadl": {
+        "per_seed": [
+          469,
+          478,
+          480,
+          477
+        ],
+        "hits": 1904,
+        "n": 2048,
+        "moving_hits": 1491,
+        "moving_n": 1632,
+        "too_fast": 1,
+        "action_mse": 0.0017783126095309854,
+        "position_r2": 0.7468801461506457,
+        "velocity_r2": 0.5425012273151137,
+        "excitation": 0.2507883129939067
+      },
+      "bc-ridge": {
+        "per_seed": [
+          475,
+          480,
+          478,
+          478
+        ],
+        "hits": 1911,
+        "n": 2048,
+        "moving_hits": 1499,
+        "moving_n": 1632,
+        "too_fast": 0,
+        "action_mse": 0.0015257511695381254,
+        "position_r2": 0.7450332233534395,
+        "velocity_r2": 0.539449814720542,
+        "excitation": 0.23538612050316554
+      },
+      "sadl-ridge": {
+        "per_seed": [
+          479,
+          480,
+          477,
+          481
+        ],
+        "hits": 1917,
+        "n": 2048,
+        "moving_hits": 1504,
+        "moving_n": 1632,
+        "too_fast": 0,
+        "action_mse": 0.0015637667675036937,
+        "position_r2": 0.7488684965576569,
+        "velocity_r2": 0.5455336937466901,
+        "excitation": 0.24411733881136702
+      },
+      "intact-ridge": {
+        "per_seed": [
+          478,
+          480,
+          481,
+          479
+        ],
+        "hits": 1918,
+        "n": 2048,
+        "moving_hits": 1505,
+        "moving_n": 1632,
+        "too_fast": 0,
+        "action_mse": 0.0015559752646367997,
+        "position_r2": 0.747307968257922,
+        "velocity_r2": 0.5421240900979574,
+        "excitation": 0.24115653229811998
+      },
+      "intact_sadl-ridge": {
+        "per_seed": [
+          475,
+          481,
+          481,
+          479
+        ],
+        "hits": 1916,
+        "n": 2048,
+        "moving_hits": 1503,
+        "moving_n": 1632,
+        "too_fast": 0,
+        "action_mse": 0.0015633775619789958,
+        "position_r2": 0.7468801461506457,
+        "velocity_r2": 0.5425012273151137,
+        "excitation": 0.2507883129939067
+      }
+    },
+    "paired": {
+      "bc->sadl": {
+        "lost": 8,
+        "gained": 14,
+        "delta_pp": 0.29296875,
+        "interval_pp": [
+          -0.01781702200036206,
+          0.6037545220003621
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.29296875,
+          0.9765625
+        ],
+        "positive_seeds": 3,
+        "tied_seeds": 1
+      },
+      "bc->intact": {
+        "lost": 7,
+        "gained": 10,
+        "delta_pp": 0.146484375,
+        "interval_pp": [
+          -0.1510703478181274,
+          0.4440390978181274
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.439453125,
+          0.732421875
+        ],
+        "positive_seeds": 2,
+        "tied_seeds": 2
+      },
+      "bc->intact_sadl": {
+        "lost": 7,
+        "gained": 12,
+        "delta_pp": 0.244140625,
+        "interval_pp": [
+          0.08874773899981897,
+          0.39953351100018103
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.29296875,
+          0.830078125
+        ],
+        "positive_seeds": 4,
+        "tied_seeds": 0
+      },
+      "sadl->intact_sadl": {
+        "lost": 9,
+        "gained": 8,
+        "delta_pp": -0.048828125,
+        "interval_pp": [
+          -0.5150067830005431,
+          0.41735053300054314
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.634765625,
+          0.537109375
+        ],
+        "positive_seeds": 1,
+        "tied_seeds": 0
+      },
+      "intact->intact_sadl": {
+        "lost": 1,
+        "gained": 3,
+        "delta_pp": 0.09765625,
+        "interval_pp": [
+          -0.3035664563985393,
+          0.4988789563985393
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.1953125,
+          0.48828125
+        ],
+        "positive_seeds": 2,
+        "tied_seeds": 1
+      },
+      "bc->sadl-ridge": {
+        "lost": 9,
+        "gained": 15,
+        "delta_pp": 0.29296875,
+        "interval_pp": [
+          -0.4468493657833408,
+          1.0327868657833408
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.439453125,
+          1.07421875
+        ],
+        "positive_seeds": 2,
+        "tied_seeds": 1
+      },
+      "bc->intact-ridge": {
+        "lost": 5,
+        "gained": 12,
+        "delta_pp": 0.341796875,
+        "interval_pp": [
+          -0.12438178300054314,
+          0.8079755330005431
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.1953125,
+          0.9765625
+        ],
+        "positive_seeds": 3,
+        "tied_seeds": 1
+      },
+      "bc->intact_sadl-ridge": {
+        "lost": 6,
+        "gained": 11,
+        "delta_pp": 0.244140625,
+        "interval_pp": [
+          -0.14692289557342297,
+          0.635204145573423
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.341796875,
+          0.7922363281249734
+        ],
+        "positive_seeds": 3,
+        "tied_seeds": 1
+      },
+      "sadl->intact_sadl-ridge": {
+        "lost": 10,
+        "gained": 9,
+        "delta_pp": -0.048828125,
+        "interval_pp": [
+          -1.1365783270012673,
+          1.0389220770012673
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.87890625,
+          0.732421875
+        ],
+        "positive_seeds": 2,
+        "tied_seeds": 0
+      },
+      "intact->intact_sadl-ridge": {
+        "lost": 5,
+        "gained": 3,
+        "delta_pp": -0.09765625,
+        "interval_pp": [
+          -0.6359529973741441,
+          0.4406404973741441
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.634765625,
+          0.29296875
+        ],
+        "positive_seeds": 1,
+        "tied_seeds": 2
+      }
+    }
+  },
+  "combined": {
+    "seeds": [
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88
+    ],
+    "arms": {
+      "bc": {
+        "per_seed": [
+          486,
+          482,
+          482,
+          480,
+          468,
+          477,
+          478,
+          476
+        ],
+        "hits": 3829,
+        "n": 4096,
+        "moving_hits": 2991,
+        "moving_n": 3244,
+        "too_fast": 1,
+        "action_mse": 0.0017835283797467127,
+        "position_r2": 0.732163495600368,
+        "velocity_r2": 0.5314210300374236,
+        "excitation": 0.23934913795387075
+      },
+      "sadl": {
+        "per_seed": [
+          485,
+          484,
+          481,
+          482,
+          470,
+          479,
+          478,
+          478
+        ],
+        "hits": 3837,
+        "n": 4096,
+        "moving_hits": 3001,
+        "moving_n": 3244,
+        "too_fast": 2,
+        "action_mse": 0.0018283603712916374,
+        "position_r2": 0.7359197580071608,
+        "velocity_r2": 0.5363200319586661,
+        "excitation": 0.248562710038663
+      },
+      "intact": {
+        "per_seed": [
+          488,
+          482,
+          480,
+          481,
+          468,
+          479,
+          478,
+          477
+        ],
+        "hits": 3833,
+        "n": 4096,
+        "moving_hits": 2995,
+        "moving_n": 3244,
+        "too_fast": 1,
+        "action_mse": 0.0018278439965797588,
+        "position_r2": 0.7347013983645974,
+        "velocity_r2": 0.5346929565851991,
+        "excitation": 0.2452829916949812
+      },
+      "intact_sadl": {
+        "per_seed": [
+          486,
+          482,
+          480,
+          481,
+          469,
+          478,
+          480,
+          477
+        ],
+        "hits": 3833,
+        "n": 4096,
+        "moving_hits": 2995,
+        "moving_n": 3244,
+        "too_fast": 1,
+        "action_mse": 0.00183100753929466,
+        "position_r2": 0.7343017939199157,
+        "velocity_r2": 0.5347940764219502,
+        "excitation": 0.2550098803096852
+      },
+      "bc-ridge": {
+        "per_seed": [
+          480,
+          477,
+          479,
+          484,
+          475,
+          480,
+          478,
+          478
+        ],
+        "hits": 3831,
+        "n": 4096,
+        "moving_hits": 2995,
+        "moving_n": 3244,
+        "too_fast": 2,
+        "action_mse": 0.0016144860710483044,
+        "position_r2": 0.732163495600368,
+        "velocity_r2": 0.5314210300374236,
+        "excitation": 0.23934913795387075
+      },
+      "sadl-ridge": {
+        "per_seed": [
+          480,
+          479,
+          481,
+          486,
+          479,
+          480,
+          477,
+          481
+        ],
+        "hits": 3843,
+        "n": 4096,
+        "moving_hits": 3005,
+        "moving_n": 3244,
+        "too_fast": 1,
+        "action_mse": 0.0016527399275219068,
+        "position_r2": 0.7359197580071608,
+        "velocity_r2": 0.5363200319586661,
+        "excitation": 0.248562710038663
+      },
+      "intact-ridge": {
+        "per_seed": [
+          484,
+          480,
+          479,
+          486,
+          478,
+          480,
+          481,
+          479
+        ],
+        "hits": 3847,
+        "n": 4096,
+        "moving_hits": 3009,
+        "moving_n": 3244,
+        "too_fast": 1,
+        "action_mse": 0.0016441016778117046,
+        "position_r2": 0.7347013983645974,
+        "velocity_r2": 0.5346929565851991,
+        "excitation": 0.2452829916949812
+      },
+      "intact_sadl-ridge": {
+        "per_seed": [
+          483,
+          479,
+          481,
+          485,
+          475,
+          481,
+          481,
+          479
+        ],
+        "hits": 3844,
+        "n": 4096,
+        "moving_hits": 3007,
+        "moving_n": 3244,
+        "too_fast": 1,
+        "action_mse": 0.001652900900808163,
+        "position_r2": 0.7343017939199157,
+        "velocity_r2": 0.5347940764219502,
+        "excitation": 0.2550098803096852
+      }
+    },
+    "paired": {
+      "bc->sadl": {
+        "lost": 13,
+        "gained": 21,
+        "delta_pp": 0.1953125,
+        "interval_pp": [
+          -0.035607837069607795,
+          0.4262328370696078
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.2197265625,
+          0.6158447265624867
+        ],
+        "positive_seeds": 5,
+        "tied_seeds": 1
+      },
+      "bc->intact": {
+        "lost": 12,
+        "gained": 16,
+        "delta_pp": 0.09765625,
+        "interval_pp": [
+          -0.1161344395052955,
+          0.3114469395052955
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.29296875,
+          0.48828125
+        ],
+        "positive_seeds": 4,
+        "tied_seeds": 3
+      },
+      "bc->intact_sadl": {
+        "lost": 14,
+        "gained": 18,
+        "delta_pp": 0.09765625,
+        "interval_pp": [
+          -0.0975070553777222,
+          0.2928195553777222
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.2685546875,
+          0.48828125
+        ],
+        "positive_seeds": 5,
+        "tied_seeds": 2
+      },
+      "sadl->intact_sadl": {
+        "lost": 15,
+        "gained": 11,
+        "delta_pp": -0.09765625,
+        "interval_pp": [
+          -0.3114469395052955,
+          0.1161344395052955
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.4638671875,
+          0.244140625
+        ],
+        "positive_seeds": 2,
+        "tied_seeds": 0
+      },
+      "intact->intact_sadl": {
+        "lost": 3,
+        "gained": 3,
+        "delta_pp": 0.0,
+        "interval_pp": [
+          -0.1951633053777222,
+          0.1951633053777222
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.2197265625,
+          0.2197265625
+        ],
+        "positive_seeds": 2,
+        "tied_seeds": 4
+      },
+      "bc->sadl-ridge": {
+        "lost": 18,
+        "gained": 30,
+        "delta_pp": 0.29296875,
+        "interval_pp": [
+          0.016966156657263254,
+          0.5689713433427368
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.2197265625,
+          0.8056640625
+        ],
+        "positive_seeds": 5,
+        "tied_seeds": 2
+      },
+      "bc->intact-ridge": {
+        "lost": 14,
+        "gained": 30,
+        "delta_pp": 0.390625,
+        "interval_pp": [
+          0.14376077572776388,
+          0.6374892242722361
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.048828125,
+          0.87890625
+        ],
+        "positive_seeds": 6,
+        "tied_seeds": 2
+      },
+      "bc->intact_sadl-ridge": {
+        "lost": 19,
+        "gained": 32,
+        "delta_pp": 0.3173828125,
+        "interval_pp": [
+          0.14419255969779415,
+          0.49057306530220585
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.146484375,
+          0.78125
+        ],
+        "positive_seeds": 7,
+        "tied_seeds": 1
+      },
+      "sadl->intact_sadl-ridge": {
+        "lost": 21,
+        "gained": 22,
+        "delta_pp": 0.0244140625,
+        "interval_pp": [
+          -0.39812688835911897,
+          0.44695501335911897
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.5126953125,
+          0.537109375
+        ],
+        "positive_seeds": 3,
+        "tied_seeds": 2
+      },
+      "intact->intact_sadl-ridge": {
+        "lost": 10,
+        "gained": 7,
+        "delta_pp": -0.0732421875,
+        "interval_pp": [
+          -0.3191402075783618,
+          0.17265583257836178
+        ],
+        "seed_scene_bootstrap_pp": [
+          -0.4150390625,
+          0.2197265625
+        ],
+        "positive_seeds": 2,
+        "tied_seeds": 2
+      }
+    }
+  }
+}

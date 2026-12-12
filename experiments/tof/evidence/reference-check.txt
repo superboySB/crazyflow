@@ -1,0 +1,7 @@
+Failed to import warp: No module named 'warp'
+Failed to import mujoco_warp: No module named 'warp'
+compare [CpuDevice(id=0)]
+native outcomes [1 1 1 1 1 1 2 1 1 2 1 1 1 1 1 1] batch outcomes [1 1 1 1 1 1 2 1 1 2 1 1 1 1 1 1]
+matches 16 16
+length delta [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
+native avg 58.64190807112027 batch avg 58.641907
