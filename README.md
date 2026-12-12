@@ -1,141 +1,157 @@
-# dani-crazyrl：Crazyflow / JAX PPO ToF 避障
+# Crazyflow 钻缝 · dani-zuanfeng
 
-使用 Crazyflow 原生动力学与 JAX GPU 并行训练，无课程学习。保留 [CrazyRL](https://github.com/superboySB/CrazyRL/tree/reimplement-20261127) 的 state、姿态 action、ToF 与决策频率接口；MuJoCo 用于闭环可视化，独立 Isaac Sim 容器用于与官方 baseline 配对评测。所有必要代码、资产和权重均在本仓库。
+从 `dani-crazyrl` 的 `ad34cee` 分出。任务是让已经向前飞行的 Crazyflie 穿过暗室中倾斜的矩形发光窄缝。训练和评测使用单卡 JAX 与 Crazyflow 第一性原理动力学，MuJoCo 用于交互回放和独立 RGB 相机闭环。仓库包含 20 个可直接运行的策略、训练曲线、评测结果和复跑脚本，无需 Isaac Lab、ROS、ToF 或深度相机。
 
-以下命令从项目根目录执行，每个代码框对应一步操作。
+| 优先目标 | 推荐权重 | 输入和表现 |
+|---|---|---|
+| 穿越成功率 | [refine.npz](assets/policies/refine.npz) | 轨迹优化 + 全状态 BPTT。标准门 8192/8192，8 cm 门和 1.5 倍扰动同时施加时 7896/8192 |
+| 降低对 VIO 的依赖 | [rgb.npz](assets/policies/rgb.npz) | RGB、roll、pitch 和自身动作历史。标准门 7919/8192。换成 MuJoCo 相机重新闭环 232/256 |
 
-## 1. 配置 Docker
+**结果只适用于仿真。** 状态版需要相对位置、速度、门姿、RPM 等信息。视觉版从 48 × 36 三通道像素计算图像矩，策略不读取位置、线速度、角速度、门角、参考轨迹或深度。相机版在更窄的门和强风中仍容易撞框。
 
-宿主需要 Docker、NVIDIA 驱动与 NVIDIA Container Toolkit。构建训练、辨识和 MuJoCo 镜像，并检查 JAX GPU：
+[![MuJoCo 回放与同步 RGB 画面](assets/preview.png)](assets/demo.mp4)
 
-```bash
-./crazyrl setup --device gpu
-```
+[观看三个连续种子的 RGB 策略回放](assets/demo.mp4) · [交互指南](docs/gui.md) · [轨迹优化](docs/reference.md) · [视觉前端](docs/vision.md) · [算法与动力学](docs/methods.md)
 
-构建独立的 Isaac 评测镜像：
+## 1．构建 Docker
 
-```bash
-./crazyrl sim2sim build
-```
-
-两套镜像分别为 `crazyflow:dani-crazyrl`、`crazyflow:dani-crazyrl-eval`，配置位于 [`docker/`](docker/)。
-
-## 2. 参数辨识（可选）
-
-**当前训练和随仓库提供的 Crazyflow 策略均未做实机参数辨识。** 默认采用 dani 的原生 `cf21B_500`：质量 43.4 g、原生惯量、RPM 电机响应和阻力。参数来源是 [`params.toml` 的 `[cf21B_500]`](config/dynamics/first_principles/params.toml)，可读物理表在 [`config/vehicle.toml`](config/vehicle.toml)。
-
-后续有实测数据时，先生成测量与日志模板：
+从仓库根目录执行。宿主只用现有 Docker，GPU 训练需要驱动和 NVIDIA Container Toolkit。依赖安装在镜像里。脚本默认使用 CPU，`GPU=0` 指定本机第 0 号卡，`GPU=7` 指定服务器第 7 号卡，每个容器仅见一张卡。
 
 ```bash
-./crazyrl identify init --directory outputs/measurements
+./gap build
+./gap python -c 'import jax, mujoco; print(jax.devices(), mujoco.__version__)'
+GPU=0 ./gap python -c 'import jax; print(jax.devices())'
 ```
 
-完成装机测量并准备独立的训练、验证日志后，按[辨识教程](docs/identification.md)拟合，例如满足可忽略阻力的采样条件时：
+默认镜像为 `crazyflow:dani-zuanfeng`，可用 `GAP_IMAGE` 改名。工作树只读挂载，运行输出写到 `outputs/`。切换分支或修改源码后使用当前工作树。依赖改变需重建镜像。
+
+## 2．运行已有策略
 
 ```bash
-./crazyrl identify flight --directory outputs/measurements --negligible-drag
+./gap play --checkpoint assets/policies/rgb.npz --seed 33
+./gap play --checkpoint assets/policies/refine.npz --roll -25 --height .08 --domain 1.5
 ```
 
-验证拟合结果后，将训练配置的 `environment.model_params_path` 从 `null` 改为 `/outputs/measurements/physical.toml`。辨识不自动修改训练参数或重调控制器；[完整样例](docs/identification/examples/README.md)保留在 `docs/`。
+需要 Linux X11 或 XWayland。按 R 重新抽样，A/D 调门角，W/S 调门高，I/J/K/L 移动起点，Space 暂停，G 跳到门面，B 显示碰撞盒，C 换相机。鼠标可移动视角和拖动时间轴。修改场景会按当前权重重新计算整段闭环。
 
-## 3. 训练
-
-唯一训练入口为 [`config/training.yaml`](config/training.yaml)，已恢复为下方约 3 小时模型使用的奖励与训练设置：
+没有显示器时可导出截图和视频。
 
 ```bash
-./crazyrl train --device gpu --config config/training.yaml --output outputs/my-tof
+./gap play --checkpoint assets/policies/rgb.npz --seed 33 --roll -25 \
+  --at .59 --record outputs/preview.png
+./gap play --checkpoint assets/policies/rgb.npz --seed 33 --episodes 3 \
+  --fps 25 --record outputs/demo.mp4
 ```
 
-默认 **2048 环境 × 120 步 rollout，16 minibatches，5 epochs**；每 minibatch 15,360 样本，默认训练到附带模型的保存进度：**12,750 次更新、3,133,440,000 次交互**。28 张固定地图的每张图内混合七档障碍密度，GPU reset 随机选图；无课程、无周期重建。网络从随机初始化开始，只使用自身采样更新归一化。
+## 3．测试和复核
 
-奖励版本为 `esdf_speed_v1`，含进展、速度/朝向、ESDF 净空、动作平滑和终止五组，与附带预训练模型一致。接口、公式、终止与随机化范围见[任务设计](docs/task-design.md)。
-
-同规模完整 PPO 实测约 29 万样本/秒；RTX PRO 5000 72GB 上达到该保存进度实测约 **3 小时**，其他 GPU 耗时不同。原运行预算更长，附带的是第 12,750 次更新保存的模型；默认配置已将终点设在这里。相同配置用于复现实验设置，不保证跨硬件、依赖版本逐位相同。
-
-| 训练产物 | 用途 |
-| --- | --- |
-| `outputs/my-tof/policy.npz` | JAX 推理、Crazyflow 评测与 MuJoCo |
-| `outputs/my-tof/policy.pt` | 同次导出的 Torch actor/critic 及归一化，用于 Isaac 推理 |
-| `outputs/my-tof/checkpoint.msgpack` | 完整 JAX PPO 状态，用于恢复训练 |
-
-查看训练曲线：
+单个模型的默认快速评测为 4096 个回合。下方显式指定本次正式评测的种子、批量和样本数。保持 batch 不变才能复用同一组随机场景。新输出目录需尚不存在。
 
 ```bash
-./crazyrl tensorboard --logdir outputs/my-tof --port 6007
+GPU=0 ./gap evaluate --checkpoint assets/policies/refine.npz \
+  --episodes 8192 --seed 714203 --batch 512 --height .08 --domain 1.5
+GPU=0 ./gap evaluate --checkpoint assets/policies/rgb.npz \
+  --episodes 8192 --seed 714203 --batch 512 --blind
+GPU=0 ./gap compare --output outputs/heldout
+./gap python scripts/verify.py
+./gap python scripts/verify.py --episodes outputs/heldout
 ```
 
-打开 [localhost:6007](http://localhost:6007)。默认每 10 秒异步写入，横轴为**不乘环境数的策略步数**，训练终点 1,530,000。重点看成功/碰撞、各密度采样、超速近障、动作变化及计算检查，见[指标说明](docs/tensorboard.md)。
+`compare` 比较附带的 20 个模型、PD 和外扰观测器，另给所有视觉策略做黑屏对照。输出 `summary.csv`、`summary.json` 和逐回合 NPZ。`verify.py` 核验附带权重和报告。附加 `--episodes` 时复查逐回合数据与本次报告的一致性，并列出相对归档的成功数变化。加 `--strict` 要求指标完全匹配。临界样本有跨硬件差异，同一 RGB 权重在本机 4070 Ti SUPER 上复测为 7921/8192，服务器为 7919/8192。全部 94 项[本地复测](docs/results/local-4070.csv)与服务器每项成功数最多相差 6 个。单独运行 `--checkpoint observer` 或 `--checkpoint pd` 可测试无训练基线。
 
-查看附带模型的原始训练曲线：
+用独立的 MuJoCo 机载相机生成每步像素，再交给同一个 RGB 策略。这里仍用 Crazyflow 推进动力学。GUI 中旁路显示的相机预览不会替代这项测试。
 
 ```bash
-./crazyrl tensorboard --logdir assets/trained_policies/crazyflow/tensorboard --port 6007
+./gap python -m zuanfeng.camera_check --checkpoint assets/policies/rgb.npz \
+  --episodes 256 --seed 77431 --output outputs/camera.json
+./gap test -q
+./gap env MUJOCO_GL=glfw xvfb-run -a python -m pytest -p no:cacheprovider \
+  -q tests/test_play.py -m 'render or not render'
 ```
 
-附带日志保留模型保存进度之前的原始记录，横轴为总交互样本；新训练使用上面的每环境策略步横轴，不能直接按横轴数值对齐。监控需手动启动，结束后用 `./crazyrl tensorboard --stop --port 6007` 释放端口。
+## 4．训练
 
-## 4. Crazyflow 评测与 MuJoCo 推理
-
-在新地图运行自己训练的模型，统计 256 个完整首回合：
+先从短训看 `curve.jsonl`，再决定要不要增加预算。每轮每个环境飞 32 个决策步。下方从零训练状态策略，再用它蒸馏一个视觉学生。
 
 ```bash
-./crazyrl evaluate --checkpoint outputs/my-tof/policy.npz --episodes 256 --seed 14001 --map-seed 14001 --output outputs/my-evaluation
+GPU=0 ./gap train --method bptt --batch 1024 --steps 512 --interval 64 \
+  --output outputs/my-state
+GPU=0 ./gap train --method bptt --obs rgb --teacher outputs/my-state/last.npz \
+  --distill .08 --focus .55 --augment --batch 384 --steps 1280 --interval 128 \
+  --output outputs/my-student
+./gap play --checkpoint outputs/my-student/best.npz
 ```
 
-打开交互 GUI：
+只复跑两个推荐方案的最后一个训练阶段，可以直接用仓库中的上游权重。
 
 ```bash
-./crazyrl play --checkpoint outputs/my-tof/policy.npz
+GPU=0 ./gap train --method bptt --init assets/policies/robust.npz \
+  --batch 1024 --steps 1024 --interval 128 --lr .0003 --domain 1.6 \
+  --focus 1 --clearance .25 --output outputs/my-refine
+GPU=0 ./gap train --method bptt --obs rgb --init assets/policies/aug.npz \
+  --batch 384 --steps 1600 --interval 100 --lr .00022 --domain 1.2 \
+  --focus .75 --clearance .055 --augment --output outputs/my-rgb
 ```
 
-查看仓库附带的已评测模型：
+以下两条是独立入口。第一条依次运行 PPO、BPTT、SuperMimic、SuperTrack，各 3 个种子。第二条包含第一条，还会从头跑 8 个追加实验、配对测试和 MuJoCo 相机检验。完整配方见 [pipeline.sh](scripts/pipeline.sh)。
 
 ```bash
-./crazyrl play --checkpoint assets/trained_policies/crazyflow/policy.npz
+GPU=0 scripts/state.sh outputs/four 42 43 44
+GPU=0 scripts/pipeline.sh outputs/reproduce
 ```
 
-`R` 重新采样回合，`Backspace` 精确重开，`Space` 暂停，`C` 切换相机，`T` 切换干净/带噪 ToF。右侧显示前方 8×8 深度及左、右、后、下测距。JAX 运行策略与物理，MuJoCo 负责显示。
+每次训练保存 `config.json`、`curve.jsonl`、`last.npz`、`best.npz` 和 `best.json`。验证固定使用独立种子 40001 的 1024 个标准场景，按成功率、再按较低代价选择 best。四法比较始终使用 last。只导出推理 actor，`--init` 从权重开始新优化阶段，不恢复优化器、critic 或世界模型。各阶段默认 seed=42，重复采样可能重用部分初态。不同 GPU 或 XLA 编译结果不保证逐位相同。
 
-下面是附带的第 12,750 次更新模型三个真实回合的 MuJoCo 渲染，含两次成功和一次碰撞；视频测距由记录姿态重算用于显示。([MP4](assets/media/crazyflow-mujoco.mp4))
+## 5．同步到云端
 
-![Crazyflow 模型的三个 MuJoCo 回合](assets/media/crazyflow-mujoco.gif)
-
-## 5. Isaac Sim 配对评测
-
-使用同次训练导出的 PT，自动与仓库中的官方 baseline 比较：
+本次工作目录为 `tencent-231:~/projects/dani-zuanfeng`。同步脚本通过 SSH 和 rsync 仅传仓库需要的文件，不带 `.git`、凭据或宿主环境。push 同名源文件会被覆盖，不清空远端目录。pull 将训练产物回收到本地 `outputs/zuanfeng/`。可用 `GAP_SERVER` 和 `GAP_DIR` 切换主机及相对家目录。已有训练目录请换新名字。
 
 ```bash
-./crazyrl sim2sim compare --policy outputs/my-tof/policy.pt --num-envs 32 --seed 42 --output outputs/sim2sim/my-tof-seed42
+scripts/cloud.sh push
+ssh tencent-231 'cd projects/dani-zuanfeng && ./gap build'
+ssh tencent-231 'cd projects/dani-zuanfeng && GPU=7 ./gap python -c "import jax; print(jax.devices())"'
+ssh tencent-231 'cd projects/dani-zuanfeng && GPU=7 scripts/pipeline.sh outputs/reproduce'
+scripts/cloud.sh pull
 ```
 
-评测使用 [`sim2sim/reference/`](sim2sim/reference/) 内冻结的 CrazyRL 原生任务、动力学和资产，保留其默认配置；不载入本训练的地图或奖励。两策略核验初始场景哈希，每环境统计首回合，失败保留在分母。正式结论应重复多个地图种子。
-
-在 Isaac GUI 加载自己的模型：
+本次服务器访问 Docker Hub 超时，已用机器上已有的 JAX/CUDA 依赖离线重建同名镜像。若常规构建也遇到这个问题且已有相容镜像，可将上面的 build 命令替换为下方命令。离线脚本在新镜像层中移除旧项目代码并安装当前项目，保留已有依赖，执行 `pip check`。本地完整锁文件构建和云端离线构建均已试过。宿主 NVML 报过版本不匹配，容器内 JAX 和 7 号卡均正常。
 
 ```bash
-./crazyrl sim2sim play --policy outputs/my-tof/policy.pt --gui --num-envs 8
+ssh tencent-231 'cd projects/dani-zuanfeng && GAP_BASE=crazyflow:dani-crazyrl scripts/offline.sh'
 ```
 
-加载原始 baseline：
+## 6．实验结果
 
-```bash
-./crazyrl sim2sim play --policy assets/trained_policies/baseline/model_36825.pt --gui --num-envs 8
-```
+标准场景为 40 × 11 cm 静态门，roll 在 ±30° 内均匀采样，起点约在门前 1.5 m，初速约 2 m/s。压力测试缩短净高至 8 cm 或将推力效率损失、控制器参数误差和风强度同时放大到 1.5 倍。每个条件使用同一批 8192 个场景。碰撞盒取 [MuJoCo 机型](assets/drones/cf21B_500.xml) 的 140 × 140 × 40 mm 有向盒，每 1/150 秒检查门板重叠与净空。所有失败均在分母内。
 
-当前附带 Crazyflow 模型在 RTX PRO 5000 72GB 上训练约 **3.0 小时**，观测到训练进程峰值显存 **1782 MiB（约 1.74 GiB）**。实际评测结果：
+下表为同一基础配方下 3 个训练种子（42、43、44）的均值 ± 样本标准差，单位为百分比。四法均在腾讯 7 号卡 RTX PRO 5000 72GB 上运行，每次 16,777,216 个物理决策样本。BPTT 的标准门短轴平均绝对误差最低，为 2.95 mm。PPO 的标准成功率略高。SuperTrack 在联合压力下的种子间差异最大。
 
-| 完整回合评测 | Crazyflow | CrazyRL baseline |
-| --- | --- | --- |
-| Crazyflow 两张新地图 | 495/512（96.68%） | — |
-| Isaac 配对，种子 42–46 | 152/160（95.00%） | 155/160（96.88%） |
-| Isaac 新留出，种子 14201–14203 | 91/96（94.79%） | 95/96（98.96%） |
+| 状态策略 | 标准 | 8 cm | 1.5 倍扰动 | 8 cm + 1.5 倍扰动 |
+|---|---:|---:|---:|---:|
+| PPO | 99.94 ± 0.01 | 91.40 ± 0.22 | 95.16 ± 0.41 | 57.64 ± 1.18 |
+| BPTT | 99.92 ± 0.03 | 92.83 ± 1.15 | 94.89 ± 0.50 | 59.29 ± 2.29 |
+| SuperMimic | 97.99 ± 0.98 | 70.69 ± 5.92 | 77.71 ± 5.20 | 34.12 ± 4.23 |
+| SuperTrack | 99.78 ± 0.12 | 90.34 ± 4.38 | 91.55 ± 3.77 | 56.06 ± 10.02 |
 
-成功率已接近 baseline，但仍有更多碰撞。Baseline 使用 Isaac Lab、26,000 环境和课程，其检查点对应历史日志累计约 **203 小时**；本模型以较小训练规模和较短耗时取得上述结果。Baseline 原始显存与硬件记录不完整，不能据此计算显存节省倍数或作同硬件效率结论。Isaac 共八张共享地图，默认起始障碍间距 1.5 m，成绩不代表最密集课程终点。
+下面列出控制基线及追加训练的单个检查点。训练步数、传感器输入和目标不同。8 cm 门也出现在后期视觉随机化和净空损失里，所以压力测试衡量的是新场景上的表现。
 
-下面为同场景的**真实 Isaac 轨迹顶视回放**，含双方成功和 Crazyflow 碰撞案例，非 GUI 录屏。([MP4](assets/media/isaac-paired-rollouts.mp4))
+| 方法 | 标准 | 8 cm | 1.5 倍扰动 | 两者叠加 |
+|---|---:|---:|---:|---:|
+| 轨迹前馈 + PD | 32.10% | 12.37% | 16.35% | 5.08% |
+| 加外扰观测器 | 99.90% | 96.18% | 96.79% | 77.23% |
+| BPTT 强扰动训练 `robust` | 100% | 99.50% | 99.71% | 91.10% |
+| **BPTT 加净空代价 `refine`** | **100%** | **99.94%** | **99.91%** | **96.39%** |
+| RGB PPO | 54.82% | 16.16% | 29.76% | 7.29% |
+| RGB 教师蒸馏 + BPTT | 86.82% | 43.13% | 53.54% | 19.14% |
+| RGB 直接 BPTT | 74.15% | 18.71% | 42.46% | 7.73% |
+| RGB 加过门目标 `focus` | 93.41% | 40.34% | 64.38% | 17.48% |
+| RGB 加光学随机化 `aug` | 95.06% | 53.89% | 66.97% | 24.95% |
+| **RGB 加净空代价 `rgb`** | **96.67%** | **60.25%** | **76.73%** | **33.97%** |
 
-![Isaac 配对评测轨迹回放](assets/media/isaac-paired-rollouts.gif)
+标准门上，将推荐 RGB 策略的输入画面置黑后，只剩 1/8192 成功。另用种子 77431 在 256 个场景上逐帧切换到独立 MuJoCo 渲染，解析相机成功 243 次，MuJoCo 成功 232 次。两者都用理想 roll/pitch 和同一物理模型，不代表实飞，也没有验证动态门或 90° 大角度翻滚。
 
-部署模型统一位于 [`assets/trained_policies/`](assets/trained_policies/README.md)，包含[本模型训练说明](assets/trained_policies/crazyflow/README.md)与[baseline 来源、配置及曲线](assets/trained_policies/baseline/README.md)。新模型评测后，将同次导出的 `policy.npz`、`policy.pt` 成对替换到 `assets/trained_policies/crazyflow/`；该模型的原始 TensorBoard 曲线随模型保存；其他完整 checkpoint、中间日志和分析记录留在 Git 忽略的 `outputs/`。
+[逐模型结果 CSV](docs/results/summary.csv) · [JSON](docs/results/summary.json) · [训练设置、曲线和哈希](docs/results/training.json) · [独立相机对照](docs/results/camera-rgb.json)
 
-Crazyflow 核心沿用 [MIT](LICENSE)；打包的 CrazyRL 参考代码保留 [GPLv3](sim2sim/reference/LICENSE) 与[来源哈希](sim2sim/provenance.json)。[辨识参考资料](docs/crazyflow_experiments_sysid/)保留原许可证。
+20 份归档训练共执行 481,001,472 个决策样本。4 个阶段在本机 RTX 4070 Ti SUPER 的 Docker 中补跑，其余在腾讯 7 号卡。部分实验有同卡并发和编译缓存，曲线中的用时不能直接比较算法速度。早期 `direct`、`focus`、`rgb-ppo`、`robust` 训练曲线的验证使用较小的 110 × 110 × 36 mm 盒，这四份均取末轮权重，训练损失当时未使用盒尺寸。上表全部按原生盒重新评测。完整复跑统一使用原生盒，精调阶段从本次重跑的上游权重开始，可能与归档的先导训练有所差别。
+
+[博客](https://github.com/zita-ch/techblogs/blob/main/2026-12-07-Agentic%20trajectory%20synthesis%20rather%20than%20capture.md)的轨迹优化思路用于每回合生成参考。[高飞团队论文](https://doi.org/10.1126/scirobotics.aeb0180)和 [UZH 实现](https://github.com/uzh-rpg/agile_narrow_gap_diffsim)提供了视觉与训练设计参考。这里采用适合单亮框的解析可微 RGB 渲染，没有直接移植 splax、GCOPTER 或 DiffDreamer。各项取舍见[方法说明](docs/methods.md)。Crazyflow 核心沿用 [MIT](LICENSE)。

@@ -35,8 +35,8 @@ COPY pyproject.toml README.md LICENSE ./
 COPY docs ./docs
 COPY config ./config
 COPY assets ./assets
-COPY crazyrl ./crazyrl
 COPY scripts ./scripts
+COPY zuanfeng ./zuanfeng
 COPY crazyflow ./crazyflow
 COPY tests ./tests
 RUN python -m pip install --no-cache-dir --no-deps --no-build-isolation . \
@@ -44,8 +44,8 @@ RUN python -m pip install --no-cache-dir --no-deps --no-build-isolation . \
     && JAX_PLATFORMS=cpu python -c "import jax, crazyflow; print(jax.devices())"
 
 # Persist only experiment outputs; the source and runtime are inside the image.
-RUN mkdir /outputs && chmod 777 /outputs
+RUN mkdir -p /outputs && chmod 777 /outputs
 COPY docker/entrypoint.sh /usr/local/bin/crazyflow-entrypoint
 RUN chmod +x /usr/local/bin/crazyflow-entrypoint
 ENTRYPOINT ["/usr/local/bin/crazyflow-entrypoint"]
-CMD ["python", "-m", "crazyflow.tof.train", "--help"]
+CMD ["python", "-m", "zuanfeng.train", "--help"]

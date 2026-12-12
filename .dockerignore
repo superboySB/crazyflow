@@ -13,16 +13,12 @@ runs
 outputs
 checkpoints
 *.mp4
-!assets/media/crazyflow-mujoco.mp4
-!assets/media/isaac-paired-rollouts.mp4
 *.npz
-!assets/trained_policies/crazyflow/policy.npz
 *.pt
-!assets/trained_policies/crazyflow/policy.pt
-!assets/trained_policies/baseline/model_36825.pt
 *.pdf
 !docs/*.pdf
 references
 
 reports
 *.msgpack
+!assets/policies/*.npz

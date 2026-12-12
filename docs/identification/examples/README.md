@@ -22,11 +22,11 @@ time,pos_x,pos_y,pos_z,quat_x,quat_y,quat_z,quat_w,cmd_roll,cmd_pitch,cmd_yaw,cm
 ## 合成检查
 
 ```bash
-./crazyrl identify check
+./gap identify check
 ```
 
 ```bash
-./crazyrl identify drag-check
+./gap identify drag-check
 ```
 
 两个命令在 `outputs/measurements/` 下创建唯一目录，保存输入、拟合结果和检查输出，不修改已有测量文件。它们使用不同观测与模型：
@@ -53,7 +53,7 @@ cp docs/identification/examples/synthetic-*-drag.csv docs/identification/example
 使用独立训练与验证日志：
 
 ```bash
-./crazyrl identify drag --directory outputs/drag-example --mass 0.0434 \
+./gap identify drag --directory outputs/drag-example --mass 0.0434 \
   --data outputs/drag-example/synthetic-train-drag.csv \
   --validation outputs/drag-example/synthetic-valid-drag.csv
 ```
@@ -65,13 +65,13 @@ cp docs/identification/examples/synthetic-*-drag.csv docs/identification/example
 分别生成两类日志模板：
 
 ```bash
-./crazyrl identify init
+./gap identify init
 ```
 
 ```bash
-./crazyrl identify drag-init
+./gap identify drag-init
 ```
 
 `init` 对应机械 RPM/IMU/台架物理日志，`drag-init` 对应位置/姿态及姿态/总推力指令。字段不能混用；模板只有列名和未确认的默认示例，不是实测数据。训练与验证飞行应独立采集，并记录飞机、载荷、采集时间、固件/控制器、电压、坐标系、时间对齐和单位。
 
-完整操作见[测量与辨识手册](../../identification.md)。闭环 `so_rpy` 参数文件不能直接作为原生 `first_principles` 物理表，也不能只按同名字段复制阻力系数。原生 RPM 配置见 [`training.yaml`](../../../config/training.yaml)；默认 PPO 使用未辨识的原生 RPM 动力学；只有显式设置 `environment.model_params_path` 才加载第一性原理辨识结果。
+完整操作见[测量与辨识手册](../../identification.md)。闭环 `so_rpy` 参数文件不能直接作为原生 `first_principles` 物理表，也不能只按同名字段复制阻力系数。原生 RPM 配置见 [cf21B_500](../../../config/dynamics/first_principles/params.toml)。本分支训练固定使用该表。
