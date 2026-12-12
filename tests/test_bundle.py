@@ -143,3 +143,19 @@ def test_invalid_bundles_are_rejected_on_pack_and_load(tmp_path: Path) -> None:
         deploy.RGBPolicy(path)
     with pytest.raises(ValueError, match="Nonfinite"):
         net.load_policy(path)
+
+
+@pytest.mark.parametrize(
+    ("original", "refined"), [("policy", "refined-rate"), ("comparison", "refined-attitude")]
+)
+def test_released_refinement_preserves_other_experts(original: str, refined: str) -> None:
+    base, updated = (deploy._load(Path("assets") / f"{name}.npz") for name in (original, refined))
+    assert deploy.control_name(base) == deploy.control_name(updated)
+    np.testing.assert_array_equal(base["thresholds"], [35, 50, 59])
+    np.testing.assert_array_equal(base["thresholds"], updated["thresholds"])
+    for i, (before, after) in enumerate(
+        zip(deploy.experts(base), deploy.experts(updated), strict=True)
+    ):
+        assert before.keys() == after.keys()
+        changed = any(not np.array_equal(before[k], after[k]) for k in before)
+        assert changed == (i == 3)
