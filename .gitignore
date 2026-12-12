@@ -35,5 +35,6 @@ MUJOCO_LOG.TXT
 !assets/comparison.npz
 !assets/refined-rate.npz
 !assets/refined-attitude.npz
+!assets/media/demo-rgb.npz
 !assets/media/*.mp4
 !assets/tensorboard/**/events.out.tfevents.*
