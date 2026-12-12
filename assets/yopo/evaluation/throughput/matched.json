@@ -1,0 +1,88 @@
+{
+  "16": {
+    "all": {
+      "pairs": 19,
+      "jax": {
+        "samples_per_second": 520.8751378552874,
+        "ms_per_update": 30.71753446685953,
+        "median_samples_per_second": 449.0020107941628
+      },
+      "torch": {
+        "samples_per_second": 423.31070746009027,
+        "ms_per_update": 37.79729574052525,
+        "median_samples_per_second": 372.9213049770721
+      },
+      "ratio": 1.2304794768376974,
+      "median_ratio": 1.2233930722639963,
+      "wins": 19,
+      "iqr": [
+        1.1520032209430684,
+        1.5190936516307894
+      ]
+    },
+    "same_gpu_processes": {
+      "pairs": 10,
+      "jax": {
+        "samples_per_second": 552.9483224630638,
+        "ms_per_update": 28.93579625801067,
+        "median_samples_per_second": 536.1777495076902
+      },
+      "torch": {
+        "samples_per_second": 459.75042901032305,
+        "ms_per_update": 34.80149009200977,
+        "median_samples_per_second": 439.0465058252357
+      },
+      "ratio": 1.202714097849484,
+      "median_ratio": 1.2358924196023122,
+      "wins": 10,
+      "iqr": [
+        1.1490456709505577,
+        1.3198084572418545
+      ]
+    },
+    "isolated": null
+  },
+  "32": {
+    "all": {
+      "pairs": 9,
+      "jax": {
+        "samples_per_second": 479.83112088610534,
+        "ms_per_update": 66.6901303544162,
+        "median_samples_per_second": 498.85997105256877
+      },
+      "torch": {
+        "samples_per_second": 498.81578555274564,
+        "ms_per_update": 64.15193930669274,
+        "median_samples_per_second": 512.014761589771
+      },
+      "ratio": 0.9619405295171181,
+      "median_ratio": 0.9642046214365888,
+      "wins": 0,
+      "iqr": [
+        0.9575175723767495,
+        0.9825907954930688
+      ]
+    },
+    "same_gpu_processes": {
+      "pairs": 6,
+      "jax": {
+        "samples_per_second": 480.11364985050994,
+        "ms_per_update": 66.65088570167427,
+        "median_samples_per_second": 498.1739327544851
+      },
+      "torch": {
+        "samples_per_second": 502.847540899347,
+        "ms_per_update": 63.63757878335794,
+        "median_samples_per_second": 514.8905322510203
+      },
+      "ratio": 0.9547896942914799,
+      "median_ratio": 0.9593592749033224,
+      "wins": 0,
+      "iqr": [
+        0.9546235371063758,
+        0.9772433409772754
+      ]
+    },
+    "isolated": null
+  }
+}

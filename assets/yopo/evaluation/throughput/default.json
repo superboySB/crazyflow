@@ -1,0 +1,50 @@
+{
+  "all": {
+    "pairs": 9,
+    "jax": {
+      "samples_per_second": 545.3955424369044,
+      "ms_per_update": 58.67301345555461,
+      "median_samples_per_second": 502.0805734150299
+    },
+    "torch": {
+      "samples_per_second": 338.10310676998427,
+      "ms_per_update": 47.3228422916711,
+      "median_samples_per_second": 308.9277060536931
+    },
+    "ratio": 1.6131042025826274,
+    "median_ratio": 1.6027521222003396,
+    "wins": 9,
+    "iqr": [
+      1.5889947697151696,
+      1.6333222963651255
+    ],
+    "time_saved_percent": 38.00772458474967,
+    "jax_seconds": 52.80571210999915,
+    "torch_seconds": 85.18111612500797,
+    "samples": 28800
+  },
+  "same_gpu_processes": {
+    "pairs": 7,
+    "jax": {
+      "samples_per_second": 538.8178841665672,
+      "ms_per_update": 59.38926850859259,
+      "median_samples_per_second": 498.72366880273995
+    },
+    "torch": {
+      "samples_per_second": 332.3497034999028,
+      "ms_per_update": 48.142061904997846,
+      "median_samples_per_second": 305.81931804371027
+    },
+    "ratio": 1.6212377459416774,
+    "median_ratio": 1.626278366760753,
+    "wins": 7,
+    "iqr": [
+      1.5958734459577546,
+      1.6363289696061967
+    ],
+    "time_saved_percent": 38.318731937791064,
+    "jax_seconds": 41.57248795601481,
+    "torch_seconds": 67.39888666699699,
+    "samples": 22400
+  }
+}
