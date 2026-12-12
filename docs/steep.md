@@ -1,5 +1,7 @@
 # 大倾角钻缝
 
+这里记录基础发布权重的选模过程和种子 9187301 的验收。另一次 60–71° 补训与四种子复测见 [README 控制方式对比](../README.md#控制方式对比)。
+
 [返回 README](../README.md) · [第一轮控制和算法对照](experiments.md) · [跨倾角选模数据](steep.csv) · [限幅对照](limits.csv) · [独立验收](acceptance.csv)
 
 ## 大角度限制来自哪里

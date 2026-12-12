@@ -23,14 +23,14 @@
 ```bash
 scripts/initial.sh attitude
 GPU=7 ./gap curriculum attitude outputs/limited
-GPU=7 ./gap curriculum wide outputs/wide
-GPU=7 ./gap curriculum rate outputs/rate
+GPU=7 ./gap curriculum wide outputs/base-wide
+GPU=7 ./gap curriculum rate outputs/base-rate
 
 scripts/angles.sh outputs/attitude.npz outputs/test-original
 scripts/angles.sh outputs/limited/01/best.npz outputs/test-limited
 for mode in wide rate; do
   for stage in 01 02 03 04 05; do
-    scripts/angles.sh "outputs/$mode/$stage/best.npz" "outputs/test-$mode-$stage"
+    scripts/angles.sh "outputs/base-$mode/$stage/best.npz" "outputs/test-$mode-$stage"
   done
 done
 ```
@@ -83,7 +83,7 @@ for low in 0 30 40; do
   high=$((low+10))
   n=512
   if [ "$low" = 0 ]; then high=30; n=1024; fi
-  ./gap evaluate --checkpoint outputs/wide/04/best.npz --camera mujoco --clamp-30 \
+  ./gap evaluate --checkpoint outputs/base-wide/04/best.npz --camera mujoco --clamp-30 \
     --seed 1256327 --batch 32 --episodes "$n" --min-roll "$low" --max-roll "$high" \
     --output "outputs/clamp/$low"
 done
@@ -142,7 +142,7 @@ EVAL_GPU=cpu scripts/compare.sh eval converted warm-ppo warm-sm warm-st c1
 总耗时包含编译和验证，吞吐仅统计优化区间。复测请先执行上面的角速度日程。
 
 ```bash
-GPU=7 ./gap train --init outputs/rate/04/best.npz --stage speed4 --max-roll 50 \
+GPU=7 ./gap train --init outputs/base-rate/04/best.npz --stage speed4 --max-roll 50 \
   --batch 4096 --steps 650 --interval 25 --seed 453 --lr .000026 --tracking .0015 \
   --edge 1.25 --lat 18 --vx 3.12 --output outputs/rate-4096
 scripts/angles.sh outputs/rate-4096/best.npz outputs/test-rate-4096
