@@ -1,0 +1,35 @@
+{
+  "max_imu_error": 0.0,
+  "before_overlap": {
+    "n": 7470,
+    "native": 3234,
+    "analytic": 3282,
+    "mismatch": 100,
+    "full_rmse": 0.006530296586721443,
+    "crop_rmse": 0.01731526585309389
+  },
+  "native_triggered": {
+    "n": 3234,
+    "native": 3234,
+    "analytic": 3208,
+    "mismatch": 26,
+    "full_rmse": 0.009311777476710486,
+    "crop_rmse": 0.026090944944165757
+  },
+  "neither_triggered": {
+    "n": 4162,
+    "native": 0,
+    "analytic": 0,
+    "mismatch": 0,
+    "full_rmse": 0.003008995443015029,
+    "crop_rmse": 0.003008995443015029
+  },
+  "both_triggered": {
+    "n": 3208,
+    "native": 3208,
+    "analytic": 3208,
+    "mismatch": 0,
+    "full_rmse": 0.009324969546762645,
+    "crop_rmse": 0.02618773965878924
+  }
+}

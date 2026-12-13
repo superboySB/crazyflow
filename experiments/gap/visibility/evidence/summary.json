@@ -1,0 +1,243 @@
+{
+  "normal": {
+    "episodes": 128,
+    "success": 125,
+    "frames": 4096,
+    "received": 4096,
+    "nonzero": 1963,
+    "pixel_box_disagreements": 0,
+    "counts": {
+      "before_camera": {
+        "frames": 1979,
+        "view": {
+          "full": 1873,
+          "long_only": 55,
+          "black": 16,
+          "both_ends": 8,
+          "one_short": 18,
+          "one_end": 9
+        }
+      },
+      "past_camera": {
+        "frames": 2117,
+        "view": {
+          "black": 2117
+        }
+      },
+      "before_centre": {
+        "frames": 2008,
+        "view": {
+          "full": 1873,
+          "black": 45,
+          "long_only": 55,
+          "both_ends": 8,
+          "one_short": 18,
+          "one_end": 9
+        }
+      },
+      "past_centre": {
+        "frames": 2088,
+        "view": {
+          "black": 2088
+        }
+      },
+      "approach": {
+        "frames": 1934,
+        "view": {
+          "full": 1873,
+          "long_only": 26,
+          "both_ends": 8,
+          "one_short": 18,
+          "one_end": 9
+        }
+      },
+      "overlap": {
+        "frames": 167,
+        "view": {
+          "black": 138,
+          "long_only": 29
+        }
+      },
+      "cleared": {
+        "frames": 1995,
+        "view": {
+          "black": 1995
+        }
+      }
+    },
+    "episodes_with": {
+      "pre_partial": 90,
+      "pre_long_only": 55,
+      "pre_one_short": 18,
+      "pre_both_short_cut": 74,
+      "pre_black": 16,
+      "black_approach": 0,
+      "black_before_centre": 45,
+      "black_while_overlap": 128,
+      "partial_approach": 61
+    },
+    "partial_command_minus_first_overlap_ticks": {
+      "6": 18,
+      "5": 11,
+      "4": 23,
+      "3": 35,
+      "2": 2,
+      "1": 1
+    },
+    "partial_command_minus_last_overlap_ticks": {
+      "-1": 13,
+      "-2": 15,
+      "-3": 28,
+      "-4": 24,
+      "-5": 7,
+      "-6": 2,
+      "-7": 1
+    },
+    "pre_partial_frames_per_flight": {
+      "0": 38,
+      "1": 90
+    },
+    "pre_partial_frames_by_index": {
+      "15": 44,
+      "14": 33,
+      "13": 8,
+      "16": 5
+    },
+    "first_black_by_index": {
+      "15": 50,
+      "16": 52,
+      "14": 19,
+      "17": 6,
+      "13": 1
+    },
+    "pre_partial_median_camera_mm": 57.037,
+    "pre_partial_median_centreline_pct": 59.275,
+    "centreline_zero_but_lit": 9,
+    "peak_lit_pixels": 115899,
+    "pre_partial_with_border_pixels": 90
+  },
+  "steep": {
+    "episodes": 128,
+    "success": 79,
+    "frames": 4096,
+    "received": 4096,
+    "nonzero": 2004,
+    "pixel_box_disagreements": 0,
+    "counts": {
+      "before_camera": {
+        "frames": 2021,
+        "view": {
+          "full": 1905,
+          "long_only": 47,
+          "one_short": 30,
+          "both_ends": 3,
+          "one_end": 18,
+          "black": 17,
+          "outer_corner": 1
+        }
+      },
+      "past_camera": {
+        "frames": 2075,
+        "view": {
+          "black": 2075
+        }
+      },
+      "before_centre": {
+        "frames": 2060,
+        "view": {
+          "full": 1905,
+          "long_only": 47,
+          "one_short": 30,
+          "both_ends": 3,
+          "one_end": 18,
+          "black": 56,
+          "outer_corner": 1
+        }
+      },
+      "past_centre": {
+        "frames": 2036,
+        "view": {
+          "black": 2036
+        }
+      },
+      "approach": {
+        "frames": 1963,
+        "view": {
+          "full": 1905,
+          "one_short": 30,
+          "both_ends": 3,
+          "one_end": 18,
+          "long_only": 6,
+          "outer_corner": 1
+        }
+      },
+      "overlap": {
+        "frames": 192,
+        "view": {
+          "long_only": 41,
+          "black": 151
+        }
+      },
+      "cleared": {
+        "frames": 1941,
+        "view": {
+          "black": 1941
+        }
+      }
+    },
+    "episodes_with": {
+      "pre_partial": 99,
+      "pre_long_only": 47,
+      "pre_one_short": 30,
+      "pre_both_short_cut": 65,
+      "pre_black": 17,
+      "black_approach": 0,
+      "black_before_centre": 56,
+      "black_while_overlap": 127,
+      "partial_approach": 58
+    },
+    "partial_command_minus_first_overlap_ticks": {
+      "5": 17,
+      "4": 15,
+      "3": 21,
+      "1": 4,
+      "6": 21,
+      "2": 18,
+      "7": 3
+    },
+    "partial_command_minus_last_overlap_ticks": {
+      "-3": 19,
+      "-4": 19,
+      "-5": 15,
+      "-6": 10,
+      "-2": 19,
+      "-1": 5,
+      "0": 1,
+      "-7": 9,
+      "-8": 2
+    },
+    "pre_partial_frames_per_flight": {
+      "1": 99,
+      "0": 29
+    },
+    "pre_partial_frames_by_index": {
+      "15": 51,
+      "14": 25,
+      "13": 8,
+      "16": 13,
+      "17": 2
+    },
+    "first_black_by_index": {
+      "16": 64,
+      "15": 37,
+      "14": 12,
+      "17": 13,
+      "18": 2
+    },
+    "pre_partial_median_camera_mm": 57.781,
+    "pre_partial_median_centreline_pct": 60.529,
+    "centreline_zero_but_lit": 15,
+    "peak_lit_pixels": 112067,
+    "pre_partial_with_border_pixels": 99
+  }
+}

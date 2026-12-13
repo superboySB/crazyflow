@@ -1,0 +1,31 @@
+{
+  "out": "outputs/roi-d455-strong",
+  "models": null,
+  "seeds": [
+    341,
+    342,
+    343,
+    344,
+    345,
+    346
+  ],
+  "modes": [
+    "v4",
+    "h4",
+    "vh4",
+    "b4",
+    "v03",
+    "v3",
+    "v10"
+  ],
+  "train_batches": 64,
+  "eval_batches": 32,
+  "map": 722430,
+  "probe": 723640,
+  "widths": [
+    87
+  ],
+  "batch": 512,
+  "steps": 16000,
+  "d455": true
+}

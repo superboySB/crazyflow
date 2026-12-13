@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/../../.."
+mkdir -p outputs
+exec docker run --rm --init --user "$(id -u):$(id -g)" --cpus=4 --shm-size=2g \
+    -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 -e XLA_PYTHON_CLIENT_PREALLOCATE=false \
+    -e XLA_CLIENT_MEM_FRACTION=.19 -e OPENBLAS_NUM_THREADS=1 -e OMP_NUM_THREADS=1 \
+    -e JAX_COMPILATION_CACHE_DIR=/work/outputs/.cache/jax \
+    -v "$PWD":/work:ro -v "$PWD/outputs":/work/outputs -w /work \
+    --gpus "device=${GPU:-0}" -e JAX_PLATFORMS=cuda \
+    "${GAP_IMAGE:-crazyflow:dani-zuanfeng}" python -u -m experiments.gap.fov.native_fit "$@"

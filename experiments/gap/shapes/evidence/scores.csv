@@ -1,0 +1,155 @@
+trial,shape,model,n,success,pct,per_seed
+main,rectangle,raw,2048,1141,55.71289062,1141
+main,rectangle,privileged,2048,1141,55.71289062,1141
+main,rectangle,v,12288,1401,11.40136719,239 217 242 198 240 265
+main,rectangle,h,12288,1494,12.15820312,202 283 269 253 200 287
+main,rectangle,vh,12288,1480,12.04427083,199 298 220 246 239 278
+main,rectangle,b,12288,0,0.0,0 0 0 0 0 0
+main,hexagon,raw,2048,0,0.0,0
+main,hexagon,privileged,2048,0,0.0,0
+main,hexagon,v,12288,0,0.0,0 0 0 0 0 0
+main,hexagon,h,12288,0,0.0,0 0 0 0 0 0
+main,hexagon,vh,12288,0,0.0,0 0 0 0 0 0
+main,hexagon,b,12288,0,0.0,0 0 0 0 0 0
+main,octagon,raw,2048,389,18.99414062,389
+main,octagon,privileged,2048,394,19.23828125,394
+main,octagon,v,12288,433,3.52376302,86 80 65 84 66 52
+main,octagon,h,12288,501,4.07714844,81 87 104 82 80 67
+main,octagon,vh,12288,493,4.01204427,85 81 73 89 95 70
+main,octagon,b,12288,0,0.0,0 0 0 0 0 0
+main,trapezoid,raw,2048,88,4.296875,88
+main,trapezoid,privileged,2048,148,7.2265625,148
+main,trapezoid,v,12288,95,0.77311198,25 17 13 15 16 9
+main,trapezoid,h,12288,104,0.84635417,26 15 12 27 15 9
+main,trapezoid,vh,12288,112,0.91145833,31 6 21 24 20 10
+main,trapezoid,b,12288,0,0.0,0 0 0 0 0 0
+main,ellipse,raw,2048,0,0.0,0
+main,ellipse,privileged,2048,0,0.0,0
+main,ellipse,v,12288,0,0.0,0 0 0 0 0 0
+main,ellipse,h,12288,1,0.00813802,1 0 0 0 0 0
+main,ellipse,vh,12288,0,0.0,0 0 0 0 0 0
+main,ellipse,b,12288,0,0.0,0 0 0 0 0 0
+main,stadium,raw,2048,579,28.27148438,579
+main,stadium,privileged,2048,831,40.57617188,831
+main,stadium,v,12288,819,6.66503906,156 154 113 146 159 91
+main,stadium,h,12288,947,7.70670573,162 178 188 158 159 102
+main,stadium,vh,12288,928,7.55208333,152 183 144 160 183 106
+main,stadium,b,12288,1,0.00813802,1 0 0 0 0 0
+main,mean,raw,12288,2197,17.87923177,2197
+main,mean,privileged,12288,2514,20.45898438,2514
+main,mean,v,73728,2748,3.72721354,506 468 433 443 481 417
+main,mean,h,73728,3047,4.13275825,472 563 573 520 454 465
+main,mean,vh,73728,3013,4.0866428,467 568 458 519 537 464
+main,mean,b,73728,1,0.00135634,1 0 0 0 0 0
+pilot,rectangle,raw,2048,1161,56.68945312,1161
+pilot,rectangle,bptt,2048,1158,56.54296875,1158
+pilot,rectangle,align,2048,1154,56.34765625,1154
+pilot,rectangle,predict,2048,1128,55.078125,1128
+pilot,hexagon,raw,2048,0,0.0,0
+pilot,hexagon,bptt,2048,0,0.0,0
+pilot,hexagon,align,2048,0,0.0,0
+pilot,hexagon,predict,2048,0,0.0,0
+pilot,octagon,raw,2048,371,18.11523438,371
+pilot,octagon,bptt,2048,605,29.54101562,605
+pilot,octagon,align,2048,591,28.85742188,591
+pilot,octagon,predict,2048,586,28.61328125,586
+pilot,trapezoid,raw,2048,96,4.6875,96
+pilot,trapezoid,bptt,2048,162,7.91015625,162
+pilot,trapezoid,align,2048,157,7.66601562,157
+pilot,trapezoid,predict,2048,154,7.51953125,154
+pilot,ellipse,raw,2048,0,0.0,0
+pilot,ellipse,bptt,2048,0,0.0,0
+pilot,ellipse,align,2048,0,0.0,0
+pilot,ellipse,predict,2048,0,0.0,0
+pilot,stadium,raw,2048,583,28.46679688,583
+pilot,stadium,bptt,2048,941,45.94726562,941
+pilot,stadium,align,2048,907,44.28710938,907
+pilot,stadium,predict,2048,923,45.06835938,923
+pilot,mean,raw,12288,2211,17.99316406,2211
+pilot,mean,bptt,12288,2866,23.32356771,2866
+pilot,mean,align,12288,2809,22.85970052,2809
+pilot,mean,predict,12288,2791,22.71321615,2791
+confirm,rectangle,raw,2048,1144,55.859375,1144
+confirm,rectangle,bptt,6144,3337,54.31315104,1108 1143 1086
+confirm,rectangle,align,6144,3362,54.72005208,1114 1119 1129
+confirm,rectangle,predict,6144,3350,54.52473958,1095 1145 1110
+confirm,hexagon,raw,2048,0,0.0,0
+confirm,hexagon,bptt,6144,0,0.0,0 0 0
+confirm,hexagon,align,6144,0,0.0,0 0 0
+confirm,hexagon,predict,6144,0,0.0,0 0 0
+confirm,octagon,raw,2048,383,18.70117188,383
+confirm,octagon,bptt,6144,1813,29.50846354,618 611 584
+confirm,octagon,align,6144,1780,28.97135417,591 582 607
+confirm,octagon,predict,6144,1802,29.32942708,609 599 594
+confirm,trapezoid,raw,2048,92,4.4921875,92
+confirm,trapezoid,bptt,6144,489,7.95898438,167 167 155
+confirm,trapezoid,align,6144,417,6.78710938,134 147 136
+confirm,trapezoid,predict,6144,445,7.24283854,137 154 154
+confirm,ellipse,raw,2048,0,0.0,0
+confirm,ellipse,bptt,6144,0,0.0,0 0 0
+confirm,ellipse,align,6144,0,0.0,0 0 0
+confirm,ellipse,predict,6144,0,0.0,0 0 0
+confirm,stadium,raw,2048,590,28.80859375,590
+confirm,stadium,bptt,6144,2745,44.67773438,931 911 903
+confirm,stadium,align,6144,2765,45.00325521,931 910 924
+confirm,stadium,predict,6144,2735,44.51497396,920 915 900
+confirm,mean,raw,12288,2209,17.97688802,2209
+confirm,mean,bptt,36864,8384,22.74305556,2824 2832 2728
+confirm,mean,align,36864,8324,22.58029514,2770 2758 2796
+confirm,mean,predict,36864,8332,22.60199653,2761 2813 2758
+center,rectangle,raw,2048,1160,56.640625,1160
+center,rectangle,bptt,6144,3217,52.36002604,1046 1106 1065
+center,rectangle,predict,6144,3230,52.57161458,1062 1093 1075
+center,rectangle,temporal,6144,3225,52.49023438,1059 1071 1095
+center,hexagon,raw,2048,0,0.0,0
+center,hexagon,bptt,6144,0,0.0,0 0 0
+center,hexagon,predict,6144,1,0.01627604,0 1 0
+center,hexagon,temporal,6144,0,0.0,0 0 0
+center,octagon,raw,2048,410,20.01953125,410
+center,octagon,bptt,6144,1978,32.19401042,652 664 662
+center,octagon,predict,6144,1887,30.71289062,596 638 653
+center,octagon,temporal,6144,1986,32.32421875,659 660 667
+center,trapezoid,raw,2048,73,3.56445312,73
+center,trapezoid,bptt,6144,528,8.59375,167 175 186
+center,trapezoid,predict,6144,516,8.3984375,160 184 172
+center,trapezoid,temporal,6144,526,8.56119792,143 171 212
+center,ellipse,raw,2048,1,0.04882812,1
+center,ellipse,bptt,6144,0,0.0,0 0 0
+center,ellipse,predict,6144,0,0.0,0 0 0
+center,ellipse,temporal,6144,1,0.01627604,1 0 0
+center,stadium,raw,2048,575,28.07617188,575
+center,stadium,bptt,6144,2747,44.71028646,899 936 912
+center,stadium,predict,6144,2679,43.60351562,874 909 896
+center,stadium,temporal,6144,2729,44.41731771,914 900 915
+center,mean,raw,12288,2219,18.05826823,2219
+center,mean,bptt,36864,8470,22.97634549,2764 2881 2825
+center,mean,predict,36864,8313,22.55045573,2692 2825 2796
+center,mean,temporal,36864,8467,22.96820747,2776 2802 2889
+reload,rectangle,raw,2048,1148,56.0546875,1148
+reload,rectangle,bptt,6144,3336,54.296875,1115 1135 1086
+reload,rectangle,align,6144,3359,54.67122396,1107 1126 1126
+reload,rectangle,predict,6144,3338,54.32942708,1087 1135 1116
+reload,hexagon,raw,2048,0,0.0,0
+reload,hexagon,bptt,6144,0,0.0,0 0 0
+reload,hexagon,align,6144,0,0.0,0 0 0
+reload,hexagon,predict,6144,0,0.0,0 0 0
+reload,octagon,raw,2048,384,18.75,384
+reload,octagon,bptt,6144,1827,29.73632812,624 612 591
+reload,octagon,align,6144,1780,28.97135417,590 581 609
+reload,octagon,predict,6144,1806,29.39453125,612 603 591
+reload,trapezoid,raw,2048,93,4.54101562,93
+reload,trapezoid,bptt,6144,481,7.82877604,164 164 153
+reload,trapezoid,align,6144,413,6.72200521,130 145 138
+reload,trapezoid,predict,6144,440,7.16145833,135 156 149
+reload,ellipse,raw,2048,0,0.0,0
+reload,ellipse,bptt,6144,0,0.0,0 0 0
+reload,ellipse,align,6144,0,0.0,0 0 0
+reload,ellipse,predict,6144,0,0.0,0 0 0
+reload,stadium,raw,2048,586,28.61328125,586
+reload,stadium,bptt,6144,2742,44.62890625,922 915 905
+reload,stadium,align,6144,2762,44.95442708,934 909 919
+reload,stadium,predict,6144,2753,44.80794271,922 921 910
+reload,mean,raw,12288,2211,17.99316406,2211
+reload,mean,bptt,36864,8386,22.7484809,2825 2826 2735
+reload,mean,align,36864,8314,22.5531684,2761 2761 2792
+reload,mean,predict,36864,8337,22.6155599,2756 2815 2766

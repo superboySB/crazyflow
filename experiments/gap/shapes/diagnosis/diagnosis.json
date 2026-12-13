@@ -1,0 +1,297 @@
+{
+  "n": 2048,
+  "overlap_samples": 18134,
+  "peak_abs_percentiles_5_50_95": {
+    "u_mm": [
+      22.705383971333504,
+      38.78193348646164,
+      64.80200029909611
+    ],
+    "v_mm": [
+      1.2226898223161697,
+      4.560874775052071,
+      11.287228390574455
+    ],
+    "yaw_deg": [
+      0.9799084101475477,
+      2.5756469765763006,
+      4.833340694374364
+    ],
+    "pitch_deg": [
+      0.15168634029422412,
+      0.49283837693805954,
+      1.4186396895392042
+    ],
+    "roll_deg": [
+      0.563916730494352,
+      1.649990230459853,
+      5.874330791927713
+    ]
+  },
+  "profiles": {
+    "rectangle": {
+      "tolerance": {
+        "center_margin_mm": 7.499999850988388,
+        "u_mm": 61.7647099494934,
+        "v_mm": 7.499999850988388,
+        "yaw_deg": 45.0,
+        "roll_deg": 6.2484630738435945
+      },
+      "max_numeric_error_mm": 1.0207295411679418e-05,
+      "threshold_flips": 0,
+      "replay_success": 1140,
+      "positive_clearances": {
+        "observed": 1141,
+        "u_reset": 1206,
+        "v_reset": 1751,
+        "both_reset": 1926,
+        "attitude_reset": 1582,
+        "heading_reset": 1160,
+        "u_only": 1911,
+        "v_only": 1657,
+        "all_reset": 2048
+      },
+      "median_margin_mm": {
+        "observed": 0.5940067395567902,
+        "u_reset": 0.7631496246904134,
+        "v_reset": 4.748161896131932,
+        "both_reset": 5.003692572936416,
+        "attitude_reset": 2.741294931620359,
+        "heading_reset": 0.6430708616971971,
+        "u_only": 7.499999850988388,
+        "v_only": 2.939125075936317,
+        "all_reset": 7.499999850988388
+      },
+      "main": {
+        "raw": 1141,
+        "rectangular_camera": 1141,
+        "physical_difference": 0,
+        "visual_difference": 0,
+        "normal_wins": 0,
+        "normal_losses": 0,
+        "flips_on_replay": 15,
+        "replay_max_change_mm": 2.844160318374634
+      }
+    },
+    "hexagon": {
+      "tolerance": {
+        "center_margin_mm": 5.335128800079601,
+        "u_mm": 13.850269708230051,
+        "v_mm": 5.781250762187706,
+        "yaw_deg": 12.8885417437981,
+        "roll_deg": 5.599992005973036
+      },
+      "max_numeric_error_mm": 0.016394052880435578,
+      "threshold_flips": 0,
+      "replay_success": 0,
+      "positive_clearances": {
+        "observed": 0,
+        "u_reset": 674,
+        "v_reset": 0,
+        "both_reset": 1837,
+        "attitude_reset": 0,
+        "heading_reset": 0,
+        "u_only": 4,
+        "v_only": 1326,
+        "all_reset": 2048
+      },
+      "median_margin_mm": {
+        "observed": -14.826493200019751,
+        "u_reset": -1.32756288513889,
+        "v_reset": -12.053162322128548,
+        "both_reset": 2.5377128865187553,
+        "attitude_reset": -13.13541741852544,
+        "heading_reset": -14.111187324074997,
+        "u_only": -9.603685723037284,
+        "v_only": 1.1262031943809168,
+        "all_reset": 5.335128800079601
+      },
+      "main": {
+        "raw": 0,
+        "rectangular_camera": 0,
+        "physical_difference": -1141,
+        "visual_difference": 0,
+        "normal_wins": 0,
+        "normal_losses": 0,
+        "flips_on_replay": 0,
+        "replay_max_change_mm": 4.391018390655518
+      }
+    },
+    "octagon": {
+      "tolerance": {
+        "center_margin_mm": 7.499999850988388,
+        "u_mm": 40.35064423974508,
+        "v_mm": 7.499999850988388,
+        "yaw_deg": 45.0,
+        "roll_deg": 6.2484630738435945
+      },
+      "max_numeric_error_mm": 0.016875416040423863,
+      "threshold_flips": 0,
+      "replay_success": 393,
+      "positive_clearances": {
+        "observed": 393,
+        "u_reset": 1206,
+        "v_reset": 729,
+        "both_reset": 1926,
+        "attitude_reset": 663,
+        "heading_reset": 470,
+        "u_only": 1155,
+        "v_only": 1657,
+        "all_reset": 2048
+      },
+      "median_margin_mm": {
+        "observed": -4.947767701547548,
+        "u_reset": 0.7631496246904134,
+        "v_reset": -1.8967610866454412,
+        "both_reset": 5.003692572936416,
+        "attitude_reset": -2.8069258493966625,
+        "heading_reset": -4.106491584048456,
+        "u_only": 0.6839824537405101,
+        "v_only": 2.939125075936317,
+        "all_reset": 7.499999850988388
+      },
+      "main": {
+        "raw": 389,
+        "rectangular_camera": 394,
+        "physical_difference": -747,
+        "visual_difference": -5,
+        "normal_wins": 201,
+        "normal_losses": 206,
+        "flips_on_replay": 9,
+        "replay_max_change_mm": 4.907425403594971
+      }
+    },
+    "trapezoid": {
+      "tolerance": {
+        "center_margin_mm": 7.499999850988388,
+        "u_mm": 27.62567138469038,
+        "v_mm": 7.499999850988388,
+        "yaw_deg": 35.459331913882,
+        "roll_deg": 6.2484630738435945
+      },
+      "max_numeric_error_mm": 0.027321952392640736,
+      "threshold_flips": 1,
+      "replay_success": 144,
+      "positive_clearances": {
+        "observed": 143,
+        "u_reset": 1206,
+        "v_reset": 185,
+        "both_reset": 1926,
+        "attitude_reset": 287,
+        "heading_reset": 215,
+        "u_only": 258,
+        "v_only": 1657,
+        "all_reset": 2048
+      },
+      "median_margin_mm": {
+        "observed": -10.326129237585958,
+        "u_reset": 0.7631496246904134,
+        "v_reset": -11.037753990652828,
+        "both_reset": 5.003692572936416,
+        "attitude_reset": -8.278248188952901,
+        "heading_reset": -8.534254327751949,
+        "u_only": -9.05919969348866,
+        "v_only": 2.939125075936317,
+        "all_reset": 7.499999850988388
+      },
+      "main": {
+        "raw": 88,
+        "rectangular_camera": 148,
+        "physical_difference": -993,
+        "visual_difference": -60,
+        "normal_wins": 68,
+        "normal_losses": 128,
+        "flips_on_replay": 6,
+        "replay_max_change_mm": 8.664734840393066
+      }
+    },
+    "ellipse": {
+      "tolerance": {
+        "center_margin_mm": 2.651134703234685,
+        "u_mm": 19.19499192350319,
+        "v_mm": 2.676788873448586,
+        "yaw_deg": 19.290549527461394,
+        "roll_deg": 2.303013333798845
+      },
+      "max_numeric_error_mm": 0.032415203838960516,
+      "threshold_flips": 0,
+      "replay_success": 0,
+      "positive_clearances": {
+        "observed": 0,
+        "u_reset": 98,
+        "v_reset": 2,
+        "both_reset": 1092,
+        "attitude_reset": 0,
+        "heading_reset": 0,
+        "u_only": 40,
+        "v_only": 469,
+        "all_reset": 2048
+      },
+      "median_margin_mm": {
+        "observed": -10.528316587836214,
+        "u_reset": -3.9967327414998746,
+        "v_reset": -7.542543169119138,
+        "both_reset": 0.12038159998591438,
+        "attitude_reset": -8.939864294600495,
+        "heading_reset": -10.074301357496648,
+        "u_only": -5.183438817870211,
+        "v_only": -1.866028945040052,
+        "all_reset": 2.651134703234685
+      },
+      "main": {
+        "raw": 0,
+        "rectangular_camera": 0,
+        "physical_difference": -1141,
+        "visual_difference": 0,
+        "normal_wins": 0,
+        "normal_losses": 0,
+        "flips_on_replay": 0,
+        "replay_max_change_mm": 4.451365947723389
+      }
+    },
+    "stadium": {
+      "tolerance": {
+        "center_margin_mm": 7.499999850988388,
+        "u_mm": 52.371305036978384,
+        "v_mm": 7.499999850988388,
+        "yaw_deg": 45.0,
+        "roll_deg": 6.2484630738435945
+      },
+      "max_numeric_error_mm": 0.026928628464747972,
+      "threshold_flips": 0,
+      "replay_success": 830,
+      "positive_clearances": {
+        "observed": 830,
+        "u_reset": 1206,
+        "v_reset": 1398,
+        "both_reset": 1926,
+        "attitude_reset": 1179,
+        "heading_reset": 890,
+        "u_only": 1695,
+        "v_only": 1657,
+        "all_reset": 2048
+      },
+      "median_margin_mm": {
+        "observed": -1.3710760837153495,
+        "u_reset": 0.7631496246904134,
+        "v_reset": 2.3616264686497095,
+        "both_reset": 5.003692572936416,
+        "attitude_reset": 0.9499648638998138,
+        "heading_reset": -0.8753446303308016,
+        "u_only": 5.200428009142548,
+        "v_only": 2.939125075936317,
+        "all_reset": 7.499999850988388
+      },
+      "main": {
+        "raw": 579,
+        "rectangular_camera": 831,
+        "physical_difference": -310,
+        "visual_difference": -252,
+        "normal_wins": 134,
+        "normal_losses": 386,
+        "flips_on_replay": 9,
+        "replay_max_change_mm": 4.365447998046875
+      }
+    }
+  }
+}

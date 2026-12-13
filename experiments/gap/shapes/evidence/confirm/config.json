@@ -1,0 +1,49 @@
+{
+  "out": "outputs/mixed-confirm",
+  "steps": 1600,
+  "lr": 2.7e-05,
+  "batch": 48,
+  "chunk": 100,
+  "seeds": [
+    581,
+    582,
+    583
+  ],
+  "arms": [
+    "bptt",
+    "align",
+    "predict"
+  ],
+  "map": 987920,
+  "eval_batches": 16,
+  "models": null,
+  "device": "NVIDIA RTX PRO 5000 72GB Blackwell",
+  "config": {
+    "steps": 1600,
+    "seed": 405,
+    "lr": 2.7e-05,
+    "batch": 48,
+    "remat": true,
+    "tracking": 9.5e-05,
+    "height_min": 0.0535,
+    "height": 0.0555,
+    "domain_min": 0.94,
+    "domain": 1.24,
+    "vx": 2.87,
+    "vpen": 0.077,
+    "rates": 0.005,
+    "angle": 12.0,
+    "speed": 2.3,
+    "center": 1900.0,
+    "lat": 26.0,
+    "clearance": 0.23,
+    "reserve": 0.0015,
+    "temp": 0.115,
+    "delta": 0.069,
+    "ema": 0.972,
+    "edge": 0.0,
+    "wide": 1.1,
+    "heading_penalty": 1.75,
+    "recovery": 0.3
+  }
+}

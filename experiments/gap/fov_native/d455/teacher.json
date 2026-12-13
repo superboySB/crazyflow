@@ -1,0 +1,94 @@
+{
+  "train": {
+    "first_key": 955100,
+    "last_key": 955355,
+    "worlds": 4096,
+    "sha256": "54ffe222dab388fb50d99334d3c513dc6be404bd577fc62e43878af54e2b66bc",
+    "gate": 97122,
+    "gate_first": 0,
+    "gate_ticks_1_to_19": 47970,
+    "arrays": {
+      "full": {
+        "shape": [
+          32,
+          4096,
+          8
+        ],
+        "dtype": "float32",
+        "sha256": "ff4dcd6f4c825d5dec22fd7cf59f32de9609e2414ead0e16dd459918954c778c"
+      },
+      "crop": {
+        "shape": [
+          32,
+          4096,
+          8
+        ],
+        "dtype": "float32",
+        "sha256": "e26e94c3fdc690b07cca12370c8b808d1c43137e8817ae24d2e3204f29ec0c85"
+      },
+      "gate": {
+        "shape": [
+          32,
+          4096
+        ],
+        "dtype": "bool",
+        "sha256": "9cc914e3317010de5a014ba464a88dcb3ca246d2943b573b4a5f53ec0267e12e"
+      },
+      "angles": {
+        "shape": [
+          32,
+          4096,
+          2
+        ],
+        "dtype": "float32",
+        "sha256": "9d8d2f628c22b3aea0c891a1dadddee77d666f889f863e199c8b997bb34222de"
+      }
+    }
+  },
+  "probe": {
+    "first_key": 955500,
+    "last_key": 955531,
+    "worlds": 512,
+    "sha256": "059b02b3320a3233690b6582dce52a316f2ca77d5a6a97c9b42dc8f30fb41b77",
+    "gate": 12148,
+    "gate_first": 0,
+    "gate_ticks_1_to_19": 6004,
+    "arrays": {
+      "full": {
+        "shape": [
+          32,
+          512,
+          8
+        ],
+        "dtype": "float32",
+        "sha256": "5cc9a88bf919fc3233aa73a33f037ce71cdfabf8a14468af0011a268b4c0f7c8"
+      },
+      "crop": {
+        "shape": [
+          32,
+          512,
+          8
+        ],
+        "dtype": "float32",
+        "sha256": "499000a22095ac6d2862900da5db88c966eebf26f3dbbe47cba2394a10adf830"
+      },
+      "gate": {
+        "shape": [
+          32,
+          512
+        ],
+        "dtype": "bool",
+        "sha256": "4f09d4c7c066d77b376ff3f9fc3e84fefb13c49cfa85f2c9ddea80cbc5d0f9d0"
+      },
+      "angles": {
+        "shape": [
+          32,
+          512,
+          2
+        ],
+        "dtype": "float32",
+        "sha256": "887c26f4e11e7570c9a84c9bd8645bdc3f19cd509fae7dad7027e3d7642deabf"
+      }
+    }
+  }
+}

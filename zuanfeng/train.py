@@ -122,7 +122,13 @@ def costs(tr: Trace, s: task.Scene, alignment: float) -> _CostTerms:
 
 
 def crossing_loss(
-    tr: Trace, scene: task.Scene, a: argparse.Namespace
+    tr: Trace,
+    scene: task.Scene,
+    a: argparse.Namespace,
+    *,
+    geometry: Callable[
+        [jax.Array, jax.Array, jax.Array], tuple[jax.Array, jax.Array]
+    ] = task.geometry,
 ) -> tuple[jax.Array, _CrossingTerms]:
     """Penalize tilt and clearance throughout the crossing with a robust loss.
 
@@ -131,7 +137,7 @@ def crossing_loss(
     """
     detach = jax.lax.stop_gradient
     x = tr.ticks.reshape((-1, a.batch, 17))
-    overlapping, margin = task.geometry(x, scene.roll, scene.half)
+    overlapping, margin = geometry(x, scene.roll, scene.half)
     basis = task.frame(scene.roll)
     yz = (basis @ x[..., :3, None])[..., 1:, 0]
     vel = (basis @ x[..., 7:10, None])[..., 2, 0]

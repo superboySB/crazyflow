@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/../../.."
+out=${1:?Specify a new output directory under outputs/}
+shift
+[[ "$out" == outputs/* && "$out" != *..* ]] || exit 2
+workers=${FOV_WORKERS:-8}
+[[ "$workers" =~ ^[1-9][0-9]*$ ]] || exit 2
+mkdir -p outputs
+mkdir "$out"
+pids=()
+for ((i=0; i<workers; i++)); do
+    pin=()
+    if [[ -n ${FOV_CPU_START:-} ]]; then
+        core=$((FOV_CPU_START + 4 * i))
+        pin=("--cpuset-cpus=$core-$((core + 3))")
+    fi
+    docker run --rm --init "${pin[@]}" -u "$(id -u):$(id -g)" --cpus=3 -w /work \
+      -v "$PWD:/work:ro" -v "$PWD/$out:/work/$out" \
+      -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 -e OMP_NUM_THREADS=1 -e OPENBLAS_NUM_THREADS=1 \
+      -e LP_NUM_THREADS=2 -e MUJOCO_GL=osmesa -e JAX_PLATFORMS=cpu \
+      -e JAX_COMPILATION_CACHE_DIR="/work/$out/cache" \
+      "${GAP_IMAGE:-crazyflow:dani-zuanfeng}" python -m experiments.gap.fov_native."${FOV_ENTRY:-native}" \
+      --out "$out" --workers "$workers" --shard "$i" "$@" >"$out/worker-$i.log" 2>&1 &
+    pids+=("$!")
+done
+fail=0
+for pid in "${pids[@]}"; do wait "$pid" || fail=1; done
+if [[ "$fail" != 0 ]]; then echo "Check $out/worker-*.log" >&2; exit 1; fi

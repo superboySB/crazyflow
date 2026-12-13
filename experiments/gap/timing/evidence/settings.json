@@ -1,0 +1,24 @@
+{
+  "jax": "0.12.0.1",
+  "backend": "gpu",
+  "batch": 128,
+  "seed": 1713030,
+  "batches": 32,
+  "bands": {
+    "normal": [
+      0,
+      30
+    ],
+    "steep": [
+      65,
+      70
+    ]
+  },
+  "delay": 4,
+  "ticks": 6,
+  "sha256": {
+    "comparison.npz": "9703982a669664c78f0e44ca8bd1d3b99510fabe2826fadcc63d1c803899d093",
+    "seed911-weight10.npz": "8b508b914c5d6059b5ebfab97a1511d63c490f7f50c919847fec86d0b7dc9afb",
+    "seed911-weight0.npz": "38d65a561986ab6d09ab8ee33240fc043b746dc4e447178432c385668048ebfa"
+  }
+}

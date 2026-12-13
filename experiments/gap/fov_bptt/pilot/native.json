@@ -1,0 +1,189 @@
+{
+  "episodes_per_seed": 1024,
+  "seeds": [
+    1801
+  ],
+  "same_scene_archive": "experiments/gap/fov_native/d455/long87.npz",
+  "archive_wide": [
+    591
+  ],
+  "archive_raw": [
+    18
+  ],
+  "archive_v": [
+    46,
+    47,
+    39,
+    39,
+    30,
+    36
+  ],
+  "archive_h": [
+    48,
+    41,
+    38,
+    43,
+    32,
+    39
+  ],
+  "archive_vh": [
+    34,
+    45,
+    36,
+    39,
+    33,
+    49
+  ],
+  "initial": {
+    "success": [
+      18
+    ],
+    "percent": 1.7578125,
+    "collision": [
+      1006
+    ],
+    "grounded": [
+      656
+    ],
+    "no_overlap": [
+      0
+    ],
+    "median_clearance_mm": [
+      -150.11474609375
+    ]
+  },
+  "bptt": {
+    "success": [
+      531
+    ],
+    "percent": 51.85546875,
+    "collision": [
+      492
+    ],
+    "grounded": [
+      4
+    ],
+    "no_overlap": [
+      0
+    ],
+    "median_clearance_mm": [
+      0.2072574496269226
+    ],
+    "vs_initial": {
+      "gained": [
+        519
+      ],
+      "lost": [
+        6
+      ],
+      "delta_pp": 50.09765625,
+      "per_seed_pp": [
+        50.09765625
+      ],
+      "paired_bootstrap_95_pp": [
+        46.97021484375,
+        53.22265625
+      ]
+    }
+  },
+  "h10": {
+    "success": [
+      253
+    ],
+    "percent": 24.70703125,
+    "collision": [
+      771
+    ],
+    "grounded": [
+      31
+    ],
+    "no_overlap": [
+      0
+    ],
+    "median_clearance_mm": [
+      -4.016090393066406
+    ],
+    "vs_initial": {
+      "gained": [
+        246
+      ],
+      "lost": [
+        11
+      ],
+      "delta_pp": 22.94921875,
+      "per_seed_pp": [
+        22.94921875
+      ],
+      "paired_bootstrap_95_pp": [
+        20.21484375,
+        25.68359375
+      ]
+    },
+    "vs_bptt": {
+      "gained": [
+        36
+      ],
+      "lost": [
+        314
+      ],
+      "delta_pp": -27.1484375,
+      "per_seed_pp": [
+        -27.1484375
+      ],
+      "paired_bootstrap_95_pp": [
+        -30.2734375,
+        -24.0234375
+      ]
+    }
+  },
+  "f10": {
+    "success": [
+      520
+    ],
+    "percent": 50.78125,
+    "collision": [
+      504
+    ],
+    "grounded": [
+      3
+    ],
+    "no_overlap": [
+      0
+    ],
+    "median_clearance_mm": [
+      0.13872049748897552
+    ],
+    "vs_initial": {
+      "gained": [
+        511
+      ],
+      "lost": [
+        9
+      ],
+      "delta_pp": 49.0234375,
+      "per_seed_pp": [
+        49.0234375
+      ],
+      "paired_bootstrap_95_pp": [
+        45.80078125,
+        52.1484375
+      ]
+    },
+    "vs_bptt": {
+      "gained": [
+        51
+      ],
+      "lost": [
+        62
+      ],
+      "delta_pp": -1.07421875,
+      "per_seed_pp": [
+        -1.07421875
+      ],
+      "paired_bootstrap_95_pp": [
+        -3.125,
+        0.9765625
+      ]
+    }
+  }
+}

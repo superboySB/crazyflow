@@ -1,0 +1,39 @@
+{
+  "out": "outputs/roi-native-pred",
+  "train": "outputs/roi-native-train.npz",
+  "probe": "outputs/roi-native-probe.npz",
+  "seeds": [
+    351,
+    352,
+    353,
+    354,
+    355,
+    356
+  ],
+  "steps": 16000,
+  "batch": 512,
+  "train_windows": 47970,
+  "probe_windows": 6004,
+  "modes": {
+    "ctrl": [
+      1.0,
+      0.0,
+      1.0
+    ],
+    "vf": [
+      1.0,
+      10.0,
+      1.0
+    ],
+    "nof": [
+      1.0,
+      10.0,
+      0.0
+    ],
+    "f": [
+      0.0,
+      10.0,
+      1.0
+    ]
+  }
+}

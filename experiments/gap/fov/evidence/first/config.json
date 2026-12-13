@@ -1,0 +1,28 @@
+{
+  "out": "outputs/roi-first",
+  "models": null,
+  "seeds": [
+    311
+  ],
+  "modes": [
+    "b",
+    "v",
+    "h",
+    "vh",
+    "v03",
+    "h1"
+  ],
+  "train_batches": 32,
+  "eval_batches": 8,
+  "map": 441410,
+  "probe": 552538,
+  "widths": [
+    80,
+    48,
+    40,
+    32,
+    24
+  ],
+  "batch": 512,
+  "steps": 4000
+}

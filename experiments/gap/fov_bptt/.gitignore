@@ -1,0 +1,5 @@
+/.cache/
+/.ruff/
+/.*.log
+/rgb/
+/replay*/
