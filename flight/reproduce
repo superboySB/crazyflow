@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# Rebuild the paired demonstration, imitation and evaluation runs on one or more devices.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p outputs
+run=flight/run
+seeds=(61 62 63 64 65)
+# Parallelize independent fits only. Wait for all writers before reading checkpoints.
+read -ra devices <<< "${GPUS:-${GPU:-cpu}}"
+export GPU=${devices[0]}
+declare -A running=()
+available=("${devices[@]}")
+reap() {
+    local ended status=0
+    wait -n -p ended "${!running[@]}" || status=$?
+    available+=("${running[$ended]}")
+    unset 'running[$ended]'
+    if ((status)); then
+        echo "A fit failed. Waiting for outstanding jobs." >&2
+        wait
+        exit "$status"
+    fi
+}
+set_scene() {
+    local task=$1 split=$2
+    scene=()
+    case "$split" in
+        train) seed=301; count=8192; plan=flights ;;
+        pilot) seed=302; count=1024; plan=pilot ;;
+        test) seed=303; count=2048; plan=test ;;
+        *) exit 2 ;;
+    esac
+    if [[ "$task" == gc* ]]; then
+        seed=$((seed+100))
+        scene+=(--plans "trajectory/data/$plan.npz")
+    fi
+    scene+=(--seed "$seed" --count "$count")
+}
+collect() {
+    local task split
+    for task in narrow gc gc-rgb; do
+        for split in train pilot; do
+            set_scene "$task" "$split"
+            if [[ $task == gc-rgb ]]; then scene+=(--pixels); fi
+            "$run" sim "${scene[@]}" --out "outputs/$task-$split"
+        done
+    done
+}
+fit() {
+    local task=$1 group=$2 weight=$3
+    shift 3
+    local extra=()
+    if [[ "$task" == gc-rgb ]]; then extra=(--pixels); fi
+    if (( ${#available[@]} == 0 )); then reap; fi
+    local device=${available[-1]}
+    unset 'available[-1]'
+    GPU=$device "$run" train --train "outputs/$task-train/teacher.npz" --probe "outputs/$task-pilot/teacher.npz" \
+        --out "outputs/$group" --weight "$weight" --steps "$steps" --seeds "${ids[@]}" "${extra[@]}" "$@" &
+    running[$!]=$device
+}
+short() {
+    steps=400; ids=(51)
+    for task in narrow gc; do
+        fit "$task" "$task-short" .1 --arms bc jepa hybrid
+        fit "$task" "$task-low" .003 --arms jepa hybrid inverse
+    done
+    fit narrow narrow-nohist .003 --no-prev --arms bc hybrid
+    fit gc-rgb gc-rgb-short .003 --arms bc hybrid
+    for task in gc gc-rgb; do
+        fit "$task" "$task-nohist" .003 --no-history --arms bc hybrid
+        fit "$task" "$task-action" .003 --no-prev --arms hybrid
+    done
+    fit gc-rgb gc-servo .1 --no-prev --arms smooth servo
+}
+long() {
+    steps=3200; ids=("${seeds[@]}")
+    fit narrow narrow-long .003 --arms bc inverse jepa hybrid
+    fit narrow narrow-nohist-long .003 --no-prev --arms bc hybrid
+    fit gc gc-long .1 --arms bc inverse jepa hybrid
+    for task in gc gc-rgb; do
+        fit "$task" "$task-nohist-long" .003 --no-history --arms bc inverse jepa hybrid
+        fit "$task" "$task-action-long" .003 --no-prev --arms jepa hybrid
+    done
+    fit gc-rgb gc-servo-long .1 --no-prev --arms smooth servo
+}
+evaluate() {
+    while (( ${#running[@]} )); do reap; done
+    "$run" replay "$1" --root outputs
+}
+case "${1:-all}" in
+    collect) collect ;;
+    references|intervene) evaluate "$1" ;;
+    short) short; evaluate short ;;
+    long) long; evaluate long ;;
+    all) collect; short; evaluate short; long; evaluate long; evaluate references; evaluate intervene ;;
+    replay) "$run" replay all --out outputs/recheck ;;
+    *) echo "Usage: $0 [collect|short|long|references|intervene|all|replay]" >&2; exit 2 ;;
+esac

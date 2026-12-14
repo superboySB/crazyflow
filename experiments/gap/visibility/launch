@@ -1,9 +1,0 @@
-#!/usr/bin/env bash
-set -euo pipefail
-cd "$(dirname "$0")/../../.."
-dir=experiments/gap/visibility
-exec docker run --rm --init --user "$(id -u):$(id -g)" --cpus 6 --shm-size=1g \
-    -v "$PWD":/work:ro -v "$PWD/$dir":/work/"$dir" -w /work \
-    -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 -e OMP_NUM_THREADS=1 -e OPENBLAS_NUM_THREADS=1 \
-    -e LP_NUM_THREADS=2 -e JAX_PLATFORMS=cpu -e MUJOCO_GL=osmesa -e CUDA_VISIBLE_DEVICES="" \
-    "${GAP_IMAGE:-crazyflow:dani-zuanfeng}" python -u -m "experiments.gap.visibility.${1:-collect}" "${@:2}"

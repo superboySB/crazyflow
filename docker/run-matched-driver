@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Optional fallback for a host with mismatched NVML after an upgrade.
+# Bind only already-installed libraries matching the running kernel module.
+set -euo pipefail
+gpu=$1
+shift
+[[ $gpu =~ ^[0-9]+$ ]] || exit 2
+version=$(cat /sys/module/nvidia/version)
+dir=/usr/lib/x86_64-linux-gnu
+cache=$(mktemp -d)
+trap 'rm -rf "$cache"' EXIT
+opts=()
+for spec in "cuda:1" "nvidia-ml:1" "nvidia-nvvm:4" "nvidia-ptxjitcompiler:1" "nvidia-gpucomp:$version"; do
+    file="$dir/lib${spec%:*}.so.$version"
+    target="lib${spec%:*}.so.${spec#*:}"
+    if [[ ! -f $file ]]; then echo "Missing $file" >&2; exit 1; fi
+    ln -s "$file" "$cache/$target"
+    opts+=(-v "$file:/opt/cfdriver/$target:ro")
+done
+uuid=$(LD_LIBRARY_PATH="$cache" nvidia-smi -i "$gpu" --query-gpu=uuid --format=csv,noheader)
+[[ $uuid == GPU-* ]] || exit 1
+info=$(grep -Fl "$uuid" /proc/driver/nvidia/gpus/*/information)
+minor=$(awk '/^Device Minor:/ {print $3}' "$info")
+[[ $minor =~ ^[0-9]+$ ]] || exit 1
+docker run --runtime=runc --user "$(id -u):$(id -g)" -e HOME=/tmp -e NVIDIA_VISIBLE_DEVICES=void \
+    --device=/dev/nvidiactl --device=/dev/nvidia-uvm --device=/dev/nvidia-uvm-tools \
+    --device="/dev/nvidia$minor" "${opts[@]}" -v /usr/bin/nvidia-smi:/usr/bin/nvidia-smi:ro \
+    -e LD_LIBRARY_PATH=/opt/cfdriver:/usr/local/cuda/lib64 "$@"

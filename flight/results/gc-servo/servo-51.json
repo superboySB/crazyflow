@@ -1,0 +1,60 @@
+{
+  "history": [
+    {
+      "total": 8.57045841217041,
+      "direct": 1.7071200609207153,
+      "local": 1.7461371421813965,
+      "align": 1.0143897533416748,
+      "forward": 0.9872936010360718,
+      "reg": 3.115518093109131,
+      "step": 1,
+      "seconds": 0.61
+    },
+    {
+      "total": 1.7802436351776123,
+      "direct": 0.5906053781509399,
+      "local": 0.22677502036094666,
+      "align": 0.23312711715698242,
+      "forward": 0.09165140986442566,
+      "reg": 0.6380846500396729,
+      "step": 250,
+      "seconds": 8.22
+    },
+    {
+      "total": 1.6176817417144775,
+      "direct": 0.5644534826278687,
+      "local": 0.18613767623901367,
+      "align": 0.1991739273071289,
+      "forward": 0.07047080993652344,
+      "reg": 0.5974459052085876,
+      "step": 400,
+      "seconds": 12.78
+    }
+  ],
+  "probe": {
+    "action_mse": 0.1309521496295929,
+    "rank": 3.315640687942505,
+    "position_mm": 37.38909912109375
+  },
+  "seed": 51,
+  "arm": "servo",
+  "args": {
+    "train": "outputs/gc-rgb-train/teacher.npz",
+    "probe": "outputs/gc-rgb-pilot/teacher.npz",
+    "out": "outputs/gc-servo",
+    "pixels": true,
+    "no_history": false,
+    "no_prev": true,
+    "steps": 400,
+    "seeds": [
+      51
+    ],
+    "arms": [
+      "smooth",
+      "servo"
+    ],
+    "lr": 0.001,
+    "weight": 0.1,
+    "batch": 128
+  }
+}

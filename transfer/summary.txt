@@ -1,0 +1,139 @@
+confirm appo seeds [121, 122, 123, 124, 125] worlds 1024
+teacher 964
+bc       209/5120 4.08% [46, 48, 34, 46, 35] MSE 0.013100 R² [0.68   0.1984 0.1351]
+fwd      1124/5120 21.95% [204, 310, 214, 250, 146] MSE 0.013553 R² [0.7593 0.1231 0.1333]
+hybrid   1021/5120 19.94% [140, 192, 191, 271, 227] MSE 0.013278 R² [0.7538 0.1313 0.1433]
+inv      199/5120 3.89% [45, 35, 38, 53, 28] MSE 0.013036 R² [0.681  0.1871 0.1385]
+local    884/5120 17.27% [133, 156, 190, 230, 175] MSE 0.013212 R² [0.7552 0.1315 0.1447]
+nofwd    225/5120 4.39% [42, 41, 46, 61, 35] MSE 0.013077 R² [0.6807 0.1869 0.1368]
+noinv    1300/5120 25.39% [217, 335, 250, 281, 217] MSE 0.013433 R² [0.7616 0.1201 0.1385]
+tan      209/5120 4.08% [56, 40, 33, 47, 33] MSE 0.013112 R² [0.6834 0.1949 0.1352]
+Mean I effect -2.50 pp CI [-5.33  0.  ]
+Mean F effect +17.03 pp CI [14.03 20.06]
+Mean T effect +1.66 pp CI [0.69 2.69]
+local-bc +13.18 pp (774 gains, 99 losses) CI [10.01 16.52]
+hybrid-bc +15.86 pp (906 gains, 94 losses) CI [11.71 20.14]
+hybrid-local +2.68 pp (459 gains, 322 losses) CI [0.5  4.79]
+inv-bc -0.20 pp (127 gains, 137 losses) CI [-1.22  0.84]
+fwd-bc +17.87 pp (989 gains, 74 losses) CI [13.29 22.68]
+tan-bc +0.00 pp (100 gains, 100 losses) CI [-0.87  0.83]
+hybrid-noinv -5.45 pp (391 gains, 670 losses) CI [-10.48  -0.76]
+hybrid-nofwd +15.55 pp (876 gains, 80 losses) CI [11.7  19.43]
+local-inv +13.38 pp (764 gains, 79 losses) CI [10.39 16.36]
+local-fwd -4.69 pp (396 gains, 636 losses) CI [-10.42   0.36]
+nofwd-inv +0.51 pp (110 gains, 84 losses) CI [-0.24  1.32]
+noinv-fwd +3.44 pp (546 gains, 370 losses) CI [1.17 5.96]
+nofwd-tan +0.31 pp (153 gains, 137 losses) CI [-0.82  1.53]
+noinv-tan +21.31 pp (1159 gains, 68 losses) CI [17.09 26.08]
+hybrid-fwd -2.01 pp (488 gains, 591 losses) CI [-7.96  4.15]
+long appo seeds [111, 112, 113, 114, 115] worlds 1024
+teacher 976
+bc       4411/5120 86.15% [881, 873, 878, 872, 907] MSE 0.007309 R² [0.6536 0.1954 0.2166]
+fwd      4331/5120 84.59% [853, 861, 888, 858, 871] MSE 0.007596 R² [0.77   0.1635 0.2083]
+hybrid   4129/5120 80.64% [846, 844, 798, 820, 821] MSE 0.007891 R² [0.7365 0.1743 0.215 ]
+local    4161/5120 81.27% [849, 848, 796, 827, 841] MSE 0.007757 R² [0.7538 0.163  0.2182]
+noinv    4301/5120 84.00% [852, 856, 873, 864, 856] MSE 0.007714 R² [0.7623 0.148  0.2033]
+local-bc -4.88 pp (296 gains, 546 losses) CI [-7.26 -2.45]
+hybrid-bc -5.51 pp (287 gains, 569 losses) CI [-8.09 -2.97]
+hybrid-local -0.62 pp (345 gains, 377 losses) CI [-2.06  0.81]
+fwd-bc -1.56 pp (316 gains, 396 losses) CI [-3.42  0.31]
+noinv-bc -2.15 pp (323 gains, 433 losses) CI [-4.35 -0.12]
+noinv-fwd -0.59 pp (259 gains, 289 losses) CI [-1.93  0.7 ]
+local-fwd -3.32 pp (299 gains, 469 losses) CI [-6.47 -0.62]
+hybrid-noinv -3.36 pp (329 gains, 501 losses) CI [-5.95 -0.82]
+hybrid-fwd -3.95 pp (302 gains, 504 losses) CI [-6.92 -1.32]
+long balloon seeds [111, 112, 113, 114, 115] worlds 512
+teacher 500
+bc       2504/2560 97.81% [500, 499, 503, 499, 503] MSE 0.000278 R² [0.632  0.4692]
+hybrid   2490/2560 97.27% [499, 499, 496, 497, 499] MSE 0.000627 R² [0.7143 0.5032]
+local    2496/2560 97.50% [499, 499, 498, 500, 500] MSE 0.000535 R² [0.7123 0.5022]
+local-bc -0.31 pp (5 gains, 13 losses) CI [-0.94  0.23]
+hybrid-bc -0.55 pp (4 gains, 18 losses) CI [-1.25  0.  ]
+hybrid-local -0.23 pp (3 gains, 9 losses) CI [-0.67  0.16]
+long ppo seeds [111, 112, 113, 114, 115] worlds 1024
+teacher 968
+bc       4583/5120 89.51% [919, 924, 914, 914, 912] MSE 0.007746 R² [0.6435 0.2073 0.2063]
+hybrid   3825/5120 74.71% [694, 872, 853, 542, 864] MSE 0.008347 R² [0.6836 0.1694 0.2076]
+local    3914/5120 76.45% [722, 882, 840, 579, 891] MSE 0.008268 R² [0.7067 0.1692 0.2019]
+local-bc -13.07 pp (206 gains, 875 losses) CI [-23.4   -3.81]
+hybrid-bc -14.80 pp (212 gains, 970 losses) CI [-26.28  -4.77]
+hybrid-local -1.74 pp (464 gains, 553 losses) CI [-3.95  0.31]
+readout appo seeds [121, 122, 123, 124, 125] worlds 1024
+teacher 970
+bc       248/5120 4.84% [69, 61, 35, 36, 47] MSE 0.012694 R² [0.68   0.1984 0.1351]
+fwd      1441/5120 28.14% [234, 412, 268, 250, 277] MSE 0.013104 R² [0.7593 0.1231 0.1333]
+hybrid   1163/5120 22.71% [227, 274, 152, 210, 300] MSE 0.012778 R² [0.7538 0.1313 0.1433]
+inv      207/5120 4.04% [51, 57, 29, 37, 33] MSE 0.012602 R² [0.681  0.1871 0.1385]
+local    1226/5120 23.95% [249, 289, 163, 241, 284] MSE 0.012762 R² [0.7552 0.1315 0.1447]
+nofwd    225/5120 4.39% [51, 63, 37, 41, 33] MSE 0.012618 R² [0.6807 0.1869 0.1368]
+noinv    1582/5120 30.90% [291, 426, 296, 265, 304] MSE 0.012965 R² [0.7616 0.1201 0.1385]
+tan      252/5120 4.92% [75, 54, 35, 45, 43] MSE 0.012680 R² [0.6834 0.1949 0.1352]
+Mean I effect -3.43 pp CI [-5.8  -1.15]
+Mean F effect +21.88 pp CI [18.14 26.07]
+Mean T effect +0.49 pp CI [-0.22  1.09]
+local-bc +19.10 pp (1096 gains, 118 losses) CI [14.88 22.97]
+hybrid-bc +17.87 pp (1032 gains, 117 losses) CI [13.41 22.29]
+hybrid-local -1.23 pp (302 gains, 365 losses) CI [-2.9   0.69]
+inv-bc -0.80 pp (118 gains, 159 losses) CI [-1.85  0.2 ]
+fwd-bc +23.30 pp (1289 gains, 96 losses) CI [18.2  29.56]
+tan-bc +0.08 pp (120 gains, 116 losses) CI [-0.92  1.03]
+hybrid-noinv -8.18 pp (418 gains, 837 losses) CI [-13.29  -3.1 ]
+hybrid-nofwd +18.32 pp (1032 gains, 94 losses) CI [13.68 23.07]
+local-inv +19.90 pp (1105 gains, 86 losses) CI [15.66 23.78]
+local-fwd -4.20 pp (511 gains, 726 losses) CI [-9.67  1.07]
+nofwd-inv +0.35 pp (85 gains, 67 losses) CI [-0.27  1.  ]
+noinv-fwd +2.75 pp (525 gains, 384 losses) CI [0.89 4.78]
+nofwd-tan -0.53 pp (132 gains, 159 losses) CI [-1.96  0.79]
+noinv-tan +25.98 pp (1410 gains, 80 losses) CI [21.24 31.98]
+hybrid-fwd -5.43 pp (472 gains, 750 losses) CI [-11.12   0.08]
+refit appo seeds [141, 142, 143, 144, 145] worlds 1024
+teacher 956
+bc       196/5120 3.83% [39, 43, 51, 32, 31] MSE 0.012678 R² [0.6631 0.1815 0.1301]
+fwd      1186/5120 23.16% [291, 272, 210, 249, 164] MSE 0.013044 R² [0.7576 0.1307 0.1368]
+noinv    1439/5120 28.11% [351, 332, 258, 260, 238] MSE 0.012975 R² [0.7573 0.1292 0.1357]
+fwd-bc +19.34 pp (1074 gains, 84 losses) CI [14.89 23.62]
+noinv-bc +24.28 pp (1312 gains, 69 losses) CI [19.92 29.08]
+noinv-fwd +4.94 pp (609 gains, 356 losses) CI [2.35 7.23]
+replica appo seeds [141, 142, 143, 144, 145] worlds 1024
+teacher 991
+bc       237/5120 4.63% [61, 38, 33, 71, 34] MSE 0.013057 R² [0.6631 0.1815 0.1301]
+fwd      1214/5120 23.71% [237, 284, 211, 277, 205] MSE 0.013471 R² [0.7576 0.1307 0.1368]
+noinv    1695/5120 33.11% [414, 377, 297, 352, 255] MSE 0.013432 R² [0.7573 0.1292 0.1357]
+fwd-bc +19.08 pp (1058 gains, 81 losses) CI [16.15 22.36]
+noinv-bc +28.48 pp (1523 gains, 65 losses) CI [23.67 33.22]
+noinv-fwd +9.39 pp (790 gains, 309 losses) CI [ 5.88 13.73]
+short appo seeds [106] worlds 512
+teacher 484
+bc       24/512 4.69% [24] MSE 0.013105 R² [0.675  0.1947 0.1368]
+hybrid   129/512 25.20% [129] MSE 0.013468 R² [0.736  0.1642 0.1343]
+local    124/512 24.22% [124] MSE 0.013367 R² [0.7344 0.1645 0.1357]
+strong   122/512 23.83% [122] MSE 0.013596 R² [0.7373 0.1652 0.1287]
+local-bc +19.53 pp (108 gains, 8 losses)
+hybrid-bc +20.51 pp (117 gains, 12 losses)
+hybrid-local +0.98 pp (46 gains, 41 losses)
+short balloon seeds [106] worlds 256
+teacher 252
+bc       249/256 97.27% [249] MSE 0.001590 R² [0.6153 0.4738]
+hybrid   250/256 97.66% [250] MSE 0.001899 R² [0.6861 0.496 ]
+local    251/256 98.05% [251] MSE 0.001821 R² [0.6866 0.4977]
+strong   250/256 97.66% [250] MSE 0.002068 R² [0.6902 0.4952]
+local-bc +0.78 pp (3 gains, 1 losses)
+hybrid-bc +0.39 pp (3 gains, 2 losses)
+hybrid-local -0.39 pp (1 gains, 2 losses)
+short ppo seeds [106] worlds 512
+teacher 489
+bc       31/512 6.05% [31] MSE 0.012534 R² [0.6847 0.2164 0.1364]
+hybrid   20/512 3.91% [20] MSE 0.012862 R² [0.7622 0.1697 0.1285]
+local    24/512 4.69% [24] MSE 0.012770 R² [0.7613 0.1738 0.1325]
+strong   26/512 5.08% [26] MSE 0.012962 R² [0.7587 0.1734 0.1295]
+local-bc -1.37 pp (13 gains, 20 losses)
+hybrid-bc -2.15 pp (10 gains, 21 losses)
+hybrid-local -0.78 pp (6 gains, 10 losses)
+warm appo seeds [131, 132, 133, 134, 135] worlds 1024
+teacher 965
+bc       4405/5120 86.04% [872, 887, 889, 869, 888] MSE 0.007252 R² [0.6672 0.1951 0.2125]
+hybrid   4460/5120 87.11% [872, 901, 893, 901, 893] MSE 0.007382 R² [0.7251 0.1806 0.2058]
+local    4458/5120 87.07% [880, 888, 894, 903, 893] MSE 0.007427 R² [0.7298 0.1837 0.2035]
+local-bc +1.04 pp (359 gains, 306 losses) CI [-0.59  2.83]
+hybrid-bc +1.07 pp (355 gains, 300 losses) CI [-0.56  2.71]
+hybrid-local +0.04 pp (222 gains, 220 losses) CI [-1.06  1.11]

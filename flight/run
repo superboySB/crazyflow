@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p outputs
+device=${GPU:-cpu}
+case $1 in
+  train|inspect_latents|train_checks) image=${TORCH_IMAGE:-cf-flight:torch};;
+  *) image=${GAP_IMAGE:-crazyflow:dani-zuanfeng};;
+esac
+cmd=(docker run --user "$(id -u):$(id -g)" -e HOME=/tmp)
+if [[ "$device" == cpu ]]; then
+  cmd+=(-e JAX_PLATFORMS=cpu)
+elif [[ -n ${GPU_RUNNER:-} ]]; then
+  cmd=("$GPU_RUNNER" "$device")
+else
+  cmd+=(--gpus "device=$device")
+fi
+module=$1; shift
+exec "${cmd[@]}" --rm -e USER=pilot --init --shm-size=4g --entrypoint python \
+  -e JAX_DEFAULT_MATMUL_PRECISION=highest -e PYTHONDONTWRITEBYTECODE=1 -e XLA_PYTHON_CLIENT_PREALLOCATE=false \
+  -e JAX_COMPILATION_CACHE_DIR=/work/outputs/cache -e JAX_PERSISTENT_CACHE_MIN_COMPILE_TIME_SECS=0.5 \
+  -e PYTHONPATH=/work/flight/vendor/src -e OMP_NUM_THREADS=2 -e OPENBLAS_NUM_THREADS=1 \
+  -v "$PWD":/work:ro -v "$PWD/outputs":/work/outputs -w /work "$image" -u -m "flight.$module" "$@"

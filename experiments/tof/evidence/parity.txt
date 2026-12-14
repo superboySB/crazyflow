@@ -1,6 +1,0 @@
-sigreg 2.384185791015625e-07
-sadl 9.5367431640625e-07
-sadl_gradient_h 5.238689482212067e-10
-intents 0.0
-intents_gradient 0.0
-nll 3.814697265625e-06

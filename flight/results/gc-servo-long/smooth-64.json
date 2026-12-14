@@ -1,0 +1,114 @@
+{
+  "history": [
+    {
+      "total": 1.5644587278366089,
+      "direct": 1.5644587278366089,
+      "step": 1,
+      "seconds": 0.33
+    },
+    {
+      "total": 0.4192203879356384,
+      "direct": 0.4192203879356384,
+      "step": 250,
+      "seconds": 1.03
+    },
+    {
+      "total": 0.38286691904067993,
+      "direct": 0.38286691904067993,
+      "step": 500,
+      "seconds": 1.68
+    },
+    {
+      "total": 0.35135573148727417,
+      "direct": 0.35135573148727417,
+      "step": 750,
+      "seconds": 2.32
+    },
+    {
+      "total": 0.33600443601608276,
+      "direct": 0.33600443601608276,
+      "step": 1000,
+      "seconds": 2.97
+    },
+    {
+      "total": 0.2731383442878723,
+      "direct": 0.2731383442878723,
+      "step": 1250,
+      "seconds": 3.62
+    },
+    {
+      "total": 0.27563151717185974,
+      "direct": 0.27563151717185974,
+      "step": 1500,
+      "seconds": 4.26
+    },
+    {
+      "total": 0.25618815422058105,
+      "direct": 0.25618815422058105,
+      "step": 1750,
+      "seconds": 4.86
+    },
+    {
+      "total": 0.24815335869789124,
+      "direct": 0.24815335869789124,
+      "step": 2000,
+      "seconds": 5.38
+    },
+    {
+      "total": 0.22291474044322968,
+      "direct": 0.22291474044322968,
+      "step": 2250,
+      "seconds": 5.9
+    },
+    {
+      "total": 0.24684599041938782,
+      "direct": 0.24684599041938782,
+      "step": 2500,
+      "seconds": 6.41
+    },
+    {
+      "total": 0.22320999205112457,
+      "direct": 0.22320999205112457,
+      "step": 2750,
+      "seconds": 6.92
+    },
+    {
+      "total": 0.22208580374717712,
+      "direct": 0.22208580374717712,
+      "step": 3000,
+      "seconds": 7.42
+    },
+    {
+      "total": 0.21083302795886993,
+      "direct": 0.21083302795886993,
+      "step": 3200,
+      "seconds": 7.82
+    }
+  ],
+  "probe": {
+    "action_mse": 0.02621273510158062,
+    "rank": 7.265135288238525,
+    "position_mm": 25.200456619262695
+  },
+  "seed": 64,
+  "arm": "smooth",
+  "args": {
+    "train": "outputs/gc-rgb-train/teacher.npz",
+    "probe": "outputs/gc-rgb-pilot/teacher.npz",
+    "out": "outputs/gc-servo-long",
+    "pixels": true,
+    "no_history": false,
+    "no_prev": true,
+    "steps": 3200,
+    "seeds": [
+      64
+    ],
+    "arms": [
+      "smooth",
+      "servo"
+    ],
+    "lr": 0.001,
+    "weight": 0.1,
+    "batch": 128
+  }
+}

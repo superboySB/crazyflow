@@ -1,0 +1,52 @@
+{
+  "history": [
+    {
+      "bc": 0.9669134020805359,
+      "local": 1.0675995349884033,
+      "far": 1.0694009065628052,
+      "total": 0.972041130065918,
+      "step": 1,
+      "seconds": 0.0
+    },
+    {
+      "bc": 0.005272001959383488,
+      "local": 0.008550449274480343,
+      "far": 0.007926407270133495,
+      "total": 0.005311920773237944,
+      "step": 250,
+      "seconds": 0.7
+    },
+    {
+      "bc": 0.0046654026955366135,
+      "local": 0.008565826341509819,
+      "far": 0.00789730902761221,
+      "total": 0.004705315455794334,
+      "step": 400,
+      "seconds": 1.13
+    }
+  ],
+  "probe": {
+    "action_mse": 0.00470950361341238,
+    "rank": 4.518542289733887,
+    "position_mm": 28.762859344482422
+  },
+  "seed": 51,
+  "arm": "inverse",
+  "args": {
+    "train": "outputs/gc-train/teacher.npz",
+    "probe": "outputs/gc-pilot/teacher.npz",
+    "out": "outputs/gc-low",
+    "steps": 400,
+    "seeds": [
+      51
+    ],
+    "arms": [
+      "jepa",
+      "hybrid",
+      "inverse"
+    ],
+    "lr": 0.001,
+    "weight": 0.003,
+    "batch": 128
+  }
+}

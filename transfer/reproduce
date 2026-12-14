@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Run prepare and build before invoking this script.
+set -euo pipefail
+run="$(cd "$(dirname "$0")" && pwd)/run"
+tasks=(ppo appo balloon)
+core=(bc local hybrid)
+all=(bc inv fwd tan local noinv nofwd hybrid)
+case "${1:-all}" in
+    replay)
+        for stage in short long; do
+            "$run" tof evaluate.py tof "$stage" --bundled
+            "$run" balloon evaluate.py balloon "$stage" --bundled
+        done
+        for stage in confirm readout warm replica refit; do
+            "$run" tof evaluate.py tof "$stage" --tasks appo --bundled
+        done
+        GPU=cpu "$run" tof report.py --recheck
+        ;;
+    all)
+        "$run" tof tof.py
+        "$run" balloon balloon.py
+        for task in "${tasks[@]}"; do
+            "$run" tof train.py "$task" short --steps 600 --seeds 106 --arms "${core[@]}" strong
+        done
+        "$run" tof evaluate.py tof short
+        "$run" balloon evaluate.py balloon short
+        for task in "${tasks[@]}"; do
+            "$run" tof train.py "$task" long --steps 6000 --seeds 111 112 113 114 115 --arms "${core[@]}"
+        done
+        "$run" tof train.py appo long --steps 6000 --seeds 111 112 113 114 115 --arms fwd noinv
+        "$run" tof evaluate.py tof long
+        "$run" balloon evaluate.py balloon long
+        "$run" tof train.py appo confirm --steps 600 --seeds 121 122 123 124 125 --arms "${all[@]}"
+        "$run" tof evaluate.py tof confirm --tasks appo
+        "$run" tof train.py appo readout --steps 1200 --seeds 121 122 123 124 125 --arms "${all[@]}"
+        "$run" tof evaluate.py tof readout --tasks appo
+        "$run" tof train.py appo warm --steps 6000 --seeds 131 132 133 134 135 --arms "${core[@]}"
+        "$run" tof evaluate.py tof warm --tasks appo
+        "$run" tof train.py appo replica --steps 600 --seeds 141 142 143 144 145 --arms bc fwd noinv
+        "$run" tof evaluate.py tof replica --tasks appo
+        "$run" tof train.py appo refit --steps 1200 --seeds 141 142 143 144 145 --arms bc fwd noinv
+        "$run" tof evaluate.py tof refit --tasks appo
+        "$run" tof check.py /results
+        GPU=cpu "$run" tof report.py /results
+        ;;
+    *) echo "Usage: $0 [all|replay]" >&2; exit 2 ;;
+esac

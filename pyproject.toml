@@ -31,7 +31,7 @@ gpu = ["jax[cuda12]==0.12.0.1"]
 test = ["pytest==9.2.0", "ruff==0.17.6"]
 
 [project.urls]
-Repository = "https://github.com/superboySB/crazyflow/tree/dani-zuanfeng"
+Repository = "https://github.com/superboySB/crazyflow/tree/dani-jepa"
 Upstream = "https://github.com/learnsyslab/crazyflow"
 
 [tool.setuptools.packages]
@@ -52,7 +52,7 @@ version = { attr = "crazyflow.__version__" }
 "share/crazyflow/config/dynamics/first_principles" = ["config/dynamics/first_principles/params.toml"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "flight"]
 markers = ["render: MuJoCo rendering and GUI tests"]
 addopts = "-m 'not render'"
 
@@ -60,6 +60,7 @@ addopts = "-m 'not render'"
 # Exclude a variety of commonly ignored directories.
 exclude = [
     ".git",
+    "flight/vendor",
     ".git-rewrite",
     ".ipynb_checkpoints",
     ".pyenv",

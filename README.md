@@ -1,180 +1,273 @@
-# Crazyflow · 窄视场与非矩形窄缝穿越
+# 从飞行示范学控制，JEPA 能帮多少？
 
-**相机按时出图，飞机俯仰时门框会离开画面。** 对绝对倾角 65–70° 的矩形门和 87° × 58° 视场，本分支推荐用窄图直接微调原 3 号 GRU 专家。原生 MuJoCo RGB 闭环中，原专家通过 **18/1024**，三个独立微调种子分别通过 **542、530、531/1024**。平均通过率从 **1.76% 升到 52.18%**。训练只让穿越代价的梯度更新策略，部署不需要宽图、丢帧标记或 JEPA 预测头。
+本分支在 Crazyflow 仿真里检验一个具体问题。在示范数据、策略网络和更新次数相同的条件下，学习预测下一帧的表征，能否让学生自己飞得更好？
 
-若只能冻结专家，训练校正器时加入当拍隐状态监督，能让同架构校正器的通过率从 **41.54% 提至 45.77%**。单独改用记忆监督得到 **47.36%**。预测下一拍表征是另一项实验，下面单列结果。跨方法的训练数据、可更新参数和预算不同。不能把窄图微调的 50.42 个百分点算作 JEPA 收益。
+**推荐的长期基线是行为克隆（BC）。** 需要低预算学习时，最值得试的是 APPO 避障教师的学生，同时启用动作条件前向预测 F 和混合切向损失 T。600 步时，两批独立训练种子和新地图上，冻结编码器、换掉全部动作头后，F+T 仍比 F 多成功 **2.75 和 4.94 个百分点**。6000 步时 F+T 为 84.00%，BC 为 86.15%。原 APPO 教师为 95.31%，实际使用仍建议保留原教师。
 
-[查看一次飞行](#一次飞行中发生了什么) · [快速启动](#快速启动) · [输入和输出](#输入和输出) · [训练与计分](#训练与计分) · [实验结果](#实验结果) · [五个分支](#五个分支)
+**RGB 钻缝的主要改进来自屏蔽上一拍动作。** GCOPTER 凸多边形任务中，图像矩 BC 从 33.18% 升到 67.14%。加入可学习的 RGB 缩略图后，BC 成功 6963/10240，带动作条件的完整辅助组合成功 6962/10240。两者几乎持平。下方默认演示用 RGB BC。这里的“完整”指本分支的飞行适配，所有训练都用了教师动作。
 
-## 一次飞行中发生了什么
+[快速复评](#快速复评) · [分支与参考实现](#分支与参考实现) · [APPO 的可迁移收益](#appo-的可迁移收益) · [示范与相机](#示范与相机) · [输入输出与任务](#输入输出与任务) · [训练目标](#训练目标) · [钻缝实验](#钻缝实验) · [从头复现](#从头复现)
 
-[场景 935713/0](experiments/gap/flight_pair/) 的门倾角为 −66.18°。两架模拟飞机从相同初态出发，风和动力学扰动一致。从第一拍开始各自执行命令，后续姿态与画面随之改变。上排原专家，下排仅用任务损失微调的先导模型 1801。
+## 快速复评
 
-![87° × 58° 下两条闭环轨迹的四个时刻](experiments/gap/flight_pair/pair.png)
-
-| 时刻 | 原专家 pitch | 可见亮点 / 同姿态全幅 | 窄图 BPTT pitch | 可见亮点 / 同姿态全幅 |
-|---|---:|---:|---:|---:|
-| 0.20 s | 25.67° | 250 / 318 | 18.81° | 277 / 277 |
-| 0.40 s | 32.61° | 198 / 1092 | 17.46° | 653 / 653 |
-| 0.56 s | 28.52° | 113 / 4783 | 6.79° | 3754 / 3754 |
-| 0.60 s | 26.77° | 0 / 3542 | 4.97° | 8725 / 12150 |
-
-原专家 0.20 s 已有亮点出画，0.60 s 全暗。此拍动作第 95 个物理步才生效，第 91 步已撞框。微调后首次出画推迟到 0.60 s，0.64 s 窄图也全暗，最终以 **1.32 mm** 最小净空通过。[逐拍姿态和动作](experiments/gap/flight_pair/frames.csv) · [原专家全幅与窄图对照](experiments/gap/fov_native/d455/frames.png)
-
-**原来的 120° 相机会怎样？** [普通门 +10.11° 这一场](experiments/gap/visibility/evidence/normal-3.png)在 0.20 s 俯仰 29.79°，仍能看清整个框。0.56 s 镜头距门 177.6 mm，仍完整。到 0.60 s 只剩 52.2 mm，俯仰已经回落到 0.75°，两条短边都在画外，中心线总长只看得到 54.0%。0.64 s 光心已过门。最终成功。[逐帧证据](experiments/gap/visibility/)中，256 场共收到 8192 张图，189 场有一拍局部裁切，另 67 场从完整门框直接变为背景。189 次裁切对应的新指令全部晚于机体首次进入门板厚度范围，仍可能影响后半段穿越。
-
-**此前演示的每五拍缺一帧由脚本人工添加。** 示例中删掉的是 0.08、0.28、0.48、0.68、0.88、1.08 s 六拍。[历史压力测试](PACKET_LOSS.md)单独归档。[正常宽视场对照](experiments/gap/timing/)里把出画当成整帧缺失，陡门由 2328/4096 降到 2323/4096，救回 4 场，损失 9 场。本页所有新场景都按 25 Hz 连续出图，黑画面也照常输入。
-
-## 快速启动
-
-Linux x86-64、Git、Bash、Docker。GPU 训练另需 NVIDIA 驱动和 Container Toolkit。依赖锁定见 [Dockerfile](docker/crazyflow.Dockerfile) 和 [docker/](docker/)。使用随库模型时可以只用 CPU。下列命令从新目录开始。
+使用 Linux x86-64、Git、Bash 和 Docker。统计已保存的逐场记录只需 Python 3.12 和 NumPy。重新飞行使用 JAX 镜像，训练和冻结探针另需 PyTorch 镜像。GPU 运行需要 NVIDIA 驱动与 NVIDIA Container Toolkit。以下命令从仓库根目录执行。
 
 ```bash
-git clone -b dani-jepa https://github.com/superboySB/crazyflow.git crazyflow-jepa
-cd crazyflow-jepa
+git clone -b dani-jepa https://github.com/superboySB/crazyflow.git
+cd crazyflow
+(cd trajectory && sha256sum -c data.sha256)
 ./gap build
-d=experiments/gap/fov_bptt
-"$d"/launch test
-"$d"/launch controller
-GPU=cpu ./gap python -m experiments.gap.flight_pair.replay --out outputs/flight-pair
+GPU=cpu ./flight/run report --json outputs/summary.json
+GPU=cpu ./flight/run example
 ```
 
-`controller` 输出录制画面对应的 32×4 指令。最后一条从相同初态重飞两条轨迹，写出上图、逐拍 CSV 和 16 场成绩。离线回放只能验证推理。用自己的控制器做评测时需要闭环重飞。
-
-### 从发布专家训练、推理和评测
-
-以下命令在同一个终端运行，复现先导训练及确认组。设 `GPU` 为一张可用 GPU 的编号。启动器只挂载这张卡，关闭 JAX 显存预分配。请给每次运行选择空目录。
+`report` 先校验 SHA-256，检查训练最后步数、权重、掩码和逐场成功条件，再算配对统计。[汇总](flight/summary.json)里有每个种子的成功数、各形状与门高的分组结果、翻转场数和区间。[example](flight/example.py) 加载种子 61 的学生，打印首拍命令与结局，输出 `outputs/camera.png`。已有 NumPy 时还可直接运行下面三条命令。要精确复算区间，请使用镜像中的 NumPy 2.5.5。本机用 1.26.4 重算时，成功数与配对差完全相同，钻缝自助法区间的端点最多相差 0.08 个百分点。
 
 ```bash
-d=experiments/gap/fov_bptt
-r="$d/replay-example"
-GPU=0 "$d"/launch study --output "$r/pilot"
-GPU=0 "$d"/launch study --output "$r/confirm" --parallel --seeds 1811 1812 1813 \
-  --eval-seed 1828000 --chunk 50
-"$d"/launch controller --policy "$r/pilot/1801-bptt.npz"
-CPUS=8 "$d"/launch native --out "$r/rgb" --initial --base 946801 --batches 64 --workers 4 \
-  "$r"/confirm/181{1,2,3}-{bptt,h10,f10}.npz
-"$d"/launch probe "$r/confirm" --seed 1849000 > "$r/confirm/probe.json"
-"$d"/launch audit "$r/confirm"
+python3 flight/report.py
+python3 transfer/report.py transfer/evidence
+python3 yopo_study/report.py yopo_study/results
 ```
 
-[完整训练与原生评测指南](experiments/gap/fov_bptt/)含低权重消融、固定轨迹探针、单机合并、独立复核存档和已发布模型复评。需要优先验证表中数字时运行以下命令。最后两项只读取逐场记录，不重新训练。
+以下命令让两个已训练学生在同一批 2048 个场景中闭环重飞。程序每拍根据自身状态渲染，计划文件只提供初态与几何，学生不读计划。重放全部模型时，将结果放进独立目录，避免覆盖新训练结果。无 GPU 可用 `GPU=cpu`，耗时更长。
 
 ```bash
-d=experiments/gap/fov_bptt
-"$d"/launch rgb_audit "$d/confirm" "$d/native.npz" | diff -u "$d/confirm/native.json" -
-GPU=cpu ./gap env OPENBLAS_NUM_THREADS=1 python -m experiments.gap.fov.audit outputs/fov-check
-GPU=cpu ./gap env OPENBLAS_NUM_THREADS=1 python -m experiments.gap.shapes.audit outputs/shape-check
+export GPU=0
+./flight/run sim --plans trajectory/data/test.npz --seed 403 --count 2048 \
+  --mode student --out outputs/pair \
+  flight/results/gc-rgb-nohist-long/bc-61.npz \
+  flight/results/gc-rgb-action-long/hybrid-61.npz
+./flight/run replay all --out outputs/recheck
+GPU=cpu ./flight/run report --replay outputs/recheck
 ```
 
-## 输入和输出
+最后一步严格比较每一场的成功标记。连续飞行对舍入敏感，换设备、编译器或缓存可能改变擦边场次。复评时保留 `--batch 256`，随机键由种子和每批起始下标生成。只看已有统计可跳过重飞。
 
-单机流式推理仅需 NumPy 与本仓库。在根目录运行以下代码。每个回合重置一次，每架机各持一个实例，默认加载先导种子 1801，未按测试排名挑模型。
+## 分支与参考实现
+
+本次检查了远端所有六个 `dani*` 分支。表中是起始提交。每行分别比较同任务、同观测的学生，跨行的百分比没有可比性。BC 一列是重新训练的学生，原教师通常更强。
+
+| 起点 | 示范和任务 | 长训 BC | 加辅助后的学生 | 实验、命令与逐场数据 |
+|---|---|---:|---:|---|
+| `dani` · `7285978` | BPTT 追踪移动气球，检测框和惯导 | 2504/2560 | 2490/2560 | [气球](transfer/README.md#气球接触) |
+| `dani-crazyrl` · `ad34cee` | PPO 飞行时间测距（ToF）避障 | 4583/5120 | 3825/5120 | [PPO](transfer/README.md#tof-避障) |
+| `dani-appo` · `8863ec4` | APPO 同传感器避障 | 4411/5120 | 4129/5120 | [APPO 消融](transfer/README.md#appo-短训收益的来源) |
+| `dani-yopo` · `961dea9` | 深度图规划，80 张新溶洞，按机心计 | 223/240 | 218/240 | [溶洞及森林](yopo_study/README.md) |
+| `dani-zuanfeng` · `150ad40` | 保留动力学、相机与 [BPTT 教师指南](README-zuanfeng.md)，新增优化轨迹 RGB 任务 | 6963/10240 | 6962/10240 | [轨迹](trajectory/README.md) · [结果](flight/summary.json) |
+| 原 `dani-jepa` · `8623661` | 保留六种窄缝轮廓和碰撞定义，重做学生与评测，表中允许上一拍动作 | 580/10240 | 457/10240 | [窄缝对照](#钻缝实验) |
+
+旧分支的训练实现、权重、报告和旧结论已从当前版本移除。前三行使用轻量前向、局部逆动力学和混合切向对齐。YOPO 在原轨迹规划输出上蒸馏。钻缝直接使用参考仓库的损失和 SADL 模块。三套适配分别报告，不合并为一种模型的总分。
+
+### 参考项目解决的是什么问题
+
+审阅的 [open_solved_jepa 固定版本](https://github.com/vanwayplus/open_solved_jepa/tree/06d9d051a2b2f953822b526c07afe4f863726a92) 是一套非官方复现。沿着数据读取、训练损失、评测输入和随库结果检查后，有三个区别直接影响飞行设计。
+
+* [多任务训练](https://github.com/vanwayplus/open_solved_jepa/blob/06d9d051a2b2f953822b526c07afe4f863726a92/src/train.py) 使用示范动作。语言可以区分相同场景下不同的意图。仓库报告的 LIBERO 静态、视觉、混合组分别为 17.50%、38.33%、51.67%。其中静态组的目标和正则配置也有差异，这些数字不能直接解释为给普通 BC 或 PPO 加一个损失的效果。
+* 视觉意图可以用未来的示范图像构造。学生偏离轨迹后，真实的未来观测尚未发生。我们只在训练阶段使用未来帧。评测不给学生目标照片、未来动作或真值航迹。
+* [单意图交接任务](https://github.com/vanwayplus/open_solved_jepa/blob/06d9d051a2b2f953822b526c07afe4f863726a92/src/bimanual_handoff.py) 更接近一次只过一道门的设定。我们用当前表征预测下一步位移，去掉语言与手部特有约束，按每拍发一条控制命令。没有把油门取负当成可执行的倒放动作。
+
+前向模型学习给定动作后可能发生什么。策略还要学应该选哪个动作。这里由示范提供这个监督，没有重新跑在线 PPO 或 APPO，也没有用新损失替换奖励或优势估计。数据支持的判断限于离线模仿及其闭环表现，无法据此否定 JEPA 作为在线强化学习辅助目标的可能性。
+
+## APPO 的可迁移收益
+
+取原教师各自的示范，拆出历史动作，避免在下一帧读到要预测的标签。传感器编码为 64 维 z，拼历史动作得到上下文 c。预测器 F 根据 c 和教师动作预测 Δz，意图网络 M 只读停止梯度的 c。T 用参考项目的余弦、幅度、CKA 和成对差异约束 M 的输出。动作头从 c 和预测位移生成四维命令。I 额外把真实 Δz 送到同一动作头重建动作。训练系数、原始传感器每一维、归一化、动作单位和奖励公式见[三种教师指南](transfer/README.md)。
+
+两批都用同一份 APPO 数据，另换训练种子和测试地图。先做 600 步更新，再只保留并冻结编码器，重新初始化意图网络和动作头，以同样的纯 BC 训练 1200 步，另换地图评测。每格为 5 个种子 × 1024 个世界的成功数。最后一列是配对差的 95% 区间，单位为百分点。
+
+| 种子与测法 | BC | BC+F | BC+F+T | T 在 F 上的增量 |
+|---|---:|---:|---:|---:|
+| 121–125 原头 | 209 | 1124 | 1300 | +3.44 [1.17, 5.96] |
+| 121–125 冻结换头 | 248 | 1441 | 1582 | +2.75 [0.89, 4.78] |
+| 141–145 原头 | 237 | 1214 | 1695 | +9.39 [5.88, 13.73] |
+| 141–145 冻结换头 | 196 | 1186 | 1439 | +4.94 [2.35, 7.23] |
+
+第一批跑全 8 种开关。在换头后，对其他开关组合等权平均，F 的主效应是 +21.88 点，T 是 +0.49 点 [−0.22, 1.09]。T 单独使用收效很小，与 F 一起且关闭 I 才有上述可重复收益。T 的两端都停止向编码器传梯度，仍能通过改变意图网络和后续动作损失间接影响编码。换头结果支持表征对控制有用，尚无法确定是哪项物理量造成。
+
+长训 6000 步时，F 单独为 4331/5120，F+T 为 4301/5120。也试了仅前 1200 步启用 I+F+T，最终相对同批 BC 为 +1.07 点 [−0.56, 2.71]。没有可靠的长期收益。完整统计见 [transfer/summary.txt](transfer/summary.txt)。
+
+## 示范与相机
+
+[轨迹合成博客](https://zita-ch.github.io/tech-blog/?post=2026-12-07-Agentic%20trajectory%20synthesis%20rather%20than%20capture.md)（[正文](https://github.com/zita-ch/techblogs/blob/main/2026-12-07-Agentic%20trajectory%20synthesis%20rather%20than%20capture.md)）提出直接在目标机器人的约束下生成示范。轨迹优化承担生成和筛选的工作。这里将它放在数据生产端，再让有延迟、风和电机动态的飞机实际跟飞，记录学生能看见的 RGB 和教师发出的控制。部署时学生独立闭环。
+
+![种子 61 的 RGB BC 在五种边数的孔洞前实际看到的画面，左列为真实几何](flight/camera.png)
+
+每行取测试集中该边数的第一条轨迹。左侧轮廓只供人核对。相机前移 30 mm，水平视场 120°，每拍渲染 60×80×3 的浮点 RGB。灯带宽 8 mm，曝光乘数在 [0.92,1.07] 内变化。相机越过墙面后没有前方灯带，黑帧符合渲染定义。这是合成光带、单道凸门、固定时间窗的实验。没有测试凹形洞、自然纹理、真实相机或实飞。
+
+### 两套不同难度的数据
+
+| 设置 | GCOPTER 凸多边形 `gc` | 六种窄缝 `narrow` |
+|---|---|---|
+| 形状 | 4–8 边，倾角 ±60°，基准半轴 165–230、105–150 mm，5–8 边还含缩放及角扰动 | 矩形、六边形、八边形、梯形、近似椭圆、跑道形，依次编号 0–5。宽 263.53 mm，高 55/75/95 mm，倾角 ±30° |
+| 初始位置 x,y,z，m | [−2,−1.5]、±0.4、±0.3，经过可行性筛选 | [−1.65,−1.35]、±0.18、±0.13 |
+| 初始速度，m/s | 2±0.2、±0.2、±0.2 | 2±0.2、±0.15、±0.15 |
+| 扰动强度 domain | 0.25 | 1.0 |
+| 训练/先导/测试的仿真种子 | 401/402/403 | 301/302/303 |
+| 三组教师闭环成功数 | 7949/8192、991/1024、1970/2048 | 6274/8192、785/1024、1559/2048 |
+
+* **优化教师**使用 [GCOPTER 数据集与构建指南](trajectory/README.md)。用三段凸走廊、五次样条和动力学平坦映射优化时间和航点，按 150 Hz 验证净空、推力与角速度。训练、先导、测试分别从 20741、2525、5070 条候选中保留 8192、1024、2048 条。每条计划含 33 个时刻。跟踪器以三拍后的横滚和俯仰、一拍后的推力作前馈，世界系修正加速度为 20 倍位置误差加 7 倍速度误差。横向补偿除以 9.81 转成姿态修正，竖直补偿乘质量加到推力，偏航速度取零。相同场景恒定悬停指令仅成功 29/2048。
+* **窄缝教师**取 `assets/comparison.npz` 的第 0 个策略。教师看同位置、同倾角的标定 55 mm 矩形，学生看实际轮廓。碰撞始终按实际孔洞判断。把实际轮廓直接交给原教师得到 1430/2048。这个设置用于核对迁移到极窄孔洞的难度。
+* 两者都从水平、零角速度、悬停转速起飞。优化筛选只保证采样时刻的理想计划满足检查。跟飞可能失败，训练保留所有跟飞序列。数据按整条轨迹划分，测试轨迹没有用于拟合权重。两套任务的几何、示范和扰动同时变化，不能从两列差值推算优化器带来的收益。
+
+## 输入输出与任务
+
+### 钻缝的状态、观测和动作
+
+坐标原点在门中心，x 向前、y 向左、z 向上。每次飞行 1.28 秒，策略 25 Hz 共 32 拍，物理 150 Hz 共 192 步。每拍前 4 个物理步沿用旧命令，后 2 步用新命令。以下索引为左闭右开。
+
+| 变量 | 维度 | 排列与单位 |
+|---|---:|---|
+| [物理状态](zuanfeng/physics.py) | 17 | 0–3 位置 m，3–7 四元数 xyzw，7–10 世界速度 m/s，10–13 机体角速度 rad/s，13–17 四电机转速 rpm |
+| [外部扰动](zuanfeng/task.py) | 5 | 力矩倍率 1、推力效率 1、风 3。仅仿真使用 |
+| [图像矩](zuanfeng/vision.py) | 8 | 0–2 光斑质心乘 3，2–4 质心除表观半径并截到 ±4，4 半径乘 4，5–7 归一化二阶矩差与交叉项，7 边缘置信度。按光量衰减 |
+| 基本观测包 `x` | 14 | 0–8 图像矩，8–10 实测 roll、pitch（rad）乘 3，10–14 上拍命令减悬停值后乘 3。最后四维可屏蔽 |
+| 可选 [RGB 缩略图](flight/camera.py) | 960 | 中心区域 `[14:46,20:60]` 做 2×2 均值池化，保存 16×20×3 uint8，展开除以 255，经可学习线性层和 tanh 得 32 维。保留原图像矩 |
+| 策略记忆 | 64+4 | GRU 隐状态 64，上一命令 4。重置为零隐状态和悬停命令，默认学生对上一命令的投影权重为零 |
+| 动作 `u` | 4 | 绝对 roll、pitch 目标各 ±50°（网络接口用 rad），偏航角速度 ±2π/3 rad/s，总油门 [0,1] 乘约 0.77531 N。悬停约为 [0,0,0,0.54914] |
+| 探针标签 | 2 | 真值 y、z，m。只做离线线性回归 |
+| 训练奖励 | 0 | 学生没有环境奖励输入。每次更新最小化一个标量损失，训练监督为每拍的 4 维教师命令 |
+| [闭环结局](flight/sim.py) | 1 个布尔值 | 有限、未触地、确实经过墙板、末帧 x 大于 0.25 m 且所有重叠物理步最小净空严格为正。另存净空、穿越、触地、有限性、形状与门高 |
+
+碰撞盒半轴为 (70,70,20) mm，墙半厚 4.118 mm，地面 z=−1.5 m。将旋转盒在 x 的投影与墙板求交，再对孔洞每条有效边用中心到边的距离减去盒沿法向的支撑半径。取重叠时刻与全部边的最小值。擦边算失败。GC 文件的 `kind` 是边数，`height=0` 表示无统一门高，顶点见原始计划。
+
+### 一拍推理
+
+下面是 [JAX 接口](flight/actor.py)。`rgb` 是 [B,60,80,3]、范围 [0,1] 的 float32，`rp` 是 [B,2] 弧度。每个新回合将记忆置空，连续帧传回上拍返回值。加载时会对导出文件携带的 4×32 拍 Torch 输出做数值核对。完整示范见 `./flight/run example`。
 
 ```python
-import numpy as np
-from experiments.gap.fov_bptt.controller import Controller
+import jax
+jax.config.update("jax_default_matmul_precision", "highest")
+from flight import actor
 
-actor = Controller()
-actor.reset()
-with np.load("experiments/gap/fov_native/d455/example.npz") as flight:
-    commands = np.stack([
-        actor.predict(frame, *rp)
-        for frame, rp in zip(flight["roi"], flight["angles"], strict=True)
-    ])
-print(commands.shape)  # (32, 4)
+params = actor.load("flight/results/gc-rgb-nohist-long/bc-61.npz")
+state = None
+for rgb, rp in sensor_stream:
+    command, state = actor.step(params, rgb, rp, state)
+    simulator.send(command)
 ```
 
-[RealSense D400 数据表第 67 页](https://www.realsenseai.com/wp-content/uploads/2025/09/Intel-RealSense-D400-Series-Datasheet-October-2025.pdf#page=67)中，87° × 58° 对应 D455 的 HD 深度视场。此处只借用这个角度，用 RGB 模拟发光门框，未接入深度、实机、真实背景、运动模糊或 USB 掉包。固定光心、焦距和像素间距，改变感光范围，因此窄图像素数也减少。原生端接收 `uint8[204,350,3]`，或由 `uint8[480,640,3]` 取 `[138:342,145:495]`。解析端从 60×80 取 `[17:43,18:62]`。各自按原坐标补零，不缩放。裁切在飞行中固定，未按测试真值遮挡图像。真实相机若有不同内参，不能仅调整图像尺寸就套用权重。
+### 其他分支的接口
 
-坐标原点是门心，世界 x 向前、y 向左、z 向上。切片从零计，右端不含。推理只传 RGB 和当前 roll、pitch 两个弧度值，控制器维护记忆和上一条命令，假定该命令已下发。
+| 任务 | 状态和策略输入 | 策略输出 | 奖励或代价 |
+|---|---|---|---|
+| [PPO / APPO 避障](transfer/README.md#tof-避障) | 物理 17 维，策略 10×28 历史 + 8×8 前方深度 = 344，教师 critic 434 | 4 维，横滚、俯仰、偏航速度、油门 | 教师每拍一个标量，进展、跟踪、净空、平滑、终止五项相加。学生回归动作 |
+| [移动气球](transfer/README.md#气球接触) | 真值日志 12，策略为姿态和角速度 12、检测框 25、历史动作 20、视线 3、尺度 2、帧差 3，共 65 | 4 维，三个绝对角和总推力 | 教师十项轨迹代价加权为一个标量，学生回归动作 |
+| [YOPO](yopo_study/README.md#数据和策略接口) | 状态 10，深度 1×96×160，运动与目标 9×3×5 | 15 个候选各 9 个参数和 1 个代价，取最低代价轨迹，低层跟踪加速度 3 和偏航 1 | 无 RL 奖励，回归轨迹参数与代价，并匹配选轨分布 |
 
-| 对象 | 维数 | 顺序、含义和单位 |
-|---|---:|---|
-| 仿真刚体状态 | 17 | [0,3) 位置 xyz，m ｜ [3,7) 机体到世界四元数 xyzw ｜ [7,10) 世界速度 xyz，m/s ｜ [10,13) 机体角速度 pqr，rad/s ｜ [13,17) 四电机 RPM |
-| 环境扰动 | 5 | 力矩倍率、推力效率、世界风加速度 xyz（m/s²） |
-| 视觉特征 v | 8 | [0,2) 亮度质心 ｜ [2,4) 除以表观半径的质心 ｜ [4] 表观半径 ｜ [5,7) 二阶矩方向 ｜ [7] 边界置信度。[原生提取](zuanfeng/deploy.py) |
-| 专家输入 | 14 | [0,8) v ｜ [8,10) 当前 roll、pitch 乘 3 ｜ [10,14) 上一指令减中性指令再乘 3。初始中性指令约为 (0, 0, 0, 0.549138) |
-| 专家记忆 h | 96 | GRU 递推状态，初始全零。[初始专家包](assets/comparison.npz) 的索引 3 初始化，微调后单独加载，无自动路由 |
-| 专家输出 u | 4 | [0] 目标 roll、[1] 目标 pitch，各 ±80°，接口用 rad ｜ [2] 机体 yaw 角速度，±2π/3 rad/s ｜ [3] 总推力比例 [0,1] |
+YOPO 的 Hybrid 将位移方向余弦从 0.454 提至 0.762，屏蔽动作后仍有 0.754。新溶洞机心成功率相对 BC 下降 2.08 点 [−5.83,1.25]。40 张森林里，BC、JEPA、Hybrid 机心分别成功 110、113、113 次，球包络分别为 74、76、71 次，分母 120。原学生在森林为 38/40 和 27/40。保留原规划器权重。逐图结果、两种判据与训练命令见 [YOPO 指南](yopo_study/README.md)。
 
-传感器特征提取在 8 维中编码亮度质心、尺度和朝向。[原生编码器](zuanfeng/deploy.py)可见四条边时还利用角点和姿态校正。[解析编码器](zuanfeng/vision.py)直接计算图像矩。策略不接收仿真位置、速度、门角、门形、全幅教师记忆或未来帧。
+## 训练目标
 
-## 训练与计分
+[训练器](flight/train.py)直接调用固定版本的 [tangent_hybrid_loss、OfficialSADLRegularizer、ARPredictor 和 IntentActionActor](flight/vendor/README.md)。仓库附带必要源码、原许可与哈希。无需下载语言模型。此处比较的是单意图飞行中的结构和目标，未复跑 LIBERO。
 
-每条轨迹 32 拍，共 1.28 s。物理频率 150 Hz，每拍前 4 步保持旧指令，后 2 步执行新指令。训练使用可微动力学和整段时间反向传播（BPTT）。**没有逐拍强化学习奖励**。每场产生一个训练标量和一个独立的成功标记。下面的误差都用仿真真值计分。
+1. **编码。** GRU 每拍只读图像矩和姿态共 10 维，带缩略图时为 42 维。输出隐状态 h 和线性投影 z，各 64 维。上一命令永远不进编码器。否则下一拍的 z 可以直接泄漏当前动作标签。
+2. **执行。** 从停止梯度的 z 经过 64→128→64 的意图网络得到 m。将 [z, m, z⊙m, A(上拍命令)] 拼成 256 维，动作头经两层 128 维、LayerNorm、GELU 得到 4 维均值和 4 维 log 标准差。按训练集逐通道均值和标准差（下限 0.02）还原命令，截到物理范围。推理只取均值。所有 BC 对照也保留同样的意图网络与动作头。
+3. **训练。** `bc` 是 32 拍标准化命令的均方误差。其余主实验按下表逐项累加，统一使用 `BC + λ × 辅助项之和`。每条序列另抽起点 0–19 的连续 8 拍，保证最远目标仍在同一条轨迹。表中的 sg 指停止梯度。
 
-| 项 | 维度与计算 |
+| 条件名 | 在上一行基础上增加的目标 |
 |---|---|
-| 过门速度与居中 | 前速 1 维目标 2.87 m/s，机体系角速度 p、q 共 2 维，门长短轴位置 2 维，沿短轴速度 1 维，机身两根轴到门短轴的投影 2 维。按机心距门远近对 192 步加权 |
-| 接近与净空 | 接近时光轴侧向分量 1 维。发生重叠时逐物理步算旋转机体盒到各边的最小有符号距离 1 维。训练预留 1.5 mm，过近时平滑惩罚 |
-| 跟踪与恢复 | 参考位置 3、速度 3、姿态 2、动作变化 4、角速度 3 维。另罚轨迹最低高度不足与终点未越过目标。先对主代价做稳健变换，再加恢复项 |
-| 成功判据 | [每场一个布尔值](zuanfeng/task.py)。机体与门板的前向区间有重叠，重叠期间所有净空严格为正，末端 x > 0.25 m，未触地且状态有限。每场均进分母 |
-| 额外实验 | 当前记忆蒸馏对齐两个 96 维 GRU 状态。JEPA 式预测把学生记忆 96 与当前动作 4 拼接，经残差预测头估计下一拍教师记忆 96，训练后丢弃预测头。纯 BPTT 组阻断该项传回策略的梯度 |
+| `bc` | 只监督实际执行路径 |
+| `inverse` | 共享动作头输入真实 Δz=zₜ₊₁−zₜ 后的动作 MSE，加 0.6 倍输入 (sg(zₜ₊₅)−zₜ)/5 后的动作 MSE。局部项两个端点均可训练 |
+| `jepa` | 8 拍因果自回归预测下一拍 z 的 MSE，加 SIGReg 和 SADL 容量正则，内部系数各 0.08。预测器一层、4 头×16 维、MLP 128 维，当前教师动作经过 A 作条件，目标端可训练 |
+| `hybrid` | m 与 sg(Δz) 的混合切向损失。余弦、逐维 Smooth L1、范数、1−线性 CKA、批内成对差向量的方向误差权重为 1、2、1、0.6、0.5。该项直接更新意图网络 |
 
-[精确公式](zuanfeng/train.py) · [代价项解释](experiments/gap/README.md#代价和梯度) · [训练参数](experiments/gap/fov_bptt/confirm/settings.json) · [冻结专家校正器的 128 维输入与 8 维输出](experiments/gap/fov/)
+**两个开关要分开读。** `--no-prev` 让动作头看不到上一命令，训练中的前向模型仍可看当前动作。导出时将动作投影权重置零，保留偏置。`--no-history` 从训练开始冻结这组零权重，前向模型也失去当前动作。对 BC 和 inverse 二者都只剩常数偏置。命名含 `-action` 的 GC 组对应前者，含 `-nohist` 的 GC 组对应后者。`narrow-nohist` 和 `gc-servo` 用的是 `--no-prev`。每次运行的实际参数在权重同名 JSON 中。
 
-窄图微调每步用 64 场，训练 1600 步。训练门高 53.5–55.5 mm，评测固定 55 mm。保留第 1600 步 EMA。原生评估在相同的 1024 个新初态上各自闭环，比较时按训练种子与场景两个维度进行 20,000 次配对重采样。以下区间均为 95%，未做多重比较校正。同一批初态用于多个消融，不能当作多批独立样本。不同 JAX 编译、设备和渲染器可能改变个别像素或整条轨迹，建议先复核随库记录。
+另测接近单意图交接实现的 `servo`。该组从 0–23 抽起点，以 8 拍窗口的 2.5 倍 Smooth L1（β=0.02）作直接监督。直接动作路径对 z 停梯度，另加同系数局部逆动力学、0.2 倍高斯负对数似然、切向 Smooth L1（β=0.05）与余弦、前向 MSE 和内部各 0.06 的正则。对照 `smooth` 只保留可反传到编码器的直接监督。这一组按上述系数直接求和，不再乘 λ，多个因素同时变化。
 
-## 实验结果
+## 钻缝实验
 
-### 固定矩形门，只改视场
+统一使用 AdamW，批量 128 条完整飞行，学习率 0.001，权重衰减 0.001，预热 40 步后按余弦下降，梯度范数上限 1。每个种子的模型初始化和采样配对，采样用独立随机流 seed+1000。短训 400 步，种子 51，先导集 1024 场。长训从头开始 3200 步，种子 61–65，每个模型只取末步，在相同的 2048 个测试场景中各飞一次。
 
-| 原生相机，87° × 58° | 纯 BPTT | 当拍宽图记忆蒸馏 | JEPA 式下一拍预测 | 预测相对纯 BPTT 的变化，百分点 |
-|---|---:|---:|---:|---:|
-| 1811–1813，辅助梯度 ×10 | 52.18% | 47.33% | 39.97% | −12.21 [−22.17, −0.78] |
-| 1821–1823，辅助梯度 ×1 | 52.73% | 51.56% | 35.61% | −17.12 [−48.63, +0.29] |
+### 短训与权重选择
 
-各行只在同一行内比较。普通宽图专家用原生 120° 画面时为 591/1024。窄图重训会牺牲宽图表现，原 120° 相机建议沿用[原专家及路由](README-zuanfeng.md)。第二行均值受一个预测种子仅通过 39/1024 影响，不能断言预测在所有设置下都会变差。
+以下为成功场数。横线表示该格没训练或复用同一 BC。λ=0.1 时，GC 的 Hybrid 比 BC 多 6 场，窄缝少 11 场。原始含动作历史的长训分别保留 0.1、0.003。后续掩码对照统一用较小的 0.003。先导单种子只用于调参。
 
-[解析飞行诊断](experiments/gap/fov_bptt/#飞行轨迹如何变化)显示，窄图微调让接近阶段峰值绝对 pitch 的中位数从 30.33° 降至 18.25–18.64°。能赶在首次机体重叠时生效的决策中，窄图平均保留的灯框信号从 68.82% 升至 98.94–98.99%。同一批确认实验里，当拍蒸馏让离线短轴位置解码 RMSE 从 18.49 降到 17.57 mm，原生穿越率却低了 4.85 个百分点。控制器会改变下一拍能看到什么，离线表征分数很难单独预测闭环表现。
+| 组别 | λ | BC | inverse | jepa | hybrid |
+|---|---:|---:|---:|---:|---:|
+| GC 图像矩 | 0.1 | 320 | — | 319 | 326 |
+| GC 图像矩 | 0.003 | — | 320 | 326 | 319 |
+| 窄缝 | 0.1 | 35 | — | 17 | 24 |
+| 窄缝 | 0.003 | — | 34 | 30 | 31 |
+| 窄缝屏蔽上拍 | 0.003 | 32 | — | — | 37 |
+| GC 加缩略图 | 0.003 | 327 | — | — | 334 |
+| GC 图像矩，屏蔽上拍及预测动作 | 0.003 | 508 | — | — | 509 |
+| GC 图像矩，只屏蔽上拍 | 0.003 | — | — | — | 505 |
+| GC 加缩略图，屏蔽上拍及预测动作 | 0.003 | 463 | — | — | 469 |
+| GC 加缩略图，只屏蔽上拍 | 0.003 | — | — | — | 467 |
 
-### 只允许冻结原专家时
+单意图对照 `smooth` 为 461 场，`servo` 为 362 场。
 
-[校正器训练与 4:3 视场扫描](experiments/gap/fov/) · [原生数据采集、评测与训练分布差异](experiments/gap/fov_native/d455/) · [下一拍预测和动作输入消融](experiments/gap/fov_native/d455/future87.md)
+### 长训和逐场对照
 
-在原生画面上直接训练六个校正器种子，每种目标均保留动作监督。只拟合动作通过 2/6144。加图像矩重建通过 2552/6144，保留重建再加当拍记忆监督通过 2812/6144，净增 **4.23 [2.29, 6.15] 个百分点**。只用动作和记忆监督通过 2910/6144。反过来，用解析图像训练同样长再转去原生评测，记忆与图像矩两组只有 241 和 237/6144。相机模型、特征管线和训练分布都会影响结果。
+每个单元格分母为 10240。最后一列比较 Hybrid 与该行可执行输入相同的 BC。区间由[统计脚本](flight/report.py)对训练种子、共享场景两个轴分别有放回重采样 10000 次得到，随机种子 20261214，取 2.5% 和 97.5% 分位。单位为百分点。仅 5 个训练种子，多个探索性对照共享测试集，未校正多重比较。
 
-在同样的原生示范和测试场景中，两组都训练预测头，只有一组让预测误差反传给校正器。反传后，下一拍预测误差降低 20.75%，当拍记忆和命令误差却分别上升 19.38% 和 8.94%。通过率从 **41.39% 降到 33.68%**，差 −7.71 [−9.86, −5.52] 个百分点。预测头显式读动作相对屏蔽动作多 2.23 [−0.21, 4.82] 个百分点，区间跨零。当前证据支持校准此刻的控制记忆，尚未证明预测未来有额外价值。
+| 组名 | BC | inverse | jepa | hybrid | 相对 BC 与 95% 区间 |
+|---|---:|---:|---:|---:|---:|
+| narrow-long | 580 | 584 | 475 | 457 | −1.20 [−1.96,−0.47] |
+| narrow-nohist-long | 1516 | — | — | 1413 | −1.01 [−2.25,0.27] |
+| gc-long | 3398 | 3400 | 3360 | 3386 | −0.12 [−1.20,0.98] |
+| gc-nohist-long | 6875 | 6875 | 6872 | 6887 | +0.12 [−0.46,0.74] |
+| gc-action-long | 同上 | 同上 | 6861 | 6875 | 0.00 [−0.80,0.84] |
+| gc-rgb-nohist-long | 6963 | 6970 | 6969 | 6977 | +0.14 [−0.33,0.62] |
+| gc-rgb-action-long | 同上 | 同上 | 6964 | 6962 | −0.01 [−0.52,0.51] |
 
-### 固定 120° 相机，只改门形
+* **上一命令很容易被利用。** 含历史的 GC 图像矩 BC 在教师轨迹上的动作 MSE 只有 0.00211，屏蔽后变为 0.02308，闭环反而多成功 33.96 点 [31.98,35.92]。这一现象符合教师指令平滑、学生一旦偏离便难以纠偏的解释。窄缝也提高了 9.14 点 [7.40,10.98]。窄缝屏蔽历史的 BC 在 55、75、95 mm 三档仅为 3.35%、14.34%、27.32%，没有达到原教师的水平。
+* **学生依赖视觉，缩略图的额外收益不确定。** 屏蔽历史后，BC 加缩略图为 +0.86 点 [−0.25,1.97]。推理时将图像矩和缩略图全部置零，RGB BC 由 68.00% 降到 5.61%，带动作条件的 Hybrid 由 67.99% 降到 5.35%。只将 m 置零时分别为 33.37%、54.05%。这些是对已训练模型的干预，会造成输入分布变化。
+* **对齐分数与过门率分开看。** RGB 的 jepa → hybrid 使 m 与真实 Δz 的余弦从 0.018 升到 0.812，线性 CKA 从 0.528 升到 0.864。去掉预测器的动作条件后，Hybrid 余弦仍有 0.810。相比 BC，带动作条件的 Hybrid 在 123 个种子与场景组合上由败转胜，124 个由胜转败。单意图 servo 余弦达到 0.932，闭环却为 4944/10240，低于 smooth 的 6517/10240。
+* **位置读出也没有显示提升。** 冻结编码器，用训练集前 1024 条轨迹的 0–13 拍逐维标准化，岭回归系数为 1，预测先导集相同时间窗的 y 和 z。RGB BC、带动作条件的 Hybrid 均方根误差分别为 21.52、22.64 mm。[详细探针](flight/probes.json)使用此口径。[训练日志](flight/results)中的 `position_mm` 用未标准化的 z，见[两种读出](flight/inspect_latents.py)和[训练诊断](flight/train.py)。
 
-![矩形、六边形、八边形、梯形、椭圆和跑道形的实际渲染及净空](experiments/gap/shapes/profiles.png)
+## 从头复现
 
-六种门形都保持 263.529 × 55 mm 的外包尺寸，轮廓同时决定发光像素和碰撞判据。六种形状等权，原策略平均 17.98%，在混合门形上做任务微调达到 22.74%，加入下一拍矩形教师预测为 22.60%。提高长轴居中权重并训练 3200 步后，纯 BPTT 与预测同形状下一拍记忆分别通过 8470 和 8467 场，各 36864 场。八边形和跑道形从任务训练受益，六边形和椭圆仍接近零。原策略沿缝偏心峰值的中位数为 38.78 mm，六边形和椭圆即使姿态对齐、短轴居中，也只容许约 13.85 和 19.19 mm。
+### 钻缝
 
-[训练、推理和逐门形统计](experiments/gap/shapes/) · [碰撞公式、几何误差分解与可复现脚本](experiments/gap/shapes/geometry.md)
+`./gap build` 使用 [JAX Dockerfile](docker/crazyflow.Dockerfile) 与仓库锁文件。训练另用 [Torch Dockerfile](flight/torch.Dockerfile)。实际飞行实验在 RTX PRO 5000 72GB Blackwell 的 4–7 号卡上分组运行。JAX 0.12.0.1、NumPy 2.5.5。训练复用了已有 CUDA 镜像，Python 3.12.16、PyTorch 2.11.0+cu128、NumPy 2.3.5、einops 0.8.1。公开 Dockerfile 固定了相同 Torch wheel 与依赖，可从头构建。共享机当时的内核与用户态驱动版本不一致，实测只读挂载了匹配内核的 580.126.20 库。正常机器直接使用 Docker 的 GPU 参数。相同故障且匹配库仍在时，才设置 `export GPU_RUNNER="$PWD/docker/run-matched-driver"`。
 
-### 和 INTACT 抓取任务有什么关系
-
-[INTACT 原文 §III–IV](https://arxiv.org/pdf/2607.26056v2#page=4)中的 Cube 是目标图像条件下的物块操纵任务，策略使用当前图、预先给定的目标图和过去动作块。论文没有要求每五拍删一帧。这里没有逐场提供理想穿越照片。能借鉴的是用动作和时序约束训练对控制有用的表征。当前记忆对齐属于教师蒸馏，下一拍预测属于 JEPA 式辅助实验。两者均未复刻完整的 INTACT 双意图控制器。本轮没有使用对比负样本。SADL 与原版代码迁移的记录见下表。
-
-### 完整回归测试
-
-下面在 Docker 内用虚拟显示器同时执行渲染测试、控制器接口检查和几何单测。本次运行 141 项通过。
-
-```bash
-GPU=cpu ./gap env MUJOCO_GL=glfw xvfb-run -a python -m pytest -q -p no:cacheprovider -o addopts='' \
-  tests experiments/gap/{test_gap.py,followup/test_rgb.py,fov/test_fov.py,fov_native/test_native.py,fov_bptt/test_controller.py,shapes/test_geometry.py,shapes/test_mixed.py}
-```
-
-## 五个分支
-
-[第一轮记录](FIRST_ROUND.md)保留了五个原分支的提交号、[CleanJepa](https://github.com/HappyFox001/CleanJepa/tree/702caae54ec954b1df6d635d77154886d43d86bc) 和《CleanJepa_复现与具身表征分析》的版本及对照。第二轮直接调用孙俊涵等人的 [INTACT-JEPA](https://github.com/zju3dv/INTACT-JEPA/tree/f0907464299f29a19844fdcae835f8a47749e5d9) 和 [SADL](https://github.com/zju3dv/SADL/tree/45dc31a0c7019231932fe28dce28d49037a8cdda) 模块或损失，按各任务提供的传感器和动作做适配。各行只在本任务内比较。链接中的指南包含状态、动作、奖励或代价、训练和闭环评测。
-
-| 原分支 | 接口与计分 | 分支建议 |
-|---|---|---|
-| [dani-zuanfeng](experiments/gap/fov_bptt/) | 14 维观测和 96 维 GRU → 4 维指令，碰撞盒完全穿过 | 宽图留原策略，窄图优先任务微调，冻结时可用当拍记忆监督 |
-| [dani](experiments/balloon/followup/README.md) | 65 维检测与运动历史 → 3 个角和总推力，首次接触 | 冻结后统一换头，INTACT 多接触 16/4096 场。种子与场景同时重采样的区间跨零，保留长训 BPTT |
-| [dani-yopo](experiments/yopo/followup/README.md) | 96×160 深度与 9 维状态 → 150 个候选，执行 9 维终点，无接触到达 | 65% 缺测时，任务微调、加预测和 SIGReg、再加 SADL 分别 52、50、49/54。优先缺测微调 |
-| [dani-crazyrl 和 dani-appo](experiments/tof/official/README.md) | 10×28 历史与 8×8 深度 → 4 维命令，按 5 项奖励和到达悬停计分 | 两个发布教师分别采样。缺少目标图像，Direct 用预测目标，效果不及训练时也用预测目标的对照。PPO 长训练保留普通动作头，加 INTACT 和 SADL 后为 92.61% → 92.90%，区间跨零。详见 [历史动作干预](experiments/tof/official/shortcut.md) |
-
-要跑第一轮或 ToF，先从本仓库创建独立的 PPO 工作树。脚本取得固定提交和 APPO 教师，原检出保持不变。气球和 YOPO 追加实验按各自指南准备对应基底。原生相机和穿缝实验直接使用本仓库。
+**准备与检查。** 要重算优化计划，可先按[轨迹指南](trajectory/README.md)从指定 GCOPTER 提交构建教师。此步需要能读取该仓库。随附三份数据已足够重采 RGB、训练和闭环评测。
 
 ```bash
-python3 experiments/verify_results.py
-bash experiments/prepare "$PWD" ../crazyflow-tof-je
-cd ../crazyflow-tof-je
-experiments/tof/run build
-TOF_GPU=0 experiments/tof/official/reproduce
+./gap build
+docker build -t cf-flight:torch -f flight/torch.Dockerfile flight
+GPU=cpu ./gap python trajectory/verify_flights.py trajectory/data/*.npz
+GPU=cpu ./flight/run train_checks
+GPU=cpu ./gap env MUJOCO_GL=glfw xvfb-run -a python -m pytest -q \
+  -p no:cacheprovider -o addopts='' tests flight/test_flight.py
 ```
+
+**只跑一个对照。** `collect` 生成三套训练和先导示范。每份 `teacher.npz` 有 `x[N,32,14]`、`action[N,32,4]`、`label[N,32,2]` 和逐场结局。带 `--pixels` 时另存 `thumb[N,32,16,20,3]`。下列第二条仿真单独导出 256 个先导样本的 `rgb[N,32,60,80,3]`，需要看原始相机时使用。训练的图像矩在 RGB 浮点帧上计算，导出的 uint8 仅供回看。
+
+```bash
+export GPU=0
+./flight/reproduce collect
+./flight/run sim --seed 402 --count 256 --plans trajectory/data/pilot.npz \
+  --pixels --pictures --out outputs/rgb-example
+./flight/run train --train outputs/gc-rgb-train/teacher.npz \
+  --probe outputs/gc-rgb-pilot/teacher.npz --out outputs/compare \
+  --pixels --no-prev --weight .003 --steps 3200 --seeds 61 --arms bc jepa hybrid
+./flight/run sim --mode student --plans trajectory/data/test.npz \
+  --seed 403 --count 2048 --out outputs/compare-student outputs/compare/*.npz
+```
+
+**全量复现。** 使用 Bash 5.1 或以上。[脚本](flight/reproduce)将独立训练分配到各卡，不会把同一个模型的批量扩大。单卡设置 `GPU=0` 即可。采集和批量评测使用首卡。命令会覆盖 `outputs/` 内的同名产物，发布证据位于只读的 `flight/results/`。
+
+```bash
+GPUS="4 5 6 7" ./flight/reproduce all
+GPU=cpu ./flight/run report --root outputs --json outputs/my-summary.json
+GPU=cpu ./flight/run inspect_latents --root outputs --out outputs/my-probes.json
+```
+
+可单独顺序运行 `collect`、`short`、`long`、`references`、`intervene`。已有示范时，`GPU=cpu ./flight/run inspect_latents` 默认加载发布的 120 份长训权重。模型文件只含执行所需参数、动作反标准化统计和检查样例，训练专用预测器与优化器不导出。仓库共提供 24 份短训权重、120 份长训权重及各自日志，另有逐场 NPZ 和 [SHA-256 清单](flight/results/manifest.sha256)。同机分批独立重飞后，含教师和干预在内的 380928 个成功标记逐一相符。
+
+### 其余任务
+
+[三种教师指南](transfer/README.md#从零运行)含各分支锁定提交、Docker 环境、采集种子、短训、长训、8 组消融、换头、复测和单帧推理。下面几行可从本分支直接调用。初始化只做一次。示例选择 APPO 短训 F+T，文件名 `noinv` 表示关掉 I。
+
+```bash
+export GPU=0
+./transfer/run prepare
+./transfer/run build
+./transfer/run tof infer.py /code/evidence/confirm/appo/121-noinv.npz
+./transfer/reproduce replay
+./transfer/reproduce all
+```
+
+迁移实验随附 192 份学生权重。冷编译后部分 ToF 场景可能翻转，见[复测说明](transfer/README.md)。[YOPO 指南](yopo_study/README.md#复现步骤)使用原生模拟器，给出独立镜像、采集、训练、逐帧推理与溶洞和森林评测的完整命令。YOPO 附逐图记录和导出哈希，微调权重按脚本重新生成。原有两套权重通过固定提交提取。

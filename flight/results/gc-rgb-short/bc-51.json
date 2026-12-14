@@ -1,0 +1,47 @@
+{
+  "history": [
+    {
+      "total": 0.8096297979354858,
+      "bc": 0.8096297979354858,
+      "step": 1,
+      "seconds": 0.23
+    },
+    {
+      "total": 0.005066982004791498,
+      "bc": 0.005066982004791498,
+      "step": 250,
+      "seconds": 0.65
+    },
+    {
+      "total": 0.004266809672117233,
+      "bc": 0.004266809672117233,
+      "step": 400,
+      "seconds": 0.9
+    }
+  ],
+  "probe": {
+    "action_mse": 0.004480884410440922,
+    "rank": 5.597565174102783,
+    "position_mm": 28.78862953186035
+  },
+  "seed": 51,
+  "arm": "bc",
+  "args": {
+    "train": "outputs/gc-rgb-train/teacher.npz",
+    "probe": "outputs/gc-rgb-pilot/teacher.npz",
+    "out": "outputs/gc-rgb-short",
+    "pixels": true,
+    "no_history": false,
+    "steps": 400,
+    "seeds": [
+      51
+    ],
+    "arms": [
+      "bc",
+      "hybrid"
+    ],
+    "lr": 0.001,
+    "weight": 0.003,
+    "batch": 128
+  }
+}
