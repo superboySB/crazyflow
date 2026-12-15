@@ -1,0 +1,23 @@
+{
+  "purpose": "single supervised action-alignment step from published weights",
+  "samples": 1,
+  "text_dropout": 0.0,
+  "episode": "far_v070/0007_840137/seg_00000",
+  "chunk_id": 1,
+  "seed": 42,
+  "optimizer": "AdamW",
+  "trainable": 1145426691,
+  "grad_norm": 2.2026877403259277,
+  "max_head_change": 1.0006129741668701e-05,
+  "loss": 0.030837759375572205,
+  "video_loss": 0.3548080027103424,
+  "action_loss": 0.016119375824928284,
+  "replay_fraction": 0.0,
+  "peak_memory_gib": 35.763132095336914,
+  "data_sha256": {
+    "manifest.json:video-cache": "eaaf9cc2f8d3aef2436b95486412dd91357c14ab0c90c41b68998301057905e4",
+    "manifest.json:action-cache": "8f8b04e6d017b3348a276628d102ed69a40cabeecedef945d79cfc243ac8773c",
+    "awm_meta.jsonl:cache-smoke": "e139aa0a5c0c5d3c61b862655c195e0948057dc3c0133a661ad47cf3fd697393",
+    "train.txt:cache-smoke": "3570687de1c40ad613d642d5960d81cef969ea0567e13d71f3ca58fdb6574624"
+  }
+}

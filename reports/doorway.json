@@ -1,0 +1,78 @@
+{
+  "dynamics": {
+    "scene": "0088_839961",
+    "episode": "base_mixed_v4__seg_00001",
+    "policy": "teacher",
+    "metrics": {
+      "success": true,
+      "spl": 1.0,
+      "reference_distance_m": 5.000618266256039,
+      "final_distance_m": 0.3541955214724695,
+      "semantic": {
+        "target_mode": "doorway",
+        "success_type": "navigation_goal_geodesic_distance",
+        "semantic_contract_available": true,
+        "region_success": true,
+        "contract_success": true,
+        "navigation_error": 0.0,
+        "point_distance_m": 0.3541955214724695,
+        "point_radius_m": 1.25,
+        "facing_success": null,
+        "facing_required": false
+      }
+    },
+    "mode": "state_dynamics",
+    "stabilized_virtual_camera": true,
+    "floor_y_m": 0.20000000298023224,
+    "initial_error_m": 3.3817291189564003e-09,
+    "termination": "model_stop_after_action",
+    "steps": 54,
+    "elapsed_s": 13.5,
+    "path_length_m": 4.669640436492045,
+    "max_height_error_m": 0.00015714426422119843,
+    "clipped_steps": 0,
+    "seed": 1753453562,
+    "timing_ms": {
+      "median_total": 24.410773068666458,
+      "p95_total": 663.4522720240057
+    }
+  },
+  "kinematic": {
+    "scene": "0088_839961",
+    "episode": "base_mixed_v4__seg_00001",
+    "policy": "teacher",
+    "metrics": {
+      "success": true,
+      "spl": 1.0,
+      "reference_distance_m": 5.000618266256039,
+      "final_distance_m": 0.4524599589396839,
+      "semantic": {
+        "target_mode": "doorway",
+        "success_type": "navigation_goal_geodesic_distance",
+        "semantic_contract_available": true,
+        "region_success": true,
+        "contract_success": true,
+        "navigation_error": 0.0,
+        "point_distance_m": 0.4524599589396839,
+        "point_radius_m": 1.25,
+        "facing_success": null,
+        "facing_required": false
+      }
+    },
+    "mode": "planar_kinematic",
+    "stabilized_virtual_camera": true,
+    "floor_y_m": 0.20000000298023224,
+    "initial_error_m": 0.0,
+    "termination": "model_stop_after_action",
+    "steps": 53,
+    "elapsed_s": 13.25,
+    "path_length_m": 4.568342803467698,
+    "max_height_error_m": 0.0,
+    "clipped_steps": 0,
+    "seed": 1753453562,
+    "timing_ms": {
+      "median_total": 15.613989904522896,
+      "p95_total": 654.6993613243103
+    }
+  }
+}
