@@ -53,3 +53,22 @@ python scripts/check_alignment.py --checkpoint "$NAV_ROOT/models/ScaleNav" \
     --action-meta "$CHECK/awm_meta.jsonl" --action-split "$CHECK/train.txt" \
     --output "$NAV_ROOT/runs/align/summary.json"
 ```
+
+## 扩展到公开训练划分
+
+准备好公开场景后用 `./nav replay --available` 重建索引。下列命令只编码 `train.txt` 中列出的示教，保留验证集用于后续诊断。输出到独立目录，避免与小规模检查的清单混用。
+
+```bash
+export SIM="$NAV_ROOT/data/simulation"
+export PUBLIC="$NAV_ROOT/runs/cache-public"
+python -m awm.scripts.precompute_nav_wam_latents \
+    --meta_path "$SIM/awm_meta.jsonl" --data_root "$SIM" --split_file "$SIM/train.txt" \
+    --pretrained_model_path "$NAV_ROOT/models/Wan2.2-TI2V-5B" \
+    --output_dir "$PUBLIC/action-cache" --encode_batch_size 8
+python -m awm.cli train --stage posttrain --base-model "$NAV_ROOT/models/Wan2.2-TI2V-5B" \
+    --video-cache "$CHECK/video-cache" --action-cache "$PUBLIC/action-cache" \
+    --action-meta "$SIM/awm_meta.jsonl" --action-split "$SIM/train.txt" \
+    --output "$PUBLIC/check-data" --check-data --workers 0
+```
+
+这里的视频缓存沿用前文 17 段 Internet smoke。全量 Internet 原片与分段标注可单独使用 `./nav assets internet` 准备。

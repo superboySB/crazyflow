@@ -5,8 +5,8 @@
 ```bash
 export SCALENAV_ROOT="$NAV_ROOT/refs/ScaleNav"
 python -m scale_nav.data "$SCALENAV_ROOT"
-python -m scale_nav.assets navmeshes --source "$SCALENAV_ROOT" --output data
-export SCALENAV_NAVMESHES="$PWD/data/navmeshes"
+python -m scale_nav.assets navmeshes --source "$SCALENAV_ROOT" --output "$NAV_ROOT/data"
+export SCALENAV_NAVMESHES="$NAV_ROOT/data/navmeshes"
 python -m scale_nav.data "$SCALENAV_ROOT" --navmeshes "$SCALENAV_NAVMESHES"
 python -m pytest -q tests/test_data.py tests/test_navmesh.py
 ```
@@ -23,15 +23,15 @@ python -m pytest -q tests/test_data.py tests/test_navmesh.py
 
 ```bash
 # 先取一组可运行的公开场景
-python -m scale_nav.assets public --source "$SCALENAV_ROOT" --output data \
+python -m scale_nav.assets public --source "$SCALENAV_ROOT" --output "$NAV_ROOT/data" \
   --scene 0042_839881 --scene 0047_839892 --scene 0088_839961
 # 其余公开场景与检查
-python -m scale_nav.assets public --source "$SCALENAV_ROOT" --output data --workers 4
-python -m scale_nav.assets public --source "$SCALENAV_ROOT" --output data --verify-only
+python -m scale_nav.assets public --source "$SCALENAV_ROOT" --output "$NAV_ROOT/data" --workers 4
+python -m scale_nav.assets public --source "$SCALENAV_ROOT" --output "$NAV_ROOT/data" --verify-only
 
 # 独立的无动作视频
-python -m scale_nav.assets internet --source "$SCALENAV_ROOT" --output data --smoke
-python -m scale_nav.assets internet --source "$SCALENAV_ROOT" --output data
+python -m scale_nav.assets internet --source "$SCALENAV_ROOT" --output "$NAV_ROOT/data" --smoke
+python -m scale_nav.assets internet --source "$SCALENAV_ROOT" --output "$NAV_ROOT/data"
 ```
 
 `--scene` 可重复。公开下载按固定 revision 读取，以 `.part` 续传，哈希通过后改名。若已有文件校验失败，检查并移走报错文件再重试。`--verify-only` 仅检查本地现有文件。Internet 包保存在 `data/internet/`，解包调用上游 `prepare_internet` 校验片段与标注，输出 `data/internet/{smoke,full}/`。这两个目录均使用原始 goto 指令。

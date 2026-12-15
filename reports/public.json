@@ -1,0 +1,97 @@
+{
+  "kinematic": {
+    "backend": "crazyflow_splax_planar_navmesh",
+    "policy": "teacher",
+    "mode": "kinematic",
+    "protocol": "HabitatGS-LN targets with swept planar collision termination",
+    "subset": "full",
+    "episode": null,
+    "max_steps": 200,
+    "terminations": {
+      "model_stop_after_action": 20
+    },
+    "clipped_steps": 9,
+    "requested": 157,
+    "executed": 20,
+    "scored": 1,
+    "missing": 137,
+    "collisions": 0,
+    "sr": 1.0,
+    "spl": 1.0,
+    "scenes": 6,
+    "steps": 966,
+    "max_height_error_m": 0.0,
+    "unscored": 19
+  },
+  "dynamics": {
+    "backend": "crazyflow_splax_planar_navmesh",
+    "policy": "teacher",
+    "mode": "dynamics",
+    "protocol": "HabitatGS-LN targets with swept planar collision termination",
+    "subset": "full",
+    "episode": null,
+    "max_steps": 200,
+    "terminations": {
+      "model_stop_after_action": 19,
+      "collision": 1
+    },
+    "clipped_steps": 9,
+    "requested": 157,
+    "executed": 20,
+    "scored": 1,
+    "missing": 137,
+    "collisions": 1,
+    "sr": 1.0,
+    "spl": 1.0,
+    "scenes": 6,
+    "steps": 871,
+    "max_height_error_m": 0.0003958310642242502,
+    "unscored": 19
+  },
+  "replay": {
+    "scenes": 38,
+    "frames": 12507,
+    "episodes": {
+      "train": 272,
+      "val": 8
+    }
+  },
+  "teacher_demo_val": {
+    "episodes": 8,
+    "policy": "teacher",
+    "mode": "state_dynamics",
+    "mean_endpoint_m": 1.8365679163772537,
+    "mean_closest_m": 1.8303158728751476,
+    "collisions": 2,
+    "model_stops": 6
+  },
+  "action_cache": {
+    "train_episodes": 272,
+    "chunks": 1473,
+    "complete": true,
+    "align_data_checked": true,
+    "joint_data_checked": true,
+    "manifest_sha256": "95fbcaeb4220ec800bfb95d0ecf39e01f8c369145d1ef9d8243aa63d300ed3a8",
+    "video_samples": 17
+  },
+  "internet": {
+    "repository": "Yangyihui/ScaleNav-Data",
+    "revision": "53f288600357c2a8f2cd35f2e19d43838339ff20",
+    "clips": {
+      "train": 13605,
+      "val": 42
+    },
+    "segments": {
+      "train": 18184,
+      "val": 65
+    },
+    "files": 13647,
+    "mp4_bytes": 8625361821,
+    "decoded_clips": 15,
+    "decoded_frames": 740,
+    "fps": 4,
+    "width": 512,
+    "height": 288,
+    "all_video_sha256_match": true
+  }
+}
