@@ -4,6 +4,8 @@
 
 **先看 [实测记录](reports/progress.md)**。几何可达、专家动作跟踪、策略 STOP 和任务成功是四种不同的检查。未提供目标实例轮廓的物体任务只做轨迹诊断，不能以专家终点替代物体轮廓计算 SR。
 
+另有[短程 VLN 学生训练](docs/student.md)，同时提供 BC 和基于 open_solved_jepa 的 NAV0。首轮在 36 个训练场景和 1 个留出场景上做了三次独立训练。两种学生在留出场景上仍有较大终点偏差，详见[实验与失效分析](reports/nav0.md)。
+
 ## 快速验证
 
 使用 Linux x86_64、Docker、NVIDIA Container Toolkit。先将 `NAV_ROOT` 设为数据盘上的空闲目录。Docker 构建会使用本机 Docker 的存储目录。若服务器不能写系统盘，请直接复用已有镜像和数据盘依赖，见[运行环境](docs/runtime.md)。

@@ -18,6 +18,7 @@ from .evaluate import Teacher
 from .geometry import habitat_poses
 from .navmesh import NavMesh
 from .rollout import Start, rollout, xz
+from .student_client import DEFAULT_URL, StudentClient
 from .teacher import Decision, episode_seed
 from .video import Video
 
@@ -74,7 +75,34 @@ def run_episode(ep, policy, mesh, camera, flight, folder, max_steps):
         row["max_tracking_m"] = float(
             np.linalg.norm(xz(actual) - xz(reference[: len(actual)]), axis=1).max()
         )
+    elif isinstance(policy, StudentClient):
+        row.update(
+            stop_probabilities=policy.stop_probabilities,
+            stop_threshold=policy.threshold,
+            stop_confirmations=policy.confirmations,
+        )
     return row
+
+
+def select_episodes(episodes, scene, selection):
+    """Intersect the requested scene with a verified short-VLN manifest."""
+    if selection is not None:
+        released = {ep.episode_id: ep for ep in episodes}
+        keys = set()
+        for row in json.loads(selection.read_text())["episodes"]:
+            key = row["key"]
+            ep = released.get(key)
+            if (
+                key in keys
+                or ep is None
+                or row["scene"] != ep.scene_id
+                or row["split"] != ep.split
+                or row.get("instruction", ep.instruction) != ep.instruction
+            ):
+                raise ValueError(f"Invalid selection entry: {key}")
+            keys.add(key)
+        episodes = [ep for ep in episodes if ep.episode_id in keys]
+    return [ep for ep in episodes if ep.scene_id == scene]
 
 
 def main():
@@ -83,12 +111,15 @@ def main():
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--scene", required=True)
     parser.add_argument("--mode", choices=["kinematic", "dynamics"], required=True)
-    parser.add_argument("--policy", choices=["teacher", "expert"], required=True)
-    parser.add_argument("--url", default="http://127.0.0.1:8620")
+    parser.add_argument("--policy", choices=["teacher", "student", "expert"], required=True)
+    parser.add_argument("--url", help="Teacher defaults to port 8620, student to 8630")
+    parser.add_argument("--selection", type=Path, help="Restrict to a short-VLN manifest")
+    parser.add_argument("--stop-threshold", type=float, default=0.5)
+    parser.add_argument("--stop-confirmations", type=int, default=2)
     parser.add_argument("--max-steps", type=int, default=100)
     parser.add_argument("--limit", type=int)
     args = parser.parse_args()
-    episodes = [e for e in load_episodes(args.source) if e.scene_id == args.scene][: args.limit]
+    episodes = select_episodes(load_episodes(args.source), args.scene, args.selection)[: args.limit]
     if not episodes:
         parser.error("No demonstrations here")
     from .render import Camera
@@ -100,13 +131,19 @@ def main():
         from .flight import Flight
 
         flight = Flight()
-    teacher = Teacher(args.url) if args.policy == "teacher" else None
+    policy = None
+    if args.policy == "teacher":
+        policy = Teacher(args.url or "http://127.0.0.1:8620")
+    elif args.policy == "student":
+        policy = StudentClient(
+            args.url or DEFAULT_URL, args.stop_threshold, args.stop_confirmations
+        )
     args.output.mkdir(exist_ok=True, parents=True)
     rows = []
     with (args.output / "episodes.jsonl").open("w") as log:
         for ep in episodes:
             row = run_episode(
-                ep, teacher or Expert(ep.actions), mesh, camera, flight, args.output, args.max_steps
+                ep, policy or Expert(ep.actions), mesh, camera, flight, args.output, args.max_steps
             )
             row["policy"] = args.policy
             log.write(json.dumps(row, allow_nan=False) + "\n")
