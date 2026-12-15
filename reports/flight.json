@@ -1,0 +1,46 @@
+{
+  "flight-gpu": {
+    "device": "NVIDIA RTX PRO 5000 72GB Blackwell",
+    "subset": "smoke",
+    "frequencies_hz": [
+      500,
+      100,
+      4
+    ],
+    "summary": {
+      "p95": {
+        "planar_m": 0.06154943515220158,
+        "height_m": 0.00023198425769805904,
+        "yaw_rad": 0.0034478388561457463,
+        "local_translation_m": 0.009802441112697124
+      },
+      "passed": true,
+      "episodes": 4,
+      "episodes_passed": 4,
+      "steps": 166,
+      "mean_step_ms": 8.632469069526856
+    }
+  },
+  "flight-full-cpu": {
+    "device": "cpu",
+    "subset": "full",
+    "frequencies_hz": [
+      500,
+      100,
+      4
+    ],
+    "summary": {
+      "p95": {
+        "planar_m": 0.062052277350083826,
+        "height_m": 0.00023919343948364258,
+        "yaw_rad": 0.005436096264785917,
+        "local_translation_m": 0.010777892544865608
+      },
+      "passed": true,
+      "episodes": 2600,
+      "episodes_passed": 2600,
+      "steps": 100901,
+      "mean_step_ms": 0.1557522239736751
+    }
+  }
+}

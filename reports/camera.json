@@ -1,0 +1,137 @@
+{
+  "resolution": [
+    512,
+    288
+  ],
+  "probes_uv_depth_m": [
+    [
+      256.0,
+      144.0,
+      1.0
+    ],
+    [
+      32.0,
+      24.0,
+      0.75
+    ],
+    [
+      480.0,
+      24.0,
+      1.75
+    ],
+    [
+      32.0,
+      264.0,
+      3.0
+    ],
+    [
+      480.0,
+      264.0,
+      5.0
+    ]
+  ],
+  "benchmark_yaw_deltas_deg": [
+    -90,
+    -15,
+    15,
+    90,
+    180
+  ],
+  "simulation": {
+    "replay": {
+      "poses": 103501,
+      "p95_px": 0.0002240938040782351,
+      "max_px": 0.0026765974781727117,
+      "poses_over_2px": 0,
+      "max_center_m": 1.9242954911477753e-06,
+      "max_orientation_deg": 0.0
+    },
+    "virtual_reset": {
+      "poses": 2600,
+      "p95_px": 0.00020203062549615882,
+      "max_px": 0.0020493296710706135,
+      "poses_over_2px": 0,
+      "max_center_m": 7.105427357601002e-15,
+      "max_orientation_deg": 5.265596506950498e-14
+    },
+    "demo_camera": {
+      "poses": 103501,
+      "p95_px": 0.00022494602431949716,
+      "max_px": 0.0026765974781727117,
+      "poses_over_2px": 0,
+      "max_center_m": 7.160723346098895e-15,
+      "max_orientation_deg": 2.0720558390699606e-05
+    },
+    "legacy_single_offset_diagnostic": {
+      "poses": 1516,
+      "p95_px": 84.14302784310566,
+      "max_px": 85.7499933495037,
+      "poses_over_2px": 1516,
+      "max_center_m": 0.36989254765256696,
+      "max_orientation_deg": 2.2368484318186808e-14
+    },
+    "stabilized_vs_recorded_diagnostic": {
+      "poses": 103501,
+      "p95_px": 6.385950484658092,
+      "max_px": 20.21728420655015,
+      "poses_over_2px": 41280,
+      "max_center_m": 7.160723346098895e-15,
+      "max_orientation_deg": 2.5217134394538547
+    }
+  },
+  "habitatgs_ln": {
+    "reset": {
+      "poses": 157,
+      "p95_px": 0.00029205779762483405,
+      "max_px": 0.000745574756372851,
+      "poses_over_2px": 0,
+      "max_center_m": 0.0,
+      "max_orientation_deg": 0.0
+    },
+    "stabilized_reset_diagnostic": {
+      "poses": 157,
+      "p95_px": 6.373394840710932,
+      "max_px": 6.393322775628835,
+      "poses_over_2px": 110,
+      "max_center_m": 0.013022895373187704,
+      "max_orientation_deg": 0.0
+    },
+    "motion": {
+      "poses": 785,
+      "p95_px": 0.00025420760261735483,
+      "max_px": 0.0013149566562514156,
+      "poses_over_2px": 0,
+      "max_center_m": 2.4206636068830284e-08,
+      "max_orientation_deg": 3.9633661791695636e-06
+    },
+    "stabilized_motion_diagnostic": {
+      "poses": 785,
+      "p95_px": 19.101120174124695,
+      "max_px": 23.718851761455802,
+      "poses_over_2px": 692,
+      "max_center_m": 0.01302289552717377,
+      "max_orientation_deg": 2.1320058162763544
+    }
+  },
+  "compiled_fpv": {
+    "pos_body_m": [
+      0.03,
+      0.0,
+      0.0
+    ],
+    "quat_body_wxyz": [
+      0.5,
+      0.5,
+      -0.5,
+      -0.5
+    ],
+    "native_vfov_deg": 70.0,
+    "poses": 2757,
+    "p95_px": 0.0002252102122334855,
+    "max_px": 0.002048595472378971,
+    "poses_over_2px": 0,
+    "max_center_m": 8.881784197001252e-16,
+    "max_orientation_deg": 2.4733967005373744e-14
+  },
+  "passed": true
+}

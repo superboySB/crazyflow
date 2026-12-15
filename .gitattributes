@@ -1,0 +1,3 @@
+*.stl binary
+*.sh text eol=lf
+nav text eol=lf

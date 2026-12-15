@@ -1,0 +1,31 @@
+[project]
+name = "scale-nav-crazyflow"
+version = "0.1.0"
+description = "Local language navigation with Crazyflow and Habitat-GS scenes"
+requires-python = ">=3.12,<3.13"
+dynamic = ["dependencies"]
+
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
+
+[tool.setuptools.packages.find]
+include = ["crazyflow*", "scale_nav*"]
+
+[tool.setuptools.package-data]
+crazyflow = ["scene.xml"]
+"crazyflow.drones" = ["*.xml", "assets/*/*.stl"]
+"crazyflow.dynamics" = ["params.toml", "*/params.toml"]
+"crazyflow.control" = ["*/params.toml"]
+"scale_nav" = ["public_scenes.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+include = ["scale_nav/**/*.py", "scripts/*.py", "tests/*.py"]

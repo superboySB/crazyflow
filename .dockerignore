@@ -1,0 +1,10 @@
+*
+!requirements.txt
+!crazyflow/
+!scale_nav/
+!configs/
+!scripts/
+!tests/
+!versions.lock.json
+!LICENSE
+**/__pycache__/

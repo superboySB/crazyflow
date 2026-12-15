@@ -1,0 +1,22 @@
+# Python 3.12, Linux x86_64, NVIDIA CUDA 12
+numpy==2.5.5
+scipy==1.18.1
+jax[cuda12]==0.12.0.1
+flax==0.12.12
+mujoco==4.0.0
+mujoco-mjx==4.0.0
+gymnasium[mujoco]==1.4.0
+ml-collections==1.1.0
+array-api-compat==1.16.0
+array-api-extra==0.11.5
+casadi==3.8.2
+einops==0.8.2
+splax==0.2.4
+warp-lang==1.18.0
+plyfile==1.1.5
+shapely==2.2.0
+Pillow==13.0.0
+imageio==2.38.2
+imageio-ffmpeg==0.8.1
+pytest==9.2.0
+av==16.1.0

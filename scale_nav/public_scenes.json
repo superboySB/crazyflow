@@ -1,0 +1,500 @@
+{
+  "repo_id": "RukawaY/gs_scenes",
+  "revision": "9ea47e0f108f4d57db1087ab1468f320e729e72f",
+  "scenes": {
+    "0007_840137": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0007_840137/interior_0007_840137.gs.ply",
+        "bytes": 347726548,
+        "sha256": "2624221fadb0cdf84041680853dc0549076c57ab20b12cab4bc2e85019a01baa"
+      },
+      "navmesh": {
+        "path": "train/interior_0007_840137/interior_0007_840137.navmesh",
+        "bytes": 38832,
+        "sha256": "25f1008e50576f40726a14b263d3d16421c63d42fdc47b8d49d5a1e551d392ae"
+      }
+    },
+    "0032_839877": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0032_839877/interior_0032_839877.gs.ply",
+        "bytes": 292648724,
+        "sha256": "d8e4210d5d1abdf954b54c65ad8e633769f90e5a088d2eb0d5e844f9507c58ed"
+      },
+      "navmesh": {
+        "path": "train/interior_0032_839877/interior_0032_839877.navmesh",
+        "bytes": 29136,
+        "sha256": "0e5308825a79db5dd908e31dbb6235efc46e896f6a27fe450b4e488404acee76"
+      }
+    },
+    "0034_839886": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0034_839886/interior_0034_839886.gs.ply",
+        "bytes": 204928643,
+        "sha256": "c2536fd191f747f3114b059a7af9ef5fe340c0f5bb0061cd3bc333e68d4e8dc7"
+      },
+      "navmesh": {
+        "path": "train/interior_0034_839886/interior_0034_839886.navmesh",
+        "bytes": 32740,
+        "sha256": "6271b30de650ec556b67f9d1e4a3a94afaded6d67460a8627348233103a40ab1"
+      }
+    },
+    "0039_839888": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0039_839888/interior_0039_839888.gs.ply",
+        "bytes": 220244627,
+        "sha256": "53efd71272bc57a347f2946117d86cf43ab4da57c70262678799744294eb762e"
+      },
+      "navmesh": {
+        "path": "train/interior_0039_839888/interior_0039_839888.navmesh",
+        "bytes": 21952,
+        "sha256": "b8d8b29f1c334b8065512eb89c700722c4f6588c47c31a6027395c6f7aa6e5b9"
+      }
+    },
+    "0042_839881": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0042_839881/interior_0042_839881.gs.ply",
+        "bytes": 118179235,
+        "sha256": "66b7f4b6078b0ec2d0c5c7f21f1b81db75ae2894877a9a2a2aa3fc35ce0cb427"
+      },
+      "navmesh": {
+        "path": "train/interior_0042_839881/interior_0042_839881.navmesh",
+        "bytes": 37852,
+        "sha256": "91b60e411c14d1d57990ed3468dc2ef02bf3ae5fc1582294fc4bd7c9401ab3ba"
+      }
+    },
+    "0044_839926": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0044_839926/interior_0044_839926.gs.ply",
+        "bytes": 406428148,
+        "sha256": "986dd9f8ca23acd4a6ac042ab19371c87aaa6d20f8827959d5348eec757587a9"
+      },
+      "navmesh": {
+        "path": "train/interior_0044_839926/interior_0044_839926.navmesh",
+        "bytes": 45556,
+        "sha256": "df2f95c278543e1f960e1ae2197cfcd40a94589e59fe4c7b6159ca2051356b20"
+      }
+    },
+    "0047_839892": {
+      "split": "val",
+      "gs.ply": {
+        "path": "train/interior_0047_839892/interior_0047_839892.gs.ply",
+        "bytes": 84948475,
+        "sha256": "17b01e67096d5d6128604c0337ec7852554940352ccbea5d8db1b23c3a9a5d6e"
+      },
+      "navmesh": {
+        "path": "train/interior_0047_839892/interior_0047_839892.navmesh",
+        "bytes": 40620,
+        "sha256": "cc0b1266bd8641f3bf20b169e29f073dc05729a9485a4f3b3428f1c5cc846996"
+      }
+    },
+    "0048_839893": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0048_839893/interior_0048_839893.gs.ply",
+        "bytes": 249881124,
+        "sha256": "fc9255b1f417a962dc43b65cd2c0c2980e2f7073d98c3fd9075dd87f2cb1b2ac"
+      },
+      "navmesh": {
+        "path": "train/interior_0048_839893/interior_0048_839893.navmesh",
+        "bytes": 80516,
+        "sha256": "f10752b96b283841b9f8657f5cc13ccf546baa0dc3ef8fc72175453aed30fde1"
+      }
+    },
+    "0086_839945": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0086_839945/interior_0086_839945.gs.ply",
+        "bytes": 231160595,
+        "sha256": "727134175a57474383294c7a7d01526f03e9b06fefc82db264e4985f4dbc737a"
+      },
+      "navmesh": {
+        "path": "train/interior_0086_839945/interior_0086_839945.navmesh",
+        "bytes": 26244,
+        "sha256": "5d00709fe126bc5809e357e3850d4fd85f4871e7fc7cbf3ba058d7f992143fb8"
+      }
+    },
+    "0093_839966": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0093_839966/interior_0093_839966.gs.ply",
+        "bytes": 108900315,
+        "sha256": "ecf5809619ca4614776b03e1c7fa156dd692fc94b319f7161e4f18878e9c6eac"
+      },
+      "navmesh": {
+        "path": "train/interior_0093_839966/interior_0093_839966.navmesh",
+        "bytes": 8684,
+        "sha256": "1e8866274fc68838d414e8d712f112c478268da56cb9ae863f9a498b0c15508d"
+      }
+    },
+    "0103_839980": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0103_839980/interior_0103_839980.gs.ply",
+        "bytes": 393228844,
+        "sha256": "477587b73f0b85d66710e2b5887a50ddb51c833b088f72f98b7b03a04fb0059e"
+      },
+      "navmesh": {
+        "path": "train/interior_0103_839980/interior_0103_839980.navmesh",
+        "bytes": 28128,
+        "sha256": "3f0fae228922a0b21d856d16d5cff5d0a84b33b6ccf50673bc7ba362db2566ee"
+      }
+    },
+    "0104_839982": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0104_839982/interior_0104_839982.gs.ply",
+        "bytes": 279038980,
+        "sha256": "69b0b08e3e2e489fe5ae5623476c8a1a95f997ac45560462acb05d5ef0eeec90"
+      },
+      "navmesh": {
+        "path": "train/interior_0104_839982/interior_0104_839982.navmesh",
+        "bytes": 32028,
+        "sha256": "d0c612885b1aad8b4461a1e11cba26e75415d6dd6fd192fc7fcbe54c870e0f93"
+      }
+    },
+    "0108_839984": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0108_839984/interior_0108_839984.gs.ply",
+        "bytes": 99581219,
+        "sha256": "7c4e4d72a2eab1dc18ee8565bdcda929422c90c9be12d3bb28a3a997373034d1"
+      },
+      "navmesh": {
+        "path": "train/interior_0108_839984/interior_0108_839984.navmesh",
+        "bytes": 28620,
+        "sha256": "55a640aabf83d3c89f88b5fe745dd105cba77e5c0a202188e867de436c6ed013"
+      }
+    },
+    "0113_839991": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0113_839991/interior_0113_839991.gs.ply",
+        "bytes": 257291860,
+        "sha256": "d45d5d39919167682bacc936202f950cdb6fe5f8ac367af122b89f5306418a9e"
+      },
+      "navmesh": {
+        "path": "train/interior_0113_839991/interior_0113_839991.navmesh",
+        "bytes": 23768,
+        "sha256": "73111c61aa9349780d616fd2d97b5632dcf3b7491ae96dfca875b96d703bfdd1"
+      }
+    },
+    "0121_840013": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0121_840013/interior_0121_840013.gs.ply",
+        "bytes": 116011219,
+        "sha256": "9549401f0be3aa38bda9e69d452db832ac2e45be105093d7f9510f46068a0b9a"
+      },
+      "navmesh": {
+        "path": "train/interior_0121_840013/interior_0121_840013.navmesh",
+        "bytes": 15316,
+        "sha256": "eb4f53348b730a5cc060f5b2430d50353b1ebae919675dc74606cf954df8cef5"
+      }
+    },
+    "0122_840008": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0122_840008/interior_0122_840008.gs.ply",
+        "bytes": 338554764,
+        "sha256": "8dce0b485fe6e2d508141e26f5b256fed0e3292a0d2c54ec665e3e0593794b9f"
+      },
+      "navmesh": {
+        "path": "train/interior_0122_840008/interior_0122_840008.navmesh",
+        "bytes": 28160,
+        "sha256": "8921ffb8377dbf371d1a53f0dd898c60a5aeee6d1b2197d6931a299d5656fb90"
+      }
+    },
+    "0123_840023": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0123_840023/interior_0123_840023.gs.ply",
+        "bytes": 239318555,
+        "sha256": "a715e9f0703ceb951db5c12f79be6ca6fd24200bca5711a4af07af8a5de623fe"
+      },
+      "navmesh": {
+        "path": "train/interior_0123_840023/interior_0123_840023.navmesh",
+        "bytes": 21400,
+        "sha256": "569351a445d1f184da573ae78998c745d6279b49ca81b3b998076ca5cf1c726c"
+      }
+    },
+    "0124_840027": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0124_840027/interior_0124_840027.gs.ply",
+        "bytes": 229310267,
+        "sha256": "ed6391f73e4008aeeec84ff6c12ca2cb3e2e43873e11a4e60a080b0ec255db3b"
+      },
+      "navmesh": {
+        "path": "train/interior_0124_840027/interior_0124_840027.navmesh",
+        "bytes": 33740,
+        "sha256": "6943423f5f3b02d79c44921c2d02a469bfb6c8f5855cb3c981e95caa0bfacfda"
+      }
+    },
+    "0126_840028": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0126_840028/interior_0126_840028.gs.ply",
+        "bytes": 401567348,
+        "sha256": "86473b70afeb2c05f5fbc824f8e8222809af9fc1aadeb23f22e02c13b5c284a5"
+      },
+      "navmesh": {
+        "path": "train/interior_0126_840028/interior_0126_840028.navmesh",
+        "bytes": 39004,
+        "sha256": "e36742c6526950d7d156508bebbb82a1c483cf6350c91fb4355c5f57935427e7"
+      }
+    },
+    "0135_840032": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0135_840032/interior_0135_840032.gs.ply",
+        "bytes": 124812491,
+        "sha256": "6c8d6821561d48c97c9046b0c9bae66852e7bbfdf69711a123381406b56cd202"
+      },
+      "navmesh": {
+        "path": "train/interior_0135_840032/interior_0135_840032.navmesh",
+        "bytes": 32008,
+        "sha256": "0b32f16430347264c488a07c25b23bda8dd9732f3c8c792b3cf5ab9156a3582f"
+      }
+    },
+    "0170_840084": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0170_840084/interior_0170_840084.gs.ply",
+        "bytes": 171353411,
+        "sha256": "0ef399c3725e135cf15f166eca2ecdbb4586b8cb0fb0b7dea0e3c21a7fa704cf"
+      },
+      "navmesh": {
+        "path": "train/interior_0170_840084/interior_0170_840084.navmesh",
+        "bytes": 30456,
+        "sha256": "ae6d9a1d4f19dda96a6bd389109a344b2619ccdebde972e9bd1a4a9987be8430"
+      }
+    },
+    "0175_840149": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0175_840149/interior_0175_840149.gs.ply",
+        "bytes": 325318260,
+        "sha256": "b869da95d02c205f4cdbf2cccb721ec59348a89ca0040564ecbb3081b468b642"
+      },
+      "navmesh": {
+        "path": "train/interior_0175_840149/interior_0175_840149.navmesh",
+        "bytes": 58600,
+        "sha256": "e6305c2582c6f7beb87db4c7ff7bf19b54d71e6ee5b2e00548c84872055dbd89"
+      }
+    },
+    "0179_840114": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0179_840114/interior_0179_840114.gs.ply",
+        "bytes": 246730531,
+        "sha256": "2f5e4de006cf52ed7c4167084dee43f4f60ed04cc0fa5b27d13064afe306010a"
+      },
+      "navmesh": {
+        "path": "train/interior_0179_840114/interior_0179_840114.navmesh",
+        "bytes": 66784,
+        "sha256": "4d54c825fef4fc4505d9db1e5f9438faf8dd719861145ee82428312fad0fc694"
+      }
+    },
+    "0191_840178": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0191_840178/interior_0191_840178.gs.ply",
+        "bytes": 213320963,
+        "sha256": "c6e1e1fcf36a22be27286f67346c85372bf056425e2ffb33185e466d053a91a6"
+      },
+      "navmesh": {
+        "path": "train/interior_0191_840178/interior_0191_840178.navmesh",
+        "bytes": 26132,
+        "sha256": "cb6173950c62e3cdbc348f215eb9d7c23868d471043307a9ee6c9e39dae5372e"
+      }
+    },
+    "0204_840158": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0204_840158/interior_0204_840158.gs.ply",
+        "bytes": 241205339,
+        "sha256": "e2dbb55d314efdba8d9c50539545b85c57ad2d41251db8e669863789b51378ea"
+      },
+      "navmesh": {
+        "path": "train/interior_0204_840158/interior_0204_840158.navmesh",
+        "bytes": 19952,
+        "sha256": "ad340be0b7760cffd0d94e31857bbd862de8eceb1e86bbc17fc3be2000df7161"
+      }
+    },
+    "0206_840163": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0206_840163/interior_0206_840163.gs.ply",
+        "bytes": 336339380,
+        "sha256": "e744ce047cfda0165961fceb8b6d8c9f6bd92ad41f92c9913140ae69a53dca1a"
+      },
+      "navmesh": {
+        "path": "train/interior_0206_840163/interior_0206_840163.navmesh",
+        "bytes": 42980,
+        "sha256": "42efbe2e3c2247f5f2a1ea20a6fdab34da92f4ee71d40023515fa42a1ba1cda4"
+      }
+    },
+    "0207_840167": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0207_840167/interior_0207_840167.gs.ply",
+        "bytes": 144915123,
+        "sha256": "3218e5052887eaa7092b46bf54800b11a3c3ac9c03a5a682289a14320b863626"
+      },
+      "navmesh": {
+        "path": "train/interior_0207_840167/interior_0207_840167.navmesh",
+        "bytes": 30128,
+        "sha256": "a4f1f6dd2827aa6f65447268cff5ec4bc99d90674d4fd320445c0082cefaa096"
+      }
+    },
+    "0289_840757": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0289_840757/interior_0289_840757.gs.ply",
+        "bytes": 153158891,
+        "sha256": "e9dcd275c4601b88b72d5f8874c998c069a1a63d2748485437df756985b40430"
+      },
+      "navmesh": {
+        "path": "train/interior_0289_840757/interior_0289_840757.navmesh",
+        "bytes": 24076,
+        "sha256": "1c7ff60b41313bd672eb0516d741257ec732131ed9adcad7d406ecafef0c1dbd"
+      }
+    },
+    "0393_840188": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0393_840188/interior_0393_840188.gs.ply",
+        "bytes": 299658692,
+        "sha256": "2e58bd8ec753f0fae96f8f34102b1b4088ba482c68bf7cda08290d1501fd42b6"
+      },
+      "navmesh": {
+        "path": "train/interior_0393_840188/interior_0393_840188.navmesh",
+        "bytes": 32536,
+        "sha256": "72f66e76aac0d9c10fa9a6e6c8d25d792d23d2647b95d3b9822cecfe72f7daab"
+      }
+    },
+    "0395_840187": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0395_840187/interior_0395_840187.gs.ply",
+        "bytes": 152377939,
+        "sha256": "ce64dc5fbb28fa54402c0de269f90d980b8c9f5670108ca05ad4502d574e43d7"
+      },
+      "navmesh": {
+        "path": "train/interior_0395_840187/interior_0395_840187.navmesh",
+        "bytes": 9648,
+        "sha256": "399b71059bc4d537e3449d1f7b892dad409dd0fe59ad7f45f09019f0095f8b10"
+      }
+    },
+    "0399_840130": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0399_840130/interior_0399_840130.gs.ply",
+        "bytes": 181760979,
+        "sha256": "81dd05b8d82c0299d3914b70796c985821c4b96f4e3cc12c3246c3a173945f02"
+      },
+      "navmesh": {
+        "path": "train/interior_0399_840130/interior_0399_840130.navmesh",
+        "bytes": 26364,
+        "sha256": "457e7a312293daa7982f2c1178de1eec505537fa7070cd1c3fd0bd09dbcd32e8"
+      }
+    },
+    "0404_840155": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0404_840155/interior_0404_840155.gs.ply",
+        "bytes": 180342915,
+        "sha256": "a097285553b5367ddd40a9cf1510e5cc9268f5704c4d47a6df2ef35c3211e514"
+      },
+      "navmesh": {
+        "path": "train/interior_0404_840155/interior_0404_840155.navmesh",
+        "bytes": 30264,
+        "sha256": "4c5d7c6e1b7b67d92651efc94f94f18633e4dd15578fcae6c9d40ce619bb91f1"
+      }
+    },
+    "0405_840145": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0405_840145/interior_0405_840145.gs.ply",
+        "bytes": 70419891,
+        "sha256": "7134cca47338532f7639b659f49dc0aad6bd90c8e2dbde801810af42de177eb7"
+      },
+      "navmesh": {
+        "path": "train/interior_0405_840145/interior_0405_840145.navmesh",
+        "bytes": 15568,
+        "sha256": "126e0e2ec883b9c002a1d51de1e628d879b33f64e3b95cc9ec3c7e0bfa9ccf37"
+      }
+    },
+    "0407_840140": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0407_840140/interior_0407_840140.gs.ply",
+        "bytes": 164316411,
+        "sha256": "28097650184a0eb07740a49fb90cc1ea2207d9b3db81a914c06aa7ae800b02c1"
+      },
+      "navmesh": {
+        "path": "train/interior_0407_840140/interior_0407_840140.navmesh",
+        "bytes": 53356,
+        "sha256": "cd9f7a5fe1ad4d7cc5a6395f307ccea48f05ab525c8a50965471dcf666ff8a49"
+      }
+    },
+    "0408_840112": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0408_840112/interior_0408_840112.gs.ply",
+        "bytes": 358964916,
+        "sha256": "7e82fe68ade3d05d5a323e3c78ddded177ad3b90a4d52460e5cbaebe511bed7a"
+      },
+      "navmesh": {
+        "path": "train/interior_0408_840112/interior_0408_840112.navmesh",
+        "bytes": 27592,
+        "sha256": "540537548a9cad68e14f7a166cb95a869d5360e064dc57e1840b609dfbe5d5b1"
+      }
+    },
+    "0418_840024": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0418_840024/interior_0418_840024.gs.ply",
+        "bytes": 246102843,
+        "sha256": "453ddc744a980b73b9e8fbf37c455c92b23a3ba5c4d3ece6ec794129455c1303"
+      },
+      "navmesh": {
+        "path": "train/interior_0418_840024/interior_0418_840024.navmesh",
+        "bytes": 27808,
+        "sha256": "caf7d4aa94c624e1427693c209486549eb25d0deb1b99880e7ff70e8c5083479"
+      }
+    },
+    "0425_839987": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0425_839987/interior_0425_839987.gs.ply",
+        "bytes": 159163963,
+        "sha256": "ae7ac70628ae747a9b4a45fcaa0918fe05be758f7cbc14445351b20aeed14124"
+      },
+      "navmesh": {
+        "path": "train/interior_0425_839987/interior_0425_839987.navmesh",
+        "bytes": 28032,
+        "sha256": "6053f9df290df757d1b191a95c66c1e2424f67a826edd90b0c747a0f72b84119"
+      }
+    },
+    "0433_839891": {
+      "split": "train",
+      "gs.ply": {
+        "path": "train/interior_0433_839891/interior_0433_839891.gs.ply",
+        "bytes": 250765492,
+        "sha256": "f90cd40566c8f5c8684fe6cb1deddd45d1b6f9fdbbef99bd62a3e961b79dad19"
+      },
+      "navmesh": {
+        "path": "train/interior_0433_839891/interior_0433_839891.navmesh",
+        "bytes": 25560,
+        "sha256": "4bfe1a58deb75558184a61afaa8226e75a4c6b43f418ea1c483ade014f2fe5c1"
+      }
+    }
+  }
+}
