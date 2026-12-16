@@ -31,7 +31,8 @@ def _digests(folder):
     return result
 
 
-def write_episode(ep, camera, output, scene_hash):
+def write_episode(ep, camera, output, scene_hash, *, allow_low_contrast=False):
+    """Save all source frames. Optionally log bright or dim flat surfaces for review."""
     folder = output / ep.episode_id
     folder.mkdir(parents=True, exist_ok=True)
     video = folder / "video.mp4"
@@ -76,12 +77,30 @@ def write_episode(ep, camera, output, scene_hash):
     else:
         rotations = Rotation.from_quat(np.roll(ep.quats, -1, axis=-1)).as_matrix()
         tmp = video.with_suffix(".partial.mp4")
+        low_contrast = []
         with media.writer(tmp) as writer:
             for i, (pos, rot) in enumerate(zip(ep.camera_positions, rotations, strict=True)):
                 rgb = camera.rgb(pos, rot, ep.hfov)
-                if rgb.shape != (288, 512, 3) or rgb.dtype != np.uint8 or rgb.std() < 1:
+                if rgb.shape != (288, 512, 3) or rgb.dtype != np.uint8:
                     raise ValueError(f"Invalid RGB {ep.episode_id} frame {i}")
+                contrast = float(rgb.std())
+                if contrast < 1:
+                    if not allow_low_contrast or not rgb.any():
+                        raise ValueError(f"Invalid RGB {ep.episode_id} frame {i}")
+                    low_contrast.append(
+                        {
+                            "frame": i,
+                            "camera_position": pos.tolist(),
+                            "min": int(rgb.min()),
+                            "max": int(rgb.max()),
+                            "mean": float(rgb.mean()),
+                            "std": contrast,
+                            "rgb_sha256": hashlib.sha256(rgb.tobytes()).hexdigest(),
+                        }
+                    )
                 writer(rgb)
+        if low_contrast:
+            _publish(folder / "low_contrast.json", json.dumps(low_contrast, indent=2) + "\n")
         media.check_video(tmp, n, ep.fps)
         tmp.replace(video)
         np.save(folder / "actions.npy", ep.actions, allow_pickle=False)

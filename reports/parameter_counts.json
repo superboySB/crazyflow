@@ -1,0 +1,121 @@
+{
+  "scalenav": {
+    "total": 5012199363,
+    "components": {
+      "blocks": 4909701120,
+      "head": 596160,
+      "patch_embedding": 592896,
+      "text_embedding": 22026240,
+      "time_embedding": 10229760,
+      "time_projection": 56641536,
+      "traj_embed": 9452544,
+      "traj_head": 2959107
+    }
+  },
+  "umt5": {
+    "total": 5680910336,
+    "components": {
+      "blocks": 4630757376,
+      "norm": 4096,
+      "token_embedding": 1050148864
+    }
+  },
+  "vae": {
+    "total": 704688668,
+    "components": {
+      "conv1": 9312,
+      "conv2": 2352,
+      "decoder": 555049228,
+      "encoder": 149627776
+    }
+  },
+  "siglip": {
+    "total": 203155970,
+    "components": {
+      "logit_bias": 1,
+      "logit_scale": 1,
+      "text_model": 110271744,
+      "vision_model": 92884224
+    }
+  },
+  "open_solved_jepa": {
+    "total": 16335380,
+    "components": {
+      "encoder": 3401089,
+      "projector": 527616,
+      "action_encoder": 300524,
+      "predictor": 4473088,
+      "pred_proj": 527616,
+      "intent_actor": 3226694,
+      "tangent_head": 2826081,
+      "frame_head": 1052672
+    }
+  },
+  "dual_view_encoder": {
+    "total": 3401089,
+    "components": {
+      "trunk": 2782784,
+      "kp_reduce": 8256,
+      "spatial_softmax": 1,
+      "proprio_mlp": 18432,
+      "fuse": 591616
+    }
+  },
+  "platonic_intact_active": 15282708,
+  "student_bc": {
+    "total": 8653972,
+    "components": {
+      "encoder": 3120513,
+      "projector": 527616,
+      "action_encoder": 266508,
+      "actor": 3161094,
+      "intent_head": 920832,
+      "stop_head": 657409
+    }
+  },
+  "student_jepa": {
+    "total": 13654676,
+    "components": {
+      "encoder": 3120513,
+      "projector": 527616,
+      "action_encoder": 266508,
+      "actor": 3161094,
+      "intent_head": 920832,
+      "stop_head": 657409,
+      "predictor": 4473088,
+      "pred_proj": 527616,
+      "regularizer": 0
+    }
+  },
+  "frozen_resnet": 2782784,
+  "frozen_siglip": 92884224,
+  "frozen_dinov2": 86580480,
+  "full_nav0": {
+    "total": 10946900,
+    "components": {
+      "encoder": 412737,
+      "projector": 527616,
+      "action_encoder": 266508,
+      "actor": 3161094,
+      "intent_head": 920832,
+      "stop_head": 657409,
+      "predictor": 4473088,
+      "pred_proj": 527616,
+      "regularizer": 0
+    }
+  },
+  "full_nav2": {
+    "total": 11112788,
+    "components": {
+      "encoder": 578625,
+      "projector": 527616,
+      "action_encoder": 266508,
+      "actor": 3161094,
+      "intent_head": 920832,
+      "stop_head": 657409,
+      "predictor": 4473088,
+      "pred_proj": 527616,
+      "regularizer": 0
+    }
+  }
+}

@@ -69,12 +69,20 @@ def _action_loss(mean: Tensor, log_std: Tensor, target: Tensor, mask: Tensor) ->
 class Student(nn.Module):
     """Reactive VLN with normalized previous/target actions and cached SigLIP text."""
 
-    def __init__(self, kind: str = "jepa", backbone_path: str | Path | None = None):
+    def __init__(
+        self,
+        kind: str = "jepa",
+        backbone_path: str | Path | None = None,
+        *,
+        encoder=None,
+        language_scale: float = 1.0,
+    ):
         super().__init__()
         if kind not in {"bc", "jepa"}:
             raise ValueError(f"Unknown student kind: {kind}")
         self.kind = kind
-        self.encoder = NavSpatialEncoder(backbone_path)
+        self.encoder = NavSpatialEncoder(backbone_path) if encoder is None else encoder
+        self.language_scale = language_scale
         self.projector = MLP(256, 1024, 256, norm_fn=nn.BatchNorm1d)
         self.action_encoder = Embedder(input_dim=3, emb_dim=256)
         self.actor = IntentActionActor(
@@ -115,7 +123,9 @@ class Student(nn.Module):
     def _policy(self, z: Tensor, text: Tensor, history: Tensor):
         # Both the intent input and the actor's direct state slot are detached in JEPA.
         state = z.detach() if self.kind == "jepa" else z
-        language = F.normalize(text.detach().float(), dim=-1)[:, None].expand(-1, z.size(1), -1)
+        language = self.language_scale * F.normalize(text.detach().float(), dim=-1)[:, None].expand(
+            -1, z.size(1), -1
+        )
         intent = self.intent_head(torch.cat((state, language), -1))
         mean, log_std = self.actor(state.float(), intent.float(), history.float())
         stop_features = torch.cat((state.detach(), intent.detach(), language), -1)

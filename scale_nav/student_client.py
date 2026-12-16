@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import json
+import struct
 from http.client import HTTPConnection
 from urllib.parse import urlsplit
 
@@ -13,6 +14,9 @@ from .teacher import Decision
 
 DEFAULT_URL = "http://127.0.0.1:8630"
 RGB_SHAPE = (288, 512, 3)
+# Three physical float32 commands, UTF-8 byte count, instruction, then raw HWC RGB.
+BINARY_HEADER = struct.Struct("<3fH")
+MAX_TEXT_BYTES = 65535
 
 
 class StudentClient:
@@ -34,6 +38,7 @@ class StudentClient:
             raise ValueError("Invalid STOP threshold or confirmation count")
         self.port = endpoint.port
         self.timeout = timeout
+        self.binary = False
         self.threshold = stop_threshold
         self.confirmations = stop_confirmations
         self.instruction = None
@@ -51,7 +56,14 @@ class StudentClient:
         # Use a direct connection without environment proxies, DNS or redirects.
         conn = HTTPConnection("127.0.0.1", self.port, timeout=self.timeout)
         try:
-            conn.request("POST", "/act", json.dumps(payload), {"Content-Type": "application/json"})
+            if isinstance(payload, bytes):
+                conn.request(
+                    "POST", "/act-binary", payload, {"Content-Type": "application/octet-stream"}
+                )
+            else:
+                conn.request(
+                    "POST", "/act", json.dumps(payload), {"Content-Type": "application/json"}
+                )
             response = conn.getresponse()
             if response.status != 200:
                 raise RuntimeError(f"Student HTTP {response.status}: {response.read(512).decode()}")
@@ -69,13 +81,19 @@ class StudentClient:
             raise ValueError("Expected a finite physical command")
         if not self.stop_probabilities and np.any(previous):
             raise ValueError("The initial command must be physical zero")
-        result = self._post(
-            {
+        if self.binary:
+            text = self.instruction.encode("utf-8")
+            if len(text) > MAX_TEXT_BYTES:
+                raise ValueError("Instruction exceeds binary protocol size")
+            header = BINARY_HEADER.pack(*previous, len(text))
+            payload = b"".join((header, text, np.ascontiguousarray(rgb)))
+        else:
+            payload = {
                 "instruction": self.instruction,
                 "previous": previous.tolist(),
                 "rgb_b64": base64.b64encode(rgb.tobytes()).decode("ascii"),
             }
-        )
+        result = self._post(payload)
         delta = np.asarray(result["delta"], dtype=float)
         probability = float(result["stop_probability"])
         if delta.shape != (3,) or not np.isfinite(delta).all() or not 0 <= probability <= 1:
