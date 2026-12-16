@@ -17,6 +17,7 @@ import torch
 from scale_nav.full_dataset import digest, gather_text, load_dict
 from scale_nav.student_client import RGB_SHAPE
 from scale_nav.waypoint import directional_hint, make_waypoint
+from scale_nav.waypoint_tracking import track, update_waypoint
 from scripts.serve_full import Policy, text_table
 from scripts.serve_student import handler
 
@@ -32,37 +33,30 @@ def shuffle_text(keys):
     return dict(zip(order, order[1:] + order[:1], strict=True))
 
 
-def update_waypoint(old, odometry, observation):
-    """Shift the previous endpoint by measured body motion, then correct with current RGB."""
-    if old is None:
-        return observation.copy()
-    x, y = old - odometry[:2]
-    c, s = np.cos(odometry[2]), np.sin(odometry[2])
-    propagated = np.array([x * c + y * s, -x * s + y * c])
-    return 0.92 * propagated + 0.08 * observation
-
-
-def track(point):
-    """Obstacle-blind waypoint tracking at 4 Hz, with clockwise-positive yaw."""
-    x, y = point
-    angle = np.arctan2(y, max(x, 0.02))
-    speed = min(0.14, 0.30 * np.linalg.norm(point))
-    return np.array(
-        [
-            speed * max(0, np.cos(angle)),
-            np.clip(0.55 * speed * np.sin(angle), -0.05, 0.05),
-            np.clip(0.58 * angle, -0.23, 0.23),
-        ]
-    )
-
-
 class Inference(Policy):
     """One serialized inference worker per seed. GPU buffers shared between variants."""
 
     @torch.inference_mode()
     def __init__(self, vision, checkpoint, cache, device, graph):
         self.vision = vision
-        self.model = make_waypoint(checkpoint["seed"])
+        self.reactive = checkpoint["kind"].startswith("transition_")
+        if self.reactive:
+            from scale_nav.transition import make_transition
+
+            self.model = make_transition(
+                checkpoint["seed"], residual=checkpoint["kind"] == "transition_residual"
+            )
+            self.prev = torch.zeros((1, 3), device=device)
+            self.mean, self.std = (checkpoint[k].to(device) for k in ("mean", "std"))
+            if (
+                self.mean.shape != (3,)
+                or self.std.shape != (3,)
+                or not torch.isfinite(torch.stack([self.mean, self.std])).all()
+                or (self.std <= 0).any()
+            ):
+                raise ValueError("Invalid action statistics")
+        else:
+            self.model = make_waypoint(checkpoint["seed"])
         self.model.load_state_dict(checkpoint["model"])
         self.model.requires_grad_(False).eval().to(device)
         self.text = text_table(cache, checkpoint["text_fit"], "umt5", device)
@@ -81,17 +75,23 @@ class Inference(Policy):
 
     def forward(self):
         z = self.model.encode(self.vision(self.rgb.permute(0, 3, 1, 2)))
+        if self.reactive:
+            prev = (self.prev - self.mean) / self.std
+            xy, logits, *_ = self.model.decode(z[:, None], self.language, self.hint, prev[:, None])
+            return torch.cat((xy[0, 0], logits[0].sigmoid()))
         initial = torch.where(self.reset, z, self.first)
         xy, logits, _ = self.model.decode(z, initial, self.language, self.hint, self.yaw)
         return torch.cat((xy[0], logits.sigmoid(), initial[0]))
 
     @torch.inference_mode()
-    def observe(self, rgb, command, initial, yaw):
+    def observe(self, rgb, command, initial, yaw, previous=None):
         with self.lock:
             np.copyto(self.host_rgb[0].numpy(), rgb)
             self.rgb.copy_(self.host_rgb, non_blocking=True)
             self.language.copy_(self.text[command])
             self.hint.copy_(self.hints[command])
+            if self.reactive:
+                self.prev.copy_(torch.as_tensor(previous, dtype=self.prev.dtype))
             self.yaw.fill_(yaw)
             self.reset.fill_(initial is None)
             if initial is not None:
@@ -101,7 +101,7 @@ class Inference(Policy):
             else:
                 self.graph.replay()
                 values = self.result
-            if initial is None:
+            if initial is None and not self.reactive:
                 initial = values[3:].clone()[None]
             out = values[:3].cpu().numpy().astype(float)
         return initial, out
@@ -112,6 +112,7 @@ class Navigator:
         self.info = info
         self.inference = inference
         self.planner = planner
+        self.carry = info.get("carry_waypoint", False)
         self.sessions = OrderedDict()
         self.mapping = shuffle_text(inference.text) if "-shuffle-" in info["kind"] else None
 
@@ -142,11 +143,19 @@ class Navigator:
             expected, original, initial, old, yaw = self.sessions[key]
             if step != expected or original != command:
                 raise ValueError("Out-of-order observation or instruction changed")
-            yaw += odom[2]
+            if not getattr(self.inference, "reactive", False):
+                yaw += odom[2]
         rgb = np.frombuffer(body, np.uint8, RGB_BYTES).reshape(RGB_SHAPE)
         observed = self.mapping[command] if self.mapping else command
-        initial, out = self.inference.observe(rgb, observed, initial, yaw)
-        waypoint = update_waypoint(old, odom, out[:2])
+        reactive = getattr(self.inference, "reactive", False)
+        if reactive:
+            # No image, yaw or waypoint is ever fed back into the JEPA upper policy.
+            # Only the optional local tracker propagates a two-scalar point.
+            initial, out = self.inference.observe(rgb, observed, None, 0.0, previous)
+            waypoint = update_waypoint(old, odom, out[:2]) if self.carry else out[:2]
+        else:
+            initial, out = self.inference.observe(rgb, observed, initial, yaw)
+            waypoint = update_waypoint(old, odom, out[:2])
         if not np.isfinite(out).all():
             raise ValueError("Invalid model prediction")
         base = track(waypoint)
@@ -156,7 +165,10 @@ class Navigator:
             delta = self.planner(ranges, waypoint, base, previous)
         else:
             delta = base
-        self.sessions[key] = (step + 1, command, initial, waypoint, yaw)
+        context = (
+            (None, waypoint if self.carry else None, 0.0) if reactive else (initial, waypoint, yaw)
+        )
+        self.sessions[key] = (step + 1, command, *context)
         self.sessions.move_to_end(key)
         if len(self.sessions) > 128:
             self.sessions.popitem(last=False)
@@ -210,25 +222,47 @@ def serve(navigators, port):
 def load(args):
     from scale_nav.visual_features import FrozenVision
 
+    if args.carry_waypoint and not args.text:
+        raise ValueError("The extra local tracker is for a transition policy")
     vision = FrozenVision("siglip", args.models).to(args.device)
-    text = gather_text(args.root, "benchmark", "umt5")
+    text = (
+        load_dict(args.text / "benchmark-umt5.pt")
+        if args.text
+        else gather_text(args.root, "benchmark", "umt5")
+    )
     navigators = []
     for seed in args.seeds:
         path = args.checkpoints / f"wp-{seed}" / "best.pt"
         ckpt = load_dict(path)
-        if ckpt["seed"] != seed or ckpt["kind"] not in ("endpoint_jepa", "endpoint_supervised"):
+        family = "transition" if args.text else "endpoint"
+        allowed = {family + "_jepa", family + "_supervised"}
+        if args.text:
+            allowed.add("transition_residual")
+        if ckpt["seed"] != seed or ckpt["kind"] not in allowed:
             raise ValueError("Wrong waypoint model")
         inf = Inference(vision, ckpt, text, args.device, args.cuda_graph)
         for mode in args.modes:
             tag = f"wp-{seed}" if mode == "direct" else f"wp-{mode}-{seed}"
             use_tof = mode in ("net", "brake", "tof")
             planner = None
-            if use_tof:
+            if use_tof and args.foundation:
+                if mode != "net":
+                    raise ValueError("Foundation requires --modes net")
+                from scale_nav.tof_foundation import FoundationPlanner
+
+                planner = FoundationPlanner(args.tof_checkpoint)
+            elif use_tof:
                 from scale_nav.tof_policy import LocalPlanner
 
                 planner = LocalPlanner(args.tof_checkpoint, mode=mode)
             info = {
                 "kind": tag,
+                "upper": ckpt["kind"],
+                "text_sha256": digest(
+                    (args.text if args.text else args.root / "text") / "benchmark-umt5.pt"
+                ),
+                "reactive": inf.reactive,
+                "carry_waypoint": args.carry_waypoint,
                 "checkpoint_sha256": digest(path),
                 "seed": seed,
                 "epoch": ckpt["epoch"],
@@ -247,6 +281,21 @@ if __name__ == "__main__":
     p.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2])
     modes = ["direct", "tof", "brake", "net", "shuffle"]
     p.add_argument("--modes", nargs="+", choices=modes, default=modes)
+    p.add_argument(
+        "--text",
+        type=Path,
+        help="Use reactive transition policy and its alternate UMT5 cache directory",
+    )
+    p.add_argument(
+        "--foundation",
+        action="store_true",
+        help="Use the frozen four-view foundation policy for net mode",
+    )
+    p.add_argument(
+        "--carry-waypoint",
+        action="store_true",
+        help="At the local tracker only, propagate a single XY waypoint with one-step odometry",
+    )
     p.add_argument("--port", type=int, default=19660)
     p.add_argument("--cuda-graph", action="store_true")
     p.add_argument("--device", default="cuda")

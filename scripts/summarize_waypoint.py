@@ -141,6 +141,8 @@ def load_trials(root, expected, selected_runs, modes=MODES):
             raise ValueError("Invalid STOP audit")
         item["reached"] = int(row["decision_only_success"])
     for seed in SEEDS:
+        if "wp" not in modes:
+            continue
         ref = scores[f"wp-{seed}"]
         for mode in ("wp-net", "wp-tof", "wp-brake"):
             if mode not in modes:

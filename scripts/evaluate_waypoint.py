@@ -81,6 +81,9 @@ def run(args, folder, tasks, videos):
             raise ValueError(f"Incomplete waypoint service metadata for {name}")
         clients[name] = client
         bindings[name] = {field: health[field] for field in fields}
+        for key in ("upper", "text_sha256", "reactive", "carry_waypoint"):
+            if key in health:
+                bindings[name][key] = health[key]
         if planner == "tof":
             tof_sha = health["tof_sha256"]
     config.update(

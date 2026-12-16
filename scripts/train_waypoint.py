@@ -98,7 +98,18 @@ def evaluate(model, data, diagnose=False):
     return metrics
 
 
-def run(args, data, seed):
+def run(args, data, seed, *, transition=False):
+    if transition:
+        from scripts import train_transition as task
+
+        sample, validate = task.batch, task.evaluate
+    else:
+        sample, validate = batch, evaluate
+    family = "transition" if transition else "endpoint"
+    kind = family + ("_supervised" if args.supervised_only else "_jepa")
+    residual = transition and args.residual
+    if residual:
+        kind = "transition_residual"
     dest = args.output / f"wp-{seed}"
     dest.mkdir(parents=True, exist_ok=True)
     source = args.pretrained / f"sig-umt-{seed}" / "pretrain.pt"
@@ -108,14 +119,20 @@ def run(args, data, seed):
     data.bind_text("umt5", pre["text_fit"])
     if any(not torch.equal(data.fits["umt5"][k].cpu(), v) for k, v in pre["text_fit"].items()):
         raise ValueError("Different text transformation")
-    net = make_waypoint(seed).cuda()
+    net = (
+        task.make_transition(seed, residual=residual) if transition else make_waypoint(seed)
+    ).cuda()
+    if transition:
+        task.bind(data, args.text)
+        data.residual = residual
     for name, w in pre["modules"].items():
-        getattr(net, name).load_state_dict(w)
+        if not (transition and name == "intent_head"):
+            getattr(net, name).load_state_dict(w)
     steps = (len(data.windows) + args.batch - 1) // args.batch
     config = {
         "seed": seed,
         "variant": "sig-umt",
-        "kind": "endpoint_supervised" if args.supervised_only else "endpoint_jepa",
+        "kind": kind,
         "train_episodes": len(data.tr),
         "validation_episodes": len(data.va),
         "train_scenes": len({r["group"] for r in data.tr}),
@@ -133,6 +150,8 @@ def run(args, data, seed):
         "near_m": NEAR,
         "selection": "0.5 * all + 0.3 * start + 0.2 * near validation error (m)",
     }
+    if transition:
+        config.update(horizon=task.HORIZON, diverse_sha256=digest(args.text / "diverse-umt5.pt"))
     if (dest / "selected.json").exists():
         if (
             config != json.loads((dest / "config.json").read_text())
@@ -156,10 +175,10 @@ def run(args, data, seed):
                 opt.param_groups[0]["lr"] = schedule(step, config["steps"], args.lr)
                 opt.zero_grad(set_to_none=True)
                 with torch.autocast("cuda", dtype=torch.bfloat16):
-                    row = net(*batch(data, order))
+                    row = net(*sample(data, order))
                 if args.supervised_only:
                     # Keep identical dropout draws and BN inputs. Auxiliary terms are logged only.
-                    row["loss"] = 4 * row["waypoint"] + row["start"] + row["stop"]
+                    row["loss"] = 4 * row["waypoint"] + row.get("start", 0.0) + row["stop"]
                 row["loss"].backward()
                 norm = torch.nn.utils.clip_grad_norm_(
                     net.parameters(), 1.0, error_if_nonfinite=True
@@ -168,7 +187,7 @@ def run(args, data, seed):
                 logs.append(torch.stack([v.detach() for v in row.values()] + [norm]))
                 if step in (1, 100):
                     print(seed, step, logs[-1].tolist(), time.monotonic() - start, flush=True)
-            val = evaluate(net, data)
+            val = validate(net, data)
             stats = dict(zip([*row, "grad"], torch.stack(logs).mean(0).tolist(), strict=True))
             line = {
                 "epoch": epoch,
@@ -185,18 +204,20 @@ def run(args, data, seed):
                 best = val["selection"]
                 torch.save(
                     {
-                        "kind": "endpoint_supervised" if args.supervised_only else "endpoint_jepa",
+                        "kind": kind,
                         "epoch": epoch,
                         "seed": seed,
                         "model": net.state_dict(),
                         "text_fit": data.fits["umt5"],
+                        "mean": data.mean,
+                        "std": data.std,
                     },
                     dest / "best.partial",
                 )
                 (dest / "best.partial").replace(dest / "best.pt")
     ckpt = load_dict(dest / "best.pt")
     net.load_state_dict(ckpt["model"])
-    val = evaluate(net, data, True)
+    val = validate(net, data, True)
     if abs(val["selection"] - best) > 1.0e-5 or step != config["steps"]:
         raise ValueError("Selection mismatch")
     write_json(
@@ -213,7 +234,7 @@ def run(args, data, seed):
     print("Done", seed, flush=True)
 
 
-if __name__ == "__main__":
+def parser():
     p = argparse.ArgumentParser(description=__doc__)
     for k in ("root", "source", "pretrained", "output"):
         p.add_argument("--" + k, required=True, type=Path)
@@ -226,7 +247,11 @@ if __name__ == "__main__":
     p.add_argument("--epochs", type=int, default=6)
     p.add_argument("--batch", type=int, default=128)
     p.add_argument("--lr", type=float, default=0.0003)
-    args = p.parse_args()
+    return p
+
+
+if __name__ == "__main__":
+    args = parser().parse_args()
     data = FullData(args.root, args.source, "simulation", ["sig-umt"])
     prepare(data)
     for seed in args.seeds:
