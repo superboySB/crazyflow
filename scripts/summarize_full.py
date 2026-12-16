@@ -23,6 +23,9 @@ PAIRS = [
     ("nav0", "sim-jepa"),
     ("sim-jepa", "sim-bc"),
     ("nav0", "sim-bc"),
+    ("sig-umt", "nav3"),
+    ("sig-umt", "sim-bc"),
+    ("nav3", "sim-bc"),
 ]
 
 
@@ -250,7 +253,7 @@ def summarize(source, root, out):
     out.mkdir(parents=True, exist_ok=True)
     (out / "full.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
     with (out / "full.csv").open("w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=list(runs[0]))
+        writer = csv.DictWriter(f, fieldnames=list(runs[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(runs)
     return result
