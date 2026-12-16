@@ -52,7 +52,9 @@ def first_contact(mesh, start, end):
     return point, lo
 
 
-def rollout(start, policy, camera, mesh, flight, seed, max_steps=200, on_frame=None):
+def rollout(
+    start, policy, camera, mesh, flight, seed, max_steps=200, on_frame=None, *, tof_sensor=None
+):
     """Execute a physical command every 250 ms, or terminate immediately on STOP."""
     if max_steps <= 0:
         raise ValueError("Positive step budget required")
@@ -66,6 +68,9 @@ def rollout(start, policy, camera, mesh, flight, seed, max_steps=200, on_frame=N
     init_error = float(np.linalg.norm(initial[:3] - pose[:3]))
     if init_error > 1e-4:
         raise ValueError("Initial pose drift")
+    uses_odometry = getattr(policy, "uses_odometry", False)
+    if getattr(policy, "use_tof", False) != (tof_sensor is not None):
+        raise ValueError("ToF sensor does not match policy")
     policy.reset(start.instruction, seed=seed)
     poses, commands, timings = [pose], [], []
     path_length = 0.0
@@ -87,13 +92,18 @@ def rollout(start, policy, camera, mesh, flight, seed, max_steps=200, on_frame=N
                 start.quat if not commands else None,
             )
         rgb = camera.rgb(*optical, start.hfov)
-        t1 = perf_counter()
         if reason is not None:
             if on_frame is not None:
                 on_frame(rgb, poses, reason, elapsed)
             break
-        t2 = perf_counter()
-        decision = policy.act(rgb, previous)
+        tof = tof_sensor.sense(world) if tof_sensor is not None else None
+        t1 = t2 = perf_counter()
+        if uses_odometry:
+            # Only the sensor sees world pose. Send the last realized body motion.
+            odometry = commands[-1]["realized_delta3"] if commands else np.zeros(3)
+            decision = policy.act(rgb, previous, odometry=odometry, tof=tof)
+        else:
+            decision = policy.act(rgb, previous)
         t3 = perf_counter()
         if on_frame is not None:
             on_frame(rgb, poses, "model_stop" if decision.stop else None, elapsed)
@@ -134,6 +144,10 @@ def rollout(start, policy, camera, mesh, flight, seed, max_steps=200, on_frame=N
                 "collision_tick_fraction": fraction,
             }
         )
+        if uses_odometry:
+            commands[-1].update(waypoint=decision.waypoint.tolist(), base=decision.base.tolist())
+            if tof is not None:
+                commands[-1]["tof_min_m"] = np.min(tof, axis=(1, 2)).tolist()
         pose = next_pose
         previous = issued.copy()
         poses.append(pose)

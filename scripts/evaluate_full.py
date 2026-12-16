@@ -131,7 +131,7 @@ def check_row(row, identity, config, goal_sha256=None):
         raise ValueError(f"Inconsistent rollout for {identity}")
 
 
-def run_one(task, name, policy, camera, mesh, flight, max_steps, video):
+def run_one(task, name, policy, camera, mesh, flight, max_steps, video, tof_sensor=None):
     scene, eid = key(task)
     start = Start(
         task["start_xyz"],
@@ -147,7 +147,15 @@ def run_one(task, name, policy, camera, mesh, flight, max_steps, video):
         if writer:
             overlay = Video(writer, mesh, np.asarray(task["goal_xyz"])[[0, 2]], task["instruction"])
         result = rollout(
-            start, policy, camera, mesh, flight, episode_seed(scene, eid), max_steps, overlay
+            start,
+            policy,
+            camera,
+            mesh,
+            flight,
+            episode_seed(scene, eid),
+            max_steps,
+            overlay,
+            tof_sensor=tof_sensor,
         )
     return dict(
         scene=scene,
@@ -211,13 +219,8 @@ def verify_service(folder, name, client, goal_manifest_sha256=None, visual_stop_
     return selection["sha256"]
 
 
-def run(args, tasks, videos, folder, goal_manifest_sha256=None, visual_stop_sha256=None):
-    urls = policy_urls(args.policy)
-    clients = {
-        name: StudentClient(url, args.stop_threshold, args.stop_confirmations)
-        for name, url in urls.items()
-    }
-    config = {
+def base_config(args, urls):
+    return {
         "mode": args.mode,
         "max_steps": args.max_steps,
         "stop_threshold": args.stop_threshold,
@@ -226,6 +229,15 @@ def run(args, tasks, videos, folder, goal_manifest_sha256=None, visual_stop_sha2
         "policies": sorted(urls),
         "shards": args.shards,
     }
+
+
+def run(args, tasks, videos, folder, goal_manifest_sha256=None, visual_stop_sha256=None):
+    urls = policy_urls(args.policy)
+    clients = {
+        name: StudentClient(url, args.stop_threshold, args.stop_confirmations)
+        for name, url in urls.items()
+    }
+    config = base_config(args, urls)
     if goal_manifest_sha256 is not None:
         config.update(text_split="image_goal", goal_manifest_sha256=goal_manifest_sha256)
         if visual_stop_sha256 is not None:
@@ -244,6 +256,10 @@ def run(args, tasks, videos, folder, goal_manifest_sha256=None, visual_stop_sha2
             )
             for name, client in clients.items()
         }
+    return run_records(args, tasks, videos, folder, urls, clients, config)
+
+
+def run_records(args, tasks, videos, folder, urls, clients, config, sensor_factory=None):
     config_path = folder / "config.json"
     run_info = {"shard": args.shard, "urls": urls, "protocol": config}
     if config_path.exists():
@@ -261,7 +277,7 @@ def run(args, tasks, videos, folder, goal_manifest_sha256=None, visual_stop_sha2
     flight = None
     rows = []
     for scene, batch in groupby(tasks, key=lambda t: t["scene_id"]):
-        camera = mesh = None
+        camera = mesh = sensor = None
         for task in batch:
             for name, policy in clients.items():
                 identity = (*key(task), name)
@@ -278,7 +294,20 @@ def run(args, tasks, videos, folder, goal_manifest_sha256=None, visual_stop_sha2
                         camera, mesh = load_scene(args.data, scene)
                         if flight is None and args.mode == "dynamics":
                             flight = make_flight()
-                    row = run_one(task, name, policy, camera, mesh, flight, args.max_steps, video)
+                    use_tof = getattr(policy, "use_tof", False)
+                    if use_tof and sensor is None:
+                        sensor = sensor_factory(camera)
+                    row = run_one(
+                        task,
+                        name,
+                        policy,
+                        camera,
+                        mesh,
+                        flight,
+                        args.max_steps,
+                        video,
+                        sensor if use_tof else None,
+                    )
                     check_row(row, identity, config, task.get("goal_sha256"))
                     # The atomic record is the resume point. An interrupted episode is rerun.
                     save(record, row)
@@ -290,7 +319,7 @@ def run(args, tasks, videos, folder, goal_manifest_sha256=None, visual_stop_sha2
                         flush=True,
                     )
                 rows.append(row)
-        del camera, mesh
+        del camera, mesh, sensor
     return config, rows
 
 
@@ -354,23 +383,11 @@ def statistics(rows):
     }
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+def common_parser(description):
+    parser = argparse.ArgumentParser(description=description)
     for arg in ("source", "data", "output"):
         parser.add_argument("--" + arg, type=Path, required=True)
     parser.add_argument("--policy", action="append", metavar="NAME=URL")
-    parser.add_argument(
-        "--image-goals",
-        type=Path,
-        metavar="DIR",
-        help="Use verified .npy goals in DIR/manifest.json for every shard and --merge",
-    )
-    parser.add_argument(
-        "--visual-stop",
-        type=Path,
-        metavar="JSON",
-        help="Verify the image policy's visual STOP calibration file",
-    )
     parser.add_argument("--mode", choices=("dynamics", "kinematic"), default="dynamics")
     parser.add_argument("--max-steps", type=int, default=100)
     parser.add_argument("--stop-threshold", type=float, default=0.5)
@@ -383,7 +400,10 @@ def main(argv=None):
         "--binary", action="store_true", help="Use the raw RGB transport in serve_full"
     )
     parser.add_argument("--merge", action="store_true")
-    args = parser.parse_args(argv)
+    return parser
+
+
+def validate_args(parser, args):
     if not 0 <= args.shard < args.shards <= 45 or args.max_steps < 1 or args.videos < 0:
         parser.error("Expected 0 <= shard < shards <= 45, positive steps and nonnegative videos")
     if args.merge and (args.shards == 1 or args.policy):
@@ -394,6 +414,24 @@ def main(argv=None):
         parser.error("A single-shard run already exists here")
     if args.shards == 1 and (args.output / "shard-0").exists():
         parser.error("A multi-shard run already exists here")
+
+
+def main(argv=None):
+    parser = common_parser(__doc__)
+    parser.add_argument(
+        "--image-goals",
+        type=Path,
+        metavar="DIR",
+        help="Use verified .npy goals in DIR/manifest.json for every shard and --merge",
+    )
+    parser.add_argument(
+        "--visual-stop",
+        type=Path,
+        metavar="JSON",
+        help="Verify the image policy's visual STOP calibration file",
+    )
+    args = parser.parse_args(argv)
+    validate_args(parser, args)
     if args.visual_stop and not args.image_goals:
         parser.error("--visual-stop requires --image-goals")
     stop_sha = (
@@ -404,15 +442,25 @@ def main(argv=None):
     if args.image_goals:
         goals, manifest_sha = image_goals(args.image_goals, load_benchmark(args.source)["episodes"])
         tasks = [dict(task, goal_sha256=goals[key(task)]) for task in tasks]
+    folder = output_folder(args)
+    if args.merge:
+        config, rows = merge(args, tasks, manifest_sha, stop_sha)
+    else:
+        config, rows = run(args, tasks, videos, folder, manifest_sha, stop_sha)
+    finish(args, folder, tasks, config, rows)
+
+
+def output_folder(args):
     folder = args.output
     partial = not args.merge and args.shards > 1
     if partial:
         folder = folder / f"shard-{args.shard}"
     folder.mkdir(exist_ok=True, parents=True)
-    if args.merge:
-        config, rows = merge(args, tasks, manifest_sha, stop_sha)
-    else:
-        config, rows = run(args, tasks, videos, folder, manifest_sha, stop_sha)
+    return folder
+
+
+def finish(args, folder, tasks, config, rows):
+    partial = not args.merge and args.shards > 1
     verify_rows(rows, tasks, config)
     rows.sort(key=lambda r: (r["scene"], r["episode"], r["policy"]))
     report = {
