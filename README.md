@@ -1,8 +1,8 @@
 # ScaleNav × Crazyflow
 
-用语言指令和前视 RGB 控制固定高度的 CF21B，任务限定在起点可见的短程目标。仓库包含 Crazyflow 的动力学与相机代码、ScaleNav 数据桥接、3DGS 回放、教师服务客户端和闭环评测。模型、上游仓库、场景和实验产物放在数据盘，Git 里只保留代码、配置与小型数值报告。
+用语言指令或一张固定目标图，结合前视 RGB 控制固定高度的 CF21B，任务限定在起点可见的短程目标。仓库包含 Crazyflow 的动力学与相机代码、ScaleNav 数据桥接、3DGS 回放、教师服务客户端和闭环评测。模型、上游仓库、场景和实验产物放在数据盘，Git 里只保留代码、配置与小型数值报告。
 
-**[全量实验结果](reports/full.md)** · [交互比较](reports/full.html) · [逐次成绩](reports/full.csv)
+**[全量实验结果](reports/full.md)** · [交互比较](reports/full.html) · [逐次成绩](reports/full.csv) · [无语言目标图实验](reports/image_goal.md)
 
 全量实验覆盖 18,249 个互联网片段和 2,600 条模拟示教。见[数据、训练和对照设计](docs/full.md)、[原版模型参数拆分](reports/parameters.md)和[独立场景评测](docs/full_evaluation.md)。训练和验证分别包含 618 和 32 个场景，另有 45 个从未用于学生训练或选模的场景用于闭环测试。
 
@@ -73,7 +73,7 @@ done
 |---|---|
 | 控制 | [Crazyflow research](https://github.com/superboySB/crazyflow/tree/595b4260cb8f7aa08e1bda85573639632e05de87) 的 CF21B、first principles、state control。每次 0.25 s 对应 25 次位置控制和 125 次物理更新，详见[动力学](docs/flight.md) |
 | 视觉 | 512×288、4 Hz、稳定虚拟相机。场景保留 Habitat Y-up，机体使用 Z-up，渲染时转换光心和完整朝向，保留 Gaussian 协方差与球谐系数 |
-| 策略 | 当前和历史 RGB、指令及模型内部动作历史。目标点、轮廓、地图和专家轨迹仅供评分、追踪和视频叠画 |
+| 策略 | 语言策略使用指令、RGB 和动作历史。目标图策略使用当前 RGB、固定目标图和上一动作。目标图由已知终点离线渲染，策略不直接接收位置、轮廓、地图或专家轨迹 |
 | 通行性 | 对官方平面导航网格做连续线段检查，越界即终止。网格已包含地面半径。它不能验证飞行高度处的悬空障碍或三维碰撞响应 |
 | 计分 | 复用上游 `prepare_episode`、`evaluate_semantic_goal`、`navigation_success`，必须由策略 STOP。门口按网格路径距离小于 1.25 m 判断，物体按轮廓规则。SPL 使用实际路径长度 |
 
