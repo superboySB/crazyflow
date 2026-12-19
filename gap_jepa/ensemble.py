@@ -12,7 +12,7 @@ from flight import actor, camera, shapes, sim
 from zuanfeng import physics as ph
 from zuanfeng import policy, task, vision
 
-from . import report, suite
+from . import report, spatial, suite
 
 type _State = tuple[Array, Array]
 
@@ -34,6 +34,8 @@ def step(p: policy.Params, rgb: Array, rp: Array, state: _State | None) -> tuple
     previous, h = state
     x = policy._inputs(vision.features(rgb), rp, previous)
     x = jnp.concatenate((x, camera.thumbnail(rgb).reshape(len(rgb), -1) / 255.0), -1)
+    if spatial.enabled(p):
+        x = jnp.concatenate((x, spatial.features(rgb, rp)), -1)
     commands, h = jax.vmap(actor.predict, in_axes=(0, None, 0))(p, x, h)
     u = commands.mean(0)
     return u, (u, h)

@@ -90,6 +90,7 @@ def fly(
     mode: str,
     domain: float = 0.25,
     telemetry: bool = False,
+    record_states: bool = False,
 ) -> dict[str, Array]:
     """Policy input is only rendered RGB and roll/pitch. Plans never enter a student."""
     s, outline, _ = sim.setup(key, size, plans, domain)
@@ -132,6 +133,8 @@ def fly(
     _, (ticks, commands, demo) = jax.lax.scan(step, (s.initial, init), jnp.arange(task.N))
     states = ticks.reshape(-1, size, 17)
     result = score(states, s.roll, outline)
+    if record_states:
+        result["states"] = states
     if mode == "demo":
         result.update(jax.tree.map(lambda x: x.swapaxes(0, 1), demo))
     if telemetry:

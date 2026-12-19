@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run inside the image. Generate controls separately as described in flight/SHAPES.md.
 set -euo pipefail
-phase=${1:?usage: gap_jepa/run study <data|closed|tight|robust|wing|motion|probe> [seed ...]}
+phase=${1:?usage: gap_jepa/run study <data|closed|tight|robust|wing|motion|probe|spatial-data|spatial|spatial-probe|forecast-data|forecast> [seed ...]}
 shift
 if [[ $# -eq 0 ]]; then set -- 61 62 63 64 65; fi
 root=outputs/osjg
@@ -18,6 +18,19 @@ case "$phase" in
         python -m gap_jepa.blind
         python -m gap_jepa.wings
         python -m flight.sealed
+        exit;;
+    forecast-data)
+        python -m gap_jepa.curriculum --train-seed 78542 --out "$root/fresh"
+        python -m gap_jepa.restore --spatial
+        exit;;
+    spatial-data)
+        python -m gap_jepa.restore
+        python -m gap_jepa.curriculum
+        exit;;
+    spatial-probe)
+        for stage in retrain crop; do
+            python -m gap_jepa.probe --output "$root/$stage/probe.json" "$root/$stage"/hybrid-6[1-5].model.npz
+        done
         exit;;
     probe)
         for stage in mixed refined robust wing; do
@@ -42,6 +55,26 @@ for seed in "$@"; do
                   --domain .45 --exposure .18 --out "$root/refined" --resume-predictor)
             "${cmd[@]}" --init "$root/mixed/hybrid-$seed.npz" --name "hybrid-$seed" --aux .02
             "${cmd[@]}" --init "$root/mixed/bc-$seed.npz" --name "bc-$seed" --aux 0;;
+        forecast)
+            cmd+=(--train "$root/fresh/flights.npz" --pilot "$root/fresh/pilot.npz"
+                  --mix .08 --steps 480 --interval 80 --lr .00015 --reserve .018
+                  --domain .8 --exposure .16 --resume-predictor --randomize --spatial
+                  --out "$root/forecast")
+            "${cmd[@]}" --init "$root/crop/bc-$seed.npz" --name "bc-$seed" --aux 0
+            cmd+=(--init "$root/crop/hybrid-$seed.npz" --aux .02)
+            "${cmd[@]}" --name "hybrid-$seed"
+            "${cmd[@]}" --name "clearance-$seed" --clearance-transition .15;;
+        spatial)
+            cmd+=(--train "$root/pockets/flights.npz" --pilot "$root/pockets/pilot.npz"
+                  --mix .08 --steps 840 --interval 120 --lr .0002 --reserve .018
+                  --domain .8 --exposure .16 --resume-predictor --randomize)
+            for stage in retrain crop; do
+                arch=()
+                if [[ $stage == crop ]]; then arch+=(--spatial); fi
+                "${cmd[@]}" "${arch[@]}" --init "$root/motion/bc-$seed.npz" --name "bc-$seed" --out "$root/$stage" --aux 0
+                "${cmd[@]}" "${arch[@]}" --init "$root/motion/hybrid-$seed.npz" --name "hybrid-$seed" --out "$root/$stage" --aux .02
+            done
+            "${cmd[@]}" --init "$root/motion/hybrid-$seed.npz" --name "hybrid-$seed" --out "$root/crop-no" --spatial --aux 0;;
         motion)
             cmd+=(--train "$root/wings/flights.npz" --pilot "$root/wings/pilot.npz"
                   --mix .09 --steps 320 --interval 80 --lr .00016 --reserve .018

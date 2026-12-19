@@ -1,0 +1,39 @@
+{
+  "device": "NVIDIA RTX PRO 5000 72GB Blackwell",
+  "jax": "0.12.0.1",
+  "sha256": {
+    "bc": "574cd722244ade6b139e9debc64412b417c30671faa50b2c6439106d3a975fd2",
+    "jepa": "7f419dd63ea1ef20f2d7268faa03ca1c184f473688622cde0919eb6dde24c934",
+    "cem": "d31ce4842bf19d86797ceac916e668fee80d6339469c993bdea15a1815742554",
+    "crop": "b90c9743f1aeaa91a380588fe777e4505858aa76dd5adbb4708513f5ec665b03"
+  },
+  "seed": 7181,
+  "warmup": 96,
+  "repeats": 30,
+  "batch_1": {
+    "bc": {
+      "samples": 960,
+      "median_us": 131.4965,
+      "p95_us": 156.03199999999998,
+      "actions_per_s": 7415.311923937437
+    },
+    "jepa": {
+      "samples": 960,
+      "median_us": 130.4245,
+      "p95_us": 151.867,
+      "actions_per_s": 7499.318792346886
+    },
+    "cem": {
+      "samples": 960,
+      "median_us": 170.651,
+      "p95_us": 191.40705,
+      "actions_per_s": 5769.785348238341
+    },
+    "crop": {
+      "samples": 960,
+      "median_us": 144.6465,
+      "p95_us": 171.118,
+      "actions_per_s": 6744.426011163165
+    }
+  }
+}

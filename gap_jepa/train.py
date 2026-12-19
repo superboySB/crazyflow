@@ -15,6 +15,8 @@ from flight import actor, camera, sim
 from zuanfeng import physics as ph
 from zuanfeng import policy, task, vision
 
+from . import spatial
+
 sg = jax.lax.stop_gradient
 type _Pair = tuple[Array, Array]
 type _Plans = dict[str, Array]
@@ -122,6 +124,8 @@ def fly(
                 )
                 th = smooth + sg(th - smooth)
             obs = jnp.concatenate([obs, th], -1)
+        if spatial.enabled(p):
+            obs = jnp.concatenate([obs, spatial.features(rgb, ph.angles(x))], -1)
         return actor.predict(p, obs, h)
 
     see = jax.checkpoint(sense, prevent_cse=False) if training else sense
@@ -194,6 +198,15 @@ def fly(
         more, errors = motion.loss(p, delta(p, h)[0], u, poses)
         loss += cfg.kinematics * more
         aux = jnp.concatenate((aux, errors))
+    if getattr(cfg, "clearance_transition", 0.0):
+        from gap_jepa import clearance as forecast
+
+        poses = jnp.concatenate((s.initial[None], ticks[:-1, -1]), axis=0)
+        m0 = camera.boundary(s.initial, s.roll, core)[1]
+        margins = jnp.concatenate((m0[None], margin.reshape(task.N, ph.TICKS, b)[:-1, -1]), axis=0)
+        extra, stats = forecast.loss(p, delta(p, h)[0], u, poses, margins, core[0], core[3])
+        loss += cfg.clearance_transition * extra
+        aux = jnp.concatenate((aux, stats))
     return loss + cfg.aux * align, jnp.concatenate(
         [jnp.array([loss, success.mean(), jnp.median(clearance), align]), aux]
     )
@@ -243,12 +256,21 @@ def train(cfg: argparse.Namespace) -> None:
         from gap_jepa import motion
 
         motion.initialize(p, key)
+    if getattr(cfg, "spatial", False):
+        check = spatial.extend(p, check)
+    if getattr(cfg, "clearance_transition", 0.0):
+        from gap_jepa import clearance
+
+        clearance.initialize(p, key)
     tx = optax.chain(
         optax.clip_by_global_norm(1.0),
         optax.adam(optax.cosine_decay_schedule(cfg.lr, cfg.steps, alpha=0.10)),
     )
     train = load_plans(cfg.train)
     pilot = load_plans(cfg.pilot)
+    if getattr(cfg, "clearance_transition", 0.0):
+        if train[1] is None or not np.isin(np.asarray(train[1][1]), [4, 12]).all():
+            raise ValueError("Use the pocket curriculum with rectangular and elliptical cores")
     print(jax.devices(), cfg, flush=True)
 
     @jax.jit
@@ -339,10 +361,21 @@ if __name__ == "__main__":
         default=0.0,
         help="Weight of 160 ms motion prediction, training only",
     )
+    p.add_argument(
+        "--clearance-transition",
+        type=float,
+        default=0.0,
+        help="Extra three-step transition loss on pocket curriculum only",
+    )
     p.add_argument("--domain", type=float, default=0.25)
     p.add_argument("--reserve", type=float, default=0.017)
     p.add_argument("--clearance", type=float, default=1.0)
     p.add_argument("--straight", action="store_true")
+    p.add_argument(
+        "--spatial",
+        action="store_true",
+        help="Add roll-corrected aperture and line-support channels",
+    )
     p.add_argument("--exposure", type=float, default=0.0)
     p.add_argument("--resume-predictor", action="store_true")
     p.add_argument(

@@ -9,15 +9,18 @@ import jax.numpy as jnp
 import numpy as np
 from jax import Array
 
-from flight import actor, camera, sim
+from flight import camera, sim
 from zuanfeng import physics as ph
 from zuanfeng import policy, task
 
+from . import actor
 from .train import alignment, delta, load_plans
 
 
 @jax.jit
-def measure(p: policy.Params, key: Array, plans: dict[str, Array]) -> Array:
+def measure(
+    p: policy.Params, key: Array, plans: dict[str, Array], core: tuple[Array, Array] | None = None
+) -> Array:
     """Average valid causal transitions at the policy's own states, no future frames as inputs."""
     b = len(plans["pos"])
     s, o, _ = sim.setup(key, b, plans, 0.25)
@@ -43,6 +46,19 @@ def measure(p: policy.Params, key: Array, plans: dict[str, Array]) -> Array:
             actual = motion.loss(p, z, u[:n], states[:n])[1]
             shifted = motion.loss(p, z, jnp.roll(u[:n], 1, axis=1), states[:n])[1]
             values = jnp.concatenate((values, actual, shifted))
+        if "forward.frame_in" in p:
+            from . import clearance
+
+            if core is None:
+                raise ValueError("Clearance probe requires a curriculum pilot with core polygons")
+            z = delta(p, h[:n])[0]
+            v, _, _, mask = outline = sim.polygon_outline(*core)
+            margin = camera.boundary(states[:n], s.roll, outline)[1]
+            actual = clearance.loss(p, z, u[:n], states[:n], margin, v, mask)[1]
+            shifted = clearance.loss(p, z, jnp.roll(u[:n], 1, axis=1), states[:n], margin, v, mask)[
+                1
+            ]
+            values = jnp.concatenate((values, actual, shifted))
         return values
 
     return jnp.stack([metrics(n) for n in (15, 32)])
@@ -66,7 +82,7 @@ def main() -> None:
     p.add_argument("--output", required=True, type=Path)
     p.add_argument("models", nargs="+", type=Path)
     args = p.parse_args()
-    plans, _ = load_plans(args.pilot)
+    plans, core = load_plans(args.pilot)
     assert len(plans["pos"]) == 1024
     result = {}
     for model in args.models:
@@ -74,10 +90,20 @@ def main() -> None:
         means = []
         for i in range(0, 1024, 256):
             key = jax.random.fold_in(jax.random.key(402), i)
-            means.append(measure(params, key, jax.tree.map(lambda x: x[i : i + 256], plans)))
+            batch = jax.tree.map(lambda x: x[i : i + 256], (plans, core))
+            means.append(measure(params, key, *batch))
         metric_names = ("cos", "cka", "mse", "shifted_mse", "copy_mse")
         if "forward.motion_in" in params:
             metric_names += ("multi_mse", "multi_pose", "multi_shifted_mse", "multi_shifted_pose")
+        if "forward.frame_in" in params:
+            metric_names += (
+                "chunk_mse",
+                "state",
+                "geometry",
+                "chunk_shifted_mse",
+                "shifted_state",
+                "shifted_geometry",
+            )
         scores = np.mean(np.stack(means), axis=0)
         result[model.name] = {
             tag: dict(zip(metric_names, v.tolist(), strict=True))

@@ -46,6 +46,8 @@ def measure(paths: dict[str, Path], batch: int, repeats: int, seed: int) -> dict
     from gap_jepa import actor as student
 
     bank = {"bc": actor, "jepa": student, "cem": cem}
+    if "crop" in paths:
+        bank["crop"] = student
     evaluate = {k: jax.jit(v.step) for k, v in bank.items()}
     params = {k: bank[k].load(path) for k, path in paths.items()}
     frames = stream(batch)
@@ -82,10 +84,14 @@ def main() -> None:
     p.add_argument("--bc", type=Path, default=Path("outputs/gc-rgb-nohist-long/bc-61.npz"))
     p.add_argument("--jepa", type=Path, required=True)
     p.add_argument("--cem", type=Path, default=Path("outputs/shapes/cem/cem-61.npz"))
+    p.add_argument("--crop", type=Path, help="Optional additional roll-corrected actor")
+    p.add_argument("--batches", type=int, nargs="+", default=[1, 256])
     p.add_argument("--repeats", type=int, default=30)
     p.add_argument("--out", type=Path, required=True)
     args = p.parse_args()
     paths = {"bc": args.bc, "jepa": args.jepa, "cem": args.cem}
+    if args.crop is not None:
+        paths["crop"] = args.crop
     result = dict(
         device=jax.devices()[0].device_kind,
         jax=jax.__version__,
@@ -94,9 +100,12 @@ def main() -> None:
         warmup=96,
         repeats=args.repeats,
     )
-    for b in (1, 256):
+    for b in args.batches:
         result[f"batch_{b}"] = measure(paths, b, args.repeats, 7181)
         print(b, result[f"batch_{b}"], flush=True)
+    for k, path in paths.items():
+        if hashlib.sha256(path.read_bytes()).hexdigest() != result["sha256"][k]:
+            raise RuntimeError(f"Checkpoint changed during timing: {path}")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
 
