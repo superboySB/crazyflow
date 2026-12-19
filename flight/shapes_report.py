@@ -34,6 +34,21 @@ COMPARISONS = {
     "motion": ("bc-extra", "jepa-extra", "jepa-wing", "jepa-robust"),
 }
 SPLITS = ("orig", "heldout", "stress")
+SEALED = (
+    "original-bc",
+    "mixed-bc",
+    "wm-cem",
+    "bc-wing",
+    "jepa-wing",
+    "bc-extra",
+    "jepa-extra",
+    "motion",
+)
+FINAL_COMPARISONS = {
+    "jepa-wing": ("bc-wing",),
+    "jepa-extra": ("bc-extra", "jepa-wing"),
+    "motion": ("bc-extra", "jepa-extra", "jepa-wing"),
+}
 DOMAINS = (0.25, 1.0)
 SEEDS = tuple(range(61, 66))
 METRICS = (
@@ -82,11 +97,12 @@ def read(
     with np.load(path) as archive:
         d = dict(archive)
     np.testing.assert_array_equal(d["sample_id"], ids)
+    sim_seed = 2403 if split == "sealed" else 403
     if (
         d["model_sha"] != model_sha
         or d["split"] != split
         or d["domain"] != domain
-        or d["seed"] != 403
+        or d["seed"] != sim_seed
     ):
         raise ValueError(f"Wrong model, task or seed: {path}")
     if not d["valid"].all() or not np.isfinite(d["clearance"][d["crossed"]]).all():
@@ -99,9 +115,9 @@ def read(
     )
     if domain == 0.25:
         with np.load(reference) as src:
-            expected_seed = {"orig": -1, "heldout": 5834, "stress": 653921}[split]
+            expected_seed = {"orig": -1, "heldout": 5834, "stress": 653921, "sealed": 684122}[split]
             if (
-                src["seed"] != 403
+                src["seed"] != sim_seed
                 or src["domain"] != domain
                 or src["batch"] != 256
                 or src["shape_seed"] != expected_seed
@@ -114,16 +130,18 @@ def read(
     return d
 
 
-def effects(success: np.ndarray, model: str) -> dict:
+def effects(success: np.ndarray, model: str, *, sealed: bool = False) -> dict:
     """Compare one controller on paired starts, keeping the five seeds together."""
     indices = np.random.default_rng(321).integers(0, 2048, (4096, 2048), dtype=np.int32)
-    methods = list(GROUPS)
+    methods = SEALED if sealed else tuple(GROUPS)
+    comparisons = FINAL_COMPARISONS if sealed else COMPARISONS
+    splits = ("sealed",) if sealed else SPLITS
     result = {}
-    for j, split in enumerate(SPLITS):
+    for j, split in enumerate(splits):
         for k, domain in enumerate(DOMAINS):
             row = {}
             current = success[methods.index(model), j, k]
-            baseline = ("original-bc", "mixed-bc", "wm-cem") + COMPARISONS[model]
+            baseline = ("original-bc", "mixed-bc", "wm-cem") + comparisons[model]
             for name in baseline:
                 other = success[methods.index(name), j, k]
                 data = compare(current, other, indices)
@@ -135,28 +153,34 @@ def effects(success: np.ndarray, model: str) -> dict:
     return result
 
 
-def collect(root: Path, out: Path) -> None:
+def collect(root: Path, out: Path, *, sealed: bool = False) -> None:
     """Record per-episode flags and distribution summaries across matched seeds."""
-    with np.load("trajectory/data/test.npz") as test:
+    methods = SEALED if sealed else tuple(GROUPS)
+    splits = ("sealed",) if sealed else SPLITS
+    comparisons = FINAL_COMPARISONS if sealed else COMPARISONS
+    source = root / "osjg/sealed.npz" if sealed else Path("trajectory/data/test.npz")
+    with np.load(source) as test:
         ids = test["sample_id"]
+        family = test["family"] if sealed else None
     if len(ids) != 2048 or len(np.unique(ids)) != 2048:
         raise ValueError("Expected 2048 distinct test IDs")
     shapes = root / "shapes"
-    timing = json.loads((shapes / "timing.json").read_text())
     hashes = {}
     rows = {}
-    size = (len(GROUPS), len(SPLITS), len(DOMAINS), len(SEEDS), len(ids))
+    size = (len(methods), len(splits), len(DOMAINS), len(SEEDS), len(ids))
     flags = {k: np.empty(size, dtype=bool) for k in FLAGS}
-    for i, (name, (tag, models, nominal, arm)) in enumerate(GROUPS.items()):
+    for i, name in enumerate(methods):
+        tag, models, nominal, arm = GROUPS[name]
+        folder = shapes / ("sealed/" + name if sealed else "robust/" + tag)
         hashes[name] = [
             hashlib.sha256((root / models / f"{arm}-{seed}.npz").read_bytes()).hexdigest()
             for seed in SEEDS
         ]
-        for j, split in enumerate(SPLITS):
+        for j, split in enumerate(splits):
             for k, domain in enumerate(DOMAINS):
                 d = []
                 for n, seed in enumerate(SEEDS):
-                    path = shapes / f"robust/{tag}/{arm}-{seed}-{split}-{domain}.npz"
+                    path = folder / f"{arm}-{seed}-{split}-{domain}.npz"
                     ref = root / f"{nominal}-{split}/{arm}-{seed}.npz"
                     row = read(path, ref, ids, hashes[name][n], split, domain)
                     for key in FLAGS:
@@ -168,47 +192,68 @@ def collect(root: Path, out: Path) -> None:
                 data["median_p95"] = {
                     m: np.percentile(v, [50, 95]).round(6).tolist() for m, v in metrics.items()
                 }
+                if sealed:
+                    data["by_family"] = [
+                        int(flags["success"][i, j, k][:, family == q].sum()) for q in range(11, 15)
+                    ]
                 rows.setdefault(f"{split}-{domain}", {})[name] = data
-    for field, name in (("bc", "original-bc"), ("jepa", "jepa-closed"), ("cem", "wm-cem")):
-        if timing["sha256"][field] != hashes[name][0]:
-            raise ValueError("Timing used another model")
     result = dict(
         n_per_cell=len(SEEDS) * len(ids),
-        timing=timing,
         model_sha256=hashes,
-        pilot_success=pilot(shapes),
         paired=rows,
-        paired_effects={model: effects(flags["success"], model) for model in COMPARISONS},
+        paired_effects={
+            model: effects(flags["success"], model, sealed=sealed) for model in comparisons
+        },
     )
+    if sealed:
+        result.update(sim_seed=2403, shape_seed=684122, families=[11, 12, 13, 14])
+        flags["family"] = family
+    else:
+        timing = json.loads((shapes / "timing.json").read_text())
+        for field, name in (("bc", "original-bc"), ("jepa", "jepa-closed"), ("cem", "wm-cem")):
+            if timing["sha256"][field] != hashes[name][0]:
+                raise ValueError("Timing used another model")
+        result.update(timing=timing, pilot_success=pilot(shapes))
     out.mkdir(parents=True, exist_ok=True)
+    archive = out / ("sealed.npz" if sealed else "robustness.npz")
+    summary = out / ("sealed.json" if sealed else "summary.json")
     np.savez_compressed(
-        out / "robustness.npz",
+        archive,
         sample_id=ids,
-        methods=list(GROUPS),
-        splits=SPLITS,
+        methods=methods,
+        splits=splits,
         domains=DOMAINS,
         seeds=SEEDS,
         **flags,
     )
-    result["sha256"] = hashlib.sha256((out / "robustness.npz").read_bytes()).hexdigest()
-    (out / "summary.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
+    result["sha256"] = hashlib.sha256(archive.read_bytes()).hexdigest()
+    summary.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
     for comparison, arms in rows.items():
         print(comparison, [d["success"] for d in arms.values()])
 
 
-def check(root: Path) -> None:
+def check(root: Path, *, sealed: bool = False) -> None:
     """Recompute counts without checkpoints or GPU from the released per-episode flags."""
-    summary = json.loads((root / "summary.json").read_text())
-    path = root / "robustness.npz"
+    methods = SEALED if sealed else tuple(GROUPS)
+    splits = ("sealed",) if sealed else SPLITS
+    comparisons = FINAL_COMPARISONS if sealed else COMPARISONS
+    summary = json.loads((root / ("sealed.json" if sealed else "summary.json")).read_text())
+    path = root / ("sealed.npz" if sealed else "robustness.npz")
     if hashlib.sha256(path.read_bytes()).hexdigest() != summary["sha256"]:
         raise ValueError("Damaged robustness records")
     with np.load(path) as file:
         rows = dict(file)
-    with np.load("trajectory/data/test.npz") as test:
-        np.testing.assert_array_equal(rows["sample_id"], test["sample_id"])
+    if sealed:
+        from .sealed import gates
+
+        np.testing.assert_array_equal(rows["sample_id"], np.arange(2048))
+        np.testing.assert_array_equal(rows["family"], gates()["family"])
+    else:
+        with np.load("trajectory/data/test.npz") as test:
+            np.testing.assert_array_equal(rows["sample_id"], test["sample_id"])
     for key, expected in (
-        ("methods", list(GROUPS)),
-        ("splits", SPLITS),
+        ("methods", methods),
+        ("splits", splits),
         ("domains", DOMAINS),
         ("seeds", SEEDS),
     ):
@@ -216,9 +261,9 @@ def check(root: Path) -> None:
     np.testing.assert_array_equal(
         rows["success"], rows["crossed"] & rows["passed"] & ~rows["grounded"] & ~rows["contact"]
     )
-    for i, name in enumerate(GROUPS):
+    for i, name in enumerate(methods):
         counts = []
-        for j, split in enumerate(SPLITS):
+        for j, split in enumerate(splits):
             for k, domain in enumerate(DOMAINS):
                 saved = summary["paired"][f"{split}-{domain}"][name]
                 for flag in FLAGS:
@@ -227,10 +272,16 @@ def check(root: Path) -> None:
                 np.testing.assert_array_equal(
                     saved["success_by_seed"], rows["success"][i, j, k].sum(-1)
                 )
+                if sealed:
+                    count = [
+                        rows["success"][i, j, k][:, rows["family"] == q].sum()
+                        for q in range(11, 15)
+                    ]
+                    np.testing.assert_array_equal(saved["by_family"], count)
                 counts.append(saved["success"])
         print(name, *counts)
-    for model in COMPARISONS:
-        for tag, row in effects(rows["success"], model).items():
+    for model in comparisons:
+        for tag, row in effects(rows["success"], model, sealed=sealed).items():
             for name, data in row.items():
                 for key, value in data.items():
                     if value is not None:
@@ -244,9 +295,10 @@ if __name__ == "__main__":
     parser.add_argument("--root", type=Path, default=Path("outputs"))
     parser.add_argument("--out", type=Path, default=Path("outputs/shapes/report"))
     parser.add_argument("--check", type=Path, nargs="?", const=Path("flight/results/shapes"))
+    parser.add_argument("--sealed", action="store_true")
     args = parser.parse_args()
     if args.check:
-        check(args.check)
+        check(args.check, sealed=args.sealed)
     else:
-        collect(args.root, args.out)
-        check(args.out)
+        collect(args.root, args.out, sealed=args.sealed)
+        check(args.out, sealed=args.sealed)

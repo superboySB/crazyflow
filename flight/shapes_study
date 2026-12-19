@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
 # Runs inside gap_jepa/run controls. Only the "train" phase uses the Torch image.
 set -euo pipefail
-phase=${1:?usage: gap_jepa/run controls <demo|train|pilot|robust|timing|report>}
+phase=${1:?usage: gap_jepa/run controls <demo|train|pilot|robust|sealed|timing|report>}
 shift
-if [[ $# == 0 ]]; then set -- 61 62 63 64 65; fi
+if [[ $# == 0 ]]; then
+    if [[ $phase == sealed ]]; then
+        set -- original-bc mixed-bc wm-cem bc-wing jepa-wing bc-extra jepa-extra motion
+    else
+        set -- 61 62 63 64 65
+    fi
+fi
 d=outputs/shapes
 r=outputs/osjg
 case "$phase" in
@@ -48,11 +54,30 @@ case "$phase" in
         python -u -m flight.shapes_robust --mode gap --out "$d/robust/jepa-extra" "$r"/motion/hybrid-6[1-5].npz
         python -u -m flight.shapes_robust --mode gap --out "$d/robust/motion" "$r"/motion/motion-6[1-5].npz
         ;;
+    sealed)
+        for arm in "$@"; do
+            mode=gap
+            case "$arm" in
+                original-bc) mode=bc; model=outputs/gc-rgb-nohist-long/bc;;
+                mixed-bc) mode=bc; model="$d/mixbc/bc";;
+                wm-cem) mode=cem; model="$d/cem/cem";;
+                bc-wing) model="$r/wing/bc";;
+                jepa-wing) model="$r/wing/hybrid";;
+                bc-extra) model="$r/motion/bc";;
+                jepa-extra) model="$r/motion/hybrid";;
+                motion) model="$r/motion/motion";;
+                *) echo "Unknown controller $arm" >&2; exit 2;;
+            esac
+            python -u -m flight.shapes_robust --mode "$mode" --splits sealed \
+                --out "$d/sealed/$arm" "$model"-6[1-5].npz
+        done
+        ;;
     timing)
         python -u -m flight.shapes_timing --jepa "$r/mixed/hybrid-61.npz" --out "$d/timing.json"
         ;;
     report)
         python -u -m flight.shapes_report
+        python -u -m flight.shapes_report --sealed
         ;;
     *) echo "Invalid phase $phase" >&2; exit 2;;
 esac

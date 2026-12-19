@@ -21,7 +21,7 @@ def main() -> None:
     p.add_argument(
         "--splits",
         nargs="+",
-        choices=("orig", "test", "heldout", "stress"),
+        choices=("orig", "test", "heldout", "stress", "sealed"),
         default=["orig", "heldout", "stress"],
     )
     p.add_argument("weights", type=Path, nargs="+")
@@ -48,7 +48,9 @@ def main() -> None:
         path = {
             "orig": Path("trajectory/data/test.npz"),
             "stress": args.root / "osjg/stress.npz",
+            "sealed": args.root / "osjg/sealed.npz",
         }.get(split, args.root / f"shapes/{split}.npz")
+        sim_seed = 2403 if split == "sealed" else 403
         with np.load(path) as f:
             ids = f["sample_id"]
         if len(ids) != 2048:
@@ -61,7 +63,7 @@ def main() -> None:
             for params, model, digest in weights:
                 rows = []
                 for i in range(0, len(ids), batch):
-                    key = jax.random.fold_in(jax.random.key(403), i)
+                    key = jax.random.fold_in(jax.random.key(sim_seed), i)
                     chunk = jax.tree.map(lambda x: x[i : i + batch], plans)
                     rows.append(jax.device_get(run(params, key, chunk, domain=domain)))
                 data = jax.tree.map(lambda *x: np.concatenate(x), *rows)
@@ -72,7 +74,7 @@ def main() -> None:
                     out,
                     **data,
                     sample_id=ids,
-                    seed=403,
+                    seed=sim_seed,
                     domain=domain,
                     split=split,
                     model_sha=digest,

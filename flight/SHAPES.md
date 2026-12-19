@@ -2,10 +2,11 @@
 
 ## 快速复评
 
-从仓库根目录运行。已有 JAX 镜像时，前两条命令在 CPU 上核验逐场结果并生成场景文件。后两条在同一批未见凹缝上分别重飞种子 61 的世界模型与闭环 JEPA。
+从仓库根目录运行。已有 JAX 镜像时，前三条命令在 CPU 上核验逐场结果并生成场景文件。后两条在同一批未见凹缝上分别重飞种子 61 的世界模型与闭环 JEPA。
 
 ```bash
 GPU=cpu ./gap_jepa/run flight.shapes_report --check
+GPU=cpu ./gap_jepa/run flight.shapes_report --check --sealed
 GPU=cpu ./gap_jepa/run study data
 GPU=0 ./gap_jepa/run flight.shapes --mode cem --plans outputs/shapes/heldout.npz \
     --out outputs/check-cem flight/results/osjg/wm-cem-61.npz
@@ -92,6 +93,23 @@ robust-no 和 jepa-robust 从同一个 jepa-closed 开始，只有最后阶段�
 | jepa-extra | 2.325 | 4.656 | 0.065 | 0.096 |
 | motion | 2.326 | 4.653 | 0.064 | 0.095 |
 
+## 新轮廓保留集的强扰动复测
+
+保持八组模型冻结并固定仿真键 2403，仅将扰动从 0.25 改到 1.0。两列总数的分母均为 10240，末四列仅统计强扰动，每类分母为 2560。[逐场标志](results/shapes/sealed.npz)和[统计](results/shapes/sealed.json)保留五个训练种子的配对关系。常规组 81920 次重飞逐场结果与主实验全部一致。
+
+| 方法 | 常规 | 强扰动 | 波纹 | 收颈圆腔 | 双弯角 | 旋叶 |
+|---|---:|---:|---:|---:|---:|---:|
+| original-bc | 2940 | 755 | 320 | 151 | 104 | 180 |
+| mixed-bc | 3172 | 765 | 333 | 138 | 104 | 190 |
+| wm-cem | 5261 | 1430 | 538 | 254 | 229 | 409 |
+| bc-wing | 9207 | 7740 | 2298 | 1665 | 1949 | 1828 |
+| jepa-wing | 9236 | 7698 | 2293 | 1663 | 1928 | 1814 |
+| bc-extra | 9245 | 7798 | 2311 | 1687 | 1958 | 1842 |
+| jepa-extra | 9236 | 7701 | 2304 | 1673 | 1932 | 1792 |
+| motion | 9217 | 7694 | 2299 | 1664 | 1933 | 1798 |
+
+强扰动下，jepa-wing 成功率为 75.18%，比混合示教 BC 高 67.71 个百分点 [65.94, 69.53]，比 wm-cem 高 61.21 个百分点 [59.36, 63.13]。相对同预算 bc-wing 的差为 −0.41 个百分点 [−1.00, 0.20]。继续训练后，jepa-extra 比 bc-extra 低 0.95 个百分点，区间为 [−1.58, −0.33]。motion 对 jepa-extra 的差为 −0.07 个百分点 [−0.39, 0.24]。五个经过可微闭环训练的策略都在收颈圆腔上取得各自最低成功率。试验没有根据这批保留数据再拟合权重。
+
 ## 单步时延
 
 [计时脚本](shapes_timing.py)在同一块 RTX PRO 5000 72GB Blackwell 上，以已驻留显存的相同先导集 RGB 和姿态序列为输入。包含图像特征、控制器、搜索及同步等待新动作和记忆，排除渲染、物理、JIT 编译和主机上传。每组预热 96 拍，随机交错计时 960 拍，JAX 0.12.0.1。结果限于这台机器，未测机载时延。
@@ -119,6 +137,7 @@ TORCH_IMAGE=cf-flight:torch ./gap_jepa/run controls train
 ./gap_jepa/run study motion
 ./gap_jepa/run suite
 ./gap_jepa/run controls robust
+./gap_jepa/run controls sealed
 ./gap_jepa/run controls timing
 GPU=cpu ./gap_jepa/run controls report
 ```
