@@ -37,6 +37,8 @@ def test_correct_trials_and_assets():
         assert ("--shuffle" in serve) == name.endswith("-shuffle")
         evaluate = get("eval", name)
         merge = get("merge", name)
+        for row in (evaluate, merge):
+            assert ("--sensor-noise" in row) == name.startswith("noise-")
         assert value(evaluate, "--shard") == 5 and "--merge" in merge
         for option in ("--checkpoints", "--tof-checkpoint"):
             assert value(serve, option) == value(evaluate, option) == value(merge, option)

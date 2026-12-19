@@ -275,7 +275,8 @@ def test_only_one_unmodified_latent_and_measured_action_survive(monkeypatch, mod
         np.testing.assert_array_equal(b, second)
 
 
-def test_sessions_do_not_share_forecasts():
+@pytest.mark.parametrize("tracker", ["forecast", "forecast-zero"])
+def test_sessions_do_not_share_forecasts(tracker):
     class Stub:
         reactive = True
         text = ("chair",)
@@ -284,12 +285,12 @@ def test_sessions_do_not_share_forecasts():
             if initial is None:
                 np.testing.assert_array_equal(previous, np.zeros(3))
             else:
-                np.testing.assert_allclose(previous, [0.12, 0, 0])
+                np.testing.assert_allclose(previous, [0.12 if tracker == "forecast" else 0, 0, 0])
                 assert initial == int(rgb[0, 0, 0])
             return int(rgb[0, 0, 0]), np.array([2.0, 0, 0])
 
     nav = Navigator(
-        {"kind": "wp-net-0", "compass": True, "carry_waypoint": True, "tracker": "forecast"}, Stub()
+        {"kind": "wp-net-0", "compass": True, "carry_waypoint": True, "tracker": tracker}, Stub()
     )
     for j in (0, 1):
         for i in (1, 2):
@@ -303,3 +304,38 @@ def test_sessions_do_not_share_forecasts():
                     "odometry": [j * 0.12, 0.0, 0.0],
                 },
             )
+
+
+def test_refit_recursive_inputs_and_frozen_weights():
+    from scripts.refine_dynamics import PARTS, unlocked, unroll
+
+    torch.set_num_threads(2)
+    model = MetricTransition(1, dual=True, compass=True)
+    params = unlocked(model)
+    assert not model.training
+    for key, param in model.named_parameters():
+        assert param.requires_grad == (key.split(".")[0] in PARTS)
+    states = torch.randn(4, 4, 256)
+    actions = torch.randn(4, 3, 3)
+    # Conditioning gates start at zero. Give them a gradient before checking action use.
+    opt = torch.optim.AdamW(params, lr=0.001)
+    (unroll(model, states, actions, True) - states[:, 1:]).square().mean().backward()
+    opt.step()
+    opt.zero_grad(set_to_none=True)
+    x = unroll(model, states, actions, True)
+    changed = states.clone()
+    changed[:, 1:] += torch.randn_like(changed[:, 1:])
+    with torch.no_grad():
+        torch.testing.assert_close(x, unroll(model, changed, actions, True))
+        y = unroll(model, states, actions, False)
+        torch.testing.assert_close(x[:, 0], y[:, 0])
+        assert not torch.allclose(y[:, 1:], unroll(model, changed, actions, False)[:, 1:])
+        assert not torch.allclose(x, unroll(model, states, actions.roll(1, 0), True))
+    (x - states[:, 1:]).square().mean().backward()
+    assert any(p.grad is not None and p.grad.norm() > 0 for p in params)
+    for name in PARTS:
+        assert any(
+            p.grad is not None and p.grad.norm() > 0 for p in getattr(model, name).parameters()
+        )
+    with pytest.raises(ValueError, match="four states"):
+        unroll(model, states[:, 1:], actions, True)

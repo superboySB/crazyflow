@@ -77,6 +77,12 @@ UPDATES = {
     "lead-local": ("centered", "guard-margin-bc", "lead"),
     "lead-sig": ("sig-center", "guard-margin-bc", "lead"),
     "forecast": ("centered", "horizon-base", "forecast"),
+    "forecast-zero": ("centered", "horizon-base", "forecast-zero"),
+    "refit-one": ("refit/one", "horizon-base", "forecast"),
+    "refit-recursive": ("refit/recursive", "horizon-base", "forecast"),
+    "one-zero": ("refit/one", "horizon-base", "forecast-zero"),
+    "recursive-zero": ("refit/recursive", "horizon-base", "forecast-zero"),
+    "copy-static": ("centered", "horizon-base-static", "copy"),
     "copy-bc": ("center-bc", "horizon-base", "copy"),
     "copy-sig": ("sig-center", "horizon-base", "copy"),
     "copy": ("centered", "horizon-base", "copy"),
@@ -98,12 +104,19 @@ UPDATED_REPLAY = {
     "deploy-sig-progress": "sig-progress",
     "copy-export": "copy",
     "static-export": "progress-static",
+    "sig-static-export": "sig-static",
     "local-export": "sector-local",
     "sig-local-export": "sig-local",
     "sector-export": "sector",
     "sector-shuffle": "sector",
     "sig-export": "sig",
     "sig-shuffle": "sig",
+    "copy-shuffle": "copy",
+    "progress-shuffle": "progress",
+    "sig-static-shuffle": "sig-static",
+    "noise-copy": "copy",
+    "noise-progress": "progress",
+    "noise-sig-static": "sig-static",
 }
 
 UPDATED_TRAIN = {
@@ -115,7 +128,7 @@ UPDATED_TRAIN = {
 
 
 def upper_folder(root, model):
-    return root / model if model.startswith("adapt/") else root / "upper" / model
+    return root / model if model.startswith(("adapt/", "refit/")) else root / "upper" / model
 
 
 def updated_paths(root, trial):

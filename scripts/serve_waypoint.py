@@ -155,13 +155,15 @@ class Navigator:
         allow_stop = True
         if reactive:
             # Only the prior ablation receives the preceding raw latent and measured motion.
-            prior = self.tracker in ("forecast", "copy")
+            prior = self.tracker in ("forecast", "forecast-zero", "copy")
+            # Suppress physical motion only for the forward head, not yaw or tracking.
+            motion = np.zeros_like(odom) if self.tracker == "forecast-zero" else odom
             initial, out = self.inference.observe(
                 rgb,
                 observed,
                 initial if prior else None,
                 yaw if self.compass else 0.0,
-                odom if prior else previous,
+                motion if prior else previous,
             )
             if self.tracker != "carry":
                 memory, waypoint, allow_stop = bounded_waypoint(

@@ -166,6 +166,8 @@ def load(args):
         vision = [cameras[k] for k in (["siglip", "dinov2"] if ck["dual"] else ["siglip"])]
         tracker = getattr(args, "tracker", "carry")
         prior = tracker if tracker in ("forecast", "copy") else None
+        if tracker == "forecast-zero":
+            prior = "forecast"
         worker = Inference(
             vision, ck, table, mirrored, args.device, args.cuda_graph, members[1:], prior=prior
         )
@@ -210,7 +212,11 @@ if __name__ == "__main__":
         "--custom", action="store_true", help="Publish a user-supplied instruction cache"
     )
     p.add_argument("--shuffle", action="store_true", help="Fixed instruction derangement per cache")
-    p.add_argument("--tracker", choices=(*TRACKERS, "lead", "forecast", "copy"), default="carry")
+    p.add_argument(
+        "--tracker",
+        choices=(*TRACKERS, "lead", "forecast", "forecast-zero", "copy"),
+        default="carry",
+    )
     p.add_argument("--direct", action="store_true")
     p.add_argument("--cuda-graph", action="store_true")
     p.add_argument("--seeds", type=int, nargs="*", default=[0, 1, 2])

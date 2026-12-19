@@ -49,7 +49,7 @@ def probe(model, d, text, steps):
         caption = text[d.ids[i]]
 
         def decode(z, j, i=i, caption=caption):
-            hint = torch.zeros(len(i), 1, 3)
+            hint = torch.zeros(len(i), 1, 3, device=i.device)
             hint[:, 0, 2] = d.yaw[i + j]
             return model.decode(z[:, None], caption, hint, torch.zeros_like(hint))[0][:, 0]
 

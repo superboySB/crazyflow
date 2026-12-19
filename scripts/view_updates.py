@@ -44,6 +44,10 @@ button:hover{text-decoration:underline}footer{padding:20px 0;font-size:13px}
 <div><i class="key gain"></i>新增成功<i class="key loss"></i>失去成功<i class="key"></i>都成功<i class="key miss"></i>都失败</div></div>
 <div id="flights"></div><p id="detail"></p>
 <small>每一列代表一个场景。每格为一对飞行，先按任务，再按种子排列。聚焦某一列可查看场景统计。</small></section>
+<section><div class="legend"><h2>冻结权重复飞</h2>
+<label>评测对象<select id="release"><option value="single">验证选定单模型</option><option value="ensemble">三模型集成</option></select></label></div>
+<p>每格为成功数 / 碰撞数，各飞 157 次。每列只改变对应条件。区间为按场景重采样的 95% 成功率差，单位为百分点。</p>
+<div class="scroll"><table><thead><tr><th>发布组合</th><th>正常</th><th>测距和里程计扰动</th><th>扰动减正常</th><th>指令错配</th><th>正常减错配</th></tr></thead><tbody id="stress"></tbody></table></div></section>
 <section><h2>全部训练组</h2>
 <p>按成功率排序。三个种子分别控制同一架模拟飞机，每条任务执行三次。发布集成不在此表中。</p>
 <div class="scroll"><table><thead><tr><th>实验</th><th>成功</th><th>成功率</th><th>SPL</th><th>碰撞</th><th>误停</th><th>超时</th><th>可停未停</th></tr></thead><tbody id="rows"></tbody></table></div></section>
@@ -64,7 +68,7 @@ function render(){
  const a=el("a").value,b=el("b").value,seed=el("seed").value,all=seed==="all";
  const stats=name=>all?data.models[name]:data.runs[name][Number(seed)];
  const one=stats(a),two=stats(b),delta=one.sr-two.sr;
- const top={"centered":"UMT5 航点 JEPA","center-bc":"UMT5 航点监督","sig-center":"SigLIP 航点 JEPA","sig-bc":"SigLIP 航点监督","adapt/jepa":"偏移视角 JEPA","adapt/views":"偏移视角，去掉位姿一致性","adapt/bc":"偏移视角监督"};
+ const top={"refit/one":"UMT5 单步预测器再训练","refit/recursive":"UMT5 递归预测器再训练","centered":"UMT5 航点 JEPA","center-bc":"UMT5 航点监督","sig-center":"SigLIP 航点 JEPA","sig-bc":"SigLIP 航点监督","adapt/jepa":"偏移视角 JEPA","adapt/views":"偏移视角，去掉位姿一致性","adapt/bc":"偏移视角监督"};
  function recipe(label,name){let [model,ctrl,tracker]=data.groups[name];return label+"　"+top[model]+"　·　ToF "+ctrl+"　·　跟踪 "+tracker}
  el("recipe").replaceChildren(recipe("A",a),document.createElement("br"),recipe("B",b));
  const count=name=>data.outcomes.by_seed[name];
@@ -104,6 +108,23 @@ function render(){
   el("rows").append(r);
  }
 }
+function stress(){
+ const who=el("release").value,rows=data.release[who];
+ el("stress").replaceChildren();
+ for(const p of rows){
+  let row=document.createElement("tr");row.insertCell().textContent=p[0];
+  for(let item of p.slice(1)){
+   const cell=row.insertCell();
+   if(item.length===2){cell.textContent=item.join(" / ");continue}
+   const [mid,lo,hi]=item.map(fixed);
+   cell.textContent=number(mid)+" ["+lo+", "+hi+"]";
+   cell.className=lo>0?"up":hi<0?"down":"";
+  }
+  el("stress").append(row);
+ }
+}
+el("release").onchange=stress;
+stress();
 select("copy","recovery");
 for(let k of ["a","b","seed"]) el(k).onchange=render;
 render();
@@ -126,7 +147,34 @@ def build(report):
     def pick(row):
         return {key: row[key] for key in fields}
 
+    def stress_rows(role):
+        result = []
+        pairs = report["deployment"]["pairs"]
+
+        def flights(name):
+            row = report["deployment"]["rows"][name][role]
+            return [row["successes"], row["collisions"]]
+
+        def interval(name):
+            pair = pairs[name]["sr"]
+            return [pair["delta"], *pair["ci95"]]
+
+        for name in ("copy", "sig-static", "progress"):
+            normal = "deploy-progress" if name == "progress" else name + "-export"
+            result.append(
+                [
+                    normal,
+                    flights(normal),
+                    flights("noise-" + name),
+                    interval(f"{name} {role} noise minus clean"),
+                    flights(name + "-shuffle"),
+                    interval(f"{name} {role} vs shuffled"),
+                ]
+            )
+        return result
+
     result = {
+        "release": {key: stress_rows(key) for key in ("single", "ensemble")},
         "groups": report["groups"],
         "models": {n: pick(r) for n, r in report["models"].items()},
         "runs": {n: [pick(r) for r in report["runs"] if r["name"] == n] for n in report["models"]},

@@ -52,7 +52,10 @@ REFERENCE = {
     "lead": ["sector"],
     "lead-local": ["sector-local", "lead"],
     "lead-sig": ["sig-local", "lead-local"],
-    "forecast": ["copy", "progress", "recovery"],
+    "forecast": ["copy", "progress", "recovery", "forecast-zero"],
+    "refit-one": ["forecast", "one-zero", "copy"],
+    "refit-recursive": ["forecast", "recursive-zero", "refit-one", "copy"],
+    "copy-static": ["copy", "progress-static", "sig-static"],
     "copy": ["progress", "copy-bc", "recovery"],
     "copy-bc": ["progress-upper"],
     "copy-sig": ["sig-progress", "copy"],
@@ -158,6 +161,28 @@ def check_training(root, names):
     return selected, configs
 
 
+def deployment_contrasts():
+    for role in ("single", "ensemble"):
+        for name in ("sector", "sig", "copy", "progress", "sig-static"):
+            normal = "deploy-progress" if name == "progress" else name + "-export"
+            if "noise-" + name in UPDATED_REPLAY:
+                yield name + " " + role + " noise minus clean", "noise-" + name, normal, role
+            yield name + " " + role + " vs shuffled", normal, name + "-shuffle", role
+        for a, b in [
+            ("copy-export", "deploy-progress"),
+            ("copy-export", "sig-static-export"),
+            ("noise-copy", "noise-sig-static"),
+            ("noise-copy", "noise-progress"),
+            ("static-export", "deploy-progress"),
+            ("sig-static-export", "deploy-sig-progress"),
+            ("deploy-progress", "local-export"),
+            ("deploy-sig-progress", "sig-local-export"),
+            ("deploy-progress", "sector-export"),
+            ("deploy-sig-progress", "sig-export"),
+        ]:
+            yield f"{a} {role} minus {b}", a, b, role
+
+
 def deployment_audit(root, expected, selected, text, controllers, trials, weights, index):
     keys = sorted(expected)
     summaries, replay, pairs = {}, {}, {}
@@ -182,6 +207,14 @@ def deployment_audit(root, expected, selected, text, controllers, trials, weight
         if sha != controllers[ctrl]:
             raise ValueError("Mismatched release ToF controller")
         protocol = load(folder / "eval/summary.json")["protocol"]
+        noise = name.startswith("noise-")
+        if bool(protocol.get("sensor_noise")) != noise:
+            raise ValueError("Mismatched sensor stress")
+        for item in lines(folder / "eval/episode_results.jsonl"):
+            if item["mode"] != "state_dynamics" or item["seed"] != episode_seed(
+                item["scene"], item["episode"]
+            ):
+                raise ValueError("Unpaired deployment")
         kind = "siglip" if group == "sig-center" else "umt5"
         summaries[name] = {}
         for role, i in zip(("single", "ensemble"), ids, strict=True):
@@ -190,39 +223,30 @@ def deployment_audit(root, expected, selected, text, controllers, trials, weight
             m = protocol["waypoint_services"][tag]
             if (
                 m.get("tracker") != tracker
-                or m["reactive"] != (tracker not in ("forecast", "copy"))
+                or m["reactive"] != (tracker not in ("forecast", "forecast-zero", "copy"))
                 or m["shuffle"] != name.endswith("-shuffle")
                 or m.get("member_sha256", checksums) != checksums
                 or [m["text_sha256"], m["mirror_sha256"]] != text[kind]
-                or protocol.get("sensor_noise")
+                or m["controller"] != "transition"
+                or not all(m[k] for k in ("centered", "dual", "compass", "carry_waypoint"))
             ):
                 raise ValueError("Mismatched release configuration")
             replay[name, role] = items
-            summaries[name][role] = {"service": m, **metrics(list(items.values()))}
-            if role == "single" and not m["shuffle"]:
+            summaries[name][role] = {
+                "service": m,
+                "sensor_noise": noise,
+                "outcomes": outcomes({name: [items]}, keys)["by_seed"][name][0],
+                **metrics(list(items.values())),
+            }
+            if role == "single" and not (m["shuffle"] or noise):
                 ref = trials[base][i]
                 summaries[name][role]["outcome_changes"] = sum(
                     (items[k]["sr"], items[k]["termination"])
                     != (ref[k]["sr"], ref[k]["termination"])
                     for k in keys
                 )
-    for name in ("sector", "sig"):
-        for role in ("single", "ensemble"):
-            a = replay[name + "-export", role]
-            b = replay[name + "-shuffle", role]
-            pairs[name + " " + role + " vs shuffled"] = compare([a], [b], keys, weights, index)
-    for a, b in [
-        ("copy-export", "deploy-progress"),
-        ("static-export", "deploy-progress"),
-        ("deploy-progress", "local-export"),
-        ("deploy-sig-progress", "sig-local-export"),
-        ("deploy-progress", "sector-export"),
-        ("deploy-sig-progress", "sig-export"),
-    ]:
-        for role in ("single", "ensemble"):
-            pairs[f"{a} {role} minus {b}"] = compare(
-                [replay[a, role]], [replay[b, role]], keys, weights, index
-            )
+    for key, a, b, role in deployment_contrasts():
+        pairs[key] = compare([replay[a, role]], [replay[b, role]], keys, weights, index)
     return {"rows": summaries, "pairs": pairs}
 
 
@@ -247,6 +271,16 @@ def summarize(source, root):
         "adapt/views",
     ]
     selected, cfg = check_training(root, names)
+    for mode in ("one", "recursive"):
+        name = "refit/" + mode
+        selected[name] = []
+        for seed in SEEDS:
+            folder = upper_folder(root, name) / f"wp-{seed}"
+            pick = load(folder / "selected.json")
+            if (folder / "best.pt").exists():
+                check(folder / "best.pt", pick["sha256"])
+            selected[name].append(pick)
+        cfg[name] = cfg["centered"]
     all_trials = BASE | UPDATES
     text, controllers, reference, trials, models, rows = {}, {}, {}, {}, {}, []
     for trial, (model, controller, tracker) in all_trials.items():
@@ -276,7 +310,7 @@ def summarize(source, root):
             m = protocol["waypoint_services"][tag]
             if (
                 not all(m[k] for k in ("centered", "dual", "compass", "carry_waypoint"))
-                or m["reactive"] != (tracker not in ("forecast", "copy"))
+                or m["reactive"] != (tracker not in ("forecast", "forecast-zero", "copy"))
                 or m["controller"] != "transition"
                 or m["upper"] != cfg[model][i]["kind"]
                 or m.get("tracker", "carry") != tracker
@@ -295,7 +329,10 @@ def summarize(source, root):
             distances = [items[k]["ref_m"] for k in keys]
             np.testing.assert_allclose(distances, reference.setdefault("m", distances), atol=1e-4)
             initial = [items[k]["initial"] for k in keys]
-            group = model, i, ("sector" if tracker in ("copy", "forecast", "lead") else tracker)
+            # The very first observation cannot depend on prior motion or refitted dynamics.
+            encoder = "centered" if model.startswith("refit/") else model
+            sector = tracker in ("copy", "forecast", "forecast-zero", "lead")
+            group = encoder, i, ("sector" if sector else tracker)
             np.testing.assert_allclose(initial, reference.setdefault(group, initial), atol=1e-5)
             trials[trial].append(items)
             rows.append({"name": trial, "seed": i, **metrics(list(items.values()))})
@@ -339,7 +376,36 @@ def summarize(source, root):
     }
 
 
+def verify_refits(data, probe):
+    for mode in ("one", "recursive"):
+        picks = data["selected"]["refit/" + mode]
+        for i, pick in zip(SEEDS, picks, strict=True):
+            parent = data["selected"]["centered"][i]
+            cfg = pick["config"]
+            if (
+                cfg["mode"] != mode
+                or cfg["parent"] != parent["sha256"]
+                or cfg["lr"] != 0.00008
+                or cfg["parameters"] != 5267212
+                or (cfg["windows"], cfg["epochs"], cfg["batch"]) != (90507, 5, 512)
+                or (pick["seed"], cfg["seed"], pick["steps"]) != (i, i, 885)
+                or pick["epoch"] != parent["epoch"]
+                or len(pick["sha256"]) != 64
+                or len(pick["losses"]) != cfg["epochs"]
+                or not np.isfinite(pick["losses"]).all()
+            ):
+                raise ValueError("Unmatched refit")
+            for h in ("1", "3"):
+                val = pick["val"][h]
+                expected = probe["centered"][i][h]
+                if not np.isfinite(list(val.values())).all() or min(val.values()) < 0:
+                    raise ValueError("Invalid refit metrics")
+                for k in ("windows", "copy_m", "copy_mse", "observed_m", "carry_m"):
+                    np.testing.assert_allclose(val[k], expected[k], atol=1e-5)
+
+
 def verify_forecasts(data, probe):
+    verify_refits(data, probe)
     for name in ("centered", "sig-center", "adapt/jepa", "adapt/views"):
         for i, (record, selected) in enumerate(
             zip(probe[name], data["selected"][name], strict=True)
@@ -371,7 +437,6 @@ def verify(data):
         or data["groups"] != {k: list(v) for k, v in (BASE | UPDATES).items()}
     ):
         raise ValueError("Different experiment design")
-    success = {}
     for k, name in FILES.items():
         check(HOME / "assets/tof" / (name + ".pt"), data["tof_sha256"][k])
     for i, row in enumerate(data["tracking"]["by_seed"]):
@@ -401,9 +466,24 @@ def verify(data):
                 meta["seed"] != i
                 or meta["checkpoint_sha256"] != expected
                 or meta["shuffle"] != name.endswith("-shuffle")
+                or table[role]["sensor_noise"] != name.startswith("noise-")
+                or meta["tracker"] != UPDATES[UPDATED_REPLAY[name]][2]
                 or table[role]["episodes"] != 157
             ):
                 raise ValueError("Invalid deployment identity")
+            codes = table[role]["outcomes"]
+            if len(codes) != 157 or set(codes) - set("SFCT"):
+                raise ValueError("Missing deployment outcome")
+            for code, field in zip(
+                "SFCT", ("successes", "false_stops", "collisions", "timeout"), strict=True
+            ):
+                if codes.count(code) != table[role][field]:
+                    raise ValueError("Inconsistent deployment counts")
+            if role == "single" and not (meta["shuffle"] or table[role]["sensor_noise"]):
+                raw = data["outcomes"]["by_seed"][UPDATED_REPLAY[name]][i]
+                changes = sum(a != b for a, b in zip(codes, raw, strict=True))
+                if changes != table[role]["outcome_changes"]:
+                    raise ValueError("Inconsistent release replay")
     avg = data["tracking"]["validation_m"]
     for mode, value in avg.items():
         np.testing.assert_allclose(
@@ -440,17 +520,46 @@ def verify(data):
             or not ((ranges[:, 1] <= ranges[:, 0]) & (ranges[:, 0] <= ranges[:, 2])).all()
         ):
             raise ValueError("Inconsistent pre-contact ranges")
-        success[name] = np.mean([[x == "S" for x in seq] for seq in codes], axis=0)
     w = np.random.default_rng(231).multinomial(45, np.full(45, 1 / 45), size=10000)
     idx = np.repeat(np.arange(45), counts)
+
+    def audit_pair(pair, a, b):
+        mask_a = np.array([[x == "S" for x in seq] for seq in a])
+        mask_b = np.array([[x == "S" for x in seq] for seq in b])
+        diff = mask_a.mean(0) - mask_b.mean(0)
+        dist = (w @ np.bincount(idx, weights=diff)) / (w @ counts)
+        np.testing.assert_allclose(
+            pair["sr"]["ci95"], np.quantile(dist, [0.025, 0.975]), atol=1e-10
+        )
+        np.testing.assert_allclose(pair["sr"]["delta"], diff.mean(), atol=1e-10)
+        if (pair["pairs"]["won"], pair["pairs"]["lost"]) != (
+            int((mask_a & ~mask_b).sum()),
+            int((mask_b & ~mask_a).sum()),
+        ):
+            raise ValueError("Mismatched paired outcomes")
+
+    trials = data["outcomes"]["by_seed"]
     for a, names in REFERENCE.items():
         for b in names:
-            entry = data["pairs"][f"{a} minus {b}"]["sr"]
-            diff = success[a] - success[b]
-            dist = (w @ np.bincount(idx, weights=diff)) / (w @ counts)
-            np.testing.assert_allclose(entry["ci95"], np.quantile(dist, [0.025, 0.975]), atol=1e-10)
-            np.testing.assert_allclose(entry["delta"], diff.mean(), atol=1e-10)
-    print("Verified", len(success), "groups and", len(data["pairs"]), "paired comparisons")
+            audit_pair(data["pairs"][f"{a} minus {b}"], trials[a], trials[b])
+    replays = data["deployment"]["rows"]
+    for key, a, b, role in deployment_contrasts():
+        audit_pair(
+            data["deployment"]["pairs"][key],
+            [replays[a][role]["outcomes"]],
+            [replays[b][role]["outcomes"]],
+        )
+    print(
+        "Verified",
+        len(trials),
+        "groups,",
+        len(data["pairs"]),
+        "pairs,",
+        len(replays),
+        "replays and",
+        len(data["deployment"]["pairs"]),
+        "deployment pairs",
+    )
 
 
 if __name__ == "__main__":
