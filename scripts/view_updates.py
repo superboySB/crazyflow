@@ -77,13 +77,15 @@ function render(){
  data.outcomes.scene_sizes.forEach((n,j)=>{
   const col=document.createElement("div"); col.className="stack"; col.tabIndex=0;
   let more=0,less=0;
+  const modes=data.outcomes.target_modes.slice(index,index+n);
+  const mix=[["object","物体"],["near","近点"],["doorway","门口"]].map(([k,label])=>[label,modes.filter(v=>v===k).length]).filter(it=>it[1]>0).map(it=>it.join(" ")).join("、");
   for(let t=0;t<n;t++,index++) for(let s of all?[0,1,2]:[Number(seed)]){
    let x=count(a)[s][index]==="S", y=count(b)[s][index]==="S";
    const cell=document.createElement("i"); cell.className=x?(y?"ok":"gain"):(y?"loss":"miss");
    if(x&&!y)more++; if(y&&!x)less++; col.append(cell);
   }
   gain+=more; loss+=less;
-  const line="场景 "+(j+1)+"　"+n+" 个任务　新增成功 "+more+" 次　失去成功 "+less+" 次";
+  const line="场景 "+data.outcomes.scene_ids[j]+"　"+n+" 个任务（"+mix+"）　新增成功 "+more+" 次　失去成功 "+less+" 次";
   col.onmouseenter=col.onfocus=()=>el("detail").textContent=line;
   col.setAttribute("aria-label",line);map.append(col);
  });
@@ -159,7 +161,7 @@ def build(report):
             pair = pairs[name]["sr"]
             return [pair["delta"], *pair["ci95"]]
 
-        for name in ("copy", "sig-static", "progress"):
+        for name in ("copy", "copy-static", "sig-static", "progress"):
             normal = "deploy-progress" if name == "progress" else name + "-export"
             result.append(
                 [

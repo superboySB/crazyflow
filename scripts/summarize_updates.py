@@ -55,7 +55,10 @@ REFERENCE = {
     "forecast": ["copy", "progress", "recovery", "forecast-zero"],
     "refit-one": ["forecast", "one-zero", "copy"],
     "refit-recursive": ["forecast", "recursive-zero", "refit-one", "copy"],
-    "copy-static": ["copy", "progress-static", "sig-static"],
+    "copy-static": ["copy", "progress-static", "sig-static", "copy-static-bc", "recovery"],
+    "copy-static-bc": ["copy-bc"],
+    "copy-static-sig": ["copy-static", "sig-static", "copy-sig"],
+    "sig-static-bc": ["sig-bc"],
     "copy": ["progress", "copy-bc", "recovery"],
     "copy-bc": ["progress-upper"],
     "copy-sig": ["sig-progress", "copy"],
@@ -64,7 +67,7 @@ REFERENCE = {
     "close": ["sector", "horizon", "recovery"],
     "sector-local": ["sector-bc", "recovery"],
     "progress-static": ["sector-local", "recovery", "sector-static"],
-    "sig-static": ["progress-static", "sig-progress", "recovery"],
+    "sig-static": ["progress-static", "sig-progress", "recovery", "sig-static-bc"],
     "sig-progress": ["progress", "sig", "sig-local", "recovery"],
     "sig-local": ["sector-local", "sig"],
     "flight": ["flight-bc", "sector", "sector-local"],
@@ -163,13 +166,16 @@ def check_training(root, names):
 
 def deployment_contrasts():
     for role in ("single", "ensemble"):
-        for name in ("sector", "sig", "copy", "progress", "sig-static"):
+        for name in ("sector", "sig", "copy", "progress", "sig-static", "copy-static"):
             normal = "deploy-progress" if name == "progress" else name + "-export"
             if "noise-" + name in UPDATED_REPLAY:
                 yield name + " " + role + " noise minus clean", "noise-" + name, normal, role
             yield name + " " + role + " vs shuffled", normal, name + "-shuffle", role
         for a, b in [
             ("copy-export", "deploy-progress"),
+            ("copy-static-export", "copy-export"),
+            ("copy-static-export", "sig-static-export"),
+            ("noise-copy-static", "noise-copy"),
             ("copy-export", "sig-static-export"),
             ("noise-copy", "noise-sig-static"),
             ("noise-copy", "noise-progress"),
@@ -250,11 +256,41 @@ def deployment_audit(root, expected, selected, text, controllers, trials, weight
     return {"rows": summaries, "pairs": pairs}
 
 
-def summarize(source, root):
-    expected = {
-        (e["scene_id"], e["episode_id"]): e["instruction"]
-        for e in load_benchmark(source)["episodes"]
+def select_without_scene(codes, counts):
+    """Rank recipes on all other scenes, keeping every repeat of the held scene together."""
+    folds = []
+    start = 0
+    for n in counts:
+        stop = start + n
+        training = {}
+        for name, rows in codes.items():
+            remainder = "".join(r[:start] + r[stop:] for r in rows)
+            training[name] = (-remainder.count("S"), remainder.count("C"), name)
+        chosen = min(training, key=training.get)
+        test = "".join(r[start:stop] for r in codes[chosen])
+        folds.append(
+            {
+                "chosen": chosen,
+                "episodes": len(test),
+                "successes": test.count("S"),
+                "collisions": test.count("C"),
+            }
+        )
+        start = stop
+    if any(len(r) != start for rows in codes.values() for r in rows):
+        raise ValueError("Inconsistent folds")
+    return {
+        "folds": folds,
+        **{k: sum(f[k] for f in folds) for k in ("episodes", "successes", "collisions")},
     }
+
+
+def summarize(source, root):
+    episodes = load_benchmark(source)["episodes"]
+    expected = {(e["scene_id"], e["episode_id"]): e["instruction"] for e in episodes}
+    modes = {(e["scene_id"], e["episode_id"]): e["target_mode"] for e in episodes}
+    if len(episodes) != len(expected):
+        raise ValueError("Duplicate benchmark key")
     keys = sorted(expected)
     scenes, index = np.unique([k[0] for k in keys], return_inverse=True)
     if len(scenes) != 45 or len(keys) != 157:
@@ -345,6 +381,15 @@ def summarize(source, root):
             for reason in ("collision", "model_stop", "max_steps")
         }
         stats = models[trial]
+        # The first successful decision need not be followed by another successful pose.
+        delays = {reason: [] for reason in stats["missed_by_reason"]}
+        for r in lines(folder / "eval/episode_reach.jsonl"):
+            if r["decision_only_success"] and not r["actual_success"]:
+                first = r["decision_only_first_step"]
+                if not 0 <= first <= r["last_decision_step"]:
+                    raise ValueError("Impossible first stopping opportunity")
+                delays[r["termination"]].append(r["steps"] - first)
+        stats["missed_stop_lead_steps"] = delays
         if len(before_contact) != stats["collisions"]:
             raise ValueError("Inconsistent contact coverage")
         stats["contact_ranges_m"] = before_contact
@@ -359,13 +404,19 @@ def summarize(source, root):
         for a, refs in REFERENCE.items()
         for b in refs
     }
+    codes = outcomes(trials, keys)
     return {
+        "leave_one_scene_out": select_without_scene(codes["by_seed"], codes["scene_sizes"]),
         "deployment": deployment_audit(
             root, expected, selected, text, controllers, trials, weights, index
         ),
         "groups": all_trials,
         "models": models,
-        "outcomes": outcomes(trials, keys),
+        "outcomes": {
+            **codes,
+            "scene_ids": scenes.tolist(),
+            "target_modes": [modes[k] for k in keys],
+        },
         "selected": selected,
         "configs": cfg,
         "tof_sha256": controllers,
@@ -431,6 +482,12 @@ def verify_forecasts(data, probe):
 def verify(data):
     verify_forecasts(data, load(HOME / "reports/metric_rollout.json"))
     counts = data["outcomes"]["scene_sizes"]
+    modes = data["outcomes"]["target_modes"]
+    scenes = data["outcomes"]["scene_ids"]
+    if scenes != sorted(set(scenes)) or len(scenes) != len(counts):
+        raise ValueError("Invalid scene order")
+    if len(modes) != 157 or [modes.count(k) for k in ("object", "near", "doorway")] != [124, 30, 3]:
+        raise ValueError("Invalid target modes")
     if (
         len(counts) != 45
         or sum(counts) != 157
@@ -512,6 +569,11 @@ def verify(data):
             != data["models"][name]["missed_stops"]
         ):
             raise ValueError("Inconsistent missed stop counts")
+        delays = data["models"][name]["missed_stop_lead_steps"]
+        if {k: len(v) for k, v in delays.items()} != data["models"][name][
+            "missed_by_reason"
+        ] or any(not 1 <= t <= 100 for group in delays.values() for t in group):
+            raise ValueError("Invalid time to failure")
         ranges = np.asarray(data["models"][name]["contact_ranges_m"]).reshape(-1, 3)
         if (
             len(ranges) != data["models"][name]["collisions"]
@@ -539,6 +601,8 @@ def verify(data):
             raise ValueError("Mismatched paired outcomes")
 
     trials = data["outcomes"]["by_seed"]
+    if select_without_scene(trials, counts) != data["leave_one_scene_out"]:
+        raise ValueError("Inconsistent out-of-scene selection")
     for a, names in REFERENCE.items():
         for b in names:
             audit_pair(data["pairs"][f"{a} minus {b}"], trials[a], trials[b])

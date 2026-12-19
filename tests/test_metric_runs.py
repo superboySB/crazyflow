@@ -56,3 +56,15 @@ def test_correct_trials_and_assets():
         else:
             assert value(serve, "--tof-checkpoint").parent.name == controller
             assert evaluate.count("--policy") == 3
+
+
+def test_all_seeds_of_held_scene_excluded_from_selection():
+    from scripts.summarize_updates import select_without_scene
+
+    records = {"a": ["SSSFF"] * 3, "b": ["FFCSS"] * 3}
+    result = select_without_scene(records, [3, 2])
+    assert [r["chosen"] for r in result["folds"]] == ["b", "a"]
+    assert (result["successes"], result["collisions"], result["episodes"]) == (0, 3, 15)
+    # On the second scene the training successes tie. The safer arm wins on scene one.
+    records["a"] = ["FFFTT"] * 3
+    assert select_without_scene(records, [3, 2])["folds"][1]["chosen"] == "a"
