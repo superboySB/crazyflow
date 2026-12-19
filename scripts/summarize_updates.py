@@ -1,0 +1,407 @@
+"""Audit upper training traces and full sensor-in-the-loop rollouts for the recovery study."""
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+
+from scale_nav.data import load_benchmark
+from scale_nav.teacher import episode_seed
+from scripts.metric_suite import UPDATED_REPLAY, UPDATES, deployment, upper_folder
+from scripts.summarize_metric import check_epoch, outcomes
+from scripts.summarize_transition import compare, metrics
+from scripts.summarize_waypoint import SEEDS, lines, load, load_trials
+from scripts.verify_metric import check
+
+BASE = {"recovery": ("centered", "escape-risk-jepa", "carry")}
+FILES = {
+    "escape-risk-jepa": "transition-recovery",
+    "horizon-margin": "transition-guard",
+    "horizon-base": "transition-progress",
+    "bypass-margin": "transition-bypass",
+    "bypass-fit": "transition-flight-bypass",
+    "bypass-fit-bc": "supervised-flight-bypass",
+    "guard-margin-bc": "supervised-guard",
+}
+REFERENCE = {
+    "bypass": ["sector", "progress"],
+    "guard": ["recovery"],
+    "safety": ["guard"],
+    "envelope": ["safety"],
+    "horizon": ["recovery", "safety"],
+    "sector": [
+        "horizon",
+        "sector-local",
+        "sector-upper",
+        "sector-bc",
+        "sector-static",
+        "recovery",
+        "envelope",
+    ],
+    "progress": ["sector", "sector-local", "envelope", "recovery"],
+    "lead": ["sector"],
+    "lead-local": ["sector-local", "lead"],
+    "lead-sig": ["sig-local", "lead-local"],
+    "gate": ["horizon"],
+    "range": ["gate", "horizon", "sector"],
+    "close": ["sector", "horizon", "recovery"],
+    "sector-local": ["sector-bc", "recovery"],
+    "sig-progress": ["progress", "sig", "sig-local", "recovery"],
+    "sig-local": ["sector-local", "sig"],
+    "flight": ["flight-bc", "sector", "sector-local"],
+    "sig": ["sector", "sig-bc"],
+    "relocalize": ["sector", "relocalize-views", "relocalize-bc", "recovery"],
+    "relocalize-views": ["sector"],
+    "relocalize-bc": ["sector-upper"],
+}
+HOME = Path(__file__).resolve().parents[1]
+
+
+def check_training(root, names):
+    selected, configs = {}, {}
+    views = None
+    for model in names:
+        adapted = model.startswith("adapt/")
+        column = model.startswith("column")
+        bc = model.endswith("bc")
+        rounds = 4 if adapted else 10 if column else 8
+        selected[model], configs[model] = [], []
+        for seed in [0] if column else SEEDS:
+            folder = upper_folder(root, model) / f"wp-{seed}"
+            cfg = load(folder / "config.json")
+            epochs = list(lines(folder / "metrics.jsonl"))
+            pick = load(folder / "selected.json")
+            kind = "metric_bc" if bc else "metric_jepa"
+            if (
+                cfg["kind"] != kind
+                or not all(cfg[x] for x in ("centered", "dual", "compass"))
+                or cfg["seed"] != seed
+                or cfg["batch"] != 192
+                or cfg["steps"] != 472 * rounds
+                or cfg["epochs"] != rounds
+                or len(epochs) != rounds + int(adapted)
+                or bool(cfg.get("columns")) != column
+                or bool(cfg.get("siglip_text")) != model.startswith("sig-")
+            ):
+                raise ValueError(f"Wrong training configuration for {folder}")
+            if adapted:
+                base = "center-bc" if bc else "centered"
+                parent = selected[base][seed]
+                views = views or cfg["views"]
+                if (
+                    cfg["parent"] != parent["sha256"]
+                    or cfg["adaptation"] != model.split("/")[1]
+                    or cfg["views"] != views
+                    or len(views) != 64
+                ):
+                    raise ValueError("Wrong parent or modified recovery views")
+                np.testing.assert_allclose(
+                    epochs[0]["val"]["on_path"], parent["val"]["selection"], atol=1e-5
+                )
+            if bc and not adapted:
+                ref = {"column-bc": "column", "sig-bc": "sig-center", "center-bc": "centered"}[
+                    model
+                ]
+                if cfg != {**configs[ref][seed], "kind": kind}:
+                    raise ValueError("Unmatched supervised budget")
+            for j, e in enumerate(epochs, int(not adapted)):
+                if (e["seed"], e["step"], e["epoch"]) != (seed, 472 * j, j):
+                    raise ValueError("Incomplete training trace")
+                val = e["val"]
+                score = (
+                    0.5 * val["mean_error_m"]
+                    + 0.3 * val["start_error_m"]
+                    + 0.2 * val["near_error_m"]
+                )
+                if adapted:
+                    np.testing.assert_allclose(score, val["on_path"], atol=1e-5)
+                    score = 0.5 * score + 0.2 * val["realigned_start_m"] + 0.3 * val["off_path_m"]
+                    if j:
+                        loss, base_loss, target, physical = e["losses"]
+                        weight = 1.5 if model == "adapt/jepa" else 0.0
+                        np.testing.assert_allclose(
+                            loss, base_loss + 0.85 * target + weight * physical, atol=1e-5
+                        )
+                else:
+                    check_epoch(e["train"], bc)
+                np.testing.assert_allclose(score, val["selection"], atol=1e-5)
+            best = min(epochs, key=lambda e: e["val"]["selection"])
+            v = pick["val"]
+            if (
+                (pick["seed"], pick["epoch"]) != (seed, best["epoch"])
+                or (v["episodes"], v["frames"], v["pairs"]) != (140, 5614, 5474)
+                or len(pick["sha256"]) != 64
+                or not np.isfinite(list(v.values())).all()
+            ):
+                raise ValueError("Incorrect validation selection")
+            np.testing.assert_allclose(v["selection"], best["val"]["selection"], atol=1e-5)
+            if (folder / "best.pt").exists():
+                check(folder / "best.pt", pick["sha256"])
+            configs[model].append(cfg)
+            selected[model].append(pick)
+    return selected, configs
+
+
+def deployment_audit(root, expected, selected, text, controllers, trials, weights, index):
+    keys = sorted(expected)
+    summaries, replay, pairs = {}, {}, {}
+    for name, base in UPDATED_REPLAY.items():
+        top, bottom, ids = deployment(root, name)
+        group, ctrl, tracker = UPDATES[base]
+        checksums = []
+        choices = []
+        for i in SEEDS:
+            pick = load(top / f"wp-{i}/selected.json")
+            trained = selected[group][i]
+            if pick["training_sha256"] != trained["sha256"] or pick["epoch"] != trained["epoch"]:
+                raise ValueError("Export source mismatch")
+            check(top / f"wp-{i}/best.pt", pick["sha256"])
+            checksums.append(pick["sha256"])
+            choices.append(pick)
+        ensemble = hashlib.sha256("".join(checksums).encode()).hexdigest()
+        choices.append({"epoch": 0, "sha256": ensemble})
+        folder = root / name
+        scores, sha = load_trials(folder, expected, choices, ("wp-net",), ids)
+        check(bottom, sha)
+        if sha != controllers[ctrl]:
+            raise ValueError("Mismatched release ToF controller")
+        protocol = load(folder / "eval/summary.json")["protocol"]
+        kind = "siglip" if group == "sig-center" else "umt5"
+        summaries[name] = {}
+        for role, i in zip(("single", "ensemble"), ids, strict=True):
+            tag = f"wp-net-{i}"
+            items = scores[tag]
+            m = protocol["waypoint_services"][tag]
+            if (
+                m.get("tracker") != tracker
+                or m["shuffle"] != name.endswith("-shuffle")
+                or m.get("member_sha256", checksums) != checksums
+                or [m["text_sha256"], m["mirror_sha256"]] != text[kind]
+                or protocol.get("sensor_noise")
+            ):
+                raise ValueError("Mismatched release configuration")
+            replay[name, role] = items
+            summaries[name][role] = {"service": m, **metrics(list(items.values()))}
+            if role == "single" and not m["shuffle"]:
+                ref = trials[base][i]
+                summaries[name][role]["outcome_changes"] = sum(
+                    (items[k]["sr"], items[k]["termination"])
+                    != (ref[k]["sr"], ref[k]["termination"])
+                    for k in keys
+                )
+    for name in ("sector", "sig"):
+        for role in ("single", "ensemble"):
+            a = replay[name + "-export", role]
+            b = replay[name + "-shuffle", role]
+            pairs[name + " " + role + " vs shuffled"] = compare([a], [b], keys, weights, index)
+    for a, b in [
+        ("deploy-progress", "local-export"),
+        ("deploy-sig-progress", "sig-local-export"),
+        ("deploy-progress", "sector-export"),
+        ("deploy-sig-progress", "sig-export"),
+    ]:
+        for role in ("single", "ensemble"):
+            pairs[f"{a} {role} minus {b}"] = compare(
+                [replay[a, role]], [replay[b, role]], keys, weights, index
+            )
+    return {"rows": summaries, "pairs": pairs}
+
+
+def summarize(source, root):
+    expected = {
+        (e["scene_id"], e["episode_id"]): e["instruction"]
+        for e in load_benchmark(source)["episodes"]
+    }
+    keys = sorted(expected)
+    scenes, index = np.unique([k[0] for k in keys], return_inverse=True)
+    if len(scenes) != 45 or len(keys) != 157:
+        raise ValueError("Unexpected test split")
+    names = [
+        "centered",
+        "center-bc",
+        "column",
+        "column-bc",
+        "sig-center",
+        "sig-bc",
+        "adapt/jepa",
+        "adapt/bc",
+        "adapt/views",
+    ]
+    selected, cfg = check_training(root, names)
+    all_trials = BASE | UPDATES
+    text, controllers, reference, trials, models, rows = {}, {}, {}, {}, {}, []
+    for trial, (model, controller, tracker) in all_trials.items():
+        folder = root / trial
+        scores, sha = load_trials(folder, expected, selected[model], ("wp-net",))
+        if controllers.setdefault(controller, sha) != sha:
+            raise ValueError("Different controller in paired comparison")
+        if controller in FILES:
+            check(HOME / "assets/tof" / (FILES[controller] + ".pt"), sha)
+        elif (root / "tof2" / controller / "best.pt").exists():
+            check(root / "tof2" / controller / "best.pt", sha)
+        for r in lines(folder / "eval/episode_results.jsonl"):
+            if r["mode"] != "state_dynamics" or r["seed"] != episode_seed(r["scene"], r["episode"]):
+                raise ValueError("Unpaired simulation")
+        protocol = load(folder / "eval/summary.json")["protocol"]
+        if protocol.get("sensor_noise", False):
+            raise ValueError("Expected clean sensor simulation")
+        trials[trial] = []
+        for i in SEEDS:
+            tag = f"wp-net-{i}"
+            m = protocol["waypoint_services"][tag]
+            if (
+                not all(m[k] for k in ("centered", "dual", "compass", "reactive", "carry_waypoint"))
+                or m["controller"] != "transition"
+                or m["upper"] != cfg[model][i]["kind"]
+                or m.get("tracker", "carry") != tracker
+                or m.get("shuffle")
+            ):
+                raise ValueError(f"Wrong deployment for {trial}")
+            kind = "siglip" if model.startswith("sig-") else "umt5"
+            hashes = [m["text_sha256"], m["mirror_sha256"]]
+            if (
+                text.setdefault(kind, hashes) != hashes
+                or any(len(x) != 64 for x in hashes)
+                or (kind == "siglip") != (hashes[0] == hashes[1])
+            ):
+                raise ValueError("Unexpected instruction embeddings")
+            items = scores[tag]
+            distances = [items[k]["ref_m"] for k in keys]
+            np.testing.assert_allclose(distances, reference.setdefault("m", distances), atol=1e-4)
+            initial = [items[k]["initial"] for k in keys]
+            group = model, i, tracker
+            np.testing.assert_allclose(initial, reference.setdefault(group, initial), atol=1e-5)
+            trials[trial].append(items)
+            rows.append({"name": trial, "seed": i, **metrics(list(items.values()))})
+        all_rows = [r for x in trials[trial] for r in x.values()]
+        models[trial] = metrics(all_rows)
+        models[trial]["missed_by_reason"] = {
+            reason: sum(
+                r["reached"] and not r["sr"] and r["termination"] == reason for r in all_rows
+            )
+            for reason in ("collision", "model_stop", "max_steps")
+        }
+        stats = models[trial]
+        print(
+            trial,
+            *[stats[k] for k in ["successes", "collisions", "false_stops", "timeout", "spl"]],
+            flush=True,
+        )
+    weights = np.random.default_rng(231).multinomial(45, np.full(45, 1 / 45), size=10000)
+    pairs = {
+        f"{a} minus {b}": compare(trials[a], trials[b], keys, weights, index)
+        for a, refs in REFERENCE.items()
+        for b in refs
+    }
+    return {
+        "deployment": deployment_audit(
+            root, expected, selected, text, controllers, trials, weights, index
+        ),
+        "groups": all_trials,
+        "models": models,
+        "outcomes": outcomes(trials, keys),
+        "selected": selected,
+        "configs": cfg,
+        "tof_sha256": controllers,
+        "text_sha256": text,
+        "runs": rows,
+        "pairs": pairs,
+        "tracking": load(root / "tracking.json"),
+    }
+
+
+def verify(data):
+    counts = data["outcomes"]["scene_sizes"]
+    if (
+        len(counts) != 45
+        or sum(counts) != 157
+        or data["groups"] != {k: list(v) for k, v in (BASE | UPDATES).items()}
+    ):
+        raise ValueError("Different experiment design")
+    success = {}
+    for k, name in FILES.items():
+        check(HOME / "assets/tof" / (name + ".pt"), data["tof_sha256"][k])
+    for i, row in enumerate(data["tracking"]["by_seed"]):
+        meta = load(HOME / f"assets/metric/wp-{i}/selected.json")
+        if (
+            row["sha256"] != meta["sha256"]
+            or meta["training_sha256"] != data["selected"]["centered"][i]["sha256"]
+        ):
+            raise ValueError("Inconsistent tracking validation")
+        check(HOME / f"assets/metric/wp-{i}/best.pt", row["sha256"])
+    for i, pick in enumerate(data["selected"]["sig-center"]):
+        meta = load(HOME / f"assets/metric-siglip/wp-{i}/selected.json")
+        if meta["seed"] != i or meta["training_sha256"] != pick["sha256"]:
+            raise ValueError("Unselected SigLIP checkpoint")
+        check(HOME / f"assets/metric-siglip/wp-{i}/best.pt", meta["sha256"])
+    for name in UPDATED_REPLAY:
+        top, bottom, ids = deployment(HOME, name)
+        table = data["deployment"]["rows"][name]
+        members = [load(top / f"wp-{i}/selected.json")["sha256"] for i in SEEDS]
+        for role, i in zip(("single", "ensemble"), ids, strict=True):
+            meta = table[role]["service"]
+            expected = (
+                members[i] if i < 3 else hashlib.sha256("".join(members).encode()).hexdigest()
+            )
+            check(bottom, meta["tof_sha256"])
+            if (
+                meta["seed"] != i
+                or meta["checkpoint_sha256"] != expected
+                or meta["shuffle"] != name.endswith("-shuffle")
+                or table[role]["episodes"] != 157
+            ):
+                raise ValueError("Invalid deployment identity")
+    avg = data["tracking"]["validation_m"]
+    for mode, value in avg.items():
+        np.testing.assert_allclose(
+            value, np.mean([r["scores"][mode]["selection"] for r in data["tracking"]["by_seed"]])
+        )
+    if min(avg, key=avg.get) != data["tracking"]["chosen"]:
+        raise ValueError("Unselected tracking mode")
+    for name in data["groups"]:
+        runs = [r for r in data["runs"] if r["name"] == name]
+        codes = data["outcomes"]["by_seed"][name]
+        if (
+            len(codes) != 3
+            or [r["seed"] for r in runs] != list(SEEDS)
+            or any(len(x) != 157 or set(x) - set("SFCT") for x in codes)
+        ):
+            raise ValueError("Missing or unexpected trial")
+        for x, m in zip([*codes, "".join(codes)], [*runs, data["models"][name]], strict=True):
+            for code, k in zip(
+                "SFCT", ["successes", "false_stops", "collisions", "timeout"], strict=True
+            ):
+                if x.count(code) != m[k] or m["episodes"] != len(x):
+                    raise ValueError("Counts disagree")
+            np.testing.assert_allclose(m["sr"], x.count("S") / len(x))
+        if (
+            sum(data["models"][name]["missed_by_reason"].values())
+            != data["models"][name]["missed_stops"]
+        ):
+            raise ValueError("Inconsistent missed stop counts")
+        success[name] = np.mean([[x == "S" for x in seq] for seq in codes], axis=0)
+    w = np.random.default_rng(231).multinomial(45, np.full(45, 1 / 45), size=10000)
+    idx = np.repeat(np.arange(45), counts)
+    for a, names in REFERENCE.items():
+        for b in names:
+            entry = data["pairs"][f"{a} minus {b}"]["sr"]
+            diff = success[a] - success[b]
+            dist = (w @ np.bincount(idx, weights=diff)) / (w @ counts)
+            np.testing.assert_allclose(entry["ci95"], np.quantile(dist, [0.025, 0.975]), atol=1e-10)
+            np.testing.assert_allclose(entry["delta"], diff.mean(), atol=1e-10)
+    print("Verified", len(success), "groups and", len(data["pairs"]), "paired comparisons")
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--source", type=Path, default=Path("/nav/refs/ScaleNav"))
+    p.add_argument("--root", type=Path, default=Path("/nav/runs/dec20"))
+    p.add_argument("--output", type=Path, default=HOME / "reports/updates.json")
+    p.add_argument("--verify", action="store_true")
+    args = p.parse_args()
+    if not args.verify:
+        result = summarize(args.source, args.root)
+        args.output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
+    verify(load(args.output))

@@ -94,3 +94,113 @@ def test_compass_is_single_scalar_and_resets():
         np.testing.assert_allclose(out["waypoint"], [1.0, 0.2 * i])
     fresh = nav.predict(bytes(RGB_BYTES), {**state, "session": "b" * 32})
     np.testing.assert_allclose(fresh["waypoint"], [1.0, 0.0])
+
+
+def test_bounded_tracker_keeps_only_displacement_and_goal():
+    from scale_nav.waypoint_tracking import bounded_waypoint, rotate
+
+    p = np.array([4.0, 0.1])
+    state, out, ok = bounded_waypoint(None, np.zeros(3), 0.0, p, "sector")
+    np.testing.assert_allclose(out, p)
+    assert not ok
+    yaw = 0.18
+    for j in range(11):
+        pos = state[0].copy()
+        odom = np.array([0.11, -0.01, yaw if j == 0 else 0.0])
+        pos += rotate(odom[:2], yaw - odom[2])
+        obs = rotate(p - pos, -yaw)
+        state, out, ok = bounded_waypoint(state, odom, yaw, obs, "sector")
+        np.testing.assert_allclose(out, obs, atol=1e-6)
+        assert ok == (np.linalg.norm(pos) >= 1.0)
+    reset, point, ok = bounded_waypoint(None, np.zeros(3), 0.0, np.array([0.0, 0.0]), "start")
+    np.testing.assert_allclose(point, [1.75, 0.0])
+    assert not ok
+    np.testing.assert_array_equal(reset[0], np.zeros(2))
+
+
+def test_column_model_single_frame_and_export():
+    pytest.importorskip("centered_osj.src.models")
+    from scale_nav.metric_transition import load_policy
+
+    torch.set_num_threads(1)
+    model = MetricTransition(0, dual=True, compass=True, centered=True, columns=True)
+    model.inference_only()
+    new = load_policy(
+        {
+            "seed": 0,
+            "dual": True,
+            "compass": True,
+            "centered": True,
+            "columns": True,
+            "inference_only": True,
+            "model": model.state_dict(),
+        }
+    )
+    frames = torch.randn(2, 17, 1536)
+    with torch.inference_mode():
+        torch.testing.assert_close(new.encode(frames), model.encode(frames))
+
+
+@pytest.mark.parametrize("tracker", ["gate", "range", "close", "sector"])
+def test_prior_controls_stop_without_history_leak(tracker):
+    class Stub:
+        reactive = True
+        text = ("cabinet",)
+
+        def observe(self, rgb, command, initial, yaw, previous):
+            assert initial is None
+            return None, np.array([0.35, 0, 0.98])
+
+    nav = Navigator(
+        {"kind": "wp-net-0", "compass": True, "carry_waypoint": True, "tracker": tracker}, Stub()
+    )
+    state = {
+        "session": "c" * 32,
+        "step": 0,
+        "instruction": "cabinet",
+        "previous": [0.0] * 3,
+        "odometry": [0.0] * 3,
+    }
+    first = nav.predict(bytes(RGB_BYTES), state)
+    for j in range(1, 11):
+        end = nav.predict(bytes(RGB_BYTES), {**state, "step": j, "odometry": [0.12, 0.0, 0.0]})
+    fresh = nav.predict(bytes(RGB_BYTES), {**state, "session": "d" * 32})
+    assert first["stop"] == 0 and end["stop"] > 0.9
+    assert first == fresh
+    np.testing.assert_allclose(first["waypoint"], [0.35 if tracker == "gate" else 1.75, 0.0])
+
+
+def test_siglip_text_fit_and_mirror():
+    from scripts.serve_full import text_table
+
+    phrases = {"left": torch.randn(768), "right": torch.randn(768)}
+    fit = {"center": torch.zeros(768), "directions": torch.eye(768)}
+    table = text_table(phrases, fit, "siglip", "cpu")
+    for k, row in table.items():
+        torch.testing.assert_close(row, torch.nn.functional.normalize(phrases[k][None]))
+    with pytest.raises(ValueError):
+        text_table(phrases, fit, "umt5", "cpu")
+
+
+def test_track_replay_known_motion():
+    from types import SimpleNamespace
+
+    from scale_nav.waypoint import targets
+    from scale_nav.waypoint_tracking import TRACKERS
+    from scripts.validate_tracking import score
+
+    x = np.linspace(0, 1, 13)
+    p = np.stack([np.zeros_like(x), np.zeros_like(x), -2 * x], 1)
+    ep = SimpleNamespace(body_positions=p, quats=np.tile([1.0, 0, 0, 0], (13, 1)))
+    for tracker in TRACKERS:
+        assert score([ep], targets(ep), tracker)["selection"] < 1e-6
+
+
+def test_lead_uses_measured_velocity_and_current_frame():
+    from scale_nav.waypoint_tracking import near_next_step
+
+    point = np.array([0.85, 0.0])
+    assert near_next_step(point, np.array([0.12, 0.0, 0.0]))
+    assert near_next_step(point, np.array([0.0, 0.12, np.pi / 2]))
+    assert not near_next_step(point, np.array([-0.12, 0.0, 0.0]))
+    assert not near_next_step(np.array([1.0, 0.0]), np.array([1.0, 0.0, 0.0]))

@@ -40,7 +40,11 @@ def export(root, output, choice):
     ):
         raise ValueError("Expected a selected metric checkpoint")
     net = MetricTransition(
-        seed, dual=ck["dual"], compass=ck["compass"], centered=ck.get("centered", False)
+        seed,
+        dual=ck["dual"],
+        compass=ck["compass"],
+        centered=ck.get("centered", False),
+        columns=ck.get("columns", False),
     ).eval()
     net.load_state_dict(ck["model"])
     torch.manual_seed(231)
@@ -56,6 +60,9 @@ def export(root, output, choice):
     out = output / f"wp-{seed}"
     out.mkdir(exist_ok=True, parents=True)
     data = {k: ck[k] for k in ("kind", "dual", "compass", "seed", "epoch", "text_fit")}
+    for name in ("columns", "siglip_text"):
+        if name in ck:
+            data[name] = ck[name]
     data.update(
         centered=ck.get("centered", False),
         inference_only=True,

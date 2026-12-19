@@ -17,7 +17,7 @@ import torch
 from scale_nav.full_dataset import digest, gather_text, load_dict
 from scale_nav.student_client import RGB_SHAPE
 from scale_nav.waypoint import directional_hint, make_waypoint
-from scale_nav.waypoint_tracking import track, update_waypoint
+from scale_nav.waypoint_tracking import bounded_waypoint, near_next_step, track, update_waypoint
 from scripts.serve_full import Policy, text_table
 from scripts.serve_student import handler
 
@@ -113,7 +113,10 @@ class Navigator:
         self.inference = inference
         self.planner = planner
         self.carry = info.get("carry_waypoint", False)
+        self.tracker = info.get("tracker", "carry")
         self.compass = info.get("compass", False)
+        if self.tracker != "carry" and not (self.compass and self.carry):
+            raise ValueError("A bounded tracker requires relative yaw and local tracking")
         self.sessions = OrderedDict()
         self.mapping = shuffle_text(inference.text) if "-shuffle-" in info["kind"] else None
 
@@ -149,13 +152,20 @@ class Navigator:
         rgb = np.frombuffer(body, np.uint8, RGB_BYTES).reshape(RGB_SHAPE)
         observed = self.mapping[command] if self.mapping else command
         reactive = getattr(self.inference, "reactive", False)
+        allow_stop = True
         if reactive:
             # No image or waypoint is ever fed back into the JEPA upper policy.
-            # Only the optional local tracker propagates a two-scalar point.
+            # Only the local tracker propagates a waypoint and optional XY displacement.
             initial, out = self.inference.observe(
                 rgb, observed, None, yaw if self.compass else 0.0, previous
             )
-            waypoint = update_waypoint(old, odom, out[:2]) if self.carry else out[:2]
+            if self.tracker != "carry":
+                memory, waypoint, allow_stop = bounded_waypoint(
+                    old, odom, yaw, out[:2], self.tracker
+                )
+            else:
+                waypoint = update_waypoint(old, odom, out[:2]) if self.carry else out[:2]
+                memory = waypoint if self.carry else None
         else:
             initial, out = self.inference.observe(rgb, observed, initial, yaw)
             waypoint = update_waypoint(old, odom, out[:2])
@@ -163,15 +173,17 @@ class Navigator:
             raise ValueError("Invalid model prediction")
         base = track(waypoint)
         stop = 1.0 if np.linalg.norm(waypoint) <= 0.65 else float(out[2])
+        if self.tracker == "lead" and near_next_step(waypoint, odom):
+            stop = 1.0
+        if not allow_stop:
+            stop = 0.0
         if self.planner is not None:
             ranges = np.frombuffer(body, "<f4", offset=RGB_BYTES).reshape(4, 8, 8)
             delta = self.planner(ranges, waypoint, base, previous)
         else:
             delta = base
         context = (
-            (None, waypoint if self.carry else None, yaw if self.compass else 0.0)
-            if reactive
-            else (initial, waypoint, yaw)
+            (None, memory, yaw if self.compass else 0.0) if reactive else (initial, waypoint, yaw)
         )
         self.sessions[key] = (step + 1, command, *context)
         self.sessions.move_to_end(key)

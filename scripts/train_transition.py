@@ -22,13 +22,18 @@ def bind(data, folder):
     if hasattr(data, "phrases"):
         return
     eps = load_episodes(data.source, instructions="diverse")
-    for e, r in zip(eps, data.rows, strict=True):
-        if (e.episode_id, e.scene_id, len(e.positions)) != (r["key"], r["group"], r["frames"]):
-            raise ValueError("Mismatched alternate caption")
+    bind_motion(data, eps)
     table = load_dict(folder / "diverse-umt5.pt")
     raw = torch.stack([table[e.instruction] for e in eps]).to(data.device)
     alt = transform_text(raw, data.fits["umt5"])
     data.phrases = torch.stack((data.texts["umt5"][data.commands], alt), 1)
+
+
+def bind_motion(data, eps):
+    """Validate the episode order and attach action labels independently of text features."""
+    for e, r in zip(eps, data.rows, strict=True):
+        if (e.episode_id, e.scene_id, len(e.positions)) != (r["key"], r["group"], r["frames"]):
+            raise ValueError("Mismatched alternate caption")
     data.hints = torch.tensor(
         [
             [directional_hint(r["instruction"]), directional_hint(e.instruction)]

@@ -19,35 +19,68 @@ from scale_nav.transition import advance
 from scale_nav.waypoint import NEAR, directional_hint
 from scripts.cache_reflected_text import reflect
 from scripts.train_student import schedule, write_json
-from scripts.train_transition import bind, lookahead
+from scripts.train_transition import bind, bind_motion, lookahead
 
 
-def prepare(args):
+def prepare(args, device="cuda"):
     data = FullData(
-        args.root, args.source, "simulation", ["sig-umt", "nav3"] if args.dual else ["sig-umt"]
+        args.root,
+        args.source,
+        "simulation",
+        ["sig-umt", "nav3"] if args.dual else ["sig-umt"],
+        device=device,
     )
-    init = load_dict(args.pretrained / "sig-umt-0" / "pretrain.pt")
-    data.bind_text("umt5", init["text_fit"])
-    bind(data, args.text)
     eps = load_episodes(data.source, instructions="diverse")
     data.yaw = torch.as_tensor(
         np.concatenate([habitat_yaw(e.quats)[0] - habitat_yaw(e.quats) for e in eps]),
         dtype=torch.float32,
         device=data.device,
     )
-    captions = load_dict(args.reflected)
-    mirrored = [
-        [reflect(data.rows[i]["instruction"]), reflect(eps[i].instruction)] for i in data.train
-    ]
-    raw = torch.stack([captions[line] for pair in mirrored for line in pair]).to(data.device)
-    phrases = data.phrases.clone()
-    phrases[data.train_ids] = transform_text(raw, data.fits["umt5"]).view(len(data.train), 2, 768)
-    hints = data.hints.clone()
-    hints[data.train_ids] = torch.tensor(
-        [[directional_hint(s) for s in pair] for pair in mirrored], device=data.device
-    )
-    data.phrases = torch.stack([data.phrases, phrases])
-    data.hints = torch.stack([data.hints, hints])
+    if getattr(args, "siglip_text", None):
+        bind_motion(data, eps)
+        sig = load_dict(args.siglip_text)
+        names = [[e["instruction"], ep.instruction] for e, ep in zip(data.rows, eps, strict=True)]
+        flipped = torch.tensor(
+            [[directional_hint(reflect(s)) for s in pair] for pair in names], device=data.device
+        )
+        data.hints = torch.stack([data.hints, flipped])
+        data.phrases = F.normalize(
+            torch.stack(
+                [
+                    sig[reflect(t) if flip else t]
+                    for flip in [False, True]
+                    for pair in names
+                    for t in pair
+                ]
+            )
+            .to(data.device)
+            .view(2, len(eps), 2, 768),
+            dim=-1,
+        )
+        data.fits["siglip"] = {
+            "center": torch.zeros(768, device=data.device),
+            "directions": torch.eye(768, device=data.device),
+        }
+
+    else:
+        init = load_dict(args.pretrained / "sig-umt-0" / "pretrain.pt")
+        data.bind_text("umt5", init["text_fit"])
+        bind(data, args.text)
+        captions = load_dict(args.reflected)
+        mirrored = [
+            [reflect(data.rows[i]["instruction"]), reflect(eps[i].instruction)] for i in data.train
+        ]
+        raw = torch.stack([captions[line] for pair in mirrored for line in pair]).to(data.device)
+        phrases = data.phrases.clone()
+        phrases[data.train_ids] = transform_text(raw, data.fits["umt5"]).view(
+            len(data.train), 2, 768
+        )
+        hints = data.hints.clone()
+        hints[data.train_ids] = torch.tensor(
+            [[directional_hint(s) for s in pair] for pair in mirrored], device=data.device
+        )
+        data.phrases = torch.stack([data.phrases, phrases])
+        data.hints = torch.stack([data.hints, hints])
     folder = data.root / "mirror" / "simulation"
     meta = json.loads((folder / "manifest.json").read_text())
     if meta.pop("transform", None) != "horizontal_flip" or meta != json.loads(
@@ -179,7 +212,12 @@ def run(args, data, seed):
     dest = args.output / f"wp-{seed}"
     dest.mkdir(parents=True, exist_ok=True)
     net = MetricTransition(
-        seed, dual=args.dual, compass=args.compass, centered=args.centered
+        seed,
+        dual=args.dual,
+        compass=args.compass,
+        centered=args.centered,
+        columns=args.columns,
+        dropout=args.dropout,
     ).cuda()
     if args.centered:
         train_phrases = data.phrases[:, data.train_ids].reshape(-1, 768)
@@ -197,16 +235,28 @@ def run(args, data, seed):
         "trainable": sum(p.numel() for p in net.parameters()),
         "features": data.sha,
         "mirror": data.mirror_sha,
-        "reflected": digest(args.reflected),
-        "pretrain_text": digest(args.pretrained / "sig-umt-0" / "pretrain.pt"),
         "labels": digest(data.root / "pack" / "labels.npz"),
-        "diverse": digest(args.text / "diverse-umt5.pt"),
     }
+    if not args.siglip_text:
+        config.update(
+            reflected=digest(args.reflected),
+            pretrain_text=digest(args.pretrained / "sig-umt-0" / "pretrain.pt"),
+            diverse=digest(args.text / "diverse-umt5.pt"),
+        )
     if args.centered:
         config["centered"] = True
+    if args.siglip_text:
+        config["siglip_text"] = digest(args.siglip_text)
+    if args.columns:
+        config.update(columns=True, dropout=args.dropout)
     if (dest / "selected.json").exists():
+        previous = json.loads((dest / "config.json").read_text())
+        if args.siglip_text:
+            # Early SigLIP runs recorded unused UMT5 cache hashes.
+            for field in ("reflected", "pretrain_text", "diverse"):
+                previous.pop(field, None)
         if (
-            json.loads((dest / "config.json").read_text()) != config
+            previous != config
             or digest(dest / "best.pt")
             != json.loads((dest / "selected.json").read_text())["sha256"]
         ):
@@ -261,7 +311,7 @@ def run(args, data, seed):
                         "model": net.state_dict(),
                         "mean": data.mean,
                         "std": data.std,
-                        "text_fit": data.fits["umt5"],
+                        "text_fit": data.fits["siglip" if args.siglip_text else "umt5"],
                     },
                     dest / "best.part",
                 )
@@ -280,7 +330,9 @@ def run(args, data, seed):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    for key in ("root", "source", "pretrained", "text", "reflected", "output"):
+    for key in ("pretrained", "text", "reflected"):
+        p.add_argument("--" + key, type=Path)
+    for key in ("root", "source", "output"):
         p.add_argument("--" + key, type=Path, required=True)
     p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     p.add_argument("--dual", action="store_true")
@@ -290,7 +342,12 @@ if __name__ == "__main__":
     p.add_argument("--epochs", type=int, default=8)
     p.add_argument("--batch", type=int, default=192)
     p.add_argument("--lr", type=float, default=0.00035)
+    p.add_argument("--siglip-text", type=Path)
+    p.add_argument("--columns", action="store_true")
+    p.add_argument("--dropout", type=float, default=0.15)
     args = p.parse_args()
+    if not args.siglip_text and not all((args.text, args.pretrained, args.reflected)):
+        p.error("Provide --siglip-text or all three UMT5 cache paths")
     data = prepare(args)
     for seed in args.seeds:
         run(args, data, seed)

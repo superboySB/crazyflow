@@ -34,6 +34,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Only the mirrored test text cache for the inference service",
     )
+    mode.add_argument(
+        "--validation",
+        action="store_true",
+        help="Original and reflected diverse validation commands",
+    )
     args = p.parse_args()
     if args.instructions:
         originals = {
@@ -46,6 +51,11 @@ if __name__ == "__main__":
         captions = originals | {reflect(s) for s in originals}
     elif not args.source:
         p.error("--source is required to read the official splits")
+    elif args.validation:
+        captions = {
+            e.instruction for e in load_episodes(args.source, instructions="diverse", split="val")
+        }
+        captions |= {reflect(s) for s in captions}
     elif args.benchmark:
         captions = {reflect(e["instruction"]) for e in load_benchmark(args.source)["episodes"]}
     else:

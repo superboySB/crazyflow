@@ -13,6 +13,7 @@ from scale_nav.metric_transition import load_policy
 from scale_nav.student_client import RGB_SHAPE
 from scale_nav.visual_features import FrozenVision
 from scale_nav.waypoint import directional_hint
+from scale_nav.waypoint_tracking import TRACKERS
 from scripts.cache_reflected_text import reflect
 from scripts.serve_full import Policy, text_table
 from scripts.serve_waypoint import Navigator, serve, shuffle_text
@@ -25,17 +26,18 @@ class Inference(Policy):
     def __init__(self, vision, checkpoint, table, mirrored, device, graph, additional=()):
         self.vision = vision
         for other in additional:
-            for k in ("kind", "dual", "compass", "centered"):
-                if other[k] != checkpoint[k]:
+            for k in ("kind", "dual", "compass", "centered", "columns", "siglip_text"):
+                if other.get(k) != checkpoint.get(k):
                     raise ValueError("Incompatible ensemble members")
             for k, v in checkpoint["text_fit"].items():
                 if not torch.equal(v, other["text_fit"][k]):
                     raise ValueError("Ensemble members do not share the text projection")
         self.members = [load_policy(ck).to(device) for ck in (checkpoint, *additional)]
-        self.text = text_table(table, checkpoint["text_fit"], "umt5", device)
+        text_kind = "siglip" if checkpoint.get("siglip_text") else "umt5"
+        self.text = text_table(table, checkpoint["text_fit"], text_kind, device)
         self.mirror = mirrored is not None
         if self.mirror:
-            flipped = text_table(mirrored, checkpoint["text_fit"], "umt5", device)
+            flipped = text_table(mirrored, checkpoint["text_fit"], text_kind, device)
             self.text = {k: torch.cat([v, flipped[reflect(k)]]) for k, v in self.text.items()}
         self.hints = {}
         for k in self.text:
@@ -141,6 +143,7 @@ def load(args):
         if seed == 3:
             info["member_sha256"] = checksums
         info["shuffle"] = args.shuffle
+        info["tracker"] = getattr(args, "tracker", "carry")
         nav = Navigator(info, worker, planner)
         if args.shuffle:
             nav.mapping = shuffle_text(worker.text)
@@ -158,6 +161,7 @@ if __name__ == "__main__":
         "--custom", action="store_true", help="Publish a user-supplied instruction cache"
     )
     p.add_argument("--shuffle", action="store_true", help="Fixed instruction derangement per cache")
+    p.add_argument("--tracker", choices=(*TRACKERS, "lead"), default="carry")
     p.add_argument("--direct", action="store_true")
     p.add_argument("--cuda-graph", action="store_true")
     p.add_argument("--seeds", type=int, nargs="*", default=[0, 1, 2])

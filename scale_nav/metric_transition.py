@@ -32,14 +32,48 @@ class SpatialState(nn.Module):
         )
 
 
+class ColumnState(nn.Module):
+    """Fuse each pair of features, preserving lateral positions under height changes."""
+
+    def __init__(self, drop):
+        super().__init__()
+        self.local = nn.Sequential(
+            nn.Linear(1536, 128), nn.LayerNorm(128), nn.GELU(), nn.Dropout(drop)
+        )
+        self.vert = nn.Linear(128, 4)
+        self.global_proj = nn.Sequential(nn.Linear(1536, 256), nn.LayerNorm(256), nn.GELU())
+        self.merge = nn.Sequential(
+            nn.LayerNorm(1280),
+            nn.Dropout(drop),
+            nn.Linear(1280, 512),
+            nn.LayerNorm(512),
+            nn.GELU(),
+            nn.Linear(512, 256),
+        )
+
+    def forward(self, tokens):
+        x = F.layer_norm(tokens.float().reshape(-1, 17, 2, 768), (768,)).flatten(2)
+        local = self.local(x[:, :16]).reshape(-1, 4, 4, 128)
+        scores = self.vert(local).float().softmax(dim=1)
+        weighted = (local.reshape(-1, 4, 4, 4, 32) * scores[..., None]).sum(1).flatten(1)
+        context = local.amax(dim=1).flatten(1)
+        return self.merge(torch.cat([weighted, context, self.global_proj(x[:, 16])], -1))
+
+
 class MetricTransition(TransitionWaypoint):
     """A single RGB view, optionally with one angle relative to the initial instruction."""
 
-    def __init__(self, seed, *, dual=False, compass=False, centered=False):
+    def __init__(
+        self, seed, *, dual=False, compass=False, centered=False, columns=False, dropout=0.15
+    ):
         student = make_model("sig-umt", seed)
         torch.manual_seed(21000 + seed)
         super().__init__(student, residual=True)
         self.encoder = SpatialState(1536 if dual else 768)
+        if columns:
+            if not dual:
+                raise ValueError("Column features need both towers")
+            self.encoder = ColumnState(dropout)
         self.compass = compass
         self.centered = centered
         if centered:
@@ -129,6 +163,7 @@ def load_policy(checkpoint):
         dual=checkpoint["dual"],
         compass=checkpoint["compass"],
         centered=checkpoint.get("centered", False),
+        columns=checkpoint.get("columns", False),
     )
     if checkpoint.get("inference_only", False):
         net.inference_only()

@@ -56,6 +56,64 @@ TRAIN = {
 }
 
 
+# Additional hypotheses. The previous metric study keeps its original group list.
+# Each row fixes the source of the training snapshot, local weights and tracking mode.
+UPDATES = {
+    "guard": ("centered", "guard-jepa", "carry"),
+    "safety": ("centered", "guard-margin-jepa", "carry"),
+    "envelope": ("centered", "guard-margin-jepa", "sector"),
+    "horizon": ("centered", "horizon-margin", "carry"),
+    "sector": ("centered", "horizon-margin", "sector"),
+    "sector-local": ("centered", "guard-margin-bc", "sector"),
+    "sector-upper": ("center-bc", "horizon-margin", "sector"),
+    "sector-bc": ("center-bc", "guard-margin-bc", "sector"),
+    "sector-static": ("centered", "horizon-margin-static", "sector"),
+    "progress": ("centered", "horizon-base", "sector"),
+    "bypass": ("centered", "bypass-margin", "sector"),
+    "lead": ("centered", "horizon-margin", "lead"),
+    "lead-local": ("centered", "guard-margin-bc", "lead"),
+    "lead-sig": ("sig-center", "guard-margin-bc", "lead"),
+    "gate": ("centered", "horizon-margin", "gate"),
+    "range": ("centered", "horizon-margin", "range"),
+    "close": ("centered", "horizon-margin", "close"),
+    "flight": ("centered", "bypass-fit", "sector"),
+    "flight-bc": ("centered", "bypass-fit-bc", "sector"),
+    "sig-progress": ("sig-center", "horizon-base", "sector"),
+    "sig-local": ("sig-center", "guard-margin-bc", "sector"),
+    "sig": ("sig-center", "horizon-margin", "sector"),
+    "sig-bc": ("sig-bc", "horizon-margin", "sector"),
+    "relocalize": ("adapt/jepa", "horizon-margin", "sector"),
+    "relocalize-bc": ("adapt/bc", "horizon-margin", "sector"),
+    "relocalize-views": ("adapt/views", "horizon-margin", "sector"),
+}
+UPDATED_REPLAY = {
+    "deploy-progress": "progress",
+    "deploy-sig-progress": "sig-progress",
+    "local-export": "sector-local",
+    "sig-local-export": "sig-local",
+    "sector-export": "sector",
+    "sector-shuffle": "sector",
+    "sig-export": "sig",
+    "sig-shuffle": "sig",
+}
+
+UPDATED_TRAIN = {
+    "column": ["--columns", "--epochs", 10, "--dropout", 0.20],
+    "column-bc": ["--columns", "--epochs", 10, "--dropout", 0.20, "--supervised-only"],
+    "sig-center": [],
+    "sig-bc": ["--supervised-only"],
+}
+
+
+def upper_folder(root, model):
+    return root / model if model.startswith("adapt/") else root / "upper" / model
+
+
+def updated_paths(root, trial):
+    model, controller, _ = UPDATES[trial]
+    return upper_folder(root, model), root / "tof2" / controller / "best.pt"
+
+
 def folders(runs, trial):
     model, tof, _, _ = TRIALS[trial]
     root = runs / "dec20"
@@ -68,10 +126,20 @@ def folders(runs, trial):
 
 
 def deployment(root, trial):
-    baseline, asset = REPLAY[trial]
-    model = TRIALS[baseline][0]
     weights = Path(__file__).resolve().parents[1] / "assets"
-    top = weights / "metric" if model == "centered" else root / "bcdeploy"
+    if trial in UPDATED_REPLAY:
+        model = UPDATES[UPDATED_REPLAY[trial]][0]
+        controller = UPDATES[UPDATED_REPLAY[trial]][1]
+        asset = {
+            "horizon-base": "transition-progress",
+            "guard-margin-bc": "supervised-guard",
+            "horizon-margin": "transition-guard",
+        }[controller]
+        top = weights / ("metric-siglip" if model == "sig-center" else "metric")
+    else:
+        baseline, asset = REPLAY[trial]
+        model = TRIALS[baseline][0]
+        top = weights / "metric" if model == "centered" else root / "bcdeploy"
     bottom = weights / "tof" / (asset + ".pt")
     choices = [json.loads((top / f"wp-{i}" / "selected.json").read_bytes()) for i in range(3)]
     seed = min(choices, key=lambda e: e["val_selection_m"])["seed"]
@@ -115,22 +183,35 @@ def commands(args):
             ]
         return
     if args.stage == "train":
+        if args.trial in UPDATED_TRAIN:
+            extra = [*TRAIN["centered"], *UPDATED_TRAIN[args.trial]]
+            if args.trial.startswith("sig-"):
+                extra.extend(["--siglip-text", root / "poses/train-siglip.pt"])
+        else:
+            extra = TRAIN[args.trial]
+        legacy_text = (
+            []
+            if args.trial.startswith("sig-")
+            else [
+                "--pretrained",
+                runs / "full",
+                "--text",
+                runs / "vla/text",
+                "--reflected",
+                root / "reflected.pt",
+            ]
+        )
         yield [
             "train_metric",
             "--root",
             data / "full",
             *common,
-            "--pretrained",
-            runs / "full",
-            "--text",
-            runs / "vla/text",
-            "--reflected",
-            root / "reflected.pt",
+            *legacy_text,
             "--output",
             root / "upper" / args.trial,
             "--seeds",
             *args.seeds,
-            *TRAIN[args.trial],
+            *extra,
         ]
         return
     if args.stage == "summary":
@@ -146,8 +227,20 @@ def commands(args):
             "--all",
         ]
         return
-    replay = args.trial in REPLAY
-    if replay:
+    replay = args.trial in REPLAY or args.trial in UPDATED_REPLAY
+    tracker = "carry"
+    if args.trial in UPDATED_REPLAY:
+        model, controller, tracker = UPDATES[UPDATED_REPLAY[args.trial]]
+        top, bottom, ids = deployment(root, args.trial)
+        folder = root / args.trial
+        carry = mirror = True
+    elif args.trial in UPDATES:
+        model, controller, tracker = UPDATES[args.trial]
+        top, bottom = updated_paths(root, args.trial)
+        folder = root / args.trial
+        ids = list(range(3))
+        carry = mirror = True
+    elif replay:
         model, controller, mirror, carry = TRIALS[REPLAY[args.trial][0]]
         top, bottom, ids = deployment(root, args.trial)
         folder = root / args.trial
@@ -171,17 +264,23 @@ def commands(args):
                 *service,
             ]
         else:
-            options = ["--mirrored", root / "reflected-eval.pt"] if mirror else []
+            text = runs / "vla/text/benchmark-umt5.pt"
+            reflected = root / "reflected-eval.pt"
+            if model.startswith("sig-"):
+                text = reflected = root / "poses/eval-siglip.pt"
+            options = ["--mirrored", reflected] if mirror else []
+            if tracker != "carry":
+                options.extend(["--tracker", tracker])
             if replay:
                 options.extend(["--seeds", *ids[:-1], "--ensemble"])
-                if args.trial == "shuffle":
+                if args.trial == "shuffle" or args.trial.endswith("-shuffle"):
                     options.append("--shuffle")
             if not carry:
                 options.append("--direct")
             yield [
                 "serve_metric",
                 "--text",
-                runs / "vla/text/benchmark-umt5.pt",
+                text,
                 "--controller",
                 "foundation" if controller == "foundation" else "transition",
                 *options,
@@ -231,10 +330,10 @@ if __name__ == "__main__":
     p.add_argument("--port", type=int, default=20120)
     p.add_argument("--output", type=Path)
     args = p.parse_args()
-    if args.stage == "train" and args.trial not in TRAIN:
-        p.error(f"Expected a training variant in {list(TRAIN)}")
+    if args.stage == "train" and args.trial not in TRAIN.keys() | UPDATED_TRAIN.keys():
+        p.error(f"Expected a training variant in {list(TRAIN | UPDATED_TRAIN)}")
     if args.stage in {"serve", "eval", "merge"} and args.trial not in (
-        TRIALS.keys() | REPLAY.keys()
+        TRIALS.keys() | REPLAY.keys() | UPDATES.keys() | UPDATED_REPLAY.keys()
     ) - {
         "old",
         "previous",
