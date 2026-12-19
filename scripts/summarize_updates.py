@@ -19,6 +19,7 @@ BASE = {"recovery": ("centered", "escape-risk-jepa", "carry")}
 FILES = {
     "escape-risk-jepa": "transition-recovery",
     "horizon-margin": "transition-guard",
+    "horizon-base-static": "transition-progress-static",
     "horizon-base": "transition-progress",
     "bypass-margin": "transition-bypass",
     "bypass-fit": "transition-flight-bypass",
@@ -40,14 +41,27 @@ REFERENCE = {
         "recovery",
         "envelope",
     ],
-    "progress": ["sector", "sector-local", "envelope", "recovery"],
+    "progress": [
+        "sector",
+        "sector-local",
+        "envelope",
+        "recovery",
+        "progress-static",
+        "progress-upper",
+    ],
     "lead": ["sector"],
     "lead-local": ["sector-local", "lead"],
     "lead-sig": ["sig-local", "lead-local"],
+    "forecast": ["copy", "progress", "recovery"],
+    "copy": ["progress", "copy-bc", "recovery"],
+    "copy-bc": ["progress-upper"],
+    "copy-sig": ["sig-progress", "copy"],
     "gate": ["horizon"],
     "range": ["gate", "horizon", "sector"],
     "close": ["sector", "horizon", "recovery"],
     "sector-local": ["sector-bc", "recovery"],
+    "progress-static": ["sector-local", "recovery", "sector-static"],
+    "sig-static": ["progress-static", "sig-progress", "recovery"],
     "sig-progress": ["progress", "sig", "sig-local", "recovery"],
     "sig-local": ["sector-local", "sig"],
     "flight": ["flight-bc", "sector", "sector-local"],
@@ -176,6 +190,7 @@ def deployment_audit(root, expected, selected, text, controllers, trials, weight
             m = protocol["waypoint_services"][tag]
             if (
                 m.get("tracker") != tracker
+                or m["reactive"] != (tracker not in ("forecast", "copy"))
                 or m["shuffle"] != name.endswith("-shuffle")
                 or m.get("member_sha256", checksums) != checksums
                 or [m["text_sha256"], m["mirror_sha256"]] != text[kind]
@@ -197,6 +212,8 @@ def deployment_audit(root, expected, selected, text, controllers, trials, weight
             b = replay[name + "-shuffle", role]
             pairs[name + " " + role + " vs shuffled"] = compare([a], [b], keys, weights, index)
     for a, b in [
+        ("copy-export", "deploy-progress"),
+        ("static-export", "deploy-progress"),
         ("deploy-progress", "local-export"),
         ("deploy-sig-progress", "sig-local-export"),
         ("deploy-progress", "sector-export"),
@@ -241,7 +258,13 @@ def summarize(source, root):
             check(HOME / "assets/tof" / (FILES[controller] + ".pt"), sha)
         elif (root / "tof2" / controller / "best.pt").exists():
             check(root / "tof2" / controller / "best.pt", sha)
+        before_contact = []
         for r in lines(folder / "eval/episode_results.jsonl"):
+            if r["termination"] == "collision":
+                readings = np.asarray([c["tof_min_m"] for c in r["commands"][-4:]])
+                before_contact.append(
+                    (float(readings[-1].min()), float(readings.min()), float(readings[-1, 0]))
+                )
             if r["mode"] != "state_dynamics" or r["seed"] != episode_seed(r["scene"], r["episode"]):
                 raise ValueError("Unpaired simulation")
         protocol = load(folder / "eval/summary.json")["protocol"]
@@ -252,7 +275,8 @@ def summarize(source, root):
             tag = f"wp-net-{i}"
             m = protocol["waypoint_services"][tag]
             if (
-                not all(m[k] for k in ("centered", "dual", "compass", "reactive", "carry_waypoint"))
+                not all(m[k] for k in ("centered", "dual", "compass", "carry_waypoint"))
+                or m["reactive"] != (tracker not in ("forecast", "copy"))
                 or m["controller"] != "transition"
                 or m["upper"] != cfg[model][i]["kind"]
                 or m.get("tracker", "carry") != tracker
@@ -271,7 +295,7 @@ def summarize(source, root):
             distances = [items[k]["ref_m"] for k in keys]
             np.testing.assert_allclose(distances, reference.setdefault("m", distances), atol=1e-4)
             initial = [items[k]["initial"] for k in keys]
-            group = model, i, tracker
+            group = model, i, ("sector" if tracker in ("copy", "forecast", "lead") else tracker)
             np.testing.assert_allclose(initial, reference.setdefault(group, initial), atol=1e-5)
             trials[trial].append(items)
             rows.append({"name": trial, "seed": i, **metrics(list(items.values()))})
@@ -284,6 +308,9 @@ def summarize(source, root):
             for reason in ("collision", "model_stop", "max_steps")
         }
         stats = models[trial]
+        if len(before_contact) != stats["collisions"]:
+            raise ValueError("Inconsistent contact coverage")
+        stats["contact_ranges_m"] = before_contact
         print(
             trial,
             *[stats[k] for k in ["successes", "collisions", "false_stops", "timeout", "spl"]],
@@ -312,7 +339,31 @@ def summarize(source, root):
     }
 
 
+def verify_forecasts(data, probe):
+    for name in ("centered", "sig-center", "adapt/jepa", "adapt/views"):
+        for i, (record, selected) in enumerate(
+            zip(probe[name], data["selected"][name], strict=True)
+        ):
+            if record["seed"] != i or record["sha256"] != selected["sha256"]:
+                raise ValueError("Unmatched forecast checkpoint")
+            for steps, count in (("1", 5474), ("3", 5194)):
+                item = record[steps]
+                if (
+                    item["windows"] != count
+                    or not np.isfinite(list(item.values())).all()
+                    or min(item.values()) < 0
+                ):
+                    raise ValueError("Bad recursive forecast coverage")
+            for a, b in (
+                ("actual_mse", "next_mse"),
+                ("copy_mse", "copy_mse"),
+                ("shuffled_mse", "shuffled_mse"),
+            ):
+                np.testing.assert_allclose(record["1"][a], selected["val"][b], atol=1e-5)
+
+
 def verify(data):
+    verify_forecasts(data, load(HOME / "reports/metric_rollout.json"))
     counts = data["outcomes"]["scene_sizes"]
     if (
         len(counts) != 45
@@ -381,6 +432,14 @@ def verify(data):
             != data["models"][name]["missed_stops"]
         ):
             raise ValueError("Inconsistent missed stop counts")
+        ranges = np.asarray(data["models"][name]["contact_ranges_m"]).reshape(-1, 3)
+        if (
+            len(ranges) != data["models"][name]["collisions"]
+            or int((ranges[:, 0] > 0.5).sum())
+            != data["models"][name]["collisions_all_tof_over_half_m"]
+            or not ((ranges[:, 1] <= ranges[:, 0]) & (ranges[:, 0] <= ranges[:, 2])).all()
+        ):
+            raise ValueError("Inconsistent pre-contact ranges")
         success[name] = np.mean([[x == "S" for x in seq] for seq in codes], axis=0)
     w = np.random.default_rng(231).multinomial(45, np.full(45, 1 / 45), size=10000)
     idx = np.repeat(np.arange(45), counts)

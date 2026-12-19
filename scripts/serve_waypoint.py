@@ -154,14 +154,18 @@ class Navigator:
         reactive = getattr(self.inference, "reactive", False)
         allow_stop = True
         if reactive:
-            # No image or waypoint is ever fed back into the JEPA upper policy.
-            # Only the local tracker propagates a waypoint and optional XY displacement.
+            # Only the prior ablation receives the preceding raw latent and measured motion.
+            prior = self.tracker in ("forecast", "copy")
             initial, out = self.inference.observe(
-                rgb, observed, None, yaw if self.compass else 0.0, previous
+                rgb,
+                observed,
+                initial if prior else None,
+                yaw if self.compass else 0.0,
+                odom if prior else previous,
             )
             if self.tracker != "carry":
                 memory, waypoint, allow_stop = bounded_waypoint(
-                    old, odom, yaw, out[:2], self.tracker
+                    old, odom, yaw, out[:2], "sector" if prior else self.tracker
                 )
             else:
                 waypoint = update_waypoint(old, odom, out[:2]) if self.carry else out[:2]
@@ -183,7 +187,9 @@ class Navigator:
         else:
             delta = base
         context = (
-            (None, memory, yaw if self.compass else 0.0) if reactive else (initial, waypoint, yaw)
+            (initial if prior else None, memory, yaw if self.compass else 0.0)
+            if reactive
+            else (initial, waypoint, yaw)
         )
         self.sessions[key] = (step + 1, command, *context)
         self.sessions.move_to_end(key)

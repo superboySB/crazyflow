@@ -68,11 +68,18 @@ UPDATES = {
     "sector-upper": ("center-bc", "horizon-margin", "sector"),
     "sector-bc": ("center-bc", "guard-margin-bc", "sector"),
     "sector-static": ("centered", "horizon-margin-static", "sector"),
+    "sig-static": ("sig-center", "horizon-base-static", "sector"),
+    "progress-static": ("centered", "horizon-base-static", "sector"),
+    "progress-upper": ("center-bc", "horizon-base", "sector"),
     "progress": ("centered", "horizon-base", "sector"),
     "bypass": ("centered", "bypass-margin", "sector"),
     "lead": ("centered", "horizon-margin", "lead"),
     "lead-local": ("centered", "guard-margin-bc", "lead"),
     "lead-sig": ("sig-center", "guard-margin-bc", "lead"),
+    "forecast": ("centered", "horizon-base", "forecast"),
+    "copy-bc": ("center-bc", "horizon-base", "copy"),
+    "copy-sig": ("sig-center", "horizon-base", "copy"),
+    "copy": ("centered", "horizon-base", "copy"),
     "gate": ("centered", "horizon-margin", "gate"),
     "range": ("centered", "horizon-margin", "range"),
     "close": ("centered", "horizon-margin", "close"),
@@ -89,6 +96,8 @@ UPDATES = {
 UPDATED_REPLAY = {
     "deploy-progress": "progress",
     "deploy-sig-progress": "sig-progress",
+    "copy-export": "copy",
+    "static-export": "progress-static",
     "local-export": "sector-local",
     "sig-local-export": "sig-local",
     "sector-export": "sector",
@@ -131,6 +140,7 @@ def deployment(root, trial):
         model = UPDATES[UPDATED_REPLAY[trial]][0]
         controller = UPDATES[UPDATED_REPLAY[trial]][1]
         asset = {
+            "horizon-base-static": "transition-progress-static",
             "horizon-base": "transition-progress",
             "guard-margin-bc": "supervised-guard",
             "horizon-margin": "transition-guard",

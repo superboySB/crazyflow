@@ -204,3 +204,102 @@ def test_lead_uses_measured_velocity_and_current_frame():
     assert near_next_step(point, np.array([0.0, 0.12, np.pi / 2]))
     assert not near_next_step(point, np.array([-0.12, 0.0, 0.0]))
     assert not near_next_step(np.array([1.0, 0.0]), np.array([1.0, 0.0, 0.0]))
+
+
+def test_recursive_forecast_never_crosses_actions_between_episodes():
+    from scripts.probe_metric_rollout import valid_starts
+
+    ids = torch.tensor([2, 2, 2, 2, 3, 4, 4, 4, 4, 4])
+    assert valid_starts(ids, 1).tolist() == [0, 1, 2, 5, 6, 7, 8]
+    assert valid_starts(ids, 3).tolist() == [0, 5, 6]
+    assert valid_starts(torch.tensor([1, 2, 1, 1]), 2).numel() == 0
+    with pytest.raises(ValueError):
+        valid_starts(ids, 0)
+
+
+@pytest.mark.parametrize("mode", ["forecast", "copy"])
+def test_only_one_unmodified_latent_and_measured_action_survive(monkeypatch, mode):
+    from scale_nav.student_client import RGB_SHAPE
+    from scripts import serve_metric as server
+
+    class Toy(torch.nn.Module):
+        def encode(self, tokens):
+            return tokens
+
+        def action_encoder(self, x):
+            return x
+
+        def forecast(self, z, action):
+            return z + action[..., 0:1]
+
+        def decode(self, z, language, hints, previous):
+            return z[..., :2], z[..., 0] * 0
+
+    class Camera(torch.nn.Module):
+        def forward(self, rgb):
+            return rgb[:, 0, 0, 0].float()[:, None].expand(-1, 256)
+
+    monkeypatch.setattr(server, "load_policy", lambda ck, keep_predictor: Toy())
+    ck = {
+        "kind": "metric_jepa",
+        "mean": torch.zeros(3),
+        "std": torch.ones(3),
+        "siglip_text": True,
+        "text_fit": {"center": torch.zeros(768), "directions": torch.eye(768)},
+    }
+    table = {"door": torch.ones(768)}
+    runner = server.Inference([Camera()], ck, table, table, "cpu", False, prior=mode)
+
+    def step(x, old):
+        frame = np.full(RGB_SHAPE, x, dtype=np.uint8)
+        return runner.observe(frame, "door", old, 0.0, [0.12, 0.0, 0.0])
+
+    state, a = step(2, None)
+    state, b = step(4, state)
+    offset = 0.06 if mode == "forecast" else 0
+    np.testing.assert_allclose(a, [2, 0, 0.5])
+    np.testing.assert_allclose(b, [3 + offset, 0, 0.5])
+    assert state.shape == (2, 256) and torch.all(state == 4)
+    _, c = step(6, state)
+    np.testing.assert_allclose(c, [5 + offset, 0, 0.5])
+    _, reset = step(2, None)
+    np.testing.assert_array_equal(a, reset)
+    if mode == "copy":
+        runner = server.Inference(
+            [Camera()], ck, table, table, "cpu", False, additional=(ck, ck), prior=mode
+        )
+        state, first = step(2, None)
+        assert state.shape == (6, 256)
+        _, second = step(4, state)
+        np.testing.assert_array_equal(a, first)
+        np.testing.assert_array_equal(b, second)
+
+
+def test_sessions_do_not_share_forecasts():
+    class Stub:
+        reactive = True
+        text = ("chair",)
+
+        def observe(self, rgb, command, initial, yaw, previous):
+            if initial is None:
+                np.testing.assert_array_equal(previous, np.zeros(3))
+            else:
+                np.testing.assert_allclose(previous, [0.12, 0, 0])
+                assert initial == int(rgb[0, 0, 0])
+            return int(rgb[0, 0, 0]), np.array([2.0, 0, 0])
+
+    nav = Navigator(
+        {"kind": "wp-net-0", "compass": True, "carry_waypoint": True, "tracker": "forecast"}, Stub()
+    )
+    for j in (0, 1):
+        for i in (1, 2):
+            nav.predict(
+                bytes([i]) * RGB_BYTES,
+                {
+                    "session": str(i) * 32,
+                    "step": j,
+                    "instruction": "chair",
+                    "previous": [j * 0.03, 0.0, 0.0],
+                    "odometry": [j * 0.12, 0.0, 0.0],
+                },
+            )

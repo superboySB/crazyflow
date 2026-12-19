@@ -157,7 +157,7 @@ class MetricTransition(TransitionWaypoint):
         }
 
 
-def load_policy(checkpoint):
+def load_policy(checkpoint, *, keep_predictor=False):
     net = MetricTransition(
         checkpoint["seed"],
         dual=checkpoint["dual"],
@@ -166,6 +166,10 @@ def load_policy(checkpoint):
         columns=checkpoint.get("columns", False),
     )
     if checkpoint.get("inference_only", False):
+        if keep_predictor:
+            raise ValueError("One-step forecasting requires training weights")
         net.inference_only()
     net.load_state_dict(checkpoint["model"], strict=True)
+    if keep_predictor:
+        return net.eval().requires_grad_(False)
     return net.inference_only()
