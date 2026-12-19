@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 406">
+<rect width="1160" height="406" rx="14" fill="#f8fafc"/>
+<g fill="#172c46" font-family="sans-serif">
+<text x="23" y="35" font-size="21" font-weight="bold">单次闭环穿越成功率</text>
+<text x="1136" y="34" font-size="15" text-anchor="end">每组 5 × 2,048 场　·　名义扰动　·　轮廓取各组首例，缩放展示</text>
+<rect x="22" y="198" width="9" height="9" rx="2" fill="#78889e"/>
+<text x="40" y="207" font-size="16">示教 BC</text>
+<rect x="22" y="251" width="9" height="9" rx="2" fill="#b36523"/>
+<text x="40" y="260" font-size="16">视觉 WM + CEM</text>
+<rect x="22" y="304" width="9" height="9" rx="2" fill="#5078b2"/>
+<text x="40" y="313" font-size="16">BC + 闭环与侧翼</text>
+<rect x="22" y="357" width="9" height="9" rx="2" fill="#007462"/>
+<text x="40" y="366" font-size="16">JEPA + 闭环与侧翼</text>
+<polygon points="323.2,71.2 225.2,58.5 216.8,122.8 314.8,135.5" fill="#dce7ef" stroke="#254560" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="270" y="165" font-size="16" text-anchor="middle">原凸多边形</text>
+<text x="270" y="207" font-size="18" text-anchor="middle">68.3%</text>
+<rect x="212" y="214" width="116" height="6" rx="3" fill="#e1e7ec"/>
+<rect x="212" y="214" width="79.3" height="6" rx="3" fill="#78889e"/>
+<text x="270" y="260" font-size="18" text-anchor="middle">95.7%</text>
+<rect x="212" y="267" width="116" height="6" rx="3" fill="#e1e7ec"/>
+<rect x="212" y="267" width="111.0" height="6" rx="3" fill="#b36523"/>
+<text x="270" y="313" font-size="18" text-anchor="middle">100.0%</text>
+<rect x="212" y="320" width="116" height="6" rx="3" fill="#e1e7ec"/>
+<rect x="212" y="320" width="116.0" height="6" rx="3" fill="#5078b2"/>
+<text x="270" y="366" font-size="18" text-anchor="middle">99.9%</text>
+<rect x="212" y="373" width="116" height="6" rx="3" fill="#e1e7ec"/>
+<rect x="212" y="373" width="115.9" height="6" rx="3" fill="#007462"/>
+<polygon points="480.5,77.1 463.3,74.9 439.6,59.8 407.9,67.7 395.7,66.1 394.9,72.8 369.5,91.0 389.7,113.1 388.6,121.8 406.6,124.1 430.0,134.2 462.9,131.4 473.3,132.7" fill="#dce7ef" stroke="#254560" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="425" y="165" font-size="16" text-anchor="middle">训练族非凸</text>
+<text x="425" y="207" font-size="18" text-anchor="middle">70.9%</text>
+<rect x="367" y="214" width="116" height="6" rx="3" fill="#e1e7ec"/>
+<rect x="367" y="214" width="82.2" height="6" rx="3" fill="#78889e"/>
+<text x="425" y="260" font-size="18" text-anchor="middle">97.0%</text>
+<rect x="367" y="267" width="116" height="6" rx="3" fill="#e1e7ec"/>
+<rect x="367" y="267" width="112.5" height="6" rx="3" fill="#b36523"/>
+<text x="425" y="313" font-size="18" text-anchor="middle">99.7%</text>
+<rect x="367" y="320" width="116" height="6" rx="3" fill="#e1e7ec"/>
+<rect x="367" y="320" width="115.7" height="6" rx="3" fill="#5078b2"/>
+<text x="425" y="366" font-size="18" text-anchor="middle">99.7%</text>
+<rect x="367" y="373" width="116" height="6" rx="3" fill="#e1e7ec"/>
+<rect x="367" y="373" width="115.6" height="6" rx="3" fill="#007462"/>
+<polygon points="635.5,70.8 544.9,59.1 544.0,65.7 533.2,63.1 528.2,72.8 524.9,86.8 524.5,101.2 526.9,111.9 538.0,112.1 537.2,118.6 547.2,119.9 546.0,125.6 561.0,129.6 581.4,133.0 602.1,134.9 617.5,134.9 617.8,129.0 627.8,130.3" fill="#dce7ef" stroke="#254560" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="580" y="165" font-size="16" text-anchor="middle">未见族非凸</text>
+<text x="580" y="207" font-size="18" text-anchor="middle">71.0%</text>
+<rect x="522" y="214" width="116" height="6" rx="3" fill="#e1e7ec"/>
+<rect x="522" y="214" width="82.4" height="6" rx="3" fill="#78889e"/>
+<text x="580" y="260" font-size="18" text-anchor="middle">95.9%</text>
+<rect x="522" y="267" width="116" height="6" rx="3" fill="#e1e7ec"/>
+<rect x="522" y="267" width="111.3" height="6" rx="3" fill="#b36523"/>
+<text x="580" y="313" font-size="18" text-anchor="middle">99.7%</text>
+<rect x="522" y="320" width="116" height="6" rx="3" fill="#e1e7ec"/>
+<rect x="522" y="320" width="115.7" height="6" rx="3" fill="#5078b2"/>
+<text x="580" y="366" font-size="18" text-anchor="middle">99.7%</text>
+<rect x="522" y="373" width="116" height="6" rx="3" fill="#e1e7ec"/>
+<rect x="522" y="373" width="115.6" height="6" rx="3" fill="#007462"/>
+<polygon points="709.1,88.1 694.7,100.2 697.8,109.8 691.7,122.5 704.2,122.9 709.6,130.5 726.2,123.3 730.3,135.5 743.1,116.6 758.0,116.0 760.4,102.4 778.1,89.2 766.7,84.3 778.3,66.8 768.6,66.9 765.1,58.5 749.8,65.1 737.0,59.0 726.2,75.4 710.7,77.3" fill="#dce7ef" stroke="#254560" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="735" y="165" font-size="16" text-anchor="middle">偏心星形</text>
+<text x="735" y="207" font-size="18" text-anchor="middle">33.3%</text>
+<rect x="677" y="214" width="116" height="6" rx="3" fill="#e1e7ec"/>
+<rect x="677" y="214" width="38.6" height="6" rx="3" fill="#78889e"/>
+<text x="735" y="260" font-size="18" text-anchor="middle">56.2%</text>
+<rect x="677" y="267" width="116" height="6" rx="3" fill="#e1e7ec"/>
+<rect x="677" y="267" width="65.2" height="6" rx="3" fill="#b36523"/>
+<text x="735" y="313" font-size="18" text-anchor="middle">98.2%</text>
+<rect x="677" y="320" width="116" height="6" rx="3" fill="#e1e7ec"/>
+<rect x="677" y="320" width="113.9" height="6" rx="3" fill="#5078b2"/>
+<text x="735" y="366" font-size="18" text-anchor="middle">98.2%</text>
+<rect x="677" y="373" width="116" height="6" rx="3" fill="#e1e7ec"/>
+<rect x="677" y="373" width="113.9" height="6" rx="3" fill="#007462"/>
+<polygon points="899.8,135.5 909.6,122.5 889.0,106.9 901.4,90.4 915.7,101.2 925.7,88.0 886.6,58.5 854.3,101.2" fill="#dce7ef" stroke="#254560" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="890" y="165" font-size="16" text-anchor="middle">深凹字形</text>
+<text x="890" y="207" font-size="18" text-anchor="middle">18.9%</text>
+<rect x="832" y="214" width="116" height="6" rx="3" fill="#e1e7ec"/>
+<rect x="832" y="214" width="21.9" height="6" rx="3" fill="#78889e"/>
+<text x="890" y="260" font-size="18" text-anchor="middle">26.3%</text>
+<rect x="832" y="267" width="116" height="6" rx="3" fill="#e1e7ec"/>
+<rect x="832" y="267" width="30.6" height="6" rx="3" fill="#b36523"/>
+<text x="890" y="313" font-size="18" text-anchor="middle">71.9%</text>
+<rect x="832" y="320" width="116" height="6" rx="3" fill="#e1e7ec"/>
+<rect x="832" y="320" width="83.4" height="6" rx="3" fill="#5078b2"/>
+<text x="890" y="366" font-size="18" text-anchor="middle">71.5%</text>
+<rect x="832" y="373" width="116" height="6" rx="3" fill="#e1e7ec"/>
+<rect x="832" y="373" width="83.0" height="6" rx="3" fill="#007462"/>
+<polygon points="1015.3,79.5 1020.8,87.2 1014.5,88.7 1014.9,97.7 1021.2,109.7 1032.5,124.5 1028.4,111.7 1033.4,105.3 1048.7,127.2 1053.7,123.7 1058.0,131.7 1065.0,135.5 1071.6,134.1 1078.0,128.2 1069.7,126.7 1062.2,117.8 1070.9,111.6 1064.4,102.3 1071.3,100.2 1071.4,90.9 1065.4,78.8 1054.0,64.0 1057.6,77.2 1051.7,84.1 1037.5,63.9 1033.5,66.7 1030.7,60.7 1024.8,58.5 1018.6,60.5 1012.0,66.2 1019.3,66.3 1025.1,72.6" fill="#dce7ef" stroke="#254560" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="1045" y="165" font-size="16" text-anchor="middle">新轮廓</text>
+<text x="1045" y="207" font-size="18" text-anchor="middle">31.0%</text>
+<rect x="987" y="214" width="116" height="6" rx="3" fill="#e1e7ec"/>
+<rect x="987" y="214" width="35.9" height="6" rx="3" fill="#78889e"/>
+<text x="1045" y="260" font-size="18" text-anchor="middle">51.4%</text>
+<rect x="987" y="267" width="116" height="6" rx="3" fill="#e1e7ec"/>
+<rect x="987" y="267" width="59.6" height="6" rx="3" fill="#b36523"/>
+<text x="1045" y="313" font-size="18" text-anchor="middle">89.9%</text>
+<rect x="987" y="320" width="116" height="6" rx="3" fill="#e1e7ec"/>
+<rect x="987" y="320" width="104.3" height="6" rx="3" fill="#5078b2"/>
+<text x="1045" y="366" font-size="18" text-anchor="middle">90.2%</text>
+<rect x="987" y="373" width="116" height="6" rx="3" fill="#e1e7ec"/>
+<rect x="987" y="373" width="104.6" height="6" rx="3" fill="#007462"/>
+</g>
+</svg>

@@ -1,0 +1,5953 @@
+{
+  "n_per_cell": 10240,
+  "timing": {
+    "device": "NVIDIA RTX PRO 5000 72GB Blackwell",
+    "jax": "0.12.0.1",
+    "sha256": {
+      "bc": "574cd722244ade6b139e9debc64412b417c30671faa50b2c6439106d3a975fd2",
+      "jepa": "c8c92ae4db812e4465cc9cd6f484d036a12c4726d2aaea15540721c90ed99b9d",
+      "cem": "d31ce4842bf19d86797ceac916e668fee80d6339469c993bdea15a1815742554"
+    },
+    "seed": 7181,
+    "warmup": 96,
+    "repeats": 30,
+    "batch_1": {
+      "bc": {
+        "samples": 960,
+        "median_us": 149.98450000000003,
+        "p95_us": 167.12300000000002,
+        "actions_per_s": 6563.079217377962
+      },
+      "jepa": {
+        "samples": 960,
+        "median_us": 148.77249999999998,
+        "p95_us": 165.64949999999996,
+        "actions_per_s": 6597.622138634474
+      },
+      "cem": {
+        "samples": 960,
+        "median_us": 188.744,
+        "p95_us": 210.617,
+        "actions_per_s": 5142.146167690229
+      }
+    },
+    "batch_256": {
+      "bc": {
+        "samples": 960,
+        "median_us": 208.9295,
+        "p95_us": 224.5555,
+        "actions_per_s": 1215063.3563876639
+      },
+      "jepa": {
+        "samples": 960,
+        "median_us": 208.359,
+        "p95_us": 225.4085,
+        "actions_per_s": 1215761.9500109316
+      },
+      "cem": {
+        "samples": 960,
+        "median_us": 252.5565,
+        "p95_us": 268.3615,
+        "actions_per_s": 1003054.6229443146
+      }
+    }
+  },
+  "model_sha256": {
+    "original-bc": [
+      "574cd722244ade6b139e9debc64412b417c30671faa50b2c6439106d3a975fd2",
+      "3a26b6f7ec2f4c7fd728ab9c48991f65cd76e8cc215c9775988b69ce25422174",
+      "00024b4a5a26c18bfc1025e19327d0cd12d3256a816765f3daa2dfd053e9f04b",
+      "a46352a90db76bba3f56cbefb036aa65e4e3cd7eb677953a0fe3b6114d7f1240",
+      "7ec69f8d940853755f706293bf08c67a25d0556a980fe60f7857163b6dee0801"
+    ],
+    "mixed-bc": [
+      "8ac96af67ddb2b638f107d71c649b024e79fc33ccaf4e98c22c27c160febdb57",
+      "bd0b9e7c084b4f0cb70128b720f28be5fcde93cd628f9641d9eb0d4e8209f7c0",
+      "d6929cf2f226051b5cf42682b853a61e074f585449a31316722b20de25d5a4a1",
+      "0f2c79d51dd64219f9f8fc02808f80580a8001373c9768c63a51674050dec99f",
+      "474166105296bcf1f22a26da4403e93824c612b664e57bff37d297aaa4f8502c"
+    ],
+    "proposal": [
+      "d31ce4842bf19d86797ceac916e668fee80d6339469c993bdea15a1815742554",
+      "d16a6c3764833ff88ad11d9c9986b91823eb1bd8310b2628d9efff3f9a809df8",
+      "88a8adbf72581364e30821a3fc81f7dec4ef6035ab1cb5c0607b07b79695596e",
+      "8f7964db461ff01ca241860a4336883a52ab50705e571b341aada1f1d5bc7d36",
+      "dcf9d382f8fff24dacca14eb55f4ed581ad01e0655f8a240913ea24429538ddc"
+    ],
+    "wm-cem": [
+      "d31ce4842bf19d86797ceac916e668fee80d6339469c993bdea15a1815742554",
+      "d16a6c3764833ff88ad11d9c9986b91823eb1bd8310b2628d9efff3f9a809df8",
+      "88a8adbf72581364e30821a3fc81f7dec4ef6035ab1cb5c0607b07b79695596e",
+      "8f7964db461ff01ca241860a4336883a52ab50705e571b341aada1f1d5bc7d36",
+      "dcf9d382f8fff24dacca14eb55f4ed581ad01e0655f8a240913ea24429538ddc"
+    ],
+    "bc-closed": [
+      "2479a53c5247673b508f701e39ff7d938deddbbf46ba398f01461b9a3d6eb770",
+      "d911f3089b8fe73e54ac47ec6953e4997d60bccb1e3b192c06eac03bb3189ae0",
+      "72003c89668cbef9a48257582195328ecfa42b81ef112fefc8c76c1f23b4755e",
+      "d593bb66456f21aad0e11e0dd1b654f6acf6f3f7f05faa087f59c90381301481",
+      "f37ea156feb6026e47049f159a539ef86d68da58361ffe342c83de46c507d27e"
+    ],
+    "jepa-closed": [
+      "c8c92ae4db812e4465cc9cd6f484d036a12c4726d2aaea15540721c90ed99b9d",
+      "01df30f7d15cf3f1e2d56545891cf1701a042039d4fd74c6ce886a191ec41591",
+      "fb470e9792aeb3eb025100a4799e42f60a8a4e3ff719b9b3d3ac6b296677544f",
+      "6f4612d932b45e37f804b8b8e939c58140ae667018260863d50a3df20caba124",
+      "d51e4c7f12f085729ebf2d0903ecbe68905f0c5fb280f0b6d3cfd5c70eaa86cd"
+    ],
+    "bc-tight": [
+      "ea043c615c12e4483f70dbb3f8875bc75cad51d07c3eebd4c3f81a59f2dcb0f5",
+      "64cc007ddd1464e92f30e8a3f3f44f03093657db30f241c73c50a69fa9dbb999",
+      "d5f703562a698859868acf70999bf4e769a00be31aac5a23492256efaf357437",
+      "5648c721288231b4b87df7f75f4bf4be3f04a2ec357b2a50399b90ac6f27b732",
+      "dcc3ba29999173608f81d7c87803e639081848ac253a775d5fd95df053461c10"
+    ],
+    "jepa-tight": [
+      "68c287f3ec28fb043d02f09e312b4a79d5c52b9163d24f938614ebee194fb207",
+      "7cc895da8d31fd669f2c4f987cafcdd0b0b6118ced2e724decdc6ad1746d096c",
+      "6f7d282fff80173063f446dc79ffe9273132087fd342d463be80703f501585e5",
+      "f0fed0de45c26283eb812f19cd6dd74af249251f25a014326ae43c9551b81c90",
+      "5953273181f818b57a908b9bca0b8862788b7241c607a25165db2f4bbdc72968"
+    ],
+    "bc-robust": [
+      "1ac92b3ac97e98181561f729d4d409eae7a7e506c2fdcfbb4b98ae850270ef49",
+      "46c570c8dfb711123b617ad1dfc9bd2125e23837c75e1f6c8ecd6be83b96b1cc",
+      "38c3707cb1b5f4f5073a8efc089bba7016e33e585de15a3fd7b613aa627bb533",
+      "c59866129f6370cc3f0192623837f7bb4494d7dd5822bd61729f8591eb22add4",
+      "92a3c7585005bc1f21620ba539b4bf5e307c3c856434aec16324178bbdb1e46f"
+    ],
+    "robust-no": [
+      "24acd6d705f254f0dcd772f3beca8114458ee5e93c783f6519e88e89d9af0d47",
+      "3910b47c35dffdf2ed96a6f7d586fc3e52cb4914e81b4ed759edbc86e640f2e8",
+      "22dd22d93592e19c0c39256ce1d8e4562642d0da8e029c490575cb707aaa4bc6",
+      "c106615a44faee68aa1e47df0d721b3fca983f85e933e0d72736945f3ff6d8c9",
+      "241b3ae8a23f292c56d7416d021dc096d27dd404a59d772d9cfb04297e7ab0bc"
+    ],
+    "jepa-robust": [
+      "ee57d00074e40703547dbd45a7112729fa769ef4c47d63878ed4da0aa1a4d485",
+      "1cdd5501a86cb67c2e1327e09b2838819fc4e5dfec2431a492c9ba6ce40c3935",
+      "f7c42c4bb61b50b8a05caf667aa956cd69565315d208c68145b75d85d6e5aedd",
+      "ae239990c3bbbf9c86f3cc214d94ada78873a96807dac0e7f019a1629a8f7205",
+      "6acad1df3f7982ef9854035a731121a2a4c1c69a68226a0e857a1c7fbc859ed1"
+    ],
+    "bc-wing": [
+      "2c3b7c95834ae4848fefa7b23f82d071ccb53efa89d0d09ea06a0744c6b30ca9",
+      "86ea15b35807c2440bea14e9cf4b355dbdc98141ac6a24ea182918c83a0a933b",
+      "7008a1dca311e402394853c0f8416004d521eb7c312394351562adea6a2477f8",
+      "33bfffafe4a0aba1ff0ba4cbb41491a344bf5d39f25ee896d70deee12bd6a12d",
+      "73a632f8fa7468fd7c7ae5ec46ab08678affc26202acafdc56267d64cc253dc3"
+    ],
+    "jepa-wing": [
+      "1b209f3ac2132cf51e94cb8d548e86f6785667242fc4891831b954b429ec7a46",
+      "5c96945f5589e240d61607dacfebeccf0b4db97250a0663647cca2f9afd2e826",
+      "169798930bee2c5d8f8ee32a453ad3dfee308373753434af38732e54c3ffbfb1",
+      "2efd28be1ef668857aee7c47d9908c90235cb66fd8cdad420fd3a30abd8bd69e",
+      "133c28b312a2be1d3e4105014f553ed2f976637fe1b57c966ddaaf089a24d1b5"
+    ],
+    "bc-extra": [
+      "ada934ef4a4876e30c38894644868f42e3db3bfc9af464e5fce44bf8fd1f2cf6",
+      "72c8bc861fdd7c85692a6db289a0f782a60dfb60a9aed59250961f527cf86674",
+      "3c6d6c951266c6faca7078f2bd781e67c568cd25817c403662e45bd1b4698ef4",
+      "142ab7b958dbf098f8d424028cb850a1eaa1dd9084f6be3c047c9609e01be3e5",
+      "3e4956fb6163acd8551f529f8fab187acc9ddd5e108363c254163732bf4d2c7d"
+    ],
+    "jepa-extra": [
+      "7f419dd63ea1ef20f2d7268faa03ca1c184f473688622cde0919eb6dde24c934",
+      "4dfee4d5e8328baf74470acd93fced6f4fe28a32ab5cae37d8a7dd3db4a51a6f",
+      "180b37c9e4ba81cc7315769c576608355d11a72fc4275813a1c2c6a7421e7950",
+      "2efd28be1ef668857aee7c47d9908c90235cb66fd8cdad420fd3a30abd8bd69e",
+      "bcaf87dd91d95f76b64c0328cd69135ab00309a931e8c1baf173c8a2174136f5"
+    ],
+    "motion": [
+      "f3b26ba8e50793cc959b481e00388206f474276100f7087fb1ba00f18972f961",
+      "38d2b2c8319d1fcd2713a9b242c6ecd7a884d881a94b05d268de51c760cdaf26",
+      "de65810e531baf29f44f8c756bc18d692a8ba0d05ca50fe2429790ca6152f1e0",
+      "2efd28be1ef668857aee7c47d9908c90235cb66fd8cdad420fd3a30abd8bd69e",
+      "a88d9a09498ae61ecb93c8b3bd2125b42418679d172bffb029876e309d0581fb"
+    ]
+  },
+  "pilot_success": {
+    "-1": [
+      807,
+      806,
+      796,
+      802,
+      790
+    ],
+    "0.025": [
+      1000,
+      997,
+      991,
+      1004,
+      994
+    ],
+    "0.15": [
+      966,
+      970,
+      958,
+      966,
+      964
+    ],
+    "0.5": [
+      891,
+      882,
+      867,
+      880,
+      872
+    ],
+    "1.5": [
+      835,
+      837,
+      824,
+      833,
+      817
+    ]
+  },
+  "paired": {
+    "orig-0.25": {
+      "original-bc": {
+        "success": 6963,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 3277,
+        "success_by_seed": [
+          1375,
+          1411,
+          1383,
+          1372,
+          1422
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.294917,
+            2.49968
+          ],
+          "end_speed": [
+            1.984789,
+            2.153813
+          ],
+          "peak_rate": [
+            2.990027,
+            3.221927
+          ],
+          "end_rate": [
+            0.158326,
+            0.356237
+          ],
+          "peak_tilt": [
+            0.376798,
+            0.405384
+          ],
+          "end_tilt": [
+            0.034335,
+            0.063183
+          ],
+          "command_rms": [
+            0.037813,
+            0.041201
+          ],
+          "thrust_rms": [
+            0.008685,
+            0.017628
+          ]
+        }
+      },
+      "mixed-bc": {
+        "success": 6996,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 3244,
+        "success_by_seed": [
+          1402,
+          1402,
+          1390,
+          1371,
+          1431
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.297784,
+            2.502489
+          ],
+          "end_speed": [
+            1.979902,
+            2.150355
+          ],
+          "peak_rate": [
+            3.004275,
+            3.218667
+          ],
+          "end_rate": [
+            0.149348,
+            0.339414
+          ],
+          "peak_tilt": [
+            0.379278,
+            0.405442
+          ],
+          "end_tilt": [
+            0.035629,
+            0.060975
+          ],
+          "command_rms": [
+            0.037896,
+            0.041016
+          ],
+          "thrust_rms": [
+            0.008757,
+            0.017501
+          ]
+        }
+      },
+      "proposal": {
+        "success": 7756,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 2484,
+        "success_by_seed": [
+          1597,
+          1560,
+          1498,
+          1545,
+          1556
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.299955,
+            2.485059
+          ],
+          "end_speed": [
+            1.97841,
+            2.149269
+          ],
+          "peak_rate": [
+            3.006706,
+            3.255919
+          ],
+          "end_rate": [
+            0.380707,
+            0.82511
+          ],
+          "peak_tilt": [
+            0.382182,
+            0.413411
+          ],
+          "end_tilt": [
+            0.037652,
+            0.077484
+          ],
+          "command_rms": [
+            0.038965,
+            0.043293
+          ],
+          "thrust_rms": [
+            0.009698,
+            0.01763
+          ]
+        }
+      },
+      "wm-cem": {
+        "success": 9797,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 443,
+        "success_by_seed": [
+          1961,
+          1951,
+          1953,
+          1975,
+          1957
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.269823,
+            2.484378
+          ],
+          "end_speed": [
+            1.973808,
+            2.148055
+          ],
+          "peak_rate": [
+            3.129534,
+            4.186348
+          ],
+          "end_rate": [
+            0.522126,
+            1.1185
+          ],
+          "peak_tilt": [
+            0.383668,
+            0.415354
+          ],
+          "end_tilt": [
+            0.03206,
+            0.065858
+          ],
+          "command_rms": [
+            0.05025,
+            0.061224
+          ],
+          "thrust_rms": [
+            0.01735,
+            0.028721
+          ]
+        }
+      },
+      "bc-closed": {
+        "success": 10226,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 14,
+        "success_by_seed": [
+          2043,
+          2045,
+          2047,
+          2044,
+          2047
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.082813,
+            2.310207
+          ],
+          "end_speed": [
+            1.912846,
+            2.224516
+          ],
+          "peak_rate": [
+            4.36815,
+            5.425759
+          ],
+          "end_rate": [
+            0.675923,
+            1.165155
+          ],
+          "peak_tilt": [
+            0.450126,
+            0.551775
+          ],
+          "end_tilt": [
+            0.150748,
+            0.270114
+          ],
+          "command_rms": [
+            0.069948,
+            0.082889
+          ],
+          "thrust_rms": [
+            0.03272,
+            0.042784
+          ]
+        }
+      },
+      "jepa-closed": {
+        "success": 10218,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 22,
+        "success_by_seed": [
+          2044,
+          2044,
+          2046,
+          2038,
+          2046
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.088429,
+            2.314661
+          ],
+          "end_speed": [
+            1.9127,
+            2.284153
+          ],
+          "peak_rate": [
+            4.673175,
+            5.823588
+          ],
+          "end_rate": [
+            0.622588,
+            1.125194
+          ],
+          "peak_tilt": [
+            0.469036,
+            0.558302
+          ],
+          "end_tilt": [
+            0.138168,
+            0.299234
+          ],
+          "command_rms": [
+            0.073165,
+            0.086793
+          ],
+          "thrust_rms": [
+            0.034342,
+            0.045544
+          ]
+        }
+      },
+      "bc-tight": {
+        "success": 10217,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 23,
+        "success_by_seed": [
+          2040,
+          2044,
+          2046,
+          2043,
+          2044
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.139111,
+            2.396435
+          ],
+          "end_speed": [
+            2.119412,
+            2.478784
+          ],
+          "peak_rate": [
+            4.525559,
+            5.766494
+          ],
+          "end_rate": [
+            1.081321,
+            2.014261
+          ],
+          "peak_tilt": [
+            0.459118,
+            0.576396
+          ],
+          "end_tilt": [
+            0.252789,
+            0.349922
+          ],
+          "command_rms": [
+            0.092019,
+            0.120293
+          ],
+          "thrust_rms": [
+            0.053918,
+            0.074703
+          ]
+        }
+      },
+      "jepa-tight": {
+        "success": 10212,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 28,
+        "success_by_seed": [
+          2042,
+          2045,
+          2043,
+          2037,
+          2045
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.128063,
+            2.410142
+          ],
+          "end_speed": [
+            2.11886,
+            2.571807
+          ],
+          "peak_rate": [
+            4.745785,
+            6.071268
+          ],
+          "end_rate": [
+            0.984558,
+            1.783617
+          ],
+          "peak_tilt": [
+            0.477911,
+            0.59103
+          ],
+          "end_tilt": [
+            0.254038,
+            0.366901
+          ],
+          "command_rms": [
+            0.093366,
+            0.115685
+          ],
+          "thrust_rms": [
+            0.056555,
+            0.078434
+          ]
+        }
+      },
+      "bc-robust": {
+        "success": 10231,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 9,
+        "success_by_seed": [
+          2045,
+          2045,
+          2047,
+          2046,
+          2048
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.217436,
+            2.454817
+          ],
+          "end_speed": [
+            1.926307,
+            2.157014
+          ],
+          "peak_rate": [
+            3.839839,
+            4.906863
+          ],
+          "end_rate": [
+            0.460844,
+            1.019799
+          ],
+          "peak_tilt": [
+            0.396733,
+            0.512034
+          ],
+          "end_tilt": [
+            0.074645,
+            0.134563
+          ],
+          "command_rms": [
+            0.074114,
+            0.092382
+          ],
+          "thrust_rms": [
+            0.058515,
+            0.081345
+          ]
+        }
+      },
+      "robust-no": {
+        "success": 10228,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 12,
+        "success_by_seed": [
+          2046,
+          2045,
+          2048,
+          2041,
+          2048
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.224137,
+            2.469621
+          ],
+          "end_speed": [
+            1.950716,
+            2.180988
+          ],
+          "peak_rate": [
+            3.886297,
+            5.04387
+          ],
+          "end_rate": [
+            0.431821,
+            0.985713
+          ],
+          "peak_tilt": [
+            0.399102,
+            0.521968
+          ],
+          "end_tilt": [
+            0.074718,
+            0.138727
+          ],
+          "command_rms": [
+            0.074348,
+            0.090551
+          ],
+          "thrust_rms": [
+            0.058103,
+            0.07903
+          ]
+        }
+      },
+      "jepa-robust": {
+        "success": 10227,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 13,
+        "success_by_seed": [
+          2045,
+          2045,
+          2048,
+          2041,
+          2048
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.217979,
+            2.458056
+          ],
+          "end_speed": [
+            1.943999,
+            2.173301
+          ],
+          "peak_rate": [
+            3.854469,
+            5.038196
+          ],
+          "end_rate": [
+            0.427942,
+            0.989887
+          ],
+          "peak_tilt": [
+            0.395977,
+            0.51982
+          ],
+          "end_tilt": [
+            0.072378,
+            0.138324
+          ],
+          "command_rms": [
+            0.074037,
+            0.090338
+          ],
+          "thrust_rms": [
+            0.057869,
+            0.078556
+          ]
+        }
+      },
+      "bc-wing": {
+        "success": 10236,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 4,
+        "success_by_seed": [
+          2047,
+          2047,
+          2048,
+          2047,
+          2047
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.30058,
+            2.640665
+          ],
+          "end_speed": [
+            2.031318,
+            2.352944
+          ],
+          "peak_rate": [
+            4.256076,
+            5.623198
+          ],
+          "end_rate": [
+            0.507547,
+            1.11673
+          ],
+          "peak_tilt": [
+            0.45305,
+            0.579123
+          ],
+          "end_tilt": [
+            0.051746,
+            0.114767
+          ],
+          "command_rms": [
+            0.089654,
+            0.11256
+          ],
+          "thrust_rms": [
+            0.067436,
+            0.097316
+          ]
+        }
+      },
+      "jepa-wing": {
+        "success": 10232,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 8,
+        "success_by_seed": [
+          2046,
+          2047,
+          2046,
+          2045,
+          2048
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.2795,
+            2.638884
+          ],
+          "end_speed": [
+            2.058955,
+            2.378397
+          ],
+          "peak_rate": [
+            4.282902,
+            5.747102
+          ],
+          "end_rate": [
+            0.5074,
+            1.08782
+          ],
+          "peak_tilt": [
+            0.449367,
+            0.584813
+          ],
+          "end_tilt": [
+            0.06006,
+            0.124222
+          ],
+          "command_rms": [
+            0.090999,
+            0.114374
+          ],
+          "thrust_rms": [
+            0.065393,
+            0.09712
+          ]
+        }
+      },
+      "bc-extra": {
+        "success": 10234,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 6,
+        "success_by_seed": [
+          2046,
+          2047,
+          2047,
+          2047,
+          2047
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.28567,
+            2.654131
+          ],
+          "end_speed": [
+            2.034934,
+            2.37611
+          ],
+          "peak_rate": [
+            4.268001,
+            5.661693
+          ],
+          "end_rate": [
+            0.480519,
+            1.073299
+          ],
+          "peak_tilt": [
+            0.456139,
+            0.593688
+          ],
+          "end_tilt": [
+            0.045063,
+            0.099176
+          ],
+          "command_rms": [
+            0.091012,
+            0.113394
+          ],
+          "thrust_rms": [
+            0.069452,
+            0.099875
+          ]
+        }
+      },
+      "jepa-extra": {
+        "success": 10231,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 9,
+        "success_by_seed": [
+          2045,
+          2047,
+          2047,
+          2045,
+          2047
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.278069,
+            2.659512
+          ],
+          "end_speed": [
+            2.06645,
+            2.4069
+          ],
+          "peak_rate": [
+            4.325782,
+            5.767248
+          ],
+          "end_rate": [
+            0.504528,
+            1.09546
+          ],
+          "peak_tilt": [
+            0.455573,
+            0.596864
+          ],
+          "end_tilt": [
+            0.055171,
+            0.119909
+          ],
+          "command_rms": [
+            0.092818,
+            0.115919
+          ],
+          "thrust_rms": [
+            0.068111,
+            0.101597
+          ]
+        }
+      },
+      "motion": {
+        "success": 10232,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 8,
+        "success_by_seed": [
+          2046,
+          2047,
+          2047,
+          2045,
+          2047
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.280336,
+            2.672616
+          ],
+          "end_speed": [
+            2.068158,
+            2.407911
+          ],
+          "peak_rate": [
+            4.310471,
+            5.819295
+          ],
+          "end_rate": [
+            0.501154,
+            1.08461
+          ],
+          "peak_tilt": [
+            0.454737,
+            0.598176
+          ],
+          "end_tilt": [
+            0.054614,
+            0.11991
+          ],
+          "command_rms": [
+            0.092528,
+            0.116489
+          ],
+          "thrust_rms": [
+            0.067449,
+            0.100726
+          ]
+        }
+      }
+    },
+    "orig-1.0": {
+      "original-bc": {
+        "success": 2093,
+        "crossed": 10240,
+        "passed": 10228,
+        "grounded": 0,
+        "contact": 8145,
+        "success_by_seed": [
+          414,
+          418,
+          425,
+          418,
+          418
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.260489,
+            2.624581
+          ],
+          "end_speed": [
+            2.091601,
+            2.662392
+          ],
+          "peak_rate": [
+            2.965624,
+            3.261855
+          ],
+          "end_rate": [
+            0.224226,
+            0.526336
+          ],
+          "peak_tilt": [
+            0.3759,
+            0.405537
+          ],
+          "end_tilt": [
+            0.041126,
+            0.139179
+          ],
+          "command_rms": [
+            0.038483,
+            0.043607
+          ],
+          "thrust_rms": [
+            0.011726,
+            0.027966
+          ]
+        }
+      },
+      "mixed-bc": {
+        "success": 2057,
+        "crossed": 10240,
+        "passed": 10225,
+        "grounded": 0,
+        "contact": 8182,
+        "success_by_seed": [
+          404,
+          414,
+          421,
+          404,
+          414
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.252876,
+            2.621349
+          ],
+          "end_speed": [
+            2.054301,
+            2.562818
+          ],
+          "peak_rate": [
+            2.973005,
+            3.274486
+          ],
+          "end_rate": [
+            0.197924,
+            0.433249
+          ],
+          "peak_tilt": [
+            0.378197,
+            0.404778
+          ],
+          "end_tilt": [
+            0.037884,
+            0.095621
+          ],
+          "command_rms": [
+            0.038278,
+            0.042546
+          ],
+          "thrust_rms": [
+            0.011019,
+            0.021324
+          ]
+        }
+      },
+      "proposal": {
+        "success": 2217,
+        "crossed": 10240,
+        "passed": 10237,
+        "grounded": 0,
+        "contact": 8023,
+        "success_by_seed": [
+          463,
+          441,
+          430,
+          440,
+          443
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.253294,
+            2.617274
+          ],
+          "end_speed": [
+            2.018638,
+            2.485269
+          ],
+          "peak_rate": [
+            3.011102,
+            3.271252
+          ],
+          "end_rate": [
+            0.535273,
+            1.30688
+          ],
+          "peak_tilt": [
+            0.379006,
+            0.42558
+          ],
+          "end_tilt": [
+            0.042259,
+            0.103599
+          ],
+          "command_rms": [
+            0.040254,
+            0.046737
+          ],
+          "thrust_rms": [
+            0.012837,
+            0.021724
+          ]
+        }
+      },
+      "wm-cem": {
+        "success": 3741,
+        "crossed": 10240,
+        "passed": 10227,
+        "grounded": 0,
+        "contact": 6499,
+        "success_by_seed": [
+          757,
+          743,
+          745,
+          753,
+          743
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.160287,
+            2.560543
+          ],
+          "end_speed": [
+            2.0038,
+            2.47327
+          ],
+          "peak_rate": [
+            3.166577,
+            4.56787
+          ],
+          "end_rate": [
+            0.659071,
+            1.569301
+          ],
+          "peak_tilt": [
+            0.381051,
+            0.429946
+          ],
+          "end_tilt": [
+            0.040222,
+            0.107567
+          ],
+          "command_rms": [
+            0.050871,
+            0.063831
+          ],
+          "thrust_rms": [
+            0.021427,
+            0.030751
+          ]
+        }
+      },
+      "bc-closed": {
+        "success": 6164,
+        "crossed": 10240,
+        "passed": 10094,
+        "grounded": 0,
+        "contact": 4007,
+        "success_by_seed": [
+          1152,
+          1166,
+          1325,
+          1232,
+          1289
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.0104,
+            2.406491
+          ],
+          "end_speed": [
+            1.886382,
+            2.500184
+          ],
+          "peak_rate": [
+            4.348058,
+            5.484292
+          ],
+          "end_rate": [
+            0.786544,
+            1.427558
+          ],
+          "peak_tilt": [
+            0.449486,
+            0.552179
+          ],
+          "end_tilt": [
+            0.168401,
+            0.304856
+          ],
+          "command_rms": [
+            0.070674,
+            0.083904
+          ],
+          "thrust_rms": [
+            0.035916,
+            0.051234
+          ]
+        }
+      },
+      "jepa-closed": {
+        "success": 5750,
+        "crossed": 10240,
+        "passed": 10085,
+        "grounded": 0,
+        "contact": 4432,
+        "success_by_seed": [
+          1086,
+          1141,
+          1295,
+          1020,
+          1208
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.003268,
+            2.406495
+          ],
+          "end_speed": [
+            1.869998,
+            2.491368
+          ],
+          "peak_rate": [
+            4.669681,
+            5.874169
+          ],
+          "end_rate": [
+            0.672687,
+            1.338684
+          ],
+          "peak_tilt": [
+            0.468524,
+            0.558621
+          ],
+          "end_tilt": [
+            0.146472,
+            0.313958
+          ],
+          "command_rms": [
+            0.0727,
+            0.086787
+          ],
+          "thrust_rms": [
+            0.035205,
+            0.049779
+          ]
+        }
+      },
+      "bc-tight": {
+        "success": 8617,
+        "crossed": 10239,
+        "passed": 10118,
+        "grounded": 0,
+        "contact": 1556,
+        "success_by_seed": [
+          1641,
+          1692,
+          1776,
+          1755,
+          1753
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.044217,
+            2.470119
+          ],
+          "end_speed": [
+            2.133521,
+            2.75505
+          ],
+          "peak_rate": [
+            4.522499,
+            5.87895
+          ],
+          "end_rate": [
+            1.216028,
+            2.275921
+          ],
+          "peak_tilt": [
+            0.459705,
+            0.576192
+          ],
+          "end_tilt": [
+            0.274712,
+            0.370521
+          ],
+          "command_rms": [
+            0.092126,
+            0.121405
+          ],
+          "thrust_rms": [
+            0.056403,
+            0.076649
+          ]
+        }
+      },
+      "jepa-tight": {
+        "success": 8180,
+        "crossed": 10240,
+        "passed": 10087,
+        "grounded": 0,
+        "contact": 1978,
+        "success_by_seed": [
+          1596,
+          1657,
+          1734,
+          1512,
+          1681
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.030486,
+            2.472483
+          ],
+          "end_speed": [
+            2.06534,
+            2.764038
+          ],
+          "peak_rate": [
+            4.745312,
+            6.14498
+          ],
+          "end_rate": [
+            1.132316,
+            2.053997
+          ],
+          "peak_tilt": [
+            0.477562,
+            0.59101
+          ],
+          "end_tilt": [
+            0.259552,
+            0.375804
+          ],
+          "command_rms": [
+            0.092419,
+            0.11445
+          ],
+          "thrust_rms": [
+            0.055286,
+            0.077549
+          ]
+        }
+      },
+      "bc-robust": {
+        "success": 9844,
+        "crossed": 10240,
+        "passed": 10200,
+        "grounded": 0,
+        "contact": 368,
+        "success_by_seed": [
+          1951,
+          1954,
+          1985,
+          1978,
+          1976
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.147445,
+            2.550981
+          ],
+          "end_speed": [
+            1.91782,
+            2.424183
+          ],
+          "peak_rate": [
+            3.86549,
+            5.038392
+          ],
+          "end_rate": [
+            0.543295,
+            1.219334
+          ],
+          "peak_tilt": [
+            0.398259,
+            0.511885
+          ],
+          "end_tilt": [
+            0.081632,
+            0.152063
+          ],
+          "command_rms": [
+            0.074923,
+            0.098074
+          ],
+          "thrust_rms": [
+            0.058501,
+            0.081798
+          ]
+        }
+      },
+      "robust-no": {
+        "success": 9765,
+        "crossed": 10240,
+        "passed": 10188,
+        "grounded": 0,
+        "contact": 439,
+        "success_by_seed": [
+          1943,
+          1946,
+          1977,
+          1929,
+          1970
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.141593,
+            2.553636
+          ],
+          "end_speed": [
+            1.923257,
+            2.436866
+          ],
+          "peak_rate": [
+            3.903464,
+            5.134525
+          ],
+          "end_rate": [
+            0.524232,
+            1.115179
+          ],
+          "peak_tilt": [
+            0.400554,
+            0.521447
+          ],
+          "end_tilt": [
+            0.086695,
+            0.15662
+          ],
+          "command_rms": [
+            0.074894,
+            0.092447
+          ],
+          "thrust_rms": [
+            0.057081,
+            0.078756
+          ]
+        }
+      },
+      "jepa-robust": {
+        "success": 9774,
+        "crossed": 10240,
+        "passed": 10188,
+        "grounded": 0,
+        "contact": 428,
+        "success_by_seed": [
+          1945,
+          1954,
+          1975,
+          1930,
+          1970
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.137031,
+            2.545576
+          ],
+          "end_speed": [
+            1.916858,
+            2.431145
+          ],
+          "peak_rate": [
+            3.880617,
+            5.128274
+          ],
+          "end_rate": [
+            0.517394,
+            1.118758
+          ],
+          "peak_tilt": [
+            0.397761,
+            0.519483
+          ],
+          "end_tilt": [
+            0.08489,
+            0.157648
+          ],
+          "command_rms": [
+            0.07445,
+            0.092595
+          ],
+          "thrust_rms": [
+            0.056924,
+            0.078415
+          ]
+        }
+      },
+      "bc-wing": {
+        "success": 10065,
+        "crossed": 10240,
+        "passed": 10206,
+        "grounded": 0,
+        "contact": 166,
+        "success_by_seed": [
+          2008,
+          2009,
+          2019,
+          2010,
+          2019
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.210541,
+            2.675704
+          ],
+          "end_speed": [
+            2.033867,
+            2.562845
+          ],
+          "peak_rate": [
+            4.255469,
+            5.69951
+          ],
+          "end_rate": [
+            0.517781,
+            1.29094
+          ],
+          "peak_tilt": [
+            0.449585,
+            0.581066
+          ],
+          "end_tilt": [
+            0.056355,
+            0.130275
+          ],
+          "command_rms": [
+            0.089676,
+            0.11494
+          ],
+          "thrust_rms": [
+            0.069763,
+            0.100962
+          ]
+        }
+      },
+      "jepa-wing": {
+        "success": 10050,
+        "crossed": 10240,
+        "passed": 10198,
+        "grounded": 0,
+        "contact": 173,
+        "success_by_seed": [
+          2013,
+          2005,
+          2017,
+          1991,
+          2024
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.184835,
+            2.667178
+          ],
+          "end_speed": [
+            2.060256,
+            2.61866
+          ],
+          "peak_rate": [
+            4.259252,
+            5.722631
+          ],
+          "end_rate": [
+            0.542895,
+            1.288429
+          ],
+          "peak_tilt": [
+            0.445522,
+            0.583945
+          ],
+          "end_tilt": [
+            0.067118,
+            0.148677
+          ],
+          "command_rms": [
+            0.090227,
+            0.114279
+          ],
+          "thrust_rms": [
+            0.067553,
+            0.100826
+          ]
+        }
+      },
+      "bc-extra": {
+        "success": 10080,
+        "crossed": 10240,
+        "passed": 10200,
+        "grounded": 0,
+        "contact": 141,
+        "success_by_seed": [
+          2015,
+          2007,
+          2019,
+          2016,
+          2023
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.198887,
+            2.681899
+          ],
+          "end_speed": [
+            2.041318,
+            2.573309
+          ],
+          "peak_rate": [
+            4.281431,
+            5.760456
+          ],
+          "end_rate": [
+            0.500956,
+            1.283411
+          ],
+          "peak_tilt": [
+            0.450434,
+            0.591924
+          ],
+          "end_tilt": [
+            0.049778,
+            0.122091
+          ],
+          "command_rms": [
+            0.091044,
+            0.116291
+          ],
+          "thrust_rms": [
+            0.072109,
+            0.104109
+          ]
+        }
+      },
+      "jepa-extra": {
+        "success": 10048,
+        "crossed": 10240,
+        "passed": 10192,
+        "grounded": 0,
+        "contact": 168,
+        "success_by_seed": [
+          2010,
+          2015,
+          2016,
+          1991,
+          2016
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.184242,
+            2.676938
+          ],
+          "end_speed": [
+            2.068663,
+            2.635666
+          ],
+          "peak_rate": [
+            4.303885,
+            5.771249
+          ],
+          "end_rate": [
+            0.550934,
+            1.344365
+          ],
+          "peak_tilt": [
+            0.450443,
+            0.592396
+          ],
+          "end_tilt": [
+            0.062653,
+            0.148677
+          ],
+          "command_rms": [
+            0.092337,
+            0.116676
+          ],
+          "thrust_rms": [
+            0.070122,
+            0.105336
+          ]
+        }
+      },
+      "motion": {
+        "success": 10044,
+        "crossed": 10240,
+        "passed": 10191,
+        "grounded": 0,
+        "contact": 169,
+        "success_by_seed": [
+          2004,
+          2015,
+          2013,
+          1991,
+          2021
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.185392,
+            2.686364
+          ],
+          "end_speed": [
+            2.064279,
+            2.631671
+          ],
+          "peak_rate": [
+            4.287692,
+            5.815802
+          ],
+          "end_rate": [
+            0.546454,
+            1.326977
+          ],
+          "peak_tilt": [
+            0.450056,
+            0.595624
+          ],
+          "end_tilt": [
+            0.062028,
+            0.14822
+          ],
+          "command_rms": [
+            0.091769,
+            0.117121
+          ],
+          "thrust_rms": [
+            0.069664,
+            0.104997
+          ]
+        }
+      }
+    },
+    "heldout-0.25": {
+      "original-bc": {
+        "success": 7108,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 3132,
+        "success_by_seed": [
+          1413,
+          1430,
+          1406,
+          1412,
+          1447
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.271245,
+            2.470407
+          ],
+          "end_speed": [
+            1.984493,
+            2.162943
+          ],
+          "peak_rate": [
+            2.943299,
+            3.208661
+          ],
+          "end_rate": [
+            0.155973,
+            0.370558
+          ],
+          "peak_tilt": [
+            0.369801,
+            0.40115
+          ],
+          "end_tilt": [
+            0.03409,
+            0.067182
+          ],
+          "command_rms": [
+            0.037534,
+            0.041223
+          ],
+          "thrust_rms": [
+            0.009144,
+            0.017622
+          ]
+        }
+      },
+      "mixed-bc": {
+        "success": 7270,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 2970,
+        "success_by_seed": [
+          1464,
+          1447,
+          1438,
+          1442,
+          1479
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.292645,
+            2.491796
+          ],
+          "end_speed": [
+            1.988806,
+            2.158943
+          ],
+          "peak_rate": [
+            2.983295,
+            3.213547
+          ],
+          "end_rate": [
+            0.144871,
+            0.336296
+          ],
+          "peak_tilt": [
+            0.375886,
+            0.402739
+          ],
+          "end_tilt": [
+            0.034626,
+            0.06217
+          ],
+          "command_rms": [
+            0.037777,
+            0.04101
+          ],
+          "thrust_rms": [
+            0.008814,
+            0.017171
+          ]
+        }
+      },
+      "proposal": {
+        "success": 7914,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 2326,
+        "success_by_seed": [
+          1605,
+          1590,
+          1570,
+          1561,
+          1588
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.293601,
+            2.473733
+          ],
+          "end_speed": [
+            1.988633,
+            2.163208
+          ],
+          "peak_rate": [
+            2.94848,
+            3.190932
+          ],
+          "end_rate": [
+            0.383929,
+            0.843229
+          ],
+          "peak_tilt": [
+            0.374694,
+            0.405019
+          ],
+          "end_tilt": [
+            0.038498,
+            0.076381
+          ],
+          "command_rms": [
+            0.038457,
+            0.042705
+          ],
+          "thrust_rms": [
+            0.009568,
+            0.017497
+          ]
+        }
+      },
+      "wm-cem": {
+        "success": 9825,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 415,
+        "success_by_seed": [
+          1962,
+          1966,
+          1954,
+          1980,
+          1963
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.262218,
+            2.473409
+          ],
+          "end_speed": [
+            1.98148,
+            2.15761
+          ],
+          "peak_rate": [
+            3.065401,
+            4.111791
+          ],
+          "end_rate": [
+            0.506287,
+            1.095573
+          ],
+          "peak_tilt": [
+            0.376232,
+            0.407151
+          ],
+          "end_tilt": [
+            0.032526,
+            0.067946
+          ],
+          "command_rms": [
+            0.049236,
+            0.060328
+          ],
+          "thrust_rms": [
+            0.017324,
+            0.028749
+          ]
+        }
+      },
+      "bc-closed": {
+        "success": 10209,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 31,
+        "success_by_seed": [
+          2041,
+          2040,
+          2044,
+          2042,
+          2042
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.071099,
+            2.299097
+          ],
+          "end_speed": [
+            1.921208,
+            2.236065
+          ],
+          "peak_rate": [
+            4.355865,
+            5.436385
+          ],
+          "end_rate": [
+            0.699637,
+            1.195143
+          ],
+          "peak_tilt": [
+            0.447021,
+            0.549687
+          ],
+          "end_tilt": [
+            0.156265,
+            0.269204
+          ],
+          "command_rms": [
+            0.070519,
+            0.083577
+          ],
+          "thrust_rms": [
+            0.034271,
+            0.044595
+          ]
+        }
+      },
+      "jepa-closed": {
+        "success": 10197,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 43,
+        "success_by_seed": [
+          2038,
+          2041,
+          2043,
+          2033,
+          2042
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.067442,
+            2.299385
+          ],
+          "end_speed": [
+            1.914061,
+            2.280825
+          ],
+          "peak_rate": [
+            4.67339,
+            5.851128
+          ],
+          "end_rate": [
+            0.649961,
+            1.152791
+          ],
+          "peak_tilt": [
+            0.466174,
+            0.556443
+          ],
+          "end_tilt": [
+            0.1436,
+            0.302359
+          ],
+          "command_rms": [
+            0.07382,
+            0.087447
+          ],
+          "thrust_rms": [
+            0.036062,
+            0.04758
+          ]
+        }
+      },
+      "bc-tight": {
+        "success": 10090,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 150,
+        "success_by_seed": [
+          2010,
+          2025,
+          2034,
+          2003,
+          2018
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.124578,
+            2.388696
+          ],
+          "end_speed": [
+            2.144694,
+            2.536694
+          ],
+          "peak_rate": [
+            4.519614,
+            5.808934
+          ],
+          "end_rate": [
+            1.099721,
+            2.061254
+          ],
+          "peak_tilt": [
+            0.458473,
+            0.573387
+          ],
+          "end_tilt": [
+            0.266379,
+            0.355066
+          ],
+          "command_rms": [
+            0.092315,
+            0.117983
+          ],
+          "thrust_rms": [
+            0.057962,
+            0.077639
+          ]
+        }
+      },
+      "jepa-tight": {
+        "success": 10052,
+        "crossed": 10240,
+        "passed": 10239,
+        "grounded": 0,
+        "contact": 188,
+        "success_by_seed": [
+          2015,
+          1998,
+          2017,
+          2017,
+          2005
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.111445,
+            2.400754
+          ],
+          "end_speed": [
+            2.14106,
+            2.607282
+          ],
+          "peak_rate": [
+            4.727184,
+            6.118751
+          ],
+          "end_rate": [
+            1.027101,
+            1.848639
+          ],
+          "peak_tilt": [
+            0.475421,
+            0.589155
+          ],
+          "end_tilt": [
+            0.262848,
+            0.373064
+          ],
+          "command_rms": [
+            0.093786,
+            0.113302
+          ],
+          "thrust_rms": [
+            0.060623,
+            0.081203
+          ]
+        }
+      },
+      "bc-robust": {
+        "success": 10217,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 23,
+        "success_by_seed": [
+          2042,
+          2041,
+          2046,
+          2044,
+          2044
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.200702,
+            2.435676
+          ],
+          "end_speed": [
+            1.945036,
+            2.175756
+          ],
+          "peak_rate": [
+            3.842461,
+            4.930721
+          ],
+          "end_rate": [
+            0.474692,
+            1.030101
+          ],
+          "peak_tilt": [
+            0.395023,
+            0.511409
+          ],
+          "end_tilt": [
+            0.08011,
+            0.139372
+          ],
+          "command_rms": [
+            0.074968,
+            0.093546
+          ],
+          "thrust_rms": [
+            0.061884,
+            0.086279
+          ]
+        }
+      },
+      "robust-no": {
+        "success": 10204,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 36,
+        "success_by_seed": [
+          2044,
+          2037,
+          2045,
+          2035,
+          2043
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.2018,
+            2.444271
+          ],
+          "end_speed": [
+            1.972632,
+            2.216966
+          ],
+          "peak_rate": [
+            3.890627,
+            5.117572
+          ],
+          "end_rate": [
+            0.454879,
+            1.001949
+          ],
+          "peak_tilt": [
+            0.397714,
+            0.52212
+          ],
+          "end_tilt": [
+            0.080057,
+            0.148383
+          ],
+          "command_rms": [
+            0.074943,
+            0.090083
+          ],
+          "thrust_rms": [
+            0.061905,
+            0.083053
+          ]
+        }
+      },
+      "jepa-robust": {
+        "success": 10200,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 40,
+        "success_by_seed": [
+          2041,
+          2038,
+          2044,
+          2035,
+          2042
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.195724,
+            2.43546
+          ],
+          "end_speed": [
+            1.966864,
+            2.210741
+          ],
+          "peak_rate": [
+            3.85605,
+            5.107312
+          ],
+          "end_rate": [
+            0.449307,
+            1.0001
+          ],
+          "peak_tilt": [
+            0.394485,
+            0.520314
+          ],
+          "end_tilt": [
+            0.07787,
+            0.147714
+          ],
+          "command_rms": [
+            0.074462,
+            0.089862
+          ],
+          "thrust_rms": [
+            0.061671,
+            0.082313
+          ]
+        }
+      },
+      "bc-wing": {
+        "success": 10213,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 27,
+        "success_by_seed": [
+          2042,
+          2042,
+          2043,
+          2043,
+          2043
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.250302,
+            2.609681
+          ],
+          "end_speed": [
+            2.031475,
+            2.364931
+          ],
+          "peak_rate": [
+            4.218055,
+            5.671758
+          ],
+          "end_rate": [
+            0.500424,
+            1.122882
+          ],
+          "peak_tilt": [
+            0.447322,
+            0.581023
+          ],
+          "end_tilt": [
+            0.05358,
+            0.118531
+          ],
+          "command_rms": [
+            0.090306,
+            0.113222
+          ],
+          "thrust_rms": [
+            0.068986,
+            0.099351
+          ]
+        }
+      },
+      "jepa-wing": {
+        "success": 10208,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 32,
+        "success_by_seed": [
+          2043,
+          2045,
+          2041,
+          2034,
+          2045
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.224684,
+            2.597643
+          ],
+          "end_speed": [
+            2.063282,
+            2.411651
+          ],
+          "peak_rate": [
+            4.203015,
+            5.782896
+          ],
+          "end_rate": [
+            0.495319,
+            1.097269
+          ],
+          "peak_tilt": [
+            0.440597,
+            0.584287
+          ],
+          "end_tilt": [
+            0.063315,
+            0.135855
+          ],
+          "command_rms": [
+            0.091008,
+            0.113611
+          ],
+          "thrust_rms": [
+            0.066657,
+            0.099242
+          ]
+        }
+      },
+      "bc-extra": {
+        "success": 10217,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 23,
+        "success_by_seed": [
+          2041,
+          2046,
+          2042,
+          2044,
+          2044
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.235956,
+            2.621239
+          ],
+          "end_speed": [
+            2.03553,
+            2.392043
+          ],
+          "peak_rate": [
+            4.223997,
+            5.710143
+          ],
+          "end_rate": [
+            0.478537,
+            1.128843
+          ],
+          "peak_tilt": [
+            0.448263,
+            0.5932
+          ],
+          "end_tilt": [
+            0.047148,
+            0.107287
+          ],
+          "command_rms": [
+            0.091627,
+            0.114206
+          ],
+          "thrust_rms": [
+            0.071138,
+            0.102573
+          ]
+        }
+      },
+      "jepa-extra": {
+        "success": 10202,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 38,
+        "success_by_seed": [
+          2042,
+          2046,
+          2041,
+          2034,
+          2039
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.221049,
+            2.61803
+          ],
+          "end_speed": [
+            2.072983,
+            2.437725
+          ],
+          "peak_rate": [
+            4.246505,
+            5.807715
+          ],
+          "end_rate": [
+            0.499128,
+            1.135618
+          ],
+          "peak_tilt": [
+            0.445179,
+            0.59377
+          ],
+          "end_tilt": [
+            0.058415,
+            0.132484
+          ],
+          "command_rms": [
+            0.092796,
+            0.115286
+          ],
+          "thrust_rms": [
+            0.069924,
+            0.103655
+          ]
+        }
+      },
+      "motion": {
+        "success": 10195,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 45,
+        "success_by_seed": [
+          2035,
+          2046,
+          2040,
+          2034,
+          2040
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.223293,
+            2.630884
+          ],
+          "end_speed": [
+            2.074873,
+            2.431251
+          ],
+          "peak_rate": [
+            4.241618,
+            5.860379
+          ],
+          "end_rate": [
+            0.497448,
+            1.130839
+          ],
+          "peak_tilt": [
+            0.444964,
+            0.597621
+          ],
+          "end_tilt": [
+            0.057497,
+            0.131985
+          ],
+          "command_rms": [
+            0.092373,
+            0.116068
+          ],
+          "thrust_rms": [
+            0.069323,
+            0.103019
+          ]
+        }
+      }
+    },
+    "heldout-1.0": {
+      "original-bc": {
+        "success": 2373,
+        "crossed": 10240,
+        "passed": 10229,
+        "grounded": 0,
+        "contact": 7866,
+        "success_by_seed": [
+          487,
+          472,
+          480,
+          463,
+          471
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.240358,
+            2.597724
+          ],
+          "end_speed": [
+            2.087832,
+            2.665675
+          ],
+          "peak_rate": [
+            2.919628,
+            3.251448
+          ],
+          "end_rate": [
+            0.227781,
+            0.516871
+          ],
+          "peak_tilt": [
+            0.368998,
+            0.401038
+          ],
+          "end_tilt": [
+            0.042082,
+            0.141375
+          ],
+          "command_rms": [
+            0.038139,
+            0.043367
+          ],
+          "thrust_rms": [
+            0.011558,
+            0.026841
+          ]
+        }
+      },
+      "mixed-bc": {
+        "success": 2318,
+        "crossed": 10240,
+        "passed": 10230,
+        "grounded": 0,
+        "contact": 7922,
+        "success_by_seed": [
+          472,
+          465,
+          464,
+          458,
+          459
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.253199,
+            2.610288
+          ],
+          "end_speed": [
+            2.062091,
+            2.569196
+          ],
+          "peak_rate": [
+            2.956069,
+            3.271355
+          ],
+          "end_rate": [
+            0.203742,
+            0.442984
+          ],
+          "peak_tilt": [
+            0.374884,
+            0.402274
+          ],
+          "end_tilt": [
+            0.037795,
+            0.096637
+          ],
+          "command_rms": [
+            0.038122,
+            0.042414
+          ],
+          "thrust_rms": [
+            0.010709,
+            0.020611
+          ]
+        }
+      },
+      "proposal": {
+        "success": 2522,
+        "crossed": 10240,
+        "passed": 10238,
+        "grounded": 0,
+        "contact": 7718,
+        "success_by_seed": [
+          504,
+          506,
+          495,
+          514,
+          503
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.250027,
+            2.607768
+          ],
+          "end_speed": [
+            2.033807,
+            2.497994
+          ],
+          "peak_rate": [
+            2.950967,
+            3.210683
+          ],
+          "end_rate": [
+            0.53204,
+            1.272886
+          ],
+          "peak_tilt": [
+            0.372363,
+            0.417367
+          ],
+          "end_tilt": [
+            0.042437,
+            0.102857
+          ],
+          "command_rms": [
+            0.039571,
+            0.045887
+          ],
+          "thrust_rms": [
+            0.01229,
+            0.020411
+          ]
+        }
+      },
+      "wm-cem": {
+        "success": 4049,
+        "crossed": 10240,
+        "passed": 10229,
+        "grounded": 0,
+        "contact": 6191,
+        "success_by_seed": [
+          834,
+          809,
+          802,
+          815,
+          789
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.161428,
+            2.550856
+          ],
+          "end_speed": [
+            2.018849,
+            2.48626
+          ],
+          "peak_rate": [
+            3.09582,
+            4.395693
+          ],
+          "end_rate": [
+            0.648242,
+            1.504316
+          ],
+          "peak_tilt": [
+            0.374361,
+            0.421247
+          ],
+          "end_tilt": [
+            0.039163,
+            0.1048
+          ],
+          "command_rms": [
+            0.049766,
+            0.062433
+          ],
+          "thrust_rms": [
+            0.020889,
+            0.029996
+          ]
+        }
+      },
+      "bc-closed": {
+        "success": 6426,
+        "crossed": 10240,
+        "passed": 10096,
+        "grounded": 0,
+        "contact": 3746,
+        "success_by_seed": [
+          1207,
+          1237,
+          1349,
+          1307,
+          1326
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.006172,
+            2.405078
+          ],
+          "end_speed": [
+            1.901262,
+            2.514768
+          ],
+          "peak_rate": [
+            4.33782,
+            5.4966
+          ],
+          "end_rate": [
+            0.789234,
+            1.427886
+          ],
+          "peak_tilt": [
+            0.446771,
+            0.549074
+          ],
+          "end_tilt": [
+            0.172091,
+            0.302482
+          ],
+          "command_rms": [
+            0.071053,
+            0.084402
+          ],
+          "thrust_rms": [
+            0.037249,
+            0.05138
+          ]
+        }
+      },
+      "jepa-closed": {
+        "success": 5969,
+        "crossed": 10240,
+        "passed": 10075,
+        "grounded": 0,
+        "contact": 4208,
+        "success_by_seed": [
+          1140,
+          1200,
+          1308,
+          1081,
+          1240
+        ],
+        "median_p95": {
+          "cross_speed": [
+            1.991907,
+            2.396707
+          ],
+          "end_speed": [
+            1.87183,
+            2.491919
+          ],
+          "peak_rate": [
+            4.672967,
+            5.899493
+          ],
+          "end_rate": [
+            0.686665,
+            1.339989
+          ],
+          "peak_tilt": [
+            0.465826,
+            0.556202
+          ],
+          "end_tilt": [
+            0.148604,
+            0.312007
+          ],
+          "command_rms": [
+            0.073283,
+            0.087062
+          ],
+          "thrust_rms": [
+            0.036586,
+            0.05105
+          ]
+        }
+      },
+      "bc-tight": {
+        "success": 8169,
+        "crossed": 10239,
+        "passed": 10116,
+        "grounded": 0,
+        "contact": 2012,
+        "success_by_seed": [
+          1544,
+          1640,
+          1717,
+          1613,
+          1655
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.039187,
+            2.469377
+          ],
+          "end_speed": [
+            2.173716,
+            2.812965
+          ],
+          "peak_rate": [
+            4.515208,
+            5.902417
+          ],
+          "end_rate": [
+            1.209309,
+            2.332422
+          ],
+          "peak_tilt": [
+            0.457239,
+            0.573195
+          ],
+          "end_tilt": [
+            0.2794,
+            0.372785
+          ],
+          "command_rms": [
+            0.092212,
+            0.119851
+          ],
+          "thrust_rms": [
+            0.059626,
+            0.079515
+          ]
+        }
+      },
+      "jepa-tight": {
+        "success": 7768,
+        "crossed": 10238,
+        "passed": 10060,
+        "grounded": 0,
+        "contact": 2387,
+        "success_by_seed": [
+          1505,
+          1617,
+          1626,
+          1446,
+          1574
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.024562,
+            2.471785
+          ],
+          "end_speed": [
+            2.096233,
+            2.813743
+          ],
+          "peak_rate": [
+            4.729383,
+            6.181442
+          ],
+          "end_rate": [
+            1.144713,
+            2.11967
+          ],
+          "peak_tilt": [
+            0.474364,
+            0.588619
+          ],
+          "end_tilt": [
+            0.265582,
+            0.37937
+          ],
+          "command_rms": [
+            0.0928,
+            0.113643
+          ],
+          "thrust_rms": [
+            0.058675,
+            0.081008
+          ]
+        }
+      },
+      "bc-robust": {
+        "success": 9730,
+        "crossed": 10240,
+        "passed": 10197,
+        "grounded": 0,
+        "contact": 474,
+        "success_by_seed": [
+          1926,
+          1931,
+          1964,
+          1950,
+          1959
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.142788,
+            2.535063
+          ],
+          "end_speed": [
+            1.949307,
+            2.457461
+          ],
+          "peak_rate": [
+            3.869984,
+            5.061186
+          ],
+          "end_rate": [
+            0.547378,
+            1.232906
+          ],
+          "peak_tilt": [
+            0.396545,
+            0.511388
+          ],
+          "end_tilt": [
+            0.087078,
+            0.158676
+          ],
+          "command_rms": [
+            0.075606,
+            0.097833
+          ],
+          "thrust_rms": [
+            0.062654,
+            0.087062
+          ]
+        }
+      },
+      "robust-no": {
+        "success": 9632,
+        "crossed": 10240,
+        "passed": 10188,
+        "grounded": 0,
+        "contact": 566,
+        "success_by_seed": [
+          1919,
+          1909,
+          1949,
+          1921,
+          1934
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.132488,
+            2.537932
+          ],
+          "end_speed": [
+            1.954372,
+            2.474466
+          ],
+          "peak_rate": [
+            3.900678,
+            5.194805
+          ],
+          "end_rate": [
+            0.529373,
+            1.135873
+          ],
+          "peak_tilt": [
+            0.399342,
+            0.521936
+          ],
+          "end_tilt": [
+            0.090602,
+            0.163966
+          ],
+          "command_rms": [
+            0.075143,
+            0.091731
+          ],
+          "thrust_rms": [
+            0.060943,
+            0.083293
+          ]
+        }
+      },
+      "jepa-robust": {
+        "success": 9632,
+        "crossed": 10240,
+        "passed": 10184,
+        "grounded": 0,
+        "contact": 561,
+        "success_by_seed": [
+          1916,
+          1915,
+          1946,
+          1918,
+          1937
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.129756,
+            2.529936
+          ],
+          "end_speed": [
+            1.950671,
+            2.467059
+          ],
+          "peak_rate": [
+            3.87669,
+            5.183226
+          ],
+          "end_rate": [
+            0.52497,
+            1.142288
+          ],
+          "peak_tilt": [
+            0.395994,
+            0.52055
+          ],
+          "end_tilt": [
+            0.089168,
+            0.164407
+          ],
+          "command_rms": [
+            0.074729,
+            0.091624
+          ],
+          "thrust_rms": [
+            0.060795,
+            0.082763
+          ]
+        }
+      },
+      "bc-wing": {
+        "success": 9970,
+        "crossed": 10240,
+        "passed": 10197,
+        "grounded": 0,
+        "contact": 247,
+        "success_by_seed": [
+          1998,
+          1987,
+          2006,
+          1985,
+          1994
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.171919,
+            2.648734
+          ],
+          "end_speed": [
+            2.041384,
+            2.579234
+          ],
+          "peak_rate": [
+            4.222575,
+            5.765482
+          ],
+          "end_rate": [
+            0.527695,
+            1.357974
+          ],
+          "peak_tilt": [
+            0.443703,
+            0.581062
+          ],
+          "end_tilt": [
+            0.061466,
+            0.14782
+          ],
+          "command_rms": [
+            0.090283,
+            0.114909
+          ],
+          "thrust_rms": [
+            0.071062,
+            0.102752
+          ]
+        }
+      },
+      "jepa-wing": {
+        "success": 9916,
+        "crossed": 10240,
+        "passed": 10183,
+        "grounded": 0,
+        "contact": 286,
+        "success_by_seed": [
+          1988,
+          1976,
+          1989,
+          1964,
+          1999
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.145392,
+            2.629319
+          ],
+          "end_speed": [
+            2.065691,
+            2.642475
+          ],
+          "peak_rate": [
+            4.197484,
+            5.788473
+          ],
+          "end_rate": [
+            0.565385,
+            1.364934
+          ],
+          "peak_tilt": [
+            0.437437,
+            0.583177
+          ],
+          "end_tilt": [
+            0.073116,
+            0.16567
+          ],
+          "command_rms": [
+            0.090433,
+            0.113567
+          ],
+          "thrust_rms": [
+            0.068577,
+            0.102089
+          ]
+        }
+      },
+      "bc-extra": {
+        "success": 9975,
+        "crossed": 10240,
+        "passed": 10188,
+        "grounded": 0,
+        "contact": 234,
+        "success_by_seed": [
+          1994,
+          1992,
+          1999,
+          1995,
+          1995
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.159765,
+            2.649804
+          ],
+          "end_speed": [
+            2.049337,
+            2.590082
+          ],
+          "peak_rate": [
+            4.234229,
+            5.788419
+          ],
+          "end_rate": [
+            0.520226,
+            1.387642
+          ],
+          "peak_tilt": [
+            0.442371,
+            0.59059
+          ],
+          "end_tilt": [
+            0.055381,
+            0.143367
+          ],
+          "command_rms": [
+            0.091454,
+            0.116428
+          ],
+          "thrust_rms": [
+            0.073076,
+            0.105703
+          ]
+        }
+      },
+      "jepa-extra": {
+        "success": 9920,
+        "crossed": 10240,
+        "passed": 10170,
+        "grounded": 0,
+        "contact": 272,
+        "success_by_seed": [
+          1985,
+          1992,
+          1988,
+          1964,
+          1991
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.140138,
+            2.643442
+          ],
+          "end_speed": [
+            2.076434,
+            2.662695
+          ],
+          "peak_rate": [
+            4.239855,
+            5.835915
+          ],
+          "end_rate": [
+            0.582527,
+            1.448647
+          ],
+          "peak_tilt": [
+            0.440795,
+            0.591932
+          ],
+          "end_tilt": [
+            0.069444,
+            0.168382
+          ],
+          "command_rms": [
+            0.09264,
+            0.115423
+          ],
+          "thrust_rms": [
+            0.071696,
+            0.10656
+          ]
+        }
+      },
+      "motion": {
+        "success": 9912,
+        "crossed": 10240,
+        "passed": 10170,
+        "grounded": 0,
+        "contact": 276,
+        "success_by_seed": [
+          1978,
+          1993,
+          1987,
+          1964,
+          1990
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.144288,
+            2.65209
+          ],
+          "end_speed": [
+            2.069527,
+            2.653069
+          ],
+          "peak_rate": [
+            4.226528,
+            5.889655
+          ],
+          "end_rate": [
+            0.5713,
+            1.420593
+          ],
+          "peak_tilt": [
+            0.440588,
+            0.593779
+          ],
+          "end_tilt": [
+            0.068971,
+            0.16501
+          ],
+          "command_rms": [
+            0.092099,
+            0.115862
+          ],
+          "thrust_rms": [
+            0.07124,
+            0.106246
+          ]
+        }
+      }
+    },
+    "stress-0.25": {
+      "original-bc": {
+        "success": 3324,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 6916,
+        "success_by_seed": [
+          641,
+          664,
+          665,
+          653,
+          701
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.308421,
+            2.521045
+          ],
+          "end_speed": [
+            2.02585,
+            2.212999
+          ],
+          "peak_rate": [
+            2.99636,
+            3.260008
+          ],
+          "end_rate": [
+            0.193503,
+            0.45196
+          ],
+          "peak_tilt": [
+            0.376823,
+            0.409695
+          ],
+          "end_tilt": [
+            0.039092,
+            0.087978
+          ],
+          "command_rms": [
+            0.038574,
+            0.042564
+          ],
+          "thrust_rms": [
+            0.011341,
+            0.02147
+          ]
+        }
+      },
+      "mixed-bc": {
+        "success": 3407,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 6833,
+        "success_by_seed": [
+          684,
+          678,
+          677,
+          665,
+          703
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.339664,
+            2.555149
+          ],
+          "end_speed": [
+            2.038684,
+            2.2232
+          ],
+          "peak_rate": [
+            3.038827,
+            3.286079
+          ],
+          "end_rate": [
+            0.173198,
+            0.417753
+          ],
+          "peak_tilt": [
+            0.384035,
+            0.414298
+          ],
+          "end_tilt": [
+            0.038848,
+            0.078716
+          ],
+          "command_rms": [
+            0.038759,
+            0.042573
+          ],
+          "thrust_rms": [
+            0.010747,
+            0.020469
+          ]
+        }
+      },
+      "proposal": {
+        "success": 4307,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 5933,
+        "success_by_seed": [
+          859,
+          863,
+          829,
+          881,
+          875
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.329207,
+            2.528811
+          ],
+          "end_speed": [
+            1.996722,
+            2.1751
+          ],
+          "peak_rate": [
+            3.019576,
+            3.325492
+          ],
+          "end_rate": [
+            0.427093,
+            0.962554
+          ],
+          "peak_tilt": [
+            0.381617,
+            0.418404
+          ],
+          "end_tilt": [
+            0.038508,
+            0.085468
+          ],
+          "command_rms": [
+            0.039626,
+            0.046198
+          ],
+          "thrust_rms": [
+            0.011602,
+            0.021913
+          ]
+        }
+      },
+      "wm-cem": {
+        "success": 5759,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 4481,
+        "success_by_seed": [
+          1137,
+          1202,
+          1109,
+          1195,
+          1116
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.315243,
+            2.550458
+          ],
+          "end_speed": [
+            1.992666,
+            2.172666
+          ],
+          "peak_rate": [
+            3.159649,
+            4.383857
+          ],
+          "end_rate": [
+            0.570092,
+            1.326289
+          ],
+          "peak_tilt": [
+            0.385181,
+            0.42595
+          ],
+          "end_tilt": [
+            0.035122,
+            0.078368
+          ],
+          "command_rms": [
+            0.051993,
+            0.065561
+          ],
+          "thrust_rms": [
+            0.018607,
+            0.031965
+          ]
+        }
+      },
+      "bc-closed": {
+        "success": 8418,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 1822,
+        "success_by_seed": [
+          1672,
+          1622,
+          1726,
+          1676,
+          1722
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.134238,
+            2.357962
+          ],
+          "end_speed": [
+            1.945809,
+            2.253632
+          ],
+          "peak_rate": [
+            4.380627,
+            5.516968
+          ],
+          "end_rate": [
+            0.731155,
+            1.243603
+          ],
+          "peak_tilt": [
+            0.45014,
+            0.557199
+          ],
+          "end_tilt": [
+            0.147475,
+            0.279073
+          ],
+          "command_rms": [
+            0.071195,
+            0.084864
+          ],
+          "thrust_rms": [
+            0.0358,
+            0.048205
+          ]
+        }
+      },
+      "jepa-closed": {
+        "success": 8147,
+        "crossed": 10240,
+        "passed": 10239,
+        "grounded": 0,
+        "contact": 2093,
+        "success_by_seed": [
+          1644,
+          1629,
+          1689,
+          1516,
+          1669
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.138385,
+            2.362682
+          ],
+          "end_speed": [
+            1.952391,
+            2.31967
+          ],
+          "peak_rate": [
+            4.680474,
+            5.900634
+          ],
+          "end_rate": [
+            0.679684,
+            1.241859
+          ],
+          "peak_tilt": [
+            0.467864,
+            0.559016
+          ],
+          "end_tilt": [
+            0.132797,
+            0.30566
+          ],
+          "command_rms": [
+            0.073895,
+            0.088155
+          ],
+          "thrust_rms": [
+            0.037216,
+            0.050926
+          ]
+        }
+      },
+      "bc-tight": {
+        "success": 9730,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 510,
+        "success_by_seed": [
+          1947,
+          1900,
+          1982,
+          1974,
+          1927
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.155099,
+            2.416715
+          ],
+          "end_speed": [
+            2.114812,
+            2.461902
+          ],
+          "peak_rate": [
+            4.604842,
+            5.91932
+          ],
+          "end_rate": [
+            1.132599,
+            2.116133
+          ],
+          "peak_tilt": [
+            0.470184,
+            0.582933
+          ],
+          "end_tilt": [
+            0.257164,
+            0.357956
+          ],
+          "command_rms": [
+            0.094151,
+            0.124103
+          ],
+          "thrust_rms": [
+            0.057917,
+            0.079451
+          ]
+        }
+      },
+      "jepa-tight": {
+        "success": 9550,
+        "crossed": 10240,
+        "passed": 10239,
+        "grounded": 0,
+        "contact": 689,
+        "success_by_seed": [
+          1927,
+          1900,
+          1963,
+          1868,
+          1892
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.145364,
+            2.42567
+          ],
+          "end_speed": [
+            2.111865,
+            2.544363
+          ],
+          "peak_rate": [
+            4.78698,
+            6.176728
+          ],
+          "end_rate": [
+            1.030506,
+            1.905295
+          ],
+          "peak_tilt": [
+            0.484681,
+            0.594445
+          ],
+          "end_tilt": [
+            0.252289,
+            0.369332
+          ],
+          "command_rms": [
+            0.095323,
+            0.119055
+          ],
+          "thrust_rms": [
+            0.060564,
+            0.082512
+          ]
+        }
+      },
+      "bc-robust": {
+        "success": 9648,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 592,
+        "success_by_seed": [
+          1938,
+          1900,
+          1951,
+          1919,
+          1940
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.248552,
+            2.494547
+          ],
+          "end_speed": [
+            1.95132,
+            2.224223
+          ],
+          "peak_rate": [
+            3.932711,
+            5.067334
+          ],
+          "end_rate": [
+            0.517852,
+            1.071973
+          ],
+          "peak_tilt": [
+            0.404973,
+            0.522192
+          ],
+          "end_tilt": [
+            0.081337,
+            0.142356
+          ],
+          "command_rms": [
+            0.077076,
+            0.100116
+          ],
+          "thrust_rms": [
+            0.0623,
+            0.088041
+          ]
+        }
+      },
+      "robust-no": {
+        "success": 9558,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 682,
+        "success_by_seed": [
+          1929,
+          1899,
+          1945,
+          1868,
+          1917
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.256876,
+            2.506743
+          ],
+          "end_speed": [
+            1.975374,
+            2.242489
+          ],
+          "peak_rate": [
+            3.976308,
+            5.15516
+          ],
+          "end_rate": [
+            0.480231,
+            1.045757
+          ],
+          "peak_tilt": [
+            0.406477,
+            0.52951
+          ],
+          "end_tilt": [
+            0.082876,
+            0.1502
+          ],
+          "command_rms": [
+            0.077399,
+            0.095598
+          ],
+          "thrust_rms": [
+            0.061671,
+            0.083981
+          ]
+        }
+      },
+      "jepa-robust": {
+        "success": 9554,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 686,
+        "success_by_seed": [
+          1923,
+          1900,
+          1948,
+          1872,
+          1911
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.250224,
+            2.498969
+          ],
+          "end_speed": [
+            1.970116,
+            2.237677
+          ],
+          "peak_rate": [
+            3.94891,
+            5.15884
+          ],
+          "end_rate": [
+            0.473601,
+            1.048065
+          ],
+          "peak_tilt": [
+            0.404703,
+            0.528319
+          ],
+          "end_tilt": [
+            0.080356,
+            0.150432
+          ],
+          "command_rms": [
+            0.077035,
+            0.095469
+          ],
+          "thrust_rms": [
+            0.061414,
+            0.083219
+          ]
+        }
+      },
+      "bc-wing": {
+        "success": 10059,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 181,
+        "success_by_seed": [
+          2006,
+          2000,
+          2016,
+          2019,
+          2018
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.352191,
+            2.718173
+          ],
+          "end_speed": [
+            2.083298,
+            2.463167
+          ],
+          "peak_rate": [
+            4.599406,
+            6.492769
+          ],
+          "end_rate": [
+            0.600839,
+            1.235363
+          ],
+          "peak_tilt": [
+            0.501192,
+            0.62087
+          ],
+          "end_tilt": [
+            0.057169,
+            0.121749
+          ],
+          "command_rms": [
+            0.094411,
+            0.122642
+          ],
+          "thrust_rms": [
+            0.068341,
+            0.100091
+          ]
+        }
+      },
+      "jepa-wing": {
+        "success": 10059,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 181,
+        "success_by_seed": [
+          2017,
+          2000,
+          2017,
+          2008,
+          2017
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.327301,
+            2.715808
+          ],
+          "end_speed": [
+            2.100336,
+            2.445619
+          ],
+          "peak_rate": [
+            4.602057,
+            6.52816
+          ],
+          "end_rate": [
+            0.593586,
+            1.232261
+          ],
+          "peak_tilt": [
+            0.500698,
+            0.622043
+          ],
+          "end_tilt": [
+            0.069958,
+            0.137037
+          ],
+          "command_rms": [
+            0.093817,
+            0.121027
+          ],
+          "thrust_rms": [
+            0.066762,
+            0.101342
+          ]
+        }
+      },
+      "bc-extra": {
+        "success": 10067,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 173,
+        "success_by_seed": [
+          2011,
+          2003,
+          2024,
+          2023,
+          2006
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.339944,
+            2.733331
+          ],
+          "end_speed": [
+            2.085223,
+            2.490527
+          ],
+          "peak_rate": [
+            4.62594,
+            6.526207
+          ],
+          "end_rate": [
+            0.572102,
+            1.220114
+          ],
+          "peak_tilt": [
+            0.510898,
+            0.640017
+          ],
+          "end_tilt": [
+            0.050421,
+            0.111491
+          ],
+          "command_rms": [
+            0.095757,
+            0.122863
+          ],
+          "thrust_rms": [
+            0.070492,
+            0.103193
+          ]
+        }
+      },
+      "jepa-extra": {
+        "success": 10061,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 179,
+        "success_by_seed": [
+          2026,
+          2002,
+          2019,
+          2008,
+          2006
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.324943,
+            2.735578
+          ],
+          "end_speed": [
+            2.111501,
+            2.471228
+          ],
+          "peak_rate": [
+            4.655924,
+            6.526148
+          ],
+          "end_rate": [
+            0.585692,
+            1.245865
+          ],
+          "peak_tilt": [
+            0.508798,
+            0.640094
+          ],
+          "end_tilt": [
+            0.064916,
+            0.133508
+          ],
+          "command_rms": [
+            0.095712,
+            0.122672
+          ],
+          "thrust_rms": [
+            0.069985,
+            0.10519
+          ]
+        }
+      },
+      "motion": {
+        "success": 10051,
+        "crossed": 10240,
+        "passed": 10240,
+        "grounded": 0,
+        "contact": 189,
+        "success_by_seed": [
+          2015,
+          2003,
+          2016,
+          2008,
+          2009
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.325598,
+            2.741637
+          ],
+          "end_speed": [
+            2.108436,
+            2.470014
+          ],
+          "peak_rate": [
+            4.65282,
+            6.571189
+          ],
+          "end_rate": [
+            0.589852,
+            1.25733
+          ],
+          "peak_tilt": [
+            0.509449,
+            0.643058
+          ],
+          "end_tilt": [
+            0.063946,
+            0.132948
+          ],
+          "command_rms": [
+            0.095361,
+            0.123299
+          ],
+          "thrust_rms": [
+            0.069456,
+            0.105144
+          ]
+        }
+      }
+    },
+    "stress-1.0": {
+      "original-bc": {
+        "success": 704,
+        "crossed": 10240,
+        "passed": 10233,
+        "grounded": 0,
+        "contact": 9536,
+        "success_by_seed": [
+          140,
+          139,
+          142,
+          143,
+          140
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.270155,
+            2.643327
+          ],
+          "end_speed": [
+            2.125265,
+            2.70188
+          ],
+          "peak_rate": [
+            2.968002,
+            3.295366
+          ],
+          "end_rate": [
+            0.246662,
+            0.584545
+          ],
+          "peak_tilt": [
+            0.376418,
+            0.410487
+          ],
+          "end_tilt": [
+            0.048739,
+            0.176206
+          ],
+          "command_rms": [
+            0.039326,
+            0.045225
+          ],
+          "thrust_rms": [
+            0.014721,
+            0.032945
+          ]
+        }
+      },
+      "mixed-bc": {
+        "success": 665,
+        "crossed": 10240,
+        "passed": 10236,
+        "grounded": 0,
+        "contact": 9575,
+        "success_by_seed": [
+          133,
+          123,
+          136,
+          133,
+          140
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.289987,
+            2.660793
+          ],
+          "end_speed": [
+            2.097332,
+            2.621841
+          ],
+          "peak_rate": [
+            3.003977,
+            3.332905
+          ],
+          "end_rate": [
+            0.21056,
+            0.476191
+          ],
+          "peak_tilt": [
+            0.382836,
+            0.414178
+          ],
+          "end_tilt": [
+            0.043107,
+            0.125517
+          ],
+          "command_rms": [
+            0.039162,
+            0.044131
+          ],
+          "thrust_rms": [
+            0.013089,
+            0.025669
+          ]
+        }
+      },
+      "proposal": {
+        "success": 898,
+        "crossed": 10240,
+        "passed": 10235,
+        "grounded": 0,
+        "contact": 9342,
+        "success_by_seed": [
+          170,
+          176,
+          169,
+          190,
+          193
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.280868,
+            2.651135
+          ],
+          "end_speed": [
+            2.020648,
+            2.492624
+          ],
+          "peak_rate": [
+            3.024811,
+            3.350895
+          ],
+          "end_rate": [
+            0.58308,
+            1.411502
+          ],
+          "peak_tilt": [
+            0.378654,
+            0.429483
+          ],
+          "end_tilt": [
+            0.045399,
+            0.117157
+          ],
+          "command_rms": [
+            0.041275,
+            0.049671
+          ],
+          "thrust_rms": [
+            0.015,
+            0.026517
+          ]
+        }
+      },
+      "wm-cem": {
+        "success": 1335,
+        "crossed": 10240,
+        "passed": 10221,
+        "grounded": 0,
+        "contact": 8904,
+        "success_by_seed": [
+          262,
+          278,
+          259,
+          274,
+          262
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.195402,
+            2.617502
+          ],
+          "end_speed": [
+            2.003995,
+            2.480998
+          ],
+          "peak_rate": [
+            3.214011,
+            4.915022
+          ],
+          "end_rate": [
+            0.73514,
+            1.836955
+          ],
+          "peak_tilt": [
+            0.383237,
+            0.444798
+          ],
+          "end_tilt": [
+            0.046994,
+            0.132753
+          ],
+          "command_rms": [
+            0.052938,
+            0.068856
+          ],
+          "thrust_rms": [
+            0.022548,
+            0.034607
+          ]
+        }
+      },
+      "bc-closed": {
+        "success": 2528,
+        "crossed": 10240,
+        "passed": 10079,
+        "grounded": 0,
+        "contact": 7699,
+        "success_by_seed": [
+          483,
+          437,
+          566,
+          498,
+          544
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.048038,
+            2.439926
+          ],
+          "end_speed": [
+            1.932481,
+            2.569694
+          ],
+          "peak_rate": [
+            4.379316,
+            5.585169
+          ],
+          "end_rate": [
+            0.807141,
+            1.543331
+          ],
+          "peak_tilt": [
+            0.44997,
+            0.558399
+          ],
+          "end_tilt": [
+            0.177788,
+            0.312537
+          ],
+          "command_rms": [
+            0.071325,
+            0.085301
+          ],
+          "thrust_rms": [
+            0.040359,
+            0.057108
+          ]
+        }
+      },
+      "jepa-closed": {
+        "success": 2250,
+        "crossed": 10240,
+        "passed": 10065,
+        "grounded": 0,
+        "contact": 7978,
+        "success_by_seed": [
+          434,
+          427,
+          539,
+          372,
+          478
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.043705,
+            2.446546
+          ],
+          "end_speed": [
+            1.92018,
+            2.568166
+          ],
+          "peak_rate": [
+            4.685762,
+            5.945631
+          ],
+          "end_rate": [
+            0.702176,
+            1.506102
+          ],
+          "peak_tilt": [
+            0.467348,
+            0.559029
+          ],
+          "end_tilt": [
+            0.157789,
+            0.32177
+          ],
+          "command_rms": [
+            0.073483,
+            0.088229
+          ],
+          "thrust_rms": [
+            0.039516,
+            0.055904
+          ]
+        }
+      },
+      "bc-tight": {
+        "success": 5215,
+        "crossed": 10240,
+        "passed": 10101,
+        "grounded": 0,
+        "contact": 4998,
+        "success_by_seed": [
+          972,
+          957,
+          1145,
+          1064,
+          1077
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.068824,
+            2.483562
+          ],
+          "end_speed": [
+            2.125506,
+            2.731461
+          ],
+          "peak_rate": [
+            4.568054,
+            5.982583
+          ],
+          "end_rate": [
+            1.22479,
+            2.423264
+          ],
+          "peak_tilt": [
+            0.465892,
+            0.583209
+          ],
+          "end_tilt": [
+            0.276696,
+            0.376789
+          ],
+          "command_rms": [
+            0.092309,
+            0.119532
+          ],
+          "thrust_rms": [
+            0.061478,
+            0.082732
+          ]
+        }
+      },
+      "jepa-tight": {
+        "success": 4707,
+        "crossed": 10240,
+        "passed": 10064,
+        "grounded": 0,
+        "contact": 5504,
+        "success_by_seed": [
+          899,
+          933,
+          1019,
+          835,
+          1021
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.056013,
+            2.484986
+          ],
+          "end_speed": [
+            2.062666,
+            2.731926
+          ],
+          "peak_rate": [
+            4.789968,
+            6.254438
+          ],
+          "end_rate": [
+            1.148266,
+            2.204162
+          ],
+          "peak_tilt": [
+            0.481932,
+            0.593869
+          ],
+          "end_tilt": [
+            0.257584,
+            0.375009
+          ],
+          "command_rms": [
+            0.092581,
+            0.115858
+          ],
+          "thrust_rms": [
+            0.059397,
+            0.083039
+          ]
+        }
+      },
+      "bc-robust": {
+        "success": 7235,
+        "crossed": 10240,
+        "passed": 10187,
+        "grounded": 0,
+        "contact": 2981,
+        "success_by_seed": [
+          1396,
+          1358,
+          1532,
+          1463,
+          1486
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.175424,
+            2.574358
+          ],
+          "end_speed": [
+            1.93824,
+            2.454837
+          ],
+          "peak_rate": [
+            3.955189,
+            5.174356
+          ],
+          "end_rate": [
+            0.589234,
+            1.339606
+          ],
+          "peak_tilt": [
+            0.407129,
+            0.522295
+          ],
+          "end_tilt": [
+            0.088616,
+            0.166936
+          ],
+          "command_rms": [
+            0.077758,
+            0.102419
+          ],
+          "thrust_rms": [
+            0.064931,
+            0.091046
+          ]
+        }
+      },
+      "robust-no": {
+        "success": 6983,
+        "crossed": 10240,
+        "passed": 10177,
+        "grounded": 0,
+        "contact": 3228,
+        "success_by_seed": [
+          1381,
+          1329,
+          1506,
+          1327,
+          1440
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.172618,
+            2.585027
+          ],
+          "end_speed": [
+            1.946307,
+            2.46833
+          ],
+          "peak_rate": [
+            3.988344,
+            5.258577
+          ],
+          "end_rate": [
+            0.563346,
+            1.283294
+          ],
+          "peak_tilt": [
+            0.408879,
+            0.529079
+          ],
+          "end_tilt": [
+            0.09174,
+            0.169717
+          ],
+          "command_rms": [
+            0.077506,
+            0.096429
+          ],
+          "thrust_rms": [
+            0.062027,
+            0.086181
+          ]
+        }
+      },
+      "jepa-robust": {
+        "success": 7022,
+        "crossed": 10240,
+        "passed": 10177,
+        "grounded": 0,
+        "contact": 3190,
+        "success_by_seed": [
+          1377,
+          1375,
+          1505,
+          1328,
+          1437
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.169695,
+            2.579849
+          ],
+          "end_speed": [
+            1.944504,
+            2.461542
+          ],
+          "peak_rate": [
+            3.959214,
+            5.254197
+          ],
+          "end_rate": [
+            0.556319,
+            1.286512
+          ],
+          "peak_tilt": [
+            0.4067,
+            0.527909
+          ],
+          "end_tilt": [
+            0.089802,
+            0.169849
+          ],
+          "command_rms": [
+            0.077122,
+            0.096679
+          ],
+          "thrust_rms": [
+            0.061888,
+            0.085865
+          ]
+        }
+      },
+      "bc-wing": {
+        "success": 8721,
+        "crossed": 10240,
+        "passed": 10182,
+        "grounded": 0,
+        "contact": 1493,
+        "success_by_seed": [
+          1721,
+          1700,
+          1781,
+          1759,
+          1760
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.25109,
+            2.744947
+          ],
+          "end_speed": [
+            2.057183,
+            2.623036
+          ],
+          "peak_rate": [
+            4.563121,
+            6.265906
+          ],
+          "end_rate": [
+            0.610278,
+            1.434812
+          ],
+          "peak_tilt": [
+            0.486051,
+            0.61838
+          ],
+          "end_tilt": [
+            0.064518,
+            0.149288
+          ],
+          "command_rms": [
+            0.094362,
+            0.120486
+          ],
+          "thrust_rms": [
+            0.073013,
+            0.106955
+          ]
+        }
+      },
+      "jepa-wing": {
+        "success": 8669,
+        "crossed": 10240,
+        "passed": 10178,
+        "grounded": 0,
+        "contact": 1544,
+        "success_by_seed": [
+          1745,
+          1715,
+          1769,
+          1683,
+          1757
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.224432,
+            2.731015
+          ],
+          "end_speed": [
+            2.072483,
+            2.654026
+          ],
+          "peak_rate": [
+            4.516973,
+            6.191579
+          ],
+          "end_rate": [
+            0.622477,
+            1.459972
+          ],
+          "peak_tilt": [
+            0.482738,
+            0.617923
+          ],
+          "end_tilt": [
+            0.077526,
+            0.165764
+          ],
+          "command_rms": [
+            0.093377,
+            0.11862
+          ],
+          "thrust_rms": [
+            0.070396,
+            0.106049
+          ]
+        }
+      },
+      "bc-extra": {
+        "success": 8804,
+        "crossed": 10240,
+        "passed": 10172,
+        "grounded": 0,
+        "contact": 1410,
+        "success_by_seed": [
+          1748,
+          1729,
+          1792,
+          1768,
+          1767
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.24041,
+            2.751786
+          ],
+          "end_speed": [
+            2.06096,
+            2.637668
+          ],
+          "peak_rate": [
+            4.589073,
+            6.331572
+          ],
+          "end_rate": [
+            0.592781,
+            1.463218
+          ],
+          "peak_tilt": [
+            0.492006,
+            0.631865
+          ],
+          "end_tilt": [
+            0.05858,
+            0.14556
+          ],
+          "command_rms": [
+            0.095573,
+            0.121817
+          ],
+          "thrust_rms": [
+            0.075474,
+            0.11027
+          ]
+        }
+      },
+      "jepa-extra": {
+        "success": 8705,
+        "crossed": 10240,
+        "passed": 10168,
+        "grounded": 0,
+        "contact": 1504,
+        "success_by_seed": [
+          1744,
+          1748,
+          1772,
+          1683,
+          1758
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.220679,
+            2.741108
+          ],
+          "end_speed": [
+            2.083326,
+            2.669147
+          ],
+          "peak_rate": [
+            4.575653,
+            6.248935
+          ],
+          "end_rate": [
+            0.619238,
+            1.504796
+          ],
+          "peak_tilt": [
+            0.490273,
+            0.62957
+          ],
+          "end_tilt": [
+            0.073502,
+            0.169011
+          ],
+          "command_rms": [
+            0.095204,
+            0.120315
+          ],
+          "thrust_rms": [
+            0.07368,
+            0.110261
+          ]
+        }
+      },
+      "motion": {
+        "success": 8690,
+        "crossed": 10240,
+        "passed": 10165,
+        "grounded": 0,
+        "contact": 1517,
+        "success_by_seed": [
+          1736,
+          1734,
+          1777,
+          1683,
+          1760
+        ],
+        "median_p95": {
+          "cross_speed": [
+            2.219018,
+            2.746534
+          ],
+          "end_speed": [
+            2.078457,
+            2.660575
+          ],
+          "peak_rate": [
+            4.560144,
+            6.292487
+          ],
+          "end_rate": [
+            0.614334,
+            1.498638
+          ],
+          "peak_tilt": [
+            0.489686,
+            0.633615
+          ],
+          "end_tilt": [
+            0.072723,
+            0.167553
+          ],
+          "command_rms": [
+            0.094803,
+            0.121021
+          ],
+          "thrust_rms": [
+            0.073245,
+            0.109926
+          ]
+        }
+      }
+    }
+  },
+  "paired_effects": {
+    "jepa-robust": {
+      "orig-0.25": {
+        "original-bc": {
+          "delta_pp": 31.874999999999996,
+          "ci95_pp": [
+            29.86328125,
+            33.76953125
+          ],
+          "wins": 3268,
+          "losses": 4,
+          "failure_reduction": 0.996032956972841
+        },
+        "mixed-bc": {
+          "delta_pp": 31.552734375000004,
+          "ci95_pp": [
+            29.541015625,
+            33.49609375
+          ],
+          "wins": 3236,
+          "losses": 5,
+          "failure_reduction": 0.9959926017262639
+        },
+        "wm-cem": {
+          "delta_pp": 4.19921875,
+          "ci95_pp": [
+            3.4960937499999996,
+            5.0
+          ],
+          "wins": 435,
+          "losses": 5,
+          "failure_reduction": 0.9706546275395034
+        },
+        "bc-robust": {
+          "delta_pp": -0.0390625,
+          "ci95_pp": [
+            -0.09765625,
+            0.009765625
+          ],
+          "wins": 3,
+          "losses": 7,
+          "failure_reduction": -0.4444444444444444
+        },
+        "robust-no": {
+          "delta_pp": -0.009765625,
+          "ci95_pp": [
+            -0.048828125,
+            0.01953125
+          ],
+          "wins": 2,
+          "losses": 3,
+          "failure_reduction": -0.08333333333333326
+        },
+        "jepa-tight": {
+          "delta_pp": 0.146484375,
+          "ci95_pp": [
+            0.0390625,
+            0.263671875
+          ],
+          "wins": 20,
+          "losses": 5,
+          "failure_reduction": 0.5357142857142857
+        }
+      },
+      "orig-1.0": {
+        "original-bc": {
+          "delta_pp": 75.009765625,
+          "ci95_pp": [
+            73.18359375,
+            76.7578125
+          ],
+          "wins": 7699,
+          "losses": 18,
+          "failure_reduction": 0.9428010310543758
+        },
+        "mixed-bc": {
+          "delta_pp": 75.361328125,
+          "ci95_pp": [
+            73.564453125,
+            77.125244140625
+          ],
+          "wins": 7734,
+          "losses": 17,
+          "failure_reduction": 0.9430526701698644
+        },
+        "wm-cem": {
+          "delta_pp": 58.91601562499999,
+          "ci95_pp": [
+            56.907958984375,
+            60.943603515625
+          ],
+          "wins": 6076,
+          "losses": 43,
+          "failure_reduction": 0.928296661024773
+        },
+        "bc-robust": {
+          "delta_pp": -0.68359375,
+          "ci95_pp": [
+            -0.9765625,
+            -0.40039062500000006
+          ],
+          "wins": 58,
+          "losses": 128,
+          "failure_reduction": -0.17676767676767668
+        },
+        "robust-no": {
+          "delta_pp": 0.087890625,
+          "ci95_pp": [
+            -0.029296875000000003,
+            0.20507812500000006
+          ],
+          "wins": 26,
+          "losses": 17,
+          "failure_reduction": 0.0189473684210526
+        },
+        "jepa-tight": {
+          "delta_pp": 15.56640625,
+          "ci95_pp": [
+            14.241943359375002,
+            16.920166015625
+          ],
+          "wins": 1649,
+          "losses": 55,
+          "failure_reduction": 0.7737864077669903
+        }
+      },
+      "heldout-0.25": {
+        "original-bc": {
+          "delta_pp": 30.1953125,
+          "ci95_pp": [
+            28.255615234375,
+            32.086181640625
+          ],
+          "wins": 3110,
+          "losses": 18,
+          "failure_reduction": 0.9872286079182631
+        },
+        "mixed-bc": {
+          "delta_pp": 28.61328125,
+          "ci95_pp": [
+            26.669921875000004,
+            30.523681640625004
+          ],
+          "wins": 2948,
+          "losses": 18,
+          "failure_reduction": 0.9865319865319865
+        },
+        "wm-cem": {
+          "delta_pp": 3.662109375,
+          "ci95_pp": [
+            3.0078125,
+            4.375
+          ],
+          "wins": 403,
+          "losses": 28,
+          "failure_reduction": 0.9036144578313253
+        },
+        "bc-robust": {
+          "delta_pp": -0.166015625,
+          "ci95_pp": [
+            -0.3125,
+            -0.0390625
+          ],
+          "wins": 17,
+          "losses": 34,
+          "failure_reduction": -0.7391304347826086
+        },
+        "robust-no": {
+          "delta_pp": -0.0390625,
+          "ci95_pp": [
+            -0.11718750000000001,
+            0.0390625
+          ],
+          "wins": 6,
+          "losses": 10,
+          "failure_reduction": -0.11111111111111116
+        },
+        "jepa-tight": {
+          "delta_pp": 1.4453125,
+          "ci95_pp": [
+            1.15234375,
+            1.773681640625
+          ],
+          "wins": 171,
+          "losses": 23,
+          "failure_reduction": 0.7872340425531915
+        }
+      },
+      "heldout-1.0": {
+        "original-bc": {
+          "delta_pp": 70.888671875,
+          "ci95_pp": [
+            69.00756835937499,
+            72.783203125
+          ],
+          "wins": 7312,
+          "losses": 53,
+          "failure_reduction": 0.9227151391890174
+        },
+        "mixed-bc": {
+          "delta_pp": 71.42578125,
+          "ci95_pp": [
+            69.544677734375,
+            73.291015625
+          ],
+          "wins": 7364,
+          "losses": 50,
+          "failure_reduction": 0.9232517041151225
+        },
+        "wm-cem": {
+          "delta_pp": 54.52148437499999,
+          "ci95_pp": [
+            52.44140625,
+            56.529541015625
+          ],
+          "wins": 5654,
+          "losses": 71,
+          "failure_reduction": 0.9017929252140203
+        },
+        "bc-robust": {
+          "delta_pp": -0.9570312500000001,
+          "ci95_pp": [
+            -1.2890625,
+            -0.6152343750000001
+          ],
+          "wins": 80,
+          "losses": 178,
+          "failure_reduction": -0.19215686274509802
+        },
+        "robust-no": {
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -0.13671875,
+            0.142822265625
+          ],
+          "wins": 29,
+          "losses": 29,
+          "failure_reduction": 0.0
+        },
+        "jepa-tight": {
+          "delta_pp": 18.203125,
+          "ci95_pp": [
+            16.875,
+            19.53125
+          ],
+          "wins": 1951,
+          "losses": 87,
+          "failure_reduction": 0.7540453074433657
+        }
+      },
+      "stress-0.25": {
+        "original-bc": {
+          "delta_pp": 60.83984375,
+          "ci95_pp": [
+            58.98193359375,
+            62.642822265625
+          ],
+          "wins": 6297,
+          "losses": 67,
+          "failure_reduction": 0.9008097165991903
+        },
+        "mixed-bc": {
+          "delta_pp": 60.02929687500001,
+          "ci95_pp": [
+            58.12500000000001,
+            61.90063476562501
+          ],
+          "wins": 6223,
+          "losses": 76,
+          "failure_reduction": 0.8996048587735987
+        },
+        "wm-cem": {
+          "delta_pp": 37.060546875,
+          "ci95_pp": [
+            35.3515625,
+            38.720703125
+          ],
+          "wins": 3890,
+          "losses": 95,
+          "failure_reduction": 0.8469091720598081
+        },
+        "bc-robust": {
+          "delta_pp": -0.91796875,
+          "ci95_pp": [
+            -1.324462890625,
+            -0.52734375
+          ],
+          "wins": 170,
+          "losses": 264,
+          "failure_reduction": -0.15878378378378377
+        },
+        "robust-no": {
+          "delta_pp": -0.0390625,
+          "ci95_pp": [
+            -0.25390625,
+            0.16601562500000003
+          ],
+          "wins": 61,
+          "losses": 65,
+          "failure_reduction": -0.0058651026392961825
+        },
+        "jepa-tight": {
+          "delta_pp": 0.0390625,
+          "ci95_pp": [
+            -0.601806640625,
+            0.654296875
+          ],
+          "wins": 340,
+          "losses": 336,
+          "failure_reduction": 0.005797101449275366
+        }
+      },
+      "stress-1.0": {
+        "original-bc": {
+          "delta_pp": 61.69921874999999,
+          "ci95_pp": [
+            59.82421875,
+            63.51562500000001
+          ],
+          "wins": 6428,
+          "losses": 110,
+          "failure_reduction": 0.6625419463087248
+        },
+        "mixed-bc": {
+          "delta_pp": 62.08007812500001,
+          "ci95_pp": [
+            60.228271484375,
+            63.93554687500001
+          ],
+          "wins": 6442,
+          "losses": 85,
+          "failure_reduction": 0.6639164490861619
+        },
+        "wm-cem": {
+          "delta_pp": 55.53710937500001,
+          "ci95_pp": [
+            53.701171875,
+            57.36328125
+          ],
+          "wins": 5802,
+          "losses": 115,
+          "failure_reduction": 0.6386299831555307
+        },
+        "bc-robust": {
+          "delta_pp": -2.080078125,
+          "ci95_pp": [
+            -2.7148437500000004,
+            -1.4392089843750002
+          ],
+          "wins": 433,
+          "losses": 646,
+          "failure_reduction": -0.070881863560732
+        },
+        "robust-no": {
+          "delta_pp": 0.380859375,
+          "ci95_pp": [
+            0.06835937500000001,
+            0.68359375
+          ],
+          "wins": 162,
+          "losses": 123,
+          "failure_reduction": 0.011974209395148927
+        },
+        "jepa-tight": {
+          "delta_pp": 22.607421875,
+          "ci95_pp": [
+            21.07421875,
+            24.150390625
+          ],
+          "wins": 2630,
+          "losses": 315,
+          "failure_reduction": 0.41839869871679014
+        }
+      }
+    },
+    "jepa-wing": {
+      "orig-0.25": {
+        "original-bc": {
+          "delta_pp": 31.923828124999996,
+          "ci95_pp": [
+            29.921874999999996,
+            33.80859375000001
+          ],
+          "wins": 3270,
+          "losses": 1,
+          "failure_reduction": 0.9975587427525175
+        },
+        "mixed-bc": {
+          "delta_pp": 31.601562500000004,
+          "ci95_pp": [
+            29.609375,
+            33.5546875
+          ],
+          "wins": 3237,
+          "losses": 1,
+          "failure_reduction": 0.9975339087546239
+        },
+        "wm-cem": {
+          "delta_pp": 4.248046875,
+          "ci95_pp": [
+            3.5351562500000004,
+            5.05859375
+          ],
+          "wins": 442,
+          "losses": 7,
+          "failure_reduction": 0.981941309255079
+        },
+        "bc-wing": {
+          "delta_pp": -0.0390625,
+          "ci95_pp": [
+            -0.09765625,
+            0.009765625
+          ],
+          "wins": 2,
+          "losses": 6,
+          "failure_reduction": -1.0
+        },
+        "jepa-robust": {
+          "delta_pp": 0.048828125,
+          "ci95_pp": [
+            -0.058593749999999986,
+            0.15625
+          ],
+          "wins": 10,
+          "losses": 5,
+          "failure_reduction": 0.3846153846153846
+        }
+      },
+      "orig-1.0": {
+        "original-bc": {
+          "delta_pp": 77.705078125,
+          "ci95_pp": [
+            75.9765625,
+            79.4140625
+          ],
+          "wins": 7974,
+          "losses": 17,
+          "failure_reduction": 0.9766785319749601
+        },
+        "mixed-bc": {
+          "delta_pp": 78.056640625,
+          "ci95_pp": [
+            76.337890625,
+            79.74609375
+          ],
+          "wins": 8008,
+          "losses": 15,
+          "failure_reduction": 0.9767811316143223
+        },
+        "wm-cem": {
+          "delta_pp": 61.611328125,
+          "ci95_pp": [
+            59.68750000000001,
+            63.599853515625
+          ],
+          "wins": 6334,
+          "losses": 25,
+          "failure_reduction": 0.9707647330358516
+        },
+        "bc-wing": {
+          "delta_pp": -0.146484375,
+          "ci95_pp": [
+            -0.341796875,
+            0.03906249999999999
+          ],
+          "wins": 55,
+          "losses": 70,
+          "failure_reduction": -0.08571428571428563
+        },
+        "jepa-robust": {
+          "delta_pp": 2.6953125,
+          "ci95_pp": [
+            2.08984375,
+            3.3203125
+          ],
+          "wins": 336,
+          "losses": 60,
+          "failure_reduction": 0.592274678111588
+        }
+      },
+      "heldout-0.25": {
+        "original-bc": {
+          "delta_pp": 30.2734375,
+          "ci95_pp": [
+            28.349609375,
+            32.174072265625
+          ],
+          "wins": 3120,
+          "losses": 20,
+          "failure_reduction": 0.9897828863346104
+        },
+        "mixed-bc": {
+          "delta_pp": 28.69140625,
+          "ci95_pp": [
+            26.741943359375004,
+            30.615234375
+          ],
+          "wins": 2959,
+          "losses": 21,
+          "failure_reduction": 0.9892255892255892
+        },
+        "wm-cem": {
+          "delta_pp": 3.7402343749999996,
+          "ci95_pp": [
+            3.0603027343750004,
+            4.488525390625
+          ],
+          "wins": 408,
+          "losses": 25,
+          "failure_reduction": 0.9228915662650602
+        },
+        "bc-wing": {
+          "delta_pp": -0.048828125,
+          "ci95_pp": [
+            -0.17578125000000003,
+            0.078125
+          ],
+          "wins": 15,
+          "losses": 20,
+          "failure_reduction": -0.18518518518518512
+        },
+        "jepa-robust": {
+          "delta_pp": 0.078125,
+          "ci95_pp": [
+            -0.12695312499999997,
+            0.2734375
+          ],
+          "wins": 36,
+          "losses": 28,
+          "failure_reduction": 0.19999999999999996
+        }
+      },
+      "heldout-1.0": {
+        "original-bc": {
+          "delta_pp": 73.662109375,
+          "ci95_pp": [
+            71.8359375,
+            75.46875
+          ],
+          "wins": 7573,
+          "losses": 30,
+          "failure_reduction": 0.9588153044362527
+        },
+        "mixed-bc": {
+          "delta_pp": 74.19921875,
+          "ci95_pp": [
+            72.36328125,
+            76.005859375
+          ],
+          "wins": 7628,
+          "losses": 30,
+          "failure_reduction": 0.9591012370613481
+        },
+        "wm-cem": {
+          "delta_pp": 57.29492187500001,
+          "ci95_pp": [
+            55.21484375,
+            59.33227539062499
+          ],
+          "wins": 5926,
+          "losses": 59,
+          "failure_reduction": 0.9476659667258924
+        },
+        "bc-wing": {
+          "delta_pp": -0.52734375,
+          "ci95_pp": [
+            -0.7910156250000001,
+            -0.25390625000000006
+          ],
+          "wins": 73,
+          "losses": 127,
+          "failure_reduction": -0.19999999999999996
+        },
+        "jepa-robust": {
+          "delta_pp": 2.7734375,
+          "ci95_pp": [
+            2.041015625,
+            3.4960937500000004
+          ],
+          "wins": 430,
+          "losses": 146,
+          "failure_reduction": 0.4671052631578947
+        }
+      },
+      "stress-0.25": {
+        "original-bc": {
+          "delta_pp": 65.771484375,
+          "ci95_pp": [
+            63.90991210937501,
+            67.545166015625
+          ],
+          "wins": 6747,
+          "losses": 12,
+          "failure_reduction": 0.9738288027761712
+        },
+        "mixed-bc": {
+          "delta_pp": 64.9609375,
+          "ci95_pp": [
+            63.09570312499999,
+            66.783447265625
+          ],
+          "wins": 6666,
+          "losses": 14,
+          "failure_reduction": 0.9735109029708766
+        },
+        "wm-cem": {
+          "delta_pp": 41.9921875,
+          "ci95_pp": [
+            40.25390625000001,
+            43.76953125000001
+          ],
+          "wins": 4320,
+          "losses": 20,
+          "failure_reduction": 0.9596072305288998
+        },
+        "bc-wing": {
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -0.22460937500000003,
+            0.21484375000000003
+          ],
+          "wins": 68,
+          "losses": 68,
+          "failure_reduction": 0.0
+        },
+        "jepa-robust": {
+          "delta_pp": 4.931640625,
+          "ci95_pp": [
+            4.19921875,
+            5.670166015624999
+          ],
+          "wins": 568,
+          "losses": 63,
+          "failure_reduction": 0.7361516034985423
+        }
+      },
+      "stress-1.0": {
+        "original-bc": {
+          "delta_pp": 77.783203125,
+          "ci95_pp": [
+            76.234130859375,
+            79.365234375
+          ],
+          "wins": 8004,
+          "losses": 39,
+          "failure_reduction": 0.8352558724832215
+        },
+        "mixed-bc": {
+          "delta_pp": 78.1640625,
+          "ci95_pp": [
+            76.591796875,
+            79.722900390625
+          ],
+          "wins": 8037,
+          "losses": 33,
+          "failure_reduction": 0.8359268929503916
+        },
+        "wm-cem": {
+          "delta_pp": 71.62109375,
+          "ci95_pp": [
+            69.94140625,
+            73.28369140625
+          ],
+          "wins": 7378,
+          "losses": 44,
+          "failure_reduction": 0.8235822571588995
+        },
+        "bc-wing": {
+          "delta_pp": -0.5078125,
+          "ci95_pp": [
+            -1.041259765625,
+            0.029296874999999972
+          ],
+          "wins": 341,
+          "losses": 393,
+          "failure_reduction": -0.034233048057932924
+        },
+        "jepa-robust": {
+          "delta_pp": 16.083984375,
+          "ci95_pp": [
+            14.798583984375,
+            17.379150390625
+          ],
+          "wins": 1886,
+          "losses": 239,
+          "failure_reduction": 0.511808576755749
+        }
+      }
+    },
+    "motion": {
+      "orig-0.25": {
+        "original-bc": {
+          "delta_pp": 31.923828124999996,
+          "ci95_pp": [
+            29.921874999999996,
+            33.818359375
+          ],
+          "wins": 3271,
+          "losses": 2,
+          "failure_reduction": 0.9975587427525175
+        },
+        "mixed-bc": {
+          "delta_pp": 31.601562500000004,
+          "ci95_pp": [
+            29.599609375000004,
+            33.56445312500001
+          ],
+          "wins": 3238,
+          "losses": 2,
+          "failure_reduction": 0.9975339087546239
+        },
+        "wm-cem": {
+          "delta_pp": 4.248046875,
+          "ci95_pp": [
+            3.5449218749999996,
+            5.05859375
+          ],
+          "wins": 443,
+          "losses": 8,
+          "failure_reduction": 0.981941309255079
+        },
+        "bc-extra": {
+          "delta_pp": -0.01953125,
+          "ci95_pp": [
+            -0.087890625,
+            0.048828125
+          ],
+          "wins": 3,
+          "losses": 5,
+          "failure_reduction": -0.33333333333333326
+        },
+        "jepa-extra": {
+          "delta_pp": 0.009765625,
+          "ci95_pp": [
+            0.0,
+            0.029296875000000003
+          ],
+          "wins": 1,
+          "losses": 0,
+          "failure_reduction": 0.11111111111111116
+        },
+        "jepa-wing": {
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            -0.0390625,
+            0.0390625
+          ],
+          "wins": 2,
+          "losses": 2,
+          "failure_reduction": 0.0
+        },
+        "jepa-robust": {
+          "delta_pp": 0.048828125,
+          "ci95_pp": [
+            -0.05859375,
+            0.15625
+          ],
+          "wins": 11,
+          "losses": 6,
+          "failure_reduction": 0.3846153846153846
+        }
+      },
+      "orig-1.0": {
+        "original-bc": {
+          "delta_pp": 77.646484375,
+          "ci95_pp": [
+            75.888671875,
+            79.345703125
+          ],
+          "wins": 7965,
+          "losses": 14,
+          "failure_reduction": 0.9759420645636431
+        },
+        "mixed-bc": {
+          "delta_pp": 77.998046875,
+          "ci95_pp": [
+            76.253662109375,
+            79.697265625
+          ],
+          "wins": 8000,
+          "losses": 13,
+          "failure_reduction": 0.9760479041916168
+        },
+        "wm-cem": {
+          "delta_pp": 61.55273437499999,
+          "ci95_pp": [
+            59.59960937500001,
+            63.54492187500001
+          ],
+          "wins": 6331,
+          "losses": 28,
+          "failure_reduction": 0.9698415140790891
+        },
+        "bc-extra": {
+          "delta_pp": -0.3515625,
+          "ci95_pp": [
+            -0.562744140625,
+            -0.146484375
+          ],
+          "wins": 47,
+          "losses": 83,
+          "failure_reduction": -0.2250000000000001
+        },
+        "jepa-extra": {
+          "delta_pp": -0.0390625,
+          "ci95_pp": [
+            -0.146484375,
+            0.06835937500000001
+          ],
+          "wins": 14,
+          "losses": 18,
+          "failure_reduction": -0.02083333333333326
+        },
+        "jepa-wing": {
+          "delta_pp": -0.05859375,
+          "ci95_pp": [
+            -0.22460937499999997,
+            0.09765625000000003
+          ],
+          "wins": 29,
+          "losses": 35,
+          "failure_reduction": -0.03157894736842115
+        },
+        "jepa-robust": {
+          "delta_pp": 2.63671875,
+          "ci95_pp": [
+            2.01171875,
+            3.28125
+          ],
+          "wins": 340,
+          "losses": 70,
+          "failure_reduction": 0.5793991416309012
+        }
+      },
+      "heldout-0.25": {
+        "original-bc": {
+          "delta_pp": 30.146484375,
+          "ci95_pp": [
+            28.193359375000004,
+            32.041015625
+          ],
+          "wins": 3116,
+          "losses": 29,
+          "failure_reduction": 0.985632183908046
+        },
+        "mixed-bc": {
+          "delta_pp": 28.564453125,
+          "ci95_pp": [
+            26.621093750000004,
+            30.465087890625
+          ],
+          "wins": 2955,
+          "losses": 30,
+          "failure_reduction": 0.9848484848484849
+        },
+        "wm-cem": {
+          "delta_pp": 3.61328125,
+          "ci95_pp": [
+            2.9296875,
+            4.35546875
+          ],
+          "wins": 404,
+          "losses": 34,
+          "failure_reduction": 0.891566265060241
+        },
+        "bc-extra": {
+          "delta_pp": -0.21484375000000003,
+          "ci95_pp": [
+            -0.361328125,
+            -0.078125
+          ],
+          "wins": 13,
+          "losses": 35,
+          "failure_reduction": -0.9565217391304348
+        },
+        "jepa-extra": {
+          "delta_pp": -0.068359375,
+          "ci95_pp": [
+            -0.13671875,
+            -0.009765625
+          ],
+          "wins": 2,
+          "losses": 9,
+          "failure_reduction": -0.18421052631578938
+        },
+        "jepa-wing": {
+          "delta_pp": -0.126953125,
+          "ci95_pp": [
+            -0.22460937500000003,
+            -0.029296875000000003
+          ],
+          "wins": 4,
+          "losses": 17,
+          "failure_reduction": -0.40625
+        },
+        "jepa-robust": {
+          "delta_pp": -0.048828125,
+          "ci95_pp": [
+            -0.2734375,
+            0.166015625
+          ],
+          "wins": 36,
+          "losses": 41,
+          "failure_reduction": -0.125
+        }
+      },
+      "heldout-1.0": {
+        "original-bc": {
+          "delta_pp": 73.623046875,
+          "ci95_pp": [
+            71.800537109375,
+            75.406494140625
+          ],
+          "wins": 7567,
+          "losses": 28,
+          "failure_reduction": 0.9583068514046015
+        },
+        "mixed-bc": {
+          "delta_pp": 74.16015625,
+          "ci95_pp": [
+            72.327880859375,
+            75.96679687500001
+          ],
+          "wins": 7622,
+          "losses": 28,
+          "failure_reduction": 0.9585963140621055
+        },
+        "wm-cem": {
+          "delta_pp": 57.25585937499999,
+          "ci95_pp": [
+            55.198974609375,
+            59.28710937499999
+          ],
+          "wins": 5929,
+          "losses": 66,
+          "failure_reduction": 0.9470198675496688
+        },
+        "bc-extra": {
+          "delta_pp": -0.615234375,
+          "ci95_pp": [
+            -0.9375000000000001,
+            -0.29296875
+          ],
+          "wins": 81,
+          "losses": 144,
+          "failure_reduction": -0.23773584905660372
+        },
+        "jepa-extra": {
+          "delta_pp": -0.078125,
+          "ci95_pp": [
+            -0.21484375000000003,
+            0.05859375000000001
+          ],
+          "wins": 22,
+          "losses": 30,
+          "failure_reduction": -0.02499999999999991
+        },
+        "jepa-wing": {
+          "delta_pp": -0.0390625,
+          "ci95_pp": [
+            -0.244140625,
+            0.16601562500000003
+          ],
+          "wins": 51,
+          "losses": 55,
+          "failure_reduction": -0.012345679012345734
+        },
+        "jepa-robust": {
+          "delta_pp": 2.734375,
+          "ci95_pp": [
+            1.9628906250000002,
+            3.4960937499999996
+          ],
+          "wins": 441,
+          "losses": 161,
+          "failure_reduction": 0.4605263157894737
+        }
+      },
+      "stress-0.25": {
+        "original-bc": {
+          "delta_pp": 65.693359375,
+          "ci95_pp": [
+            63.831787109375,
+            67.4609375
+          ],
+          "wins": 6739,
+          "losses": 12,
+          "failure_reduction": 0.9726720647773279
+        },
+        "mixed-bc": {
+          "delta_pp": 64.8828125,
+          "ci95_pp": [
+            63.00781250000001,
+            66.70898437500001
+          ],
+          "wins": 6659,
+          "losses": 15,
+          "failure_reduction": 0.9723401141519098
+        },
+        "wm-cem": {
+          "delta_pp": 41.9140625,
+          "ci95_pp": [
+            40.185546875,
+            43.69140625
+          ],
+          "wins": 4317,
+          "losses": 25,
+          "failure_reduction": 0.9578219147511716
+        },
+        "bc-extra": {
+          "delta_pp": -0.15625,
+          "ci95_pp": [
+            -0.390625,
+            0.06835937500000001
+          ],
+          "wins": 71,
+          "losses": 87,
+          "failure_reduction": -0.09248554913294793
+        },
+        "jepa-extra": {
+          "delta_pp": -0.09765625,
+          "ci95_pp": [
+            -0.234375,
+            0.029296875000000003
+          ],
+          "wins": 18,
+          "losses": 28,
+          "failure_reduction": -0.05586592178770955
+        },
+        "jepa-wing": {
+          "delta_pp": -0.078125,
+          "ci95_pp": [
+            -0.244140625,
+            0.087890625
+          ],
+          "wins": 39,
+          "losses": 47,
+          "failure_reduction": -0.04419889502762442
+        },
+        "jepa-robust": {
+          "delta_pp": 4.853515625,
+          "ci95_pp": [
+            4.150390625,
+            5.582275390625
+          ],
+          "wins": 570,
+          "losses": 73,
+          "failure_reduction": 0.7244897959183674
+        }
+      },
+      "stress-1.0": {
+        "original-bc": {
+          "delta_pp": 77.98828125,
+          "ci95_pp": [
+            76.40625,
+            79.508056640625
+          ],
+          "wins": 8022,
+          "losses": 36,
+          "failure_reduction": 0.8374580536912751
+        },
+        "mixed-bc": {
+          "delta_pp": 78.369140625,
+          "ci95_pp": [
+            76.806640625,
+            79.89257812499999
+          ],
+          "wins": 8057,
+          "losses": 32,
+          "failure_reduction": 0.8381201044386423
+        },
+        "wm-cem": {
+          "delta_pp": 71.826171875,
+          "ci95_pp": [
+            70.17578125,
+            73.44726562499999
+          ],
+          "wins": 7395,
+          "losses": 40,
+          "failure_reduction": 0.8259404828747894
+        },
+        "bc-extra": {
+          "delta_pp": -1.11328125,
+          "ci95_pp": [
+            -1.6699218750000002,
+            -0.5566406249999999
+          ],
+          "wins": 329,
+          "losses": 443,
+          "failure_reduction": -0.07938718662952637
+        },
+        "jepa-extra": {
+          "delta_pp": -0.146484375,
+          "ci95_pp": [
+            -0.42968750000000006,
+            0.13671875
+          ],
+          "wins": 101,
+          "losses": 116,
+          "failure_reduction": -0.009771986970684043
+        },
+        "jepa-wing": {
+          "delta_pp": 0.205078125,
+          "ci95_pp": [
+            -0.18554687500000003,
+            0.5957031250000001
+          ],
+          "wins": 211,
+          "losses": 190,
+          "failure_reduction": 0.013367281985996127
+        },
+        "jepa-robust": {
+          "delta_pp": 16.2890625,
+          "ci95_pp": [
+            14.990234375,
+            17.6171875
+          ],
+          "wins": 1932,
+          "losses": 264,
+          "failure_reduction": 0.5183343691733997
+        }
+      }
+    }
+  },
+  "sha256": "0ec7dccc8f64e36c97815798dfa51711698653c2b9b779643d96a8c50b81f2b8"
+}

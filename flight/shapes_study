@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Runs inside gap_jepa/run controls. Only the "train" phase uses the Torch image.
+set -euo pipefail
+phase=${1:?usage: gap_jepa/run controls <demo|train|pilot|robust|timing|report>}
+shift
+if [[ $# == 0 ]]; then set -- 61 62 63 64 65; fi
+d=outputs/shapes
+r=outputs/osjg
+case "$phase" in
+    demo)
+        # The convex and non-convex renderings share trajectories, controls and sensor keys.
+        python -u -m flight.shapes --mode demo --seed 401 --plans trajectory/data/flights.npz --out outputs/gc-rgb-train
+        python -u -m flight.shapes --mode demo --seed 401 --plans "$d/flights.npz" --out "$d/demo-flights"
+        python -u -m flight.shapes --mode demo --seed 402 --plans "$d/pilot.npz" --out "$d/demo-pilot"
+        python -u -m flight.cem_data --source trajectory/data --out "$d/cem-orig"
+        python -u -m flight.cem_data --source "$d" --out "$d/cem-mix"
+        ;;
+    train)
+        python -u -m flight.train --train "$d/demo-flights/teacher.npz" --probe "$d/demo-pilot/teacher.npz" \
+            --pixels --steps 3200 --no-history --weight .003 --out "$d/bc" --seeds "$@" --arms bc
+        python -u -m flight.shapes_train --out "$d/mixbc" --seeds "$@"
+        python -u -m flight.cem_train --out "$d/cem" --seeds "$@"
+        ;;
+    pilot)
+        for penalty in -1 0.025 0.15 0.5 1.5; do
+            python -u -m flight.shapes --mode cem --seed 402 --plans "$d/pilot.npz" \
+                --penalty "$penalty" --out "$d/tune$penalty-pilot" "$d"/cem/cem-6[1-5].npz
+        done
+        python -c 'from pathlib import Path; from flight.shapes_report import pilot; print(pilot(Path("outputs/shapes")))'
+        ;;
+    robust)
+        python -u -m flight.shapes_robust --mode bc --out "$d/robust/orig" outputs/gc-rgb-nohist-long/bc-6[1-5].npz
+        python -u -m flight.shapes_robust --mode bc --out "$d/robust/mixbc" "$d"/mixbc/bc-6[1-5].npz
+        python -u -m flight.shapes_robust --mode proposal --out "$d/robust/proposal" "$d"/cem/cem-6[1-5].npz
+        python -u -m flight.shapes_robust --mode cem --out "$d/robust/wm" "$d"/cem/cem-6[1-5].npz
+        for group in mixed refined robust wing; do
+            case "$group" in
+                mixed) bc=closed; hybrid=jepa;;
+                refined) bc=bc-tight; hybrid=refined;;
+                robust) bc=bc-robust; hybrid=robust;;
+                wing) bc=bc-wing; hybrid=jepa-wing;;
+            esac
+            python -u -m flight.shapes_robust --mode gap --out "$d/robust/$bc" "$r/$group"/bc-6[1-5].npz
+            python -u -m flight.shapes_robust --mode gap --out "$d/robust/$hybrid" "$r/$group"/hybrid-6[1-5].npz
+        done
+        python -u -m flight.shapes_robust --mode gap --out "$d/robust/robust-no" "$r"/robust-no/hybrid-6[1-5].npz
+        python -u -m flight.shapes_robust --mode gap --out "$d/robust/bc-extra" "$r"/motion/bc-6[1-5].npz
+        python -u -m flight.shapes_robust --mode gap --out "$d/robust/jepa-extra" "$r"/motion/hybrid-6[1-5].npz
+        python -u -m flight.shapes_robust --mode gap --out "$d/robust/motion" "$r"/motion/motion-6[1-5].npz
+        ;;
+    timing)
+        python -u -m flight.shapes_timing --jepa "$r/mixed/hybrid-61.npz" --out "$d/timing.json"
+        ;;
+    report)
+        python -u -m flight.shapes_report
+        ;;
+    *) echo "Invalid phase $phase" >&2; exit 2;;
+esac

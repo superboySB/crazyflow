@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Run all JAX steps inside Docker, including the CPU-only report.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mod=${1:?usage: gap_jepa/run <report|study|train|probe|suite|flight.shapes> [options]}
+shift
+image=${GAP_IMAGE:-crazyflow:dani-zuanfeng}
+if [[ $mod == controls && ${1:-} == train ]]; then
+    image=${TORCH_IMAGE:-cf-flight:torch}
+fi
+device=${GPU:-cpu}
+mkdir -p outputs/{tmp,cache}
+runtime=(--read-only --network none --user "$(id -u):$(id -g)" --init --shm-size=4g)
+if [[ $device == cpu ]]; then
+    runtime+=(-e JAX_PLATFORMS=cpu)
+else
+    runtime+=(--gpus "device=$device")
+fi
+case "$mod" in
+    controls) program=(bash flight/shapes_study);;
+    study) program=(bash gap_jepa/study);;
+    flight.*) program=(python -u -m "$mod");;
+    *) program=(python -u -m "gap_jepa.$mod");;
+esac
+exec docker run --rm "${runtime[@]}" --entrypoint "" \
+    -e HOME=/work/outputs -e TMPDIR=/work/outputs/tmp -e USER=pilot \
+    -e JAX_DEFAULT_MATMUL_PRECISION=highest -e PYTHONDONTWRITEBYTECODE=1 \
+    -e JAX_COMPILATION_CACHE_DIR=/work/outputs/cache -e XDG_CACHE_HOME=/work/outputs/cache \
+    -e XLA_PYTHON_CLIENT_PREALLOCATE=false -e OPENBLAS_NUM_THREADS=1 -e OMP_NUM_THREADS=4 \
+    -e PYTHONPATH=/work:/work/flight/vendor/src \
+    -v "$PWD:/work:ro" -v "$PWD/outputs:/work/outputs" -v "$PWD/outputs/tmp:/tmp" \
+    -w /work "$image" "${program[@]}" "$@"

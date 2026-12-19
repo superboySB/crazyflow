@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Run inside the image. Generate controls separately as described in flight/SHAPES.md.
+set -euo pipefail
+phase=${1:?usage: gap_jepa/run study <data|closed|tight|robust|wing|motion|probe> [seed ...]}
+shift
+if [[ $# -eq 0 ]]; then set -- 61 62 63 64 65; fi
+root=outputs/osjg
+mkdir -p "$root"
+case "$phase" in
+    data)
+        for src in gc-rgb-action-long gc-rgb-nohist-long; do
+            mkdir -p "outputs/$src"
+            cp -n flight/results/"$src"/* "outputs/$src/"
+        done
+        python -m flight.shapes_data
+        python -m gap_jepa.tight --nonconvex outputs/shapes
+        python -m gap_jepa.stress
+        python -m gap_jepa.blind
+        python -m gap_jepa.wings
+        python -m flight.sealed
+        exit;;
+    probe)
+        for stage in mixed refined robust wing; do
+            python -m gap_jepa.probe --output "$root/$stage/probe.json" "$root/$stage"/hybrid-6[1-5].model.npz
+        done
+        python -m gap_jepa.probe --output "$root/motion/probe.json" "$root/motion"/{hybrid,motion}-6[1-5].model.npz
+        exit;;
+esac
+for seed in "$@"; do
+    cmd=(python -u -m gap_jepa.train --seed "$seed" --batch 96 --straight)
+    case "$phase" in
+        closed)
+            cmd+=(--train outputs/shapes/flights.npz --pilot outputs/shapes/pilot.npz
+                  --mix .32 --steps 720 --interval 120)
+            h=hybrid-$seed
+            "${cmd[@]}" --init "outputs/gc-rgb-action-long/$h.npz" --out "$root/mixed" --name "$h" --aux .02
+            "${cmd[@]}" --init "outputs/gc-rgb-action-long/$h.npz" --out "$root/no-online" --name "$h" --aux 0
+            "${cmd[@]}" --init "outputs/gc-rgb-nohist-long/bc-$seed.npz" --out "$root/mixed" --name "bc-$seed" --aux 0;;
+        tight)
+            cmd+=(--train "$root/tight/flights.npz" --pilot "$root/tight/pilot.npz"
+                  --mix .25 --steps 560 --interval 80 --lr .00018 --reserve .013
+                  --domain .45 --exposure .18 --out "$root/refined" --resume-predictor)
+            "${cmd[@]}" --init "$root/mixed/hybrid-$seed.npz" --name "hybrid-$seed" --aux .02
+            "${cmd[@]}" --init "$root/mixed/bc-$seed.npz" --name "bc-$seed" --aux 0;;
+        motion)
+            cmd+=(--train "$root/wings/flights.npz" --pilot "$root/wings/pilot.npz"
+                  --mix .09 --steps 320 --interval 80 --lr .00016 --reserve .018
+                  --domain .55 --exposure .14 --out "$root/motion" --resume-predictor --randomize)
+            "${cmd[@]}" --init "$root/wing/bc-$seed.npz" --name "bc-$seed" --aux 0 --kinematics 0
+            cmd+=(--init "$root/wing/hybrid-$seed.npz" --aux .02)
+            "${cmd[@]}" --name "hybrid-$seed" --kinematics 0
+            "${cmd[@]}" --name "motion-$seed" --kinematics .2;;
+        wing)
+            cmd+=(--train "$root/wings/flights.npz" --pilot "$root/wings/pilot.npz"
+                  --mix .09 --steps 1200 --interval 120 --lr .00025 --reserve .018
+                  --domain .55 --exposure .14 --out "$root/wing" --resume-predictor --randomize)
+            "${cmd[@]}" --init "$root/robust/hybrid-$seed.npz" --name "hybrid-$seed" --aux .02
+            "${cmd[@]}" --init "$root/robust/bc-$seed.npz" --name "bc-$seed" --aux 0;;
+        robust)
+            cmd+=(--train "$root/tight/balanced-flights.npz" --pilot "$root/tight/balanced-pilot.npz"
+                  --mix .30 --steps 640 --interval 80 --lr .0002 --reserve .013 --domain 1
+                  --exposure .14 --resume-predictor --randomize)
+            "${cmd[@]}" --init "$root/mixed/bc-$seed.npz" --name "bc-$seed" --out "$root/robust" --aux 0
+            cmd+=(--init "$root/mixed/hybrid-$seed.npz" --name "hybrid-$seed")
+            "${cmd[@]}" --out "$root/robust" --aux .02
+            "${cmd[@]}" --out "$root/robust-no" --aux 0;;
+        *) echo "Invalid study phase $phase" >&2; exit 2;;
+    esac
+done
