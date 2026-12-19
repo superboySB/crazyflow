@@ -17,7 +17,7 @@ commands, a final 20-command XY diameter at most 0.25 m counts as stalled.
 The other unfinished episodes time out.
 
 For direct tracking run the simulation with --source, --scenes, --meshes
-and --output. For net or foundation also pass --policy and --checkpoint.
+and --output. For neural policies also pass --policy and --checkpoint.
 Start the matching worker with --serve, --output, --policy and --checkpoint
 in the Torch environment first. The two processes share a Unix socket in
 the output directory. Each worker exits when that simulation disconnects.
@@ -146,6 +146,10 @@ def serve(args):
         from scale_nav.tof_policy import LocalPlanner
 
         planner = LocalPlanner(args.checkpoint, mode="net")
+    elif args.policy == "transition":
+        from scale_nav.tof_transition import TransitionPlanner
+
+        planner = TransitionPlanner(args.checkpoint)
     elif args.policy == "foundation":
         from scale_nav.tof_foundation import FoundationPlanner
 
@@ -397,7 +401,9 @@ def main():
     parser.add_argument("--scenes", type=Path)
     parser.add_argument("--meshes", type=Path)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--policy", choices=["direct", "net", "foundation"], default="direct")
+    parser.add_argument(
+        "--policy", choices=["direct", "net", "foundation", "transition"], default="direct"
+    )
     parser.add_argument("--checkpoint", type=Path)
     group = parser.add_mutually_exclusive_group()
     group.add_argument(
@@ -417,7 +423,7 @@ def main():
     if not args.serve and not all([args.meshes, args.scenes, args.source]):
         parser.error("Simulation requires --meshes, --scenes and --source")
     if (args.policy != "direct") != (args.checkpoint is not None):
-        parser.error("Only net and foundation require --checkpoint")
+        parser.error("All neural policies require --checkpoint")
     if args.serve:
         args.output.mkdir(parents=True, exist_ok=True)
         serve(args)
