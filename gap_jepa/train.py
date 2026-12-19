@@ -125,7 +125,9 @@ def fly(
                 th = smooth + sg(th - smooth)
             obs = jnp.concatenate([obs, th], -1)
         if spatial.enabled(p):
-            obs = jnp.concatenate([obs, spatial.features(rgb, ph.angles(x))], -1)
+            obs = jnp.concatenate(
+                [obs, spatial.features(rgb, ph.angles(x), body=spatial.has_body(p))], -1
+            )
         return actor.predict(p, obs, h)
 
     see = jax.checkpoint(sense, prevent_cse=False) if training else sense
@@ -258,6 +260,8 @@ def train(cfg: argparse.Namespace) -> None:
         motion.initialize(p, key)
     if getattr(cfg, "spatial", False):
         check = spatial.extend(p, check)
+    if getattr(cfg, "body", False):
+        check = spatial.extend_body(p, check)
     if getattr(cfg, "clearance_transition", 0.0):
         from gap_jepa import clearance
 
@@ -376,6 +380,7 @@ if __name__ == "__main__":
         action="store_true",
         help="Add roll-corrected aperture and line-support channels",
     )
+    p.add_argument("--body", action="store_true")
     p.add_argument("--exposure", type=float, default=0.0)
     p.add_argument("--resume-predictor", action="store_true")
     p.add_argument(

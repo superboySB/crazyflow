@@ -11,7 +11,7 @@ import numpy as np
 from flight import shapes, sim
 
 from . import actor, ensemble, report, suite
-from .visual_report import DEV, GROUPS, OLD, paths
+from .visual_report import BODY, DEV, GROUPS, OLD, paths
 
 
 def run(args: argparse.Namespace) -> None:
@@ -81,7 +81,9 @@ def run(args: argparse.Namespace) -> None:
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--methods", choices=[*OLD, *GROUPS, *DEV], nargs="+", default=[*OLD, *GROUPS])
+    p.add_argument(
+        "--methods", choices=[*OLD, *GROUPS, *DEV, *BODY], nargs="+", default=[*OLD, *GROUPS]
+    )
     p.add_argument("--release", type=Path)
     p.add_argument("--out", type=Path, default=Path("outputs/osjg/visual"))
     p.add_argument("--splits", nargs="+", choices=report.SPLITS, default=report.SPLITS)

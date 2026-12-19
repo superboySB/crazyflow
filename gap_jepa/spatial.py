@@ -50,7 +50,7 @@ def _sample(signal: Array, y: Array, x: Array) -> Array:
     return (1.0 - fy) * upper + fy * lower
 
 
-def features(rgb: Array, rp: Array) -> Array:
+def features(rgb: Array, rp: Array, *, body: bool = False) -> Array:
     """Normalize the contour by its centre, RMS radius and observed vehicle roll.
 
     The second map estimates support by accumulating line intensity from all
@@ -82,4 +82,58 @@ def features(rgb: Array, rp: Array) -> Array:
         return jnp.minimum(left, total - left)
 
     enclosed = jnp.clip(1.6 * jnp.minimum(both(1), both(2)), 0.0, 1.0) * (1.0 - ink)
-    return jnp.stack([ink, enclosed], -1).reshape(len(rgb), N_FEATURES)
+    maps = jnp.stack([ink, enclosed], -1).reshape(len(rgb), N_FEATURES)
+    if not body:
+        return maps
+    return jnp.concatenate((maps, body_maps(ink, enclosed)), -1)
+
+
+BODY_FEATURES = 3 * SIDE * SIDE
+
+
+def has_body(p: policy.Params) -> bool:
+    """Check for the additional passability channels in a single or stacked observer."""
+    return p["image.weight"].shape[-1] == THUMB + N_FEATURES + BODY_FEATURES
+
+
+def extend_body(p: policy.Params, check: np.ndarray) -> np.ndarray:
+    """Enable passability features while preserving the prior action map."""
+    if has_body(p):
+        return check
+    w = p["image.weight"]
+    if w.shape[-1] != THUMB + N_FEATURES:
+        raise ValueError("Need the normalized aperture channels")
+    p["image.weight"] = jnp.pad(w, ((0, 0), (0, BODY_FEATURES)))
+    extra = check[..., -BODY_FEATURES:]
+    return np.concatenate([check, extra], -1)
+
+
+def body_maps(ink: Array, enclosed: Array) -> Array:
+    """Estimate support for a thin body along four possible roll directions.
+
+    Penalize nearby bright edges, then compare opposite endpoints of a
+    five-sample segment. The final two maps represent double-angle components.
+    """
+
+    def offset(a: Array, i: int, j: int) -> Array:
+        return a[:, 2 + i : 2 + i + SIDE, 2 + j : 2 + j + SIDE]
+
+    pad = ((0, 0), (2, 2), (2, 2))
+    wall = jnp.pad(ink, pad)
+    near = offset(wall, -1, 0) + offset(wall, 1, 0) + offset(wall, 0, 1) + offset(wall, 0, -1)
+    empty = jnp.exp(-0.57 * near - 1.12 * ink) * enclosed
+    support = jnp.pad(empty, pad)
+
+    def segment(i: int, j: int) -> Array:
+        # The soft product keeps a strong response only if both ends fit.
+        a = offset(support, i, j)
+        b = offset(support, -i, -j)
+        return 2 * a * b / (a + b + 0.08)
+
+    h, v = segment(0, 2), segment(2, 0)
+    d = segment(1, 1) + segment(2, 2)
+    e = segment(-1, 1) + segment(-2, 2)
+    fit = empty * (h + v + 0.5 * (d + e))
+    along = 2 * empty * (h - v)
+    across = empty * (d - e)
+    return jnp.stack((fit, along, across), -1).reshape(len(ink), BODY_FEATURES)

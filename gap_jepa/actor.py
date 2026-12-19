@@ -24,6 +24,8 @@ def step(
     prev, h = state
     obs = policy._inputs(vision.features(rgb), rp, prev)
     thumb = camera.thumbnail(rgb).reshape(len(rgb), -1) / 255
-    features = jnp.concatenate([obs, thumb, spatial.features(rgb, rp)], -1)
+    features = jnp.concatenate(
+        [obs, thumb, spatial.features(rgb, rp, body=spatial.has_body(p))], -1
+    )
     u, h = actor.predict(p, features, h)
     return u, (u, h)

@@ -35,7 +35,7 @@ def step(p: policy.Params, rgb: Array, rp: Array, state: _State | None) -> tuple
     x = policy._inputs(vision.features(rgb), rp, previous)
     x = jnp.concatenate((x, camera.thumbnail(rgb).reshape(len(rgb), -1) / 255.0), -1)
     if spatial.enabled(p):
-        x = jnp.concatenate((x, spatial.features(rgb, rp)), -1)
+        x = jnp.concatenate((x, spatial.features(rgb, rp, body=spatial.has_body(p))), -1)
     commands, h = jax.vmap(actor.predict, in_axes=(0, None, 0))(p, x, h)
     u = commands.mean(0)
     return u, (u, h)

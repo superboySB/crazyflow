@@ -17,6 +17,7 @@ GROUPS = {
     "crop-no": ("crop-no", "hybrid"),
 }
 ORDER = (*OLD, *GROUPS)
+BODY = {"body-jepa": "hybrid", "body-bc": "bc", "body-no": "no"}
 DEV = {"continue-jepa": "hybrid", "continue-bc": "bc", "clearance": "clearance"}
 ROOT = Path("flight/results/spatial")
 PAIRS = (
@@ -35,6 +36,8 @@ def paths(name: str, release: Path | None = None) -> list[Path]:
     if release:
         base = report.ROOT if name in OLD else release
         return [base / f"{name}-{s}.npz" for s in report.SEEDS]
+    if name in BODY:
+        return [Path(f"outputs/osjg/body/{BODY[name]}-{s}.npz") for s in report.SEEDS]
     if name in DEV:
         return [Path(f"outputs/osjg/forecast/{DEV[name]}-{s}.npz") for s in report.SEEDS]
     if name in OLD:
