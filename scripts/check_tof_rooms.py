@@ -20,16 +20,43 @@ from scripts.train_tof_foundation import track
 @torch.inference_mode()
 def run(args):
     manifest = json.loads((args.rooms / "manifest.json").read_text())
-    names = manifest["names"]
-    count = manifest["pairs_per_class"]
+    resample = args.resample is not None
+    if args.dev and not resample:
+        raise ValueError("Development rooms need separate random targets")
+    names = manifest["dev" if args.dev else "names"]
+    if args.dev and (len(names) != 10 or set(names) & set(manifest["train"])):
+        raise ValueError("Expected disjoint inner development rooms")
+    count = args.pairs if resample else manifest["pairs_per_class"]
+    if count <= 0:
+        raise ValueError("Expected at least one endpoint per group")
     meshes = [NavMesh(args.meshes / f"{name}.navmesh") for name in names]
     rooms = Rooms(args.rooms, names)
     dev = rooms.device
+    if resample:
+        from scripts.tof_holdout import make_pairs
+
+        pairs = np.concatenate(
+            [
+                make_pairs(mesh.area, mesh.floor_y, args.resample + i, count)
+                for i, mesh in enumerate(meshes)
+            ]
+        )
+        rooms.endpoints = torch.as_tensor(pairs, device=dev)
+        rooms.goal_ids = torch.arange(len(names), device=dev).repeat_interleave(2 * count)
+        manifest = {
+            "names": names,
+            "pairs_per_class": count,
+            "seed": args.resample,
+            "dev": args.dev,
+            "routes_sha256": hashlib.sha256(pairs.astype("<f4").tobytes()).hexdigest(),
+        }
     policies = {}
     hashes = {}
     for spec in args.policies:
         name, source = spec.split("=", 1)
         path = Path(source)
+        if name in policies:
+            raise ValueError("Duplicate policy id")
         policies[name] = None if source == "direct" else policy(path, dev)
         hashes[name] = None if source == "direct" else hashlib.sha256(path.read_bytes()).hexdigest()
     repeats = len(policies)
@@ -140,4 +167,11 @@ if __name__ == "__main__":
     for k in ("rooms", "meshes", "socket", "output"):
         p.add_argument("--" + k, type=Path, required=True)
     p.add_argument("--policies", nargs="+", required=True)
+    p.add_argument(
+        "--dev", action="store_true", help="Use only the inner training development split"
+    )
+    p.add_argument("--resample", type=int, help="Use fresh routes with this starting seed")
+    p.add_argument(
+        "--pairs", type=int, default=32, help="Number of resampled pairs per class per room"
+    )
     run(p.parse_args())

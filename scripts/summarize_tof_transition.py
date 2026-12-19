@@ -91,28 +91,31 @@ def demo_data(root, old, hashes):
     return rooms
 
 
-def held_data(root):
+def held_data(root, keys=POLICIES, scenes=45, count=16):
+    width = 2 * count
+    total = width * scenes
     info = read(root / "summary.json")
     rows = lines(root / "rooms.jsonl")
     names = info["manifest"]["names"]
     if (
-        len(set(names)) != 45
-        or info["manifest"]["pairs_per_class"] != 16
-        or len(rows) != 1440 * len(POLICIES)
+        len(set(names)) != scenes
+        or len(names) != scenes
+        or info["manifest"]["pairs_per_class"] != count
+        or len(rows) != total * len(keys)
     ):
-        raise ValueError("Incomplete 45-room evaluation")
-    rooms = {name: {"blocked": "0" * 16 + "1" * 16} for name in names}
-    for key in POLICIES:
+        raise ValueError("Incomplete room evaluation")
+    rooms = {name: {"blocked": "0" * count + "1" * count} for name in names}
+    for key in keys:
         part = [r for r in rows if r["policy"] == key]
-        if len(part) != 1440:
+        if len(part) != total:
             raise ValueError(key)
         for i, r in enumerate(part):
-            scene = names[i // 32]
-            slot = i % 32
+            scene = names[i // width]
+            slot = i % width
             if (
                 r["scene"] != scene
                 or r["id"] != slot
-                or r["blocked"] != (slot >= 16)
+                or r["blocked"] != (slot >= count)
                 or r["reached"]
                 and r["collision"]
                 or not 1 <= r["steps"] <= 100
@@ -130,21 +133,21 @@ def held_data(root):
                 expected[k] for k in ("n", "reached", "collisions", "timeouts")
             ]:
                 raise ValueError("Inconsistent held-out summary")
-    return rooms, {k: info["trials"][k]["sha256"] for k in POLICIES}
+    return rooms, {k: info["trials"][k]["sha256"] for k in keys}
 
 
-def stats(rooms):
+def stats(rooms, keys=POLICIES, comparisons=COMPARISONS):
     """Use identical resampled rooms and their actual episode denominators for all policies."""
     n = len(rooms)
     size = np.empty(n, dtype=int)
-    counts = np.empty((n, len(POLICIES), 3), int)
+    counts = np.empty((n, len(keys), 3), int)
     blocked = np.zeros_like(counts)
     for i, scene in enumerate(sorted(rooms)):
         row = rooms[scene]
         size[i] = len(row["blocked"])
         if not size[i] or set(row["blocked"]) - set("01"):
             raise ValueError("Bad block mask")
-        for j, k in enumerate(POLICIES):
+        for j, k in enumerate(keys):
             outcomes = row[k]
             if len(outcomes) != size[i] or set(outcomes) - set("RCT"):
                 raise ValueError(f"Missing outcomes {scene} {k}")
@@ -155,7 +158,7 @@ def stats(rooms):
         raise ValueError("Different blocked populations")
     rng = np.random.default_rng(SEED)
     weights = rng.multinomial(n, np.full(n, 1 / n), size=DRAWS)
-    boots = (weights @ counts.reshape(n, -1)).reshape(DRAWS, len(POLICIES), 3)
+    boots = (weights @ counts.reshape(n, -1)).reshape(DRAWS, len(keys), 3)
     rates = boots * 100.0 / (weights @ size)[:, None, None]
     observed = counts.sum(0) * 100.0 / size.sum()
 
@@ -163,7 +166,7 @@ def stats(rooms):
         return np.percentile(samples, [2.5, 97.5], axis=0).T.round(4).tolist()
 
     policies = {}
-    for i, k in enumerate(POLICIES):
+    for i, k in enumerate(keys):
         policies[k] = {
             "all": counts[:, i].sum(0).tolist(),
             "blocked": blocked[:, i].sum(0).tolist(),
@@ -171,8 +174,8 @@ def stats(rooms):
             "ci95_pct": interval(rates[:, i]),
         }
     diffs = {}
-    for a, b in COMPARISONS:
-        i, j = POLICIES.index(a), POLICIES.index(b)
+    for a, b in comparisons:
+        i, j = keys.index(a), keys.index(b)
         diffs[f"{a} minus {b}"] = {
             "delta_pp": (observed[i] - observed[j]).round(4).tolist(),
             "ci95_pp": interval(rates[:, i] - rates[:, j]),

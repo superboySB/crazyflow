@@ -118,8 +118,11 @@ class TransitionPlanner(FoundationPlanner):
 
     def __init__(self, path):
         state = torch.load(Path(path), map_location="cpu", weights_only=True)
-        if state["format"] != FORMAT:
+        from scale_nav.tof_guard import FORMAT as GUARD
+        from scale_nav.tof_guard import GuardNet
+
+        if state["format"] not in (FORMAT, GUARD):
             raise ValueError("Unsupported ToF transition checkpoint")
-        self.net = ToFTransitionNet()
+        self.net = GuardNet() if state["format"] == GUARD else ToFTransitionNet()
         self.net.load_checkpoint(state)
         self.net.requires_grad_(False).eval()

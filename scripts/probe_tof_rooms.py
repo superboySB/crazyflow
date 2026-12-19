@@ -9,6 +9,8 @@ import torch
 
 from scale_nav.tof_foundation import FORMAT as FOUNDATION
 from scale_nav.tof_foundation import FoundationNet
+from scale_nav.tof_guard import FORMAT as GUARD
+from scale_nav.tof_guard import GuardNet
 from scale_nav.tof_transition import FORMAT, ToFTransitionNet
 from scripts.tof_pairs import body_to_xz, xz, xz_to_body
 from scripts.tof_raycast import Rooms
@@ -16,15 +18,16 @@ from scripts.train_tof_foundation import IMPULSES, track
 
 
 @torch.inference_mode()
-def rollout_room(rooms, net, replicas=24, seed=20261220, steps=100):
+def rollout_room(rooms, net, replicas=24, seed=20261220, steps=100, groups=1):
     device = rooms.device
     origins, goals = rooms.endpoints.unbind(1)
     index = torch.arange(len(origins), device=device).repeat_interleave(replicas)
+    index = index.repeat(groups)
     ids = rooms.goal_ids[index]
     gen = torch.Generator(device=device).manual_seed(seed)
 
     def rand(k):
-        return torch.rand(len(index), k, generator=gen, device=device)
+        return torch.rand(len(index) // groups, k, generator=gen, device=device).repeat(groups, 1)
 
     # Perturb initial pose and yaw, leaving the physical target unchanged.
     start = xz(origins)[index]
@@ -76,6 +79,15 @@ def rollout_room(rooms, net, replicas=24, seed=20261220, steps=100):
         previous = action
     efficiency = success * ((starting - 0.75) / distance.clamp_min(0.01)).clamp(0, 1)
 
+    if groups > 1:
+        return (
+            torch.stack((success, hit, ~(hit | success), efficiency), dim=-1)
+            .reshape(groups, -1, 4)
+            .mean(1)
+            .cpu()
+            .tolist()
+        )
+
     def counts(mask):
         return {
             "n": int(mask.sum()),
@@ -108,8 +120,8 @@ def rollout_room(rooms, net, replicas=24, seed=20261220, steps=100):
 
 def policy(path, dev):
     ckpt = torch.load(path, map_location="cpu", weights_only=True)
-    net = {FOUNDATION: FoundationNet, FORMAT: ToFTransitionNet}[ckpt["format"]]()
-    if ckpt["format"] == FORMAT:
+    net = {FOUNDATION: FoundationNet, FORMAT: ToFTransitionNet, GUARD: GuardNet}[ckpt["format"]]()
+    if ckpt["format"] in (FORMAT, GUARD):
         net.load_checkpoint(ckpt)
     else:
         net.load_state_dict(ckpt["model"])

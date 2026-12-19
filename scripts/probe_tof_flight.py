@@ -71,6 +71,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root", type=Path, required=True)
     p.add_argument("--old", type=Path, required=True)
+    p.add_argument("--output", type=Path, help="Write the diagnostic outside the original log tree")
     p.add_argument("--checkpoint", type=Path, default=Path("assets/tof/transition.pt"))
     args = p.parse_args()
     rooms = args.root / "rooms"
@@ -106,7 +107,9 @@ def main():
         result = score(net, rooms, records)
         print(label, result, flush=True)
         data["scores"][label] = result
-    (args.root / "flight-probe.json").write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
+    output = args.output or args.root / "flight-probe.json"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
 
 
 if __name__ == "__main__":
