@@ -183,3 +183,29 @@ def test_paired_bootstrap_uses_actual_room_size():
     rooms["a"]["jepa"] = "CR"
     with pytest.raises(ValueError):
         stats(rooms)
+
+
+@pytest.mark.parametrize("term,n", [("collision", 1), ("reached", 2)])
+def test_flight_probe_only_complete_intervals(term, n):
+    from scripts.probe_tof_flight import transitions
+
+    class Sensor:
+        def sense(self, p):
+            return p.copy()
+
+    row = {
+        "poses": [[0.0, 0.0, 0.35, 0.0], [0.01, 0.0, 0.35, 0.0], [0.13, 0.0, 0.35, 0.0]],
+        "issued_action3": [[0.09, 0.0, 0.0], [0.13, 0.0, 0.0]],
+        "steps": 2,
+        "termination": term,
+        "floor_y_m": 3.0,
+    }
+    obs, nxt, action, prev = transitions(row, Sensor())
+    assert len(action) == n
+    np.testing.assert_allclose(obs[:, 2], 3.35)
+    np.testing.assert_allclose(nxt[:, 0], [0.01, 0.13][:n])
+    np.testing.assert_allclose(prev[0], 0)
+    np.testing.assert_allclose(prev[1:], action[:-1])
+    row["steps"] = 1
+    with pytest.raises(ValueError):
+        transitions(row, Sensor())
