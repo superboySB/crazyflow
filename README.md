@@ -1,10 +1,14 @@
 # ScaleNav × Crazyflow
 
-用语言指令或一张固定目标图，结合前视 RGB 控制固定高度的 CF21B，任务限定在起点可见的短程目标。仓库包含 Crazyflow 的动力学与相机代码、ScaleNav 数据桥接、3DGS 回放、教师服务客户端和闭环评测。模型、上游仓库、场景和实验产物放在数据盘，Git 里只保留代码、配置与小型数值报告。
+用语言指令或一张固定目标图，结合前视 RGB 控制固定高度的 CF21B，任务限定在起点可见的短程目标。仓库包含 Crazyflow 的动力学与相机代码、ScaleNav 数据桥接、3DGS 回放、教师服务客户端和闭环评测。场景、外部预训练模型、缓存和训练记录留在数据盘。仓库内附可直接推理的航点与低层权重、小型报告和完整复现入口。
 
-**[单帧 JEPA 状态转移与四向 ToF](reports/transition.md)** · [模型和复现实验](docs/transition.md) · [低层独立测试](reports/tof_foundation.md) · [首版航点对照](reports/waypoint.md)
+**[单帧语言航点与四向 ToF](reports/metric.md)** · [部署和复现](docs/metric.md) · [上层权重](assets/metric/) · [低层权重](assets/tof/) · [独立几何测试](reports/tof_transition.md)
 
-当前研究主线以 `open_solved_jepa` 的动作条件状态转移为训练目标。在线只用当前 RGB、语言和上一条动作预测航点。状态增量与航点一致性模型接新 ToF 后成功 248/471 次（52.65%）。在局部跟踪器额外保留一个机体系二维点后为 289/471 次（61.36%），相同跟踪器的监督对照为 293/471 次（62.21%）。保留起点记忆的旧上层接新 ToF 得到 318/471 次（67.52%），作为性能参照。
+当前主线用 Open Solved JEPA 的动作条件转移和中心化语言切向量学习相对航点。上层输入一帧 RGB、语言和一个相对偏航角。下层保持一个机体系二维点，用四向 8×8 ToF 决定局部绕行。固定 45 个场景的 157 条任务，三个训练种子合计 471 次闭环。双层转移模型成功 **357/471（75.80%）**，碰撞 28 次。上轮单帧模型成功 289 次，带起点图的参照成功 318 次。相同上层接监督风险底层成功 359 次，两个底层的成功率差异没有统计把握。
+
+用 `python scripts/verify_metric.py` 可在容器内离线核验上层与低层权重、三种子逐次结局和按场景统计的配对区间。原始动力学测试与单模型、集成部署的分母不同，详见[实验表](reports/metric.md)。
+
+[上一轮单帧转移](reports/transition.md) · [上一版底层](reports/tof_foundation.md) · [首版航点对照](reports/waypoint.md)
 
 **[全量语言实验](reports/full.md)** · [交互比较](reports/full.html) · [逐次成绩](reports/full.csv) · [无语言目标图实验](reports/image_goal.md)
 
