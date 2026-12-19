@@ -68,3 +68,17 @@ def test_all_seeds_of_held_scene_excluded_from_selection():
     # On the second scene the training successes tie. The safer arm wins on scene one.
     records["a"] = ["FFFTT"] * 3
     assert select_without_scene(records, [3, 2])["folds"][1]["chosen"] == "a"
+
+
+def test_family_bands_resample_whole_scenes():
+    from scripts.summarize_updates import UPPER_CONTROLS, family_intervals
+
+    # Unequal scene sizes, no between-seed variation. Within-scene task order is irrelevant.
+    a = {n: ["SSF"] * 3 for n in UPPER_CONTROLS}
+    b = {n: ["FFF"] * 3 for n in (*UPPER_CONTROLS.values(), "recovery")}
+    bands = family_intervals(a | b, [2, 1])
+    for part in bands.values():
+        assert abs(part["margin"] - 2 / 3) < 1e-10
+        assert abs(part["pairs"][next(iter(part["pairs"]))][0]) < 1e-10
+    same = family_intervals(dict.fromkeys(a | b, ["SSF"] * 3), [2, 1])
+    assert all(v["margin"] == 0 for v in same.values())

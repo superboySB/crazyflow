@@ -14,12 +14,13 @@
 
 ### 最简单的单帧演示
 
-从 `sig-static-export` 开始。上层使用当前图像和 SigLIP 文字，低层只评估当前风险。换成 `deploy-sig-progress` 即可在相同上层和跟踪器下打开低层一步风险预测。若要试相邻两拍的上层，使用 `copy-export`，先按[原部署说明](metric.md#直接跑已发布权重)准备 UMT5 的原始与镜像评测缓存。
+从 `sig-static-export` 开始。上层使用当前图像和 SigLIP 文字，低层只评估当前风险。换成 `deploy-sig-progress` 即可在相同上层和跟踪器下打开低层一步风险预测。若要试相邻两拍的上层，可以改用同一套 SigLIP 缓存的 `copy-static-sig-export`。要使用 `copy-export`，请先按[原部署说明](metric.md#直接跑已发布权重)准备 UMT5 的原始与镜像评测缓存。
 
 | 试验名 | 上层文字和视觉输入 | ToF 权重 | 上层策略编号 |
 |---|---|---|---|
 | `sig-static-export` | SigLIP，单帧 | `transition-progress-static.pt` | 1、3 |
 | `deploy-sig-progress` | SigLIP，单帧 | `transition-progress.pt` | 1、3 |
+| `copy-static-sig-export` | SigLIP，相邻两拍 | `transition-progress-static.pt` | 1、3 |
 | `copy-static-export` | UMT5，相邻两拍 | `transition-progress-static.pt` | 0、3 |
 | `copy-export` | UMT5，相邻两拍 | `transition-progress.pt` | 0、3 |
 | `static-export` | UMT5，单帧 | `transition-progress-static.pt` | 0、3 |
@@ -29,7 +30,7 @@
 | `sector-export` | UMT5，单帧 | `transition-guard.pt` | 0、3 |
 | `sig-export` | SigLIP，单帧 | `transition-guard.pt` | 1、3 |
 
-每个发布组都运行两种策略，各评估 157 个任务。编号 0 或 1 为各自按示教验证误差选择的单模型，编号 3 使用三个模型的平均航点和停车 logit，共享图像特征。两者分别计分。所有这些组都使用 `sector` 的几何限制，**仅适用于目标起点可见且位于示教距离和方位范围内的短程任务**。`copy-export` 和 `copy-static-export` 在进入航点头前平均当前和上一拍原始视觉编码，首帧只使用当前图像。
+每个发布组都运行两种策略，各评估 157 个任务。编号 0 或 1 为各自按示教验证误差选择的单模型，编号 3 使用三个模型的平均航点和停车 logit，共享图像特征。两者分别计分。所有这些组都使用 `sector` 的几何限制，**仅适用于目标起点可见且位于示教距离和方位范围内的短程任务**。三种以 `copy-` 开头的发布组在进入航点头前平均当前和上一拍原始视觉编码，首帧只使用当前图像。
 
 ```bash
 # PyTorch 容器，SigLIP 文字缓存只需生成一次
@@ -55,6 +56,7 @@ python scripts/metric_suite.py merge "$trial"
 |---|---|---|
 | `sig-static-export` | `sig-static-shuffle` | `noise-sig-static` |
 | `deploy-progress` | `progress-shuffle` | `noise-progress` |
+| `copy-static-sig-export` | `copy-static-sig-shuffle` | `noise-copy-static-sig` |
 | `copy-static-export` | `copy-static-shuffle` | `noise-copy-static` |
 | `copy-export` | `copy-shuffle` | `noise-copy` |
 | `sector-export` | `sector-shuffle` | — |
@@ -149,7 +151,7 @@ for mode in one recursive; do
 done
 ```
 
-两组训练结果保存在 `/nav/runs/dec20/refit/{one,recursive}/wp-{0,1,2}`。使用 `metric_suite.py` 分别对 `refit-one`、`refit-recursive` 运行服务、评测与合并。在线只执行一步预测，与 `forecast` 共用跟踪器和控制器。`forecast-zero`、`one-zero` 和 `recursive-zero` 将输入前向头的机体运动置为物理零值，实测里程计仍用于计算相对朝向和更新跟踪航点。`copy-static` 在 `copy` 上关闭下层下一步风险项。`copy-static-bc` 使用监督上层，`copy-static-sig` 换成 SigLIP 文字。`sig-static-bc` 用于匹配单帧 SigLIP 的监督上层。上述三种子比较均用完整训练权重。仓库的 `copy-static-export` 可单独复现验证选定的单模型和集成，裁剪权重不包含上层前向头。
+两组训练结果保存在 `/nav/runs/dec20/refit/{one,recursive}/wp-{0,1,2}`。使用 `metric_suite.py` 分别对 `refit-one`、`refit-recursive` 运行服务、评测与合并。在线只执行一步预测，与 `forecast` 共用跟踪器和控制器。`forecast-zero`、`one-zero` 和 `recursive-zero` 将输入前向头的机体运动置为物理零值，实测里程计仍用于计算相对朝向和更新跟踪航点。`copy-static` 在 `copy` 上关闭下层下一步风险项。`copy-static-bc` 使用监督上层，`copy-static-sig` 换成 SigLIP 文字。`sig-static-bc` 和 `copy-static-sig-bc` 分别匹配单帧和两拍 SigLIP 的监督上层。`sig-forecast` 和 `sig-forecast-zero` 使用 SigLIP 上层与带下一步风险的进度版下层，对比实测和置零的动作条件。上述三种子比较均用完整训练权重。仓库的 `copy-static-export` 可单独复现验证选定的单模型和集成，裁剪权重不包含上层前向头。
 
 ### 全量审计
 
@@ -168,3 +170,13 @@ python scripts/summarize_updates.py --verify
 python scripts/summarize_tof_guard.py --verify
 python scripts/summarize_tof_matched.py --verify
 ```
+
+### 统计复核
+
+汇总按场景保留同一任务的三个种子。`outcomes.scene_ids`、`scene_sizes` 与 `target_modes` 记录顺序。`S` 为成功，`F` 为错误停车，`C` 为碰撞，`T` 为超时。`leave_one_scene_out` 每轮只在另外 44 个场景上按成功次数、碰撞次数、名称次序选配置，再单独汇总留出场景。
+
+`pairs` 是逐项对照，`simultaneous_sr` 给出两套同时区间，一套覆盖所有方案相对 `recovery` 的比较，另一套覆盖 `UPPER_CONTROLS` 列出的九组匹配上层对照。每轮抽取 45 个场景，允许重复，在同一批抽样上计算全部成功率差。取本轮内各差值偏离原始差值的最大绝对值，重复 10,000 次，以第 95 百分位作共同半宽。两个比较集合分开计算。这里评估的是给定模型下场景抽样与多项比较的影响，不能消除在既有场景上反复开发带来的偏差。
+
+### 碰撞前的几何重放
+
+在 Crazyflow 容器运行 `python scripts/audit_contact.py`，用 CPU 加载原场景的 3DGS，相机不出图。对 `copy-static-sig`、`copy-static` 和 `sig-static` 每次碰撞前最多四拍，在日志的实际位置和相对地面高度加楼层高度处重新计算四向 ToF。逐方向最小测距必须与原日志一致。再对同一 4 cm 体素网格做全方向检查，计算传感器中心到附近占用体素盒表面的最短欧氏距离，超过 0.5 m 或邻域空缺都记为 `null`。碰撞位置取最后一个物理采样点，只有离线诊断读取。输出见 [contacts.json](../reports/contacts.json)。运行 `python scripts/audit_contact.py --verify` 可在无场景时对照发布的测距汇总、范围和碰撞数。

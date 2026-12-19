@@ -57,7 +57,8 @@ REFERENCE = {
     "refit-recursive": ["forecast", "recursive-zero", "refit-one", "copy"],
     "copy-static": ["copy", "progress-static", "sig-static", "copy-static-bc", "recovery"],
     "copy-static-bc": ["copy-bc"],
-    "copy-static-sig": ["copy-static", "sig-static", "copy-sig"],
+    "copy-static-sig": ["copy-static", "sig-static", "copy-sig", "copy-static-sig-bc", "recovery"],
+    "sig-forecast": ["sig-forecast-zero", "copy-sig", "sig-progress", "forecast"],
     "sig-static-bc": ["sig-bc"],
     "copy": ["progress", "copy-bc", "recovery"],
     "copy-bc": ["progress-upper"],
@@ -166,7 +167,15 @@ def check_training(root, names):
 
 def deployment_contrasts():
     for role in ("single", "ensemble"):
-        for name in ("sector", "sig", "copy", "progress", "sig-static", "copy-static"):
+        for name in (
+            "sector",
+            "sig",
+            "copy",
+            "progress",
+            "sig-static",
+            "copy-static",
+            "copy-static-sig",
+        ):
             normal = "deploy-progress" if name == "progress" else name + "-export"
             if "noise-" + name in UPDATED_REPLAY:
                 yield name + " " + role + " noise minus clean", "noise-" + name, normal, role
@@ -174,6 +183,10 @@ def deployment_contrasts():
         for a, b in [
             ("copy-export", "deploy-progress"),
             ("copy-static-export", "copy-export"),
+            ("copy-static-sig-export", "copy-static-export"),
+            ("copy-static-sig-export", "sig-static-export"),
+            ("noise-copy-static-sig", "noise-copy-static"),
+            ("noise-copy-static-sig", "noise-sig-static"),
             ("copy-static-export", "sig-static-export"),
             ("noise-copy-static", "noise-copy"),
             ("copy-export", "sig-static-export"),
@@ -254,6 +267,54 @@ def deployment_audit(root, expected, selected, text, controllers, trials, weight
     for key, a, b, role in deployment_contrasts():
         pairs[key] = compare([replay[a, role]], [replay[b, role]], keys, weights, index)
     return {"rows": summaries, "pairs": pairs}
+
+
+UPPER_CONTROLS = {
+    "copy-static-sig": "copy-static-sig-bc",
+    "copy-static": "copy-static-bc",
+    "sig-static": "sig-static-bc",
+    "copy": "copy-bc",
+    "progress": "progress-upper",
+    "sector": "sector-upper",
+    "sector-local": "sector-bc",
+    "sig": "sig-bc",
+    "relocalize": "relocalize-bc",
+}
+
+
+def family_intervals(codes, counts):
+    """Joint SR bands using the 95th percentile of the largest centered deviation."""
+    sizes = np.array(counts)
+    w = np.random.default_rng(231).multinomial(
+        len(sizes), np.full(len(sizes), 1 / len(sizes)), size=10000
+    )
+    offsets = np.cumsum([0, *counts[:-1]])
+
+    def reduced(rows):
+        if any(len(row) != sum(counts) for row in rows):
+            raise ValueError("Unpaired episodes")
+        sr = np.mean([[c == "S" for c in row] for row in rows], axis=0)
+        return np.add.reduceat(sr, offsets)
+
+    successes = {name: reduced(rows) for name, rows in codes.items()}
+
+    def estimate(pairs):
+        by_scene = np.stack([successes[a] - successes[b] for a, b in pairs.items()], axis=1)
+        delta = by_scene.sum(0) / sizes.sum()
+        draws = (w @ by_scene) / (w @ sizes)[:, None]
+        margin = float(np.quantile(np.max(np.abs(draws - delta), axis=1), 0.95))
+        return {
+            "margin": margin,
+            "pairs": {
+                f"{a} minus {b}": [float(d - margin), float(d + margin)]
+                for (a, b), d in zip(pairs.items(), delta, strict=True)
+            },
+        }
+
+    return {
+        "previous": estimate({k: "recovery" for k in codes if k != "recovery"}),
+        "upper": estimate(UPPER_CONTROLS),
+    }
 
 
 def select_without_scene(codes, counts):
@@ -406,6 +467,7 @@ def summarize(source, root):
     }
     codes = outcomes(trials, keys)
     return {
+        "simultaneous_sr": family_intervals(codes["by_seed"], codes["scene_sizes"]),
         "leave_one_scene_out": select_without_scene(codes["by_seed"], codes["scene_sizes"]),
         "deployment": deployment_audit(
             root, expected, selected, text, controllers, trials, weights, index
@@ -601,6 +663,13 @@ def verify(data):
             raise ValueError("Mismatched paired outcomes")
 
     trials = data["outcomes"]["by_seed"]
+    for family, expected in family_intervals(trials, counts).items():
+        actual = data["simultaneous_sr"][family]
+        np.testing.assert_allclose(actual["margin"], expected["margin"], atol=1e-12)
+        if set(actual["pairs"]) != set(expected["pairs"]):
+            raise ValueError("Inconsistent comparison family")
+        for k, bounds in expected["pairs"].items():
+            np.testing.assert_allclose(actual["pairs"][k], bounds, atol=1e-12)
     if select_without_scene(trials, counts) != data["leave_one_scene_out"]:
         raise ValueError("Inconsistent out-of-scene selection")
     for a, names in REFERENCE.items():

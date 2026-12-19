@@ -94,12 +94,20 @@ function render(){
  el("values").replaceChildren();
  for(let [label,value,d] of tiles){let box=document.createElement("div"),v=document.createElement("strong");box.textContent=label;v.textContent=value;v.className=d>0?"up":d<0?"down":"";box.append(v);el("values").append(box)}
  const direct=data.pairs[a+" minus "+b], rev=data.pairs[b+" minus "+a];
+ const joint=data.joint[a+" minus "+b], reverseJoint=data.joint[b+" minus "+a];
  let interval=direct||rev;
  el("interval").textContent="区间仅在已审计的全种子配对中显示。";
  if(all&&interval){
   let [lo,hi]=interval;
   if(!direct)[lo,hi]=[-hi,-lo];
   el("interval").textContent="按场景重采样 10,000 次，成功率变化的 95% 区间为 ["+fixed(lo)+", "+fixed(hi)+"] 个百分点。";
+ }
+ if(all&&(joint||reverseJoint)){
+  let [lo,hi]=joint||reverseJoint;
+  if(!joint)[lo,hi]=[-hi,-lo];
+  const family=[a,b].includes("recovery")?"相对上一轮的全部比较":"九项上层对照";
+  if(!interval)el("interval").textContent="";
+  el("interval").textContent+=" 在"+family+"中，95% 同时区间为 ["+fixed(lo)+", "+fixed(hi)+"] 个百分点。";
  }
  el("rows").replaceChildren();
  for(let k of [...names].sort((x,y)=>stats(y).sr-stats(x).sr)){
@@ -127,7 +135,7 @@ function stress(){
 }
 el("release").onchange=stress;
 stress();
-select("copy","recovery");
+select("copy-static-sig","recovery");
 for(let k of ["a","b","seed"]) el(k).onchange=render;
 render();
 </script></body></html>
@@ -161,7 +169,7 @@ def build(report):
             pair = pairs[name]["sr"]
             return [pair["delta"], *pair["ci95"]]
 
-        for name in ("copy", "copy-static", "sig-static", "progress"):
+        for name in ("copy", "copy-static", "copy-static-sig", "sig-static", "progress"):
             normal = "deploy-progress" if name == "progress" else name + "-export"
             result.append(
                 [
@@ -177,6 +185,11 @@ def build(report):
 
     result = {
         "release": {key: stress_rows(key) for key in ("single", "ensemble")},
+        "joint": {
+            key: bounds
+            for family in report["simultaneous_sr"].values()
+            for key, bounds in family["pairs"].items()
+        },
         "groups": report["groups"],
         "models": {n: pick(r) for n, r in report["models"].items()},
         "runs": {n: [pick(r) for r in report["runs"] if r["name"] == n] for n in report["models"]},
