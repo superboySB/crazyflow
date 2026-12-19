@@ -113,6 +113,7 @@ class Navigator:
         self.inference = inference
         self.planner = planner
         self.carry = info.get("carry_waypoint", False)
+        self.compass = info.get("compass", False)
         self.sessions = OrderedDict()
         self.mapping = shuffle_text(inference.text) if "-shuffle-" in info["kind"] else None
 
@@ -143,15 +144,17 @@ class Navigator:
             expected, original, initial, old, yaw = self.sessions[key]
             if step != expected or original != command:
                 raise ValueError("Out-of-order observation or instruction changed")
-            if not getattr(self.inference, "reactive", False):
+            if self.compass or not getattr(self.inference, "reactive", False):
                 yaw += odom[2]
         rgb = np.frombuffer(body, np.uint8, RGB_BYTES).reshape(RGB_SHAPE)
         observed = self.mapping[command] if self.mapping else command
         reactive = getattr(self.inference, "reactive", False)
         if reactive:
-            # No image, yaw or waypoint is ever fed back into the JEPA upper policy.
+            # No image or waypoint is ever fed back into the JEPA upper policy.
             # Only the optional local tracker propagates a two-scalar point.
-            initial, out = self.inference.observe(rgb, observed, None, 0.0, previous)
+            initial, out = self.inference.observe(
+                rgb, observed, None, yaw if self.compass else 0.0, previous
+            )
             waypoint = update_waypoint(old, odom, out[:2]) if self.carry else out[:2]
         else:
             initial, out = self.inference.observe(rgb, observed, initial, yaw)
@@ -166,7 +169,9 @@ class Navigator:
         else:
             delta = base
         context = (
-            (None, waypoint if self.carry else None, 0.0) if reactive else (initial, waypoint, yaw)
+            (None, waypoint if self.carry else None, yaw if self.compass else 0.0)
+            if reactive
+            else (initial, waypoint, yaw)
         )
         self.sessions[key] = (step + 1, command, *context)
         self.sessions.move_to_end(key)
@@ -245,7 +250,13 @@ def load(args):
             tag = f"wp-{seed}" if mode == "direct" else f"wp-{mode}-{seed}"
             use_tof = mode in ("net", "brake", "tof")
             planner = None
-            if use_tof and args.foundation:
+            if use_tof and args.tof_transition:
+                if mode != "net":
+                    raise ValueError("Transition planner requires --modes net")
+                from scale_nav.tof_transition import TransitionPlanner
+
+                planner = TransitionPlanner(args.tof_checkpoint)
+            elif use_tof and args.foundation:
                 if mode != "net":
                     raise ValueError("Foundation requires --modes net")
                 from scale_nav.tof_foundation import FoundationPlanner
@@ -295,6 +306,11 @@ if __name__ == "__main__":
         "--carry-waypoint",
         action="store_true",
         help="At the local tracker only, propagate a single XY waypoint with one-step odometry",
+    )
+    p.add_argument(
+        "--tof-transition",
+        action="store_true",
+        help="Use the frozen transition ToF policy for net mode",
     )
     p.add_argument("--port", type=int, default=19660)
     p.add_argument("--cuda-graph", action="store_true")

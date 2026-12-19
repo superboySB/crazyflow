@@ -3,7 +3,7 @@
 Use --policy wp-0=URL or wp-shuffle-0=URL for direct control. The ToF
 variants wp-tof-0, wp-brake-0 (braking only) and wp-net-0 (network only)
 require --tof-checkpoint. All share DIR/wp-0/selected.json when running
-with --checkpoints DIR. The final number is the training seed.
+with --checkpoints DIR. The final number is the training seed. For --ensemble, ID 3 identifies the mean of seeds 0..2.
 Requests always use binary RGB. Merge reads the saved bindings without a server.
 """
 
@@ -39,6 +39,8 @@ def check_bindings(args, config):
         with args.tof_checkpoint.open("rb") as f:
             if hashlib.file_digest(f, "sha256").hexdigest() != tof_sha:
                 raise ValueError("ToF checkpoint mismatch")
+    if bool(config.get("sensor_noise", False)) != getattr(args, "sensor_noise", False):
+        raise ValueError("Mismatched noise experiment")
     shared = {}
     for name, service in bindings.items():
         planner, seed = policy_spec(name)
@@ -59,7 +61,24 @@ def check_bindings(args, config):
             or shared.setdefault(seed, (sha, epoch)) != (sha, epoch)
         ):
             raise ValueError(f"Unexpected waypoint service for {name}")
-        if args.checkpoints:
+        if "member_sha256" in service:
+            members = service["member_sha256"]
+            if (
+                seed != 3
+                or epoch != 0
+                or len(members) != 3
+                or len(set(members)) != 3
+                or hashlib.sha256("".join(members).encode()).hexdigest() != sha
+            ):
+                raise ValueError("Invalid ensemble identity")
+            if args.checkpoints:
+                for index, checksum in enumerate(members):
+                    selected = json.loads(
+                        (args.checkpoints / f"wp-{index}" / "selected.json").read_bytes()
+                    )
+                    if (selected["sha256"], selected["seed"]) != (checksum, index):
+                        raise ValueError("Checkpoint does not match ensemble member")
+        elif args.checkpoints:
             selected = json.loads((args.checkpoints / f"wp-{seed}" / "selected.json").read_bytes())
             if (selected["sha256"], selected["epoch"], selected["seed"]) != (sha, epoch, seed):
                 raise ValueError(f"Waypoint checkpoint mismatch for {name}")
@@ -76,12 +95,30 @@ def run(args, folder, tasks, videos):
         if planner == "tof" and not args.tof_checkpoint:
             raise ValueError("A ToF policy requires --tof-checkpoint")
         client = WaypointClient(url, planner, args.stop_threshold, args.stop_confirmations)
+        if args.sensor_noise:
+            if planner != "tof":
+                raise ValueError("Noise stress requires the four-view planner")
+            client.noise = True
+            config["sensor_noise"] = True
         health = ev.service_health(name, client)
         if not health.get("ok", True) or not set(fields).issubset(health):
             raise ValueError(f"Incomplete waypoint service metadata for {name}")
         clients[name] = client
         bindings[name] = {field: health[field] for field in fields}
-        for key in ("upper", "text_sha256", "reactive", "carry_waypoint"):
+        for key in (
+            "shuffle",
+            "member_sha256",
+            "upper",
+            "text_sha256",
+            "reactive",
+            "carry_waypoint",
+            "compass",
+            "dual",
+            "centered",
+            "mirror_sha256",
+            "tracker",
+            "controller",
+        ):
             if key in health:
                 bindings[name][key] = health[key]
         if planner == "tof":
@@ -111,6 +148,11 @@ def main(argv=None):
     parser = ev.common_parser(__doc__)
     parser.add_argument(
         "--tof-checkpoint", type=Path, help="Hash the ToF weights without loading them"
+    )
+    parser.add_argument(
+        "--sensor-noise",
+        action="store_true",
+        help="Fixed paired ToF dropout and odometry drift stress",
     )
     args = parser.parse_args(argv)
     ev.validate_args(parser, args)

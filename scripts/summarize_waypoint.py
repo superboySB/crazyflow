@@ -78,13 +78,13 @@ def selected(root, full, seed, kind="endpoint_jepa"):
     return choice
 
 
-def load_trials(root, expected, selected_runs, modes=MODES):
+def load_trials(root, expected, selected_runs, modes=MODES, seeds=SEEDS):
     folder = root / "eval"
-    names = [f"{mode}-{s}" for mode in modes for s in SEEDS]
+    names = [f"{mode}-{s}" for mode in modes for s in seeds]
     scores, protocol = validate_run(folder, expected, names)
     for mode in modes:
         uses = mode in ("wp-tof", "wp-brake", "wp-net")
-        for seed in SEEDS:
+        for seed in seeds:
             tag = f"{mode}-{seed}"
             weights = selected_runs[seed]
             meta = protocol["waypoint_services"][tag]
@@ -140,7 +140,7 @@ def load_trials(root, expected, selected_runs, modes=MODES):
         ):
             raise ValueError("Invalid STOP audit")
         item["reached"] = int(row["decision_only_success"])
-    for seed in SEEDS:
+    for seed in seeds:
         if "wp" not in modes:
             continue
         ref = scores[f"wp-{seed}"]

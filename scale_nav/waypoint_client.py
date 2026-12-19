@@ -36,8 +36,15 @@ class WaypointClient(StudentClient):
             raise ValueError("Unknown waypoint planner")
         self.use_tof = planner == "tof"
 
+    noise = False
+
     def reset(self, instruction, seed=None):
         super().reset(instruction, seed)
+        if self.noise:
+            if seed is None:
+                raise ValueError("Paired perturbations require an episode seed")
+            self.rng = np.random.default_rng([231, int(seed)])
+            self.bias = self.rng.normal(size=3) * [0.03, 0.03, 0.002]
         self.session = uuid4().hex
 
     def _send(self, body, state):
@@ -73,6 +80,16 @@ class WaypointClient(StudentClient):
             meters = np.asarray(tof, dtype="<f4")
             if meters.shape != (4, 8, 8) or not np.isfinite(meters).all() or np.any(meters < 0):
                 raise ValueError("Expected ToF in meters [4,8,8]")
+            if self.noise:
+                # Paired synthetic stress test. No correction based on hidden state.
+                measured = np.clip(meters + self.rng.normal(0, 0.03, meters.shape), 0, 4)
+                missing = (meters >= 4) | (self.rng.random(meters.shape) < 0.05)
+                meters = np.where(missing, 4.0, measured).astype("<f4")
+                if self.stop_probabilities:
+                    odometry = odometry.copy()
+                    odometry[:2] *= 1 + self.bias[:2]
+                    odometry[2] += self.bias[2]
+                    odometry += self.rng.normal(size=3) * [0.005, 0.005, 0.005]
             body += meters.tobytes()
         state = {
             "instruction": self.instruction,

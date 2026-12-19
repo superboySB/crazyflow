@@ -117,9 +117,12 @@ def shard_records(rows, stream):
 def main(args):
     rows = get_rows(args.source, args.stream)
     blocks = shard_records(rows, args.stream)
-    dest = args.root / "full" / "features" / args.stream
+    mirror = getattr(args, "mirror", False)
+    dest = args.root / "full" / ("mirror" if mirror else "features") / args.stream
     dest.mkdir(parents=True, exist_ok=True)
     metadata = {"rows": rows, "blocks": [len(b) for b in blocks], "format": "spatial4x4-v1"}
+    if mirror:
+        metadata["transform"] = "horizontal_flip"
     raw = json.dumps(metadata, ensure_ascii=True).encode()
     fingerprint = hashlib.sha256(raw).hexdigest()
     target = dest / "manifest.json"
@@ -157,6 +160,8 @@ def main(args):
             part = {kind: [] for kind in nets}
             for batch in batches(paths.items(), args.workers, args.batch):
                 x = batch.cuda()
+                if mirror:
+                    x = x.flip(-1)
                 for k, net in nets.items():
                     part[k].append(net(x).cpu())
             n = sum(r["frames"] for r in chunk)
@@ -200,6 +205,11 @@ if __name__ == "__main__":
     p.add_argument("--workers", type=int, default=6)
     p.add_argument("--shards", type=int, default=1)
     p.add_argument("--shard", type=int, default=0)
+    p.add_argument(
+        "--mirror",
+        action="store_true",
+        help="Store independently encoded horizontal flips in full/mirror",
+    )
     p.add_argument("--follow", action="store_true")
     p.set_defaults(kinds=list(WIDTH))
     main(p.parse_args())

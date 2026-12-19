@@ -148,3 +148,62 @@ def test_waypoint_shards(tmp_path, monkeypatch):
     ev.save(tmp_path / "wp-0/selected.json", {**selection, "epoch": 4})
     with pytest.raises(ValueError, match="Waypoint checkpoint"):
         wp.main(common + ["--merge"])
+
+
+def test_ensemble_member_identity(tmp_path):
+    members = [x * 64 for x in "abc"]
+    for idx, h in enumerate(members):
+        path = tmp_path / f"wp-{idx}"
+        path.mkdir()
+        wp.ev.save(path / "selected.json", {"sha256": h, "seed": idx, "epoch": 1})
+    name = "wp-net-3"
+    sha = hashlib.sha256("".join(members).encode()).hexdigest()
+    meta = {
+        "kind": name,
+        "seed": 3,
+        "epoch": 0,
+        "text_split": "benchmark",
+        "checkpoint_sha256": sha,
+        "tof_sha256": "d" * 64,
+        "planner": "tof",
+        "member_sha256": members,
+    }
+    config = {
+        "waypoint_services": {name: meta},
+        "policies": [name],
+        "tof_sha256": "d" * 64,
+        "checkpoint_sha256": {name: sha},
+    }
+    args = SimpleNamespace(tof_checkpoint=None, checkpoints=tmp_path)
+    wp.check_bindings(args, config)
+    members.reverse()
+    with pytest.raises(ValueError, match="Invalid ensemble"):
+        wp.check_bindings(args, config)
+
+
+def test_noise_is_paired_and_resets(monkeypatch):
+    inputs = []
+
+    def send(self, body, state):
+        inputs.append((body[-1024:], state["odometry"]))
+        return {
+            "delta": [0.0, 0.0, 0.0],
+            "stop": 0.0,
+            "waypoint": [1.0, 0.0],
+            "base": [0.0, 0.0, 0.0],
+        }
+
+    monkeypatch.setattr(wp.WaypointClient, "_send", send)
+    c = wp.WaypointClient("http://127.0.0.1:8961", "tof")
+    c.noise = True
+    for seed in (19, 20, 19):
+        c.reset("go to the sofa", seed)
+        for i in (0, 1):
+            c.act(
+                np.zeros((288, 512, 3), np.uint8),
+                np.zeros(3),
+                odometry=[i * 0.1, 0, 0],
+                tof=np.ones((4, 8, 8)),
+            )
+    assert inputs[:2] == inputs[-2:] and inputs[:2] != inputs[2:4]
+    assert inputs[0][1] == [0.0, 0.0, 0.0] and inputs[1][1] != [0.1, 0.0, 0.0]
