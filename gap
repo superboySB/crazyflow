@@ -2,11 +2,11 @@
 # Usage: GPU=7 ./gap train ...  |  ./gap play ...  |  ./gap python -m ...
 set -euo pipefail
 cd "$(dirname "$0")"
-image=${GAP_IMAGE:-crazyflow:dani-zuanfeng}
+image=${GAP_IMAGE:-crazyflow:dani-jepa}
 device=${GPU:-cpu}
-mkdir -p outputs
+mkdir -p outputs/{cache,tmp}
 options=(--rm --init --user "$(id -u):$(id -g)" --shm-size=2g -w /work
-  -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 -e XLA_PYTHON_CLIENT_PREALLOCATE=false
+  -e HOME=/work/outputs -e TMPDIR=/work/outputs/tmp -e MPLCONFIGDIR=/work/outputs/cache/mpl -e PYTHONDONTWRITEBYTECODE=1 -e XLA_PYTHON_CLIENT_PREALLOCATE=false
   -e JAX_COMPILATION_CACHE_DIR=/outputs/.cache/jax
   -v "$PWD":/work:ro -v "$PWD/outputs":/work/outputs -v "$PWD/outputs":/outputs)
 if [[ $device == cpu ]]; then
@@ -25,7 +25,7 @@ case "${1:-}" in
     [[ $port =~ ^[1-9][0-9]{0,4}$ && $port -le 65535 ]] || { echo 'Invalid TB_PORT' >&2; exit 2; }
     image=${TB_IMAGE:-$image}
     if [[ $# == 0 ]]; then
-      set -- --logdir assets/tensorboard
+      set -- --logdir outputs
     fi
     options+=(-p "127.0.0.1:$port:6006")
     echo "TensorBoard http://127.0.0.1:$port"

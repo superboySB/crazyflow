@@ -58,7 +58,7 @@ git archive "$revision" \
   config/dynamics assets/drones/cf21B_500.xml tests/test_identify_physics.py |
 docker run --rm --init -i --network=none --pull=never --user "$(id -u):$(id -g)" \
   -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 -e JAX_PLATFORMS=cpu -e CRAZYFLOW_RESOURCE_ROOT=/tmp \
-  -v "$directory:/data" -w /tmp --entrypoint bash "${GAP_IMAGE:-crazyflow:dani-zuanfeng}" -euc '
+  -v "$directory:/data" -w /tmp --entrypoint bash "${GAP_IMAGE:-crazyflow:dani-jepa}" -euc '
   tar -xf -
   # Import only the parameter loader. Use the Array API compatibility package in pinned SciPy.
   touch crazyflow/__init__.py

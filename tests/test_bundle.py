@@ -145,11 +145,20 @@ def test_invalid_bundles_are_rejected_on_pack_and_load(tmp_path: Path) -> None:
         net.load_policy(path)
 
 
-@pytest.mark.parametrize(
-    ("original", "refined"), [("policy", "refined-rate"), ("comparison", "refined-attitude")]
-)
-def test_released_refinement_preserves_other_experts(original: str, refined: str) -> None:
-    base, updated = (deploy._load(Path("assets") / f"{name}.npz") for name in (original, refined))
+@pytest.mark.parametrize("original", ["policy", "comparison"])
+def test_replacing_final_expert_preserves_other_experts(original: str, tmp_path: Path) -> None:
+    """Replace a single head with a deterministic perturbation and repack the policy."""
+    source = Path("assets") / f"{original}.npz"
+    base = deploy._load(source)
+    paths = []
+    for index in range(4):
+        model = bundle.extract(source, index)
+        if index == 3:
+            key = next(k for k, v in model.items() if v.ndim == 2)
+            model[key] = model[key] + np.float32(0.001)
+        paths.append(tmp_path / f"expert-{index}.npz")
+        net.save(paths[-1], model)
+    updated = bundle.combine(paths, [35, 50, 59])
     assert deploy.control_name(base) == deploy.control_name(updated)
     np.testing.assert_array_equal(base["thresholds"], [35, 50, 59])
     np.testing.assert_array_equal(base["thresholds"], updated["thresholds"])

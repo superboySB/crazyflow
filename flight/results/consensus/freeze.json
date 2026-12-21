@@ -1,0 +1,141 @@
+{
+  "sha": {
+    "bank-61": "cbf95843a1d53a38d2ca1e476ba710e79e154262ef95268dd680956df26ce934",
+    "bank-62": "55558eee7b04bfe54f41de5f1fa3bd0aa3c81841c241d857587a2a83a05bbd82",
+    "bank-63": "1f20bd368854e53352d6a1065e7f7ffdec8105d03de9bc19097a3b50e423918b",
+    "bank-64": "28cf1c0bcf73f3c3e7d4f32cd77dae6a64b700eade0b519f9d33657fba4de66f",
+    "bank-65": "31f0ac0617b68e049f130697faa8b1ac6568a80599f7d3a41a98b52d15338945",
+    "field-61": "83749405c66129188f8a0bd643da932afe8045130d5ea80f3f95e7b7e2b35982",
+    "field-62": "5915b310fa12bc554962101fde303b2645ae69dae7097996d288640826715527",
+    "field-63": "98fdb80f0ad63f143d6b0fc17037a178d2626b758e4c147fd0e863d7a0b7de8c",
+    "field-64": "2c0877360cfa3757c5f3d642cd6734c7fc19fe24060d84cc262fef740eeebad1",
+    "field-65": "706e5c527be8d9083e1e97650b1580567a7ab32e37ac2ba25d4f9bbb6db87ef5",
+    "bc-61": "18b05c404f1bf787de16a84446bac1a478677f6f99a79b1f0916f179ebfcf31c",
+    "bc-62": "83666874dad2f8f8876570b9ffcb8805a571ddbecb3c4c87d8474d64b983845e",
+    "bc-63": "182bfda4ab5b5e851573af10784be06e8e607cc7cacbbf3a7b49cc6aef9ef723",
+    "bc-64": "3e0ab9183ae3a70ec233673d4aa3dcfa7b2f6c038322241ea6b738e46b318aaa",
+    "bc-65": "9a6224d38c2c3bc37a43131a1deb6b5332dfefb1f26d4c53374684e1c5be32be",
+    "jepa-61": "a648b49553ffacf0afffa2e4f93d17be85aef078aeac78dbc1a0d927cbb862cc",
+    "jepa-62": "8a9e6ca0d3fbbdbff49c4648813c9f8e95f632ad099736fc0750d2fb74ce5f83",
+    "jepa-63": "b12efa82d57c96141869c585701df4f56ac77c41a1c454884a4aadc480837276",
+    "jepa-64": "94dce05d65ab3f434989c63d0acf7b9ce009039d694acd5f4b5a4c87657738c9",
+    "jepa-65": "67cb0a770a5f525948afebe0b4e0f7c86669e3ee7682cfad1974469644c3d796"
+  },
+  "order": [
+    "bank-61",
+    "bank-62",
+    "bank-63",
+    "bank-64",
+    "bank-65",
+    "field-61",
+    "field-62",
+    "field-63",
+    "field-64",
+    "field-65",
+    "bc-61",
+    "bc-62",
+    "bc-63",
+    "bc-64",
+    "bc-65",
+    "jepa-61",
+    "jepa-62",
+    "jepa-63",
+    "jepa-64",
+    "jepa-65",
+    "bank-5",
+    "field-5",
+    "bc-5",
+    "jepa-5",
+    "bc-10",
+    "jepa-10"
+  ],
+  "votes": {
+    "bank-5": [
+      "bank-61",
+      "bank-62",
+      "bank-63",
+      "bank-64",
+      "bank-65"
+    ],
+    "field-5": [
+      "field-61",
+      "field-62",
+      "field-63",
+      "field-64",
+      "field-65"
+    ],
+    "bc-5": [
+      "bc-61",
+      "bc-62",
+      "bc-63",
+      "bc-64",
+      "bc-65"
+    ],
+    "jepa-5": [
+      "jepa-61",
+      "jepa-62",
+      "jepa-63",
+      "jepa-64",
+      "jepa-65"
+    ],
+    "bc-10": [
+      "bank-61",
+      "bank-62",
+      "bank-63",
+      "bank-64",
+      "bank-65",
+      "bc-61",
+      "bc-62",
+      "bc-63",
+      "bc-64",
+      "bc-65"
+    ],
+    "jepa-10": [
+      "field-61",
+      "field-62",
+      "field-63",
+      "field-64",
+      "field-65",
+      "jepa-61",
+      "jepa-62",
+      "jepa-63",
+      "jepa-64",
+      "jepa-65"
+    ]
+  },
+  "splits": {
+    "limit": 7403,
+    "narrow": 6403,
+    "wide": 5403,
+    "previous": 4403
+  },
+  "domains": [
+    0.25,
+    1.0
+  ],
+  "limit": "86f71c73f929f44ae81cba9947d493f9d2a34b1408a62438a3f0e8e2ad4f8c96",
+  "checked": {
+    "outputs/pulse/train.npz": "b5d645d4c902a7151bd1fff10ba8361076e9b97f05cae51f681f8eb6e72c5aeb",
+    "outputs/pulse/pilot.npz": "308470d41f12088f4c2d72c50d6cc9844494a5f46894ae7d78dfb4acf7f39cb9",
+    "outputs/pulse/previous.npz": "94b0a13e4dc987c4210d1b43aeb5a5b8a77f64405d7ad47ce943ea0922fc9737",
+    "outputs/pulse/test.npz": "2f6cb275aa78f7a175cbeffc632ba670a73d6b6c635f50df08c4e3b3e9c7b07a",
+    "trajectory/data/test.npz": "622c8b346302e3bbd0bf113c3c0143ee575111e0ad9240d51a4e1d9e07f65091",
+    "outputs/narrow24/train.npz": "5eb46c01a138375bd8683ed4aa4d8f668615a819ea810247a4b1628d943527ad",
+    "outputs/narrow24/pilot.npz": "4096b6df4d71a3291246799df11e57518563ba0be3062bf0dca245c71cb3db61",
+    "outputs/narrow24/test.npz": "30018073722d0f7c4b75b89481477a27529ab51b47c72dd2fa526e9da0be5f8b",
+    "trajectory/data/flights.npz": "09f25b26a04881b1f3e18d0e79417760f1f38000b09ba33bb5be76ccf752a34f",
+    "trajectory/data/pilot.npz": "298cfbaeadc530673ff5dccbe67ca913c13ff5d333958debdf9507da2e8ad132",
+    "outputs/osjg/stress.npz": "c45ec3af790d6dde281dff5ad6fdceb38d43d37a9f70f0ec52591ec092c9acbc",
+    "outputs/osjg/blind.npz": "3587ab1c0b1f4436eaa394d65fce44accaa914a5fbb2231363beb861c829a146",
+    "outputs/osjg/sealed.npz": "7538d74c84257571f86d11c197921f4498a1914106db4fd62b2ab746198894e6",
+    "outputs/osjg/sealed2.npz": "5f8e80714043f6b5cba4fa61c6b04ea24583cee646f4d33e85e9e66b9f83f8f2",
+    "outputs/osjg/fresh/flights.npz": "bb10aa868248125e04519c73b9e7c66f8727acf713583831ffa6ba22a5a66cf8",
+    "outputs/osjg/fresh/pilot.npz": "3d3c4d54d6d37845e397df9191c58f593f97151d8446babd2111085aa7d57bde",
+    "outputs/osjg/tight/flights.npz": "1caa310a9bd69f2e2578d3cd70abb2b5550d14e9fe1ece79ddef5bad9e2c1321",
+    "outputs/osjg/tight/pilot.npz": "c3c675701ccba432e5496f8780fe0f7b0851b42bad44a676f28c81bdb40c7149",
+    "outputs/osjg/wings/flights.npz": "ccbd940c0613e800f5aed81d5c6a2bfeabb743aacbd9e6fbd52af90697903de7",
+    "outputs/osjg/wings/pilot.npz": "dd307edfa10bec9b2a74ed7cc0a3fed9faa95173d3592fe95fc924cf4ad82c8f",
+    "outputs/osjg/pockets/flights.npz": "60f49aff3a273f644acca34cf380130d3adda86e63f75a92b495136728b1c2b9",
+    "outputs/osjg/pockets/pilot.npz": "3d3c4d54d6d37845e397df9191c58f593f97151d8446babd2111085aa7d57bde"
+  }
+}

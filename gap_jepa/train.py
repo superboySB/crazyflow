@@ -15,7 +15,7 @@ from flight import actor, camera, sim
 from zuanfeng import physics as ph
 from zuanfeng import policy, task, vision
 
-from . import spatial
+from . import filters, spatial
 
 sg = jax.lax.stop_gradient
 type _Pair = tuple[Array, Array]
@@ -126,7 +126,13 @@ def fly(
             obs = jnp.concatenate([obs, th], -1)
         if spatial.enabled(p):
             obs = jnp.concatenate(
-                [obs, spatial.features(rgb, ph.angles(x), body=spatial.has_body(p))], -1
+                [
+                    obs,
+                    spatial.features(
+                        rgb, ph.angles(x), body=spatial.has_body(p), bank=filters.enabled(p)
+                    ),
+                ],
+                -1,
             )
         return actor.predict(p, obs, h)
 
@@ -190,8 +196,26 @@ def fly(
     cost = near + cfg.clearance * impact + 0.03 * smooth + 5 * floor**2 + 50 * missed**2
     if randomized:
         cost += 0.055 * smooth + 0.16 * (ph.angles(x[-1]) ** 2).sum(-1) + 0.002 * rates[-1]
+    if getattr(cfg, "approach", 0.0):
+        from . import transit
+
+        cost += cfg.approach * transit.approach(x, core[0])
     loss = jnp.log1p(cost).mean()
     align, aux = alignment(p, h, u)
+    if getattr(cfg, "intercept", 0.0):
+        from . import intercept
+
+        states = jnp.concatenate((s.initial[None], ticks[:-1, -1]), 0)
+        extra, stats = intercept.loss(p, *delta(p, h), u, states, core[0])
+        loss += cfg.intercept * extra
+        aux = jnp.concatenate((aux, stats))
+    if getattr(cfg, "transit", 0.0):
+        from . import transit
+
+        states = jnp.concatenate((s.initial[None], ticks[:-1, -1]), 0)
+        extra, stats = transit.loss(p, *delta(p, h), u, states, core[0])
+        loss += cfg.transit * extra
+        aux = jnp.concatenate((aux, stats))
     if getattr(cfg, "kinematics", 0.0):
         from gap_jepa import motion
 
@@ -262,10 +286,20 @@ def train(cfg: argparse.Namespace) -> None:
         check = spatial.extend(p, check)
     if getattr(cfg, "body", False):
         check = spatial.extend_body(p, check)
+    if getattr(cfg, "bank", False):
+        check = filters.expand(p, check)
     if getattr(cfg, "clearance_transition", 0.0):
         from gap_jepa import clearance
 
         clearance.initialize(p, key)
+    if getattr(cfg, "transit", 0.0):
+        from . import transit
+
+        transit.initialize(p, key)
+    if getattr(cfg, "intercept", 0.0):
+        from . import intercept
+
+        intercept.initialize(p, key)
     tx = optax.chain(
         optax.clip_by_global_norm(1.0),
         optax.adam(optax.cosine_decay_schedule(cfg.lr, cfg.steps, alpha=0.10)),
@@ -275,6 +309,9 @@ def train(cfg: argparse.Namespace) -> None:
     if getattr(cfg, "clearance_transition", 0.0):
         if train[1] is None or not np.isin(np.asarray(train[1][1]), [4, 12]).all():
             raise ValueError("Use the pocket curriculum with rectangular and elliptical cores")
+    if getattr(cfg, "transit", 0.0) or getattr(cfg, "approach", 0.0):
+        if train[1] is None or not np.all(np.asarray(train[1][1]) == 4):
+            raise ValueError("Expected a rectangular inner target")
     print(jax.devices(), cfg, flush=True)
 
     @jax.jit
@@ -380,6 +417,10 @@ if __name__ == "__main__":
         action="store_true",
         help="Add roll-corrected aperture and line-support channels",
     )
+    p.add_argument("--approach", type=float, default=0.0)
+    p.add_argument("--intercept", type=float, default=0.0)
+    p.add_argument("--transit", type=float, default=0.0)
+    p.add_argument("--bank", action="store_true")
     p.add_argument("--body", action="store_true")
     p.add_argument("--exposure", type=float, default=0.0)
     p.add_argument("--resume-predictor", action="store_true")

@@ -86,7 +86,7 @@ docker run --rm --init --network=none --user "$(id -u):$(id -g)" \
   -e HOME=/tmp -e JAX_PLATFORMS=cpu -e PYTHONDONTWRITEBYTECODE=1 \
   -w /work -v "$PWD:/work:ro" \
   --mount "type=bind,src=$PWD/$f,dst=/work/config/dynamics/first_principles/params.toml,readonly" \
-  "${GAP_IMAGE:-crazyflow:dani-zuanfeng}" python -m zuanfeng.evaluate \
+  "${GAP_IMAGE:-crazyflow:dani-jepa}" python -m zuanfeng.evaluate \
   --camera mujoco --domain 0 --episodes 4 --batch 4 --seed 71
 ```
 

@@ -50,7 +50,7 @@ def _sample(signal: Array, y: Array, x: Array) -> Array:
     return (1.0 - fy) * upper + fy * lower
 
 
-def features(rgb: Array, rp: Array, *, body: bool = False) -> Array:
+def features(rgb: Array, rp: Array, *, body: bool = False, bank: bool = False) -> Array:
     """Normalize the contour by its centre, RMS radius and observed vehicle roll.
 
     The second map estimates support by accumulating line intensity from all
@@ -85,7 +85,12 @@ def features(rgb: Array, rp: Array, *, body: bool = False) -> Array:
     maps = jnp.stack([ink, enclosed], -1).reshape(len(rgb), N_FEATURES)
     if not body:
         return maps
-    return jnp.concatenate((maps, body_maps(ink, enclosed)), -1)
+    maps = jnp.concatenate((maps, body_maps(ink, enclosed)), -1)
+    if bank:
+        from . import filters
+
+        maps = jnp.concatenate((maps, filters.scores(ink)), -1)
+    return maps
 
 
 BODY_FEATURES = 3 * SIDE * SIDE
@@ -93,7 +98,7 @@ BODY_FEATURES = 3 * SIDE * SIDE
 
 def has_body(p: policy.Params) -> bool:
     """Check for the additional passability channels in a single or stacked observer."""
-    return p["image.weight"].shape[-1] == THUMB + N_FEATURES + BODY_FEATURES
+    return p["image.weight"].shape[-1] >= THUMB + N_FEATURES + BODY_FEATURES
 
 
 def extend_body(p: policy.Params, check: np.ndarray) -> np.ndarray:

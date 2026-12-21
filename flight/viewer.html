@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crazyflow · 飞行回放</title>
+<style>
+:root { color-scheme:dark; --sky:#61e2eb; --muted:#9cb5c9; --line:#294259; }
+* { box-sizing:border-box; }
+body { margin:0; color:#f1f8ff; background:#04101c; font:15px/1.55 system-ui,sans-serif; }
+main { width:min(1040px,98vw); margin:22px auto; }
+header,footer,.controls { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+header { margin:0 8px 14px; }
+h1 { font-size:21px; margin:0; }
+small { color:var(--muted); }
+header small { margin-left:auto; }
+section { background:#071523; border:1px solid #1f384e; border-radius:18px; overflow:hidden; }
+img { display:block; width:100%; }
+.controls { padding:0 16px 18px; }
+button,select { border:1px solid var(--line); border-radius:8px; padding:9px 13px; color:#dcf5ff; background:#10273b; cursor:pointer; font:inherit; }
+button:hover,select:hover { border-color:var(--sky); }
+button:disabled { opacity:.45; }
+input { width:100%; accent-color:var(--sky); cursor:pointer; }
+#start { background:var(--sky); color:#061924; font-weight:700; min-width:84px; }
+#scene { margin-right:auto; }
+footer { padding:14px 8px 0; color:var(--muted); font-size:14px; }
+p { margin:2px 0; }
+#result { color:var(--sky); font-weight:650; }
+#info { overflow-wrap:anywhere; }
+@media(max-width:720px) { .controls { padding:0 8px 10px; gap:6px; } button,select { font-size:13px; padding:7px; } header small { width:100%; } }
+</style>
+<main>
+<header><h1>钻缝飞行回放</h1><small><span id="suite"></span>　 /　合成相机　·　闭环仿真　·　离线播放</small></header>
+<section>
+<img id="view" width="1000" alt="当前飞行画面、门洞正视投影与机载 RGB">
+<div class="controls">
+<input type="range" id="time" aria-label="飞行时间" min="0" max="192" value="0" step="1">
+<select id="scene" aria-label="场景"></select>
+<button id="start">播放</button>
+<button id="prev" aria-label="前一帧">←</button>
+<button id="next" aria-label="后一帧">→</button>
+<button id="closest">最小净空</button>
+<select id="speed" aria-label="播放速度">
+<option value="0.1">0.1 ×</option><option value="0.25" selected>0.25 ×</option>
+<option value="0.5">0.5 ×</option><option value="1">原速</option>
+</select>
+<button id="repeat" aria-pressed="true">循环开</button>
+</div>
+</section>
+<footer>
+<p id="result"></p>
+<p>空格播放或暂停，左右键逐帧查看。金色轨迹为机心，右上是碰撞盒投影。仅当机体与墙厚重叠时才检测接触，时间轴的金色段显示该区间。</p>
+<p>相机每 40 ms 更新，越墙后灯带离开视野。碰撞后继续积分到 1.28 秒，接触即计失败。外部视角仅供回放，模型不读取真实位置或孔洞轮廓。</p>
+<small id="info"></small>
+</footer>
+</main>
+<script>
+"use strict";
+const flights=__FLIGHT_DATA__, node=id=>document.getElementById(id);
+const view=node("view"), scene=node("scene"), slider=node("time"), start=node("start");
+let flight, index=-1, running=false, loop=true, at=0, last=0;
+for(const [i,row] of flights.entries()){
+ const opt=new Option("#"+String(row.id).padStart(4,"0")+"　"+row.family+" · "+(row.success?"通过":"失败"),i);
+ scene.add(opt);
+}
+function show(k){
+ k=Math.max(0,Math.min(flight.frames.length-1,k));
+ if(k!==index){
+   index=k;
+   view.src="data:image/webp;base64,"+flight.frames[k];
+   slider.value=flight.ticks[k];
+   slider.setAttribute("aria-valuetext",(flight.ticks[k]/150).toFixed(3)+" 秒");
+ }
+}
+function seek(t){
+ at=t;
+ const k=flight.ticks.findIndex(x=>x>=t);
+ const i=k<0?flight.ticks.length-1:k;
+ show(i>0 && Math.abs(flight.ticks[i-1]-t)<Math.abs(flight.ticks[i]-t)?i-1:i);
+}
+function play(on){
+ running=on;
+ last=performance.now();
+ start.textContent=on?"暂停":at>=192?"重播":"播放";
+ if(on && at>=192) seek(0);
+}
+function step(n){
+ show(index+n);
+ at=flight.ticks[index];
+ play(false);
+}
+function select(){
+ flight=flights[Number(scene.value)];
+ index=-1; seek(0); play(false);
+ node("closest").disabled=flight.worst==null;
+ node("result").textContent=flight.model+"　·　扰动 "+flight.domain+"　·　"+(flight.success?"通过":"失败")+"　·　"+
+   (flight.minimum==null?"未到墙面":"最小净空 "+flight.minimum.toFixed(1)+" mm");
+ node("info").textContent="SHA-256　"+flight.sha256+"　 /　环境种子 "+flight.seed;
+ node("suite").textContent=flight.split.toUpperCase();
+}
+function update(now){
+ if(running){
+   at+=(now-last)*0.15*Number(node("speed").value);
+   if(at>=192){
+     if(!loop){ seek(192); play(false); }
+     else if(at>192+110*Number(node("speed").value)) at=0;
+   }
+   seek(at);
+ }
+ last=now;
+ requestAnimationFrame(update);
+}
+slider.oninput=()=>{seek(Number(slider.value)); at=flight.ticks[index];slider.value=at;play(false);};
+scene.onchange=select;
+node("prev").onclick=()=>step(-1);
+node("next").onclick=()=>step(1);
+start.onclick=()=>play(!running);
+node("closest").onclick=()=>{seek(flight.worst);play(false);};
+node("repeat").onclick=()=>{
+ loop=!loop;
+ node("repeat").setAttribute("aria-pressed",loop);
+ node("repeat").textContent=loop?"循环开":"循环关";
+};
+document.addEventListener("keydown",e=>{
+ if(e.target.tagName==="SELECT")return;
+ if(e.key===" "){e.preventDefault();play(!running);}
+ if(["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();step(e.key==="ArrowRight"?1:-1);}
+});
+select(); requestAnimationFrame(update);
+</script>
+</html>

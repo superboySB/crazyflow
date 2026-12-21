@@ -19,10 +19,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /opt/crazyflow
-# The CUDA wheels are contained in the image. Host Python/Pixi/Conda/CUDA are unused.
+# Select pinned CPU wheels or include the CUDA runtime in the same image.
+ARG BACKEND=gpu
 COPY requirements-cpu.lock requirements-gpu.lock ./
 RUN --mount=type=cache,target=/root/.cache/pip \
-    python -m pip install --requirement requirements-gpu.lock
+    python -m pip install --requirement "requirements-${BACKEND}.lock"
 
 # The toolkit supplies the matching NVIDIA driver library at runtime. Register
 # its EGL vendor so headless rendering can discover it without host file binds.

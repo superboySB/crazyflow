@@ -91,6 +91,7 @@ def fly(
     domain: float = 0.25,
     telemetry: bool = False,
     record_states: bool = False,
+    camera_rows: tuple[int, ...] = (),
 ) -> dict[str, Array]:
     """Policy input is only rendered RGB and roll/pitch. Plans never enter a student."""
     s, outline, _ = sim.setup(key, size, plans, domain)
@@ -126,6 +127,8 @@ def fly(
                 )
             else:
                 u, new_state = actor.step(params, rgb, ph.angles(x), state)
+        if camera_rows and mode == "gap":
+            demo["rgb"] = (rgb[jnp.array(camera_rows)] * 255).round().astype(jnp.uint8)
         y, ticks = ph.step(x, state[0], u, s.disturbances[i])
         return (y, new_state), (ticks, u, demo)
 
@@ -135,6 +138,8 @@ def fly(
     result = score(states, s.roll, outline)
     if record_states:
         result["states"] = states
+    if camera_rows and mode == "gap":
+        result["rgb"] = demo["rgb"]
     if mode == "demo":
         result.update(jax.tree.map(lambda x: x.swapaxes(0, 1), demo))
     if telemetry:

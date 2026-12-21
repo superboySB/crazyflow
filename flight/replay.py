@@ -35,7 +35,7 @@ def main() -> None:
     """Replay the selected portion of the experiment."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("stage", choices=["short", "long", "references", "intervene", "all"])
-    p.add_argument("--root", type=Path, default=Path("flight/results"))
+    p.add_argument("--root", type=Path, default=Path("outputs"))
     p.add_argument("--out", type=Path, default=Path("outputs"))
     a = p.parse_args()
     for stage, groups in [("short", PILOTS), ("long", LONG)]:

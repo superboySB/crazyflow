@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 mod=${1:?usage: gap_jepa/run <report|study|train|probe|suite|flight.shapes> [options]}
 shift
-image=${GAP_IMAGE:-crazyflow:dani-zuanfeng}
+image=${GAP_IMAGE:-crazyflow:dani-jepa}
 if [[ $mod == controls && ${1:-} == train ]]; then
     image=${TORCH_IMAGE:-cf-flight:torch}
 fi
@@ -24,6 +24,7 @@ case "$mod" in
 esac
 exec docker run --rm "${runtime[@]}" --entrypoint "" \
     -e HOME=/work/outputs -e TMPDIR=/work/outputs/tmp -e USER=pilot \
+    -e SCIPY_ARRAY_API=1 -e MPLCONFIGDIR=/work/outputs/cache/mpl \
     -e JAX_DEFAULT_MATMUL_PRECISION=highest -e PYTHONDONTWRITEBYTECODE=1 \
     -e JAX_COMPILATION_CACHE_DIR=/work/outputs/cache -e XDG_CACHE_HOME=/work/outputs/cache \
     -e XLA_PYTHON_CLIENT_PREALLOCATE=false -e OPENBLAS_NUM_THREADS=1 -e OMP_NUM_THREADS=4 \

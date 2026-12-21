@@ -15,9 +15,6 @@ assets/*
 !assets/drones
 !assets/policy.npz
 !assets/comparison.npz
-!assets/refined-rate.npz
-!assets/refined-attitude.npz
-!assets/tensorboard
 
 **/__pycache__
 **/*.py[cod]

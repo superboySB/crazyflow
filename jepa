@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# User-facing commands. Every numerical operation runs in a Docker container.
+set -euo pipefail
+cd "$(dirname "$0")"
+command_name=${1:-help}
+if (( $# )); then shift; fi
+run=./gap_jepa/run
+method=field
+prepare_data() {
+    local split
+    for split in train pilot previous test; do
+        if [[ ! -s outputs/pulse/$split.npz ]]; then
+            GPU=cpu "$run" pulse data
+            return
+        fi
+    done
+}
+case "$command_name" in
+    setup)
+        backend=${1:-gpu}
+        case "$backend" in
+            cpu|gpu) ;;
+            *) echo "Choose ./jepa setup [cpu|gpu]" >&2; exit 2;;
+        esac
+        exec docker build --build-arg "BACKEND=$backend" -f docker/crazyflow.Dockerfile \
+            -t "${GAP_IMAGE:-crazyflow:dani-jepa}" . ;;
+    play)
+        exec "$run" flight.viewer "$@" ;;
+    report)
+        GPU=cpu "$run" pulse_report --json outputs/pulse-summary.json "$@"
+        if (( $# == 0 )); then
+            GPU=cpu "$run" narrow summary --json outputs/narrow-summary.json
+            GPU=cpu "$run" consensus summary --json outputs/consensus-summary.json
+        fi ;;
+    data)
+        exec env GPU=cpu "$run" pulse data "$@" ;;
+    train|evaluate)
+        if [[ ${1:-} != --help && ${1:-} != -h ]]; then prepare_data; fi
+        if (( $# == 0 )); then set -- --methods "$method" --seeds 63; fi
+        if [[ $command_name == train ]]; then
+            exec "$run" pulse train "$@"
+        fi
+        exec "$run" pulse fly --release "$@" ;;
+    test)
+        exec env GPU=cpu ./gap test -q "$@" ;;
+    help|-h|--help)
+        cat <<'HELP'
+./jepa setup [cpu|gpu]      Build the Docker image. Default includes CUDA.
+./jepa report               Audit published episode records on CPU.
+./jepa play [--gif]         Generate outputs/viewer/index.html on CPU by default.
+./jepa data                 Generate training, pilot and evaluation scenes.
+GPU=0 ./jepa train          Train one JEPA policy from a published initial policy.
+GPU=0 ./jepa evaluate       Re-fly the corresponding published policy on all splits.
+./jepa test                 Run CPU regression tests.
+Use ./jepa play --help for scene, domain, model and playback settings.
+HELP
+        ;;
+    *) echo "Unknown command. Run ./jepa help" >&2; exit 2;;
+esac

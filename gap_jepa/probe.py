@@ -19,11 +19,15 @@ from .train import alignment, delta, load_plans
 
 @jax.jit
 def measure(
-    p: policy.Params, key: Array, plans: dict[str, Array], core: tuple[Array, Array] | None = None
+    p: policy.Params,
+    key: Array,
+    plans: dict[str, Array],
+    core: tuple[Array, Array] | None = None,
+    domain: float = 0.25,
 ) -> Array:
     """Average valid causal transitions at the policy's own states, no future frames as inputs."""
     b = len(plans["pos"])
-    s, o, _ = sim.setup(key, b, plans, 0.25)
+    s, o, _ = sim.setup(key, b, plans, domain)
 
     def step(
         c: tuple[Array, Array, Array], i: Array
@@ -59,6 +63,13 @@ def measure(
                 1
             ]
             values = jnp.concatenate((values, actual, shifted))
+        if "forward.origin" in p:
+            from . import intercept
+
+            if core is None:
+                raise ValueError("Intercept probe requires a rectangular training core")
+            extra = intercept.loss(p, *delta(p, h[:n]), u[:n], states[:n], core[0])[1]
+            values = jnp.concatenate((values, extra))
         return values
 
     return jnp.stack([metrics(n) for n in (15, 32)])
@@ -79,19 +90,21 @@ def main() -> None:
     """Evaluate each selected model on the validation split used only for checkpoint choice."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--pilot", type=Path, default=Path("outputs/shapes/pilot.npz"))
+    p.add_argument("--domain", type=float, default=0.25)
     p.add_argument("--output", required=True, type=Path)
     p.add_argument("models", nargs="+", type=Path)
     args = p.parse_args()
     plans, core = load_plans(args.pilot)
-    assert len(plans["pos"]) == 1024
+    if len(plans["pos"]) % 256 or not len(plans["pos"]):
+        raise ValueError("Need complete batches of 256 frames")
     result = {}
     for model in args.models:
         params = parameters(model)
         means = []
-        for i in range(0, 1024, 256):
+        for i in range(0, len(plans["pos"]), 256):
             key = jax.random.fold_in(jax.random.key(402), i)
             batch = jax.tree.map(lambda x: x[i : i + 256], (plans, core))
-            means.append(measure(params, key, *batch))
+            means.append(measure(params, key, *batch, domain=args.domain))
         metric_names = ("cos", "cka", "mse", "shifted_mse", "copy_mse")
         if "forward.motion_in" in params:
             metric_names += ("multi_mse", "multi_pose", "multi_shifted_mse", "multi_shifted_pose")
@@ -103,6 +116,16 @@ def main() -> None:
                 "chunk_shifted_mse",
                 "shifted_state",
                 "shifted_geometry",
+            )
+        if "forward.origin" in params:
+            metric_names += (
+                "future",
+                "current",
+                "tangent",
+                "physical_change",
+                "latent_change",
+                "shuffled_physical",
+                "shuffled_latent",
             )
         scores = np.mean(np.stack(means), axis=0)
         result[model.name] = {

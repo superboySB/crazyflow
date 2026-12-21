@@ -8,7 +8,7 @@ from flight.actor import load
 from zuanfeng import physics as ph
 from zuanfeng import policy, vision
 
-from . import spatial
+from . import filters, spatial
 
 __all__ = ["load", "step"]
 
@@ -25,7 +25,8 @@ def step(
     obs = policy._inputs(vision.features(rgb), rp, prev)
     thumb = camera.thumbnail(rgb).reshape(len(rgb), -1) / 255
     features = jnp.concatenate(
-        [obs, thumb, spatial.features(rgb, rp, body=spatial.has_body(p))], -1
+        [obs, thumb, spatial.features(rgb, rp, body=spatial.has_body(p), bank=filters.enabled(p))],
+        -1,
     )
     u, h = actor.predict(p, features, h)
     return u, (u, h)

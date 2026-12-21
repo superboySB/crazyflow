@@ -14,4 +14,4 @@ COPY requirements-cpu.lock requirements-gpu.lock ./
 ENV PIP_NO_INDEX=1
 EOF
   sed -n '/^COPY pyproject/,$p' docker/crazyflow.Dockerfile
-} | docker build --network=none -f - -t "${GAP_IMAGE:-crazyflow:dani-zuanfeng}" .
+} | docker build --network=none -f - -t "${GAP_IMAGE:-crazyflow:dani-jepa}" .

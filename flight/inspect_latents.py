@@ -51,7 +51,7 @@ def measure(path: Path) -> dict[str, float]:
 def main() -> None:
     """Write the probe metrics for all long-training checkpoints."""
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--root", type=Path, default=Path("flight/results"))
+    p.add_argument("--root", type=Path, default=Path("outputs"))
     p.add_argument("--out", type=Path, default=Path("outputs/probes.json"))
     a = p.parse_args()
     result = {}

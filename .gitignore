@@ -33,11 +33,6 @@ MUJOCO_LOG.TXT
 *.onnx
 !assets/policy.npz
 !assets/comparison.npz
-!assets/refined-rate.npz
-!assets/refined-attitude.npz
-!assets/media/demo-rgb.npz
-!assets/media/*.mp4
-!assets/tensorboard/**/events.out.tfevents.*
 
 !trajectory/data/*.npz
 !flight/results/**/*.npz

@@ -43,7 +43,6 @@ version = { attr = "crazyflow.__version__" }
 [tool.setuptools.data-files]
 "share/crazyflow/assets" = [
     "assets/policy.npz", "assets/comparison.npz",
-    "assets/refined-rate.npz", "assets/refined-attitude.npz",
 ]
 "share/crazyflow/assets/drones" = ["assets/drones/cf21B_500.xml"]
 "share/crazyflow/assets/drones/assets/cf21B" = ["assets/drones/assets/cf21B/*.stl"]

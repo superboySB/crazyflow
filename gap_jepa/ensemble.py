@@ -1,4 +1,4 @@
-"""Share one rendered view while five independent recurrent policies vote by action mean."""
+"""Share one rendered view while independent recurrent policies vote by action mean."""
 
 import argparse
 from pathlib import Path
@@ -12,30 +12,32 @@ from flight import actor, camera, shapes, sim
 from zuanfeng import physics as ph
 from zuanfeng import policy, task, vision
 
-from . import report, spatial, suite
+from . import filters, report, spatial, suite
 
 type _State = tuple[Array, Array]
 
 
 def load(paths: list[Path]) -> policy.Params:
     """Check each actor against its own exported sequence and stack model parameters."""
-    if len(paths) != len(report.SEEDS):
-        raise ValueError("Five checkpoints required")
+    if len(paths) not in (5, 10):
+        raise ValueError("Expected five or ten identically shaped controllers")
     return jax.tree.map(lambda *x: jnp.stack(x), *[actor.load(path) for path in paths])
 
 
 def step(p: policy.Params, rgb: Array, rp: Array, state: _State | None) -> tuple[Array, _State]:
-    """Use one image, five GRU histories, and the mean of bounded physical commands."""
+    """Use one image, independent GRU histories, and the mean of bounded physical commands."""
     if state is None:
         state = (
             jnp.broadcast_to(ph.NEUTRAL, (len(rgb), 4)),
-            jnp.zeros((len(report.SEEDS), len(rgb), 64)),
+            jnp.zeros((p["project.weight"].shape[0], len(rgb), 64)),
         )
     previous, h = state
     x = policy._inputs(vision.features(rgb), rp, previous)
     x = jnp.concatenate((x, camera.thumbnail(rgb).reshape(len(rgb), -1) / 255.0), -1)
     if spatial.enabled(p):
-        x = jnp.concatenate((x, spatial.features(rgb, rp, body=spatial.has_body(p))), -1)
+        x = jnp.concatenate(
+            (x, spatial.features(rgb, rp, body=spatial.has_body(p), bank=filters.enabled(p))), -1
+        )
     commands, h = jax.vmap(actor.predict, in_axes=(0, None, 0))(p, x, h)
     u = commands.mean(0)
     return u, (u, h)
@@ -56,7 +58,7 @@ def fly(p: policy.Params, key: Array, plans: dict[str, Array], domain: float) ->
         x, ticks = ph.step(x, state[0], u, scene.disturbances[i])
         return (x, new), ticks
 
-    init = (jnp.broadcast_to(ph.NEUTRAL, (b, 4)), jnp.zeros((len(report.SEEDS), b, 64)))
+    init = (jnp.broadcast_to(ph.NEUTRAL, (b, 4)), jnp.zeros((p["project.weight"].shape[0], b, 64)))
     _, ticks = jax.lax.scan(body, (scene.initial, init), jnp.arange(task.N))
     return shapes.score(ticks.reshape(-1, b, 17), scene.roll, outline)
 

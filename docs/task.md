@@ -1,6 +1,6 @@
 # 钻缝任务和方法依据
 
-[回到复现步骤](../README.md) · [对照实验](experiments.md) · [大倾角专项训练](steep.md)
+[回到复现步骤](../README.md) · [对照实验](https://github.com/superboySB/crazyflow/blob/9756c2e/docs/experiments.md) · [大倾角专项训练](https://github.com/superboySB/crazyflow/blob/9756c2e/docs/steep.md)
 
 ## 机载图像
 
@@ -13,7 +13,7 @@
 - 在本地 `zuanfeng@3d8d1d2` 的 `tasks/env_common_cfg.py` 中，机体尺寸是 340 × 340 × 130 mm。`assets/feng_old/feng_laodemo.usda` 的矩形净口为 640 × 220 mm，厚 20 mm。`gcopter_zuanfeng@7fae119` 的 `gcopter/config/gate_planning.yaml` 采用相同净口，另设 0.3 m 深度。旧工程还有 600 × 220 mm 版本和随机椭圆，不能把所有训练门视为同一尺寸。
 - 以 [cf21B_500.xml](../assets/drones/cf21B_500.xml) 的 `col_box` 保持各轴净口与对应机体尺寸的比值。宽为 640 × 140 / 340 = **263.53 mm**，高为 220 × 40 / 130 = **67.69 mm**，厚为 20 × 140 / 340 = **8.24 mm**。旧椭圆生成器的 200 mm 短轴下界按比例为 61.54 mm。默认进一步收紧到 **55 mm**，极限测试为 **50 mm**。只存在横滚误差时，55 mm 门的居中角度容差约为 6.25°，平移和俯仰误差会继续消耗净空。
 - 门心在地面上方 1.5 m，默认绕前向轴均匀滚转 ±30°。设 `--min-roll 60 --max-roll 65` 时绝对值均匀分布在 60–65°，正负方向等概率。初始位置相对门心为 (−1.5 ± 0.15, ±0.18, ±0.13) m，初速 (2 ± 0.20, ±0.15, ±0.15) m/s，初始机身水平，航向对准门面法线。任务包含 32 次决策，持续 1.28 s，范围不含起飞、找门和刹停。
-- [原生动力学](../crazyflow/dynamics/first_principles/dynamics.py) 使用 [43.4 g 机型参数](../config/dynamics/first_principles/params.toml)、惯量、旋翼升降速、推力和反扭矩曲线、陀螺项与阻力。[角速度内环](../zuanfeng/physics.py) 沿用 `dani-crazyrl` 的控制律及混控限幅。物理和内环 150 Hz，前 4 个子步执行旧指令，后 2 个执行新指令。原姿态外环增益与混控不变。具体对照见[控制实验](experiments.md)。
+- [原生动力学](../crazyflow/dynamics/first_principles/dynamics.py) 使用 [43.4 g 机型参数](../config/dynamics/first_principles/params.toml)、惯量、旋翼升降速、推力和反扭矩曲线、陀螺项与阻力。[角速度内环](../zuanfeng/physics.py) 沿用 `dani-crazyrl` 的控制律及混控限幅。物理和内环 150 Hz，前 4 个子步执行旧指令，后 2 个执行新指令。原姿态外环增益与混控不变。具体对照见[控制实验](https://github.com/superboySB/crazyflow/blob/9756c2e/docs/experiments.md)。
 - [默认域强度 1](../zuanfeng/task.py) 下控制器力矩倍率 0.8–1.2，实际机体质量和惯量固定，推力效率初值 0.85–1，每物理步按回合抽取的速率衰减，最低 0.7。三轴风使用零初值 OU 过程，时间常数 1 s，稳态标准差 0.5 m/s²。施加到机体时再乘同一倍率，条件稳态标准差为 0.4–0.6 m/s²。域强度同时缩放倍率偏差、效率损失和风。
 - MuJoCo 逐决策渲染，飞行状态由 Crazyflow 推进。每个 150 Hz 子步只要机体与门板厚度重叠，就要求整只旋转包围盒的投影在净口内。接触即失败，所有失败都计入分母。还要确实进入门面区域，未触地、状态有限，结束时越过门面 0.25 m。此判据在斜穿时偏保守，离散检测仍可能漏掉两步之间的接触。仿真没有计算撞击反弹。
 

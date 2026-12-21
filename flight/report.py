@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-BUNDLE = Path(__file__).parent / "results"
+BUNDLE = Path("outputs")
 BASE = ["bc", "inverse", "jepa", "hybrid"]
 PILOTS = {
     "narrow-nohist": ["bc", "hybrid"],
