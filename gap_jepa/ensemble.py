@@ -52,7 +52,14 @@ def fly(p: policy.Params, key: Array, plans: dict[str, Array], domain: float) ->
     def body(carry: tuple[Array, _State], i: Array) -> tuple[tuple[Array, _State], Array]:
         x, state = carry
         rgb = camera.render_led(
-            x[:, :3], ph.rotation(x), scene.roll, outline[2], scene.sensor_keys[i], outline[3]
+            x[:, :3],
+            ph.rotation(x),
+            scene.roll,
+            outline[2],
+            scene.sensor_keys[i],
+            outline[3],
+            plans.get("disc"),
+            plans.get("to_gate"),
         )
         u, new = step(p, rgb, ph.angles(x), state)
         x, ticks = ph.step(x, state[0], u, scene.disturbances[i])
@@ -60,7 +67,9 @@ def fly(p: policy.Params, key: Array, plans: dict[str, Array], domain: float) ->
 
     init = (jnp.broadcast_to(ph.NEUTRAL, (b, 4)), jnp.zeros((p["project.weight"].shape[0], b, 64)))
     _, ticks = jax.lax.scan(body, (scene.initial, init), jnp.arange(task.N))
-    return shapes.score(ticks.reshape(-1, b, 17), scene.roll, outline)
+    return shapes.score(
+        ticks.reshape(-1, b, 17), scene.roll, outline, plans.get("disc"), plans.get("to_gate")
+    )
 
 
 def main() -> None:

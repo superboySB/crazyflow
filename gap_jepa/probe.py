@@ -33,13 +33,27 @@ def measure(
         c: tuple[Array, Array, Array], i: Array
     ) -> tuple[tuple[Array, Array, Array], tuple[Array, Array, Array]]:
         x, prev, h = c
-        rgb = camera.render_led(x[:, :3], ph.rotation(x), s.roll, o[2], s.sensor_keys[i], o[3])
+        rgb = camera.render_led(
+            x[:, :3],
+            ph.rotation(x),
+            s.roll,
+            o[2],
+            s.sensor_keys[i],
+            o[3],
+            plans.get("disc"),
+            plans.get("to_gate"),
+        )
         u, (_, h) = actor.step(p, rgb, ph.angles(x), (prev, h))
         x, _ = ph.step(x, prev, u, s.disturbances[i])
         return (x, u, h), (u, h, c[0])
 
     start = (s.initial, jnp.broadcast_to(ph.NEUTRAL, (b, 4)), jnp.zeros((b, 64)))
     u, h, states = jax.lax.scan(step, start, jnp.arange(task.N))[1]
+
+    if "to_gate" in plans:
+        states = states.at[..., :3].set((plans["to_gate"] @ states[..., :3, None])[..., 0])
+    if "disc" in plans:
+        states = states.at[..., 1:3].add(-plans["safe_center"])
 
     def metrics(n: int) -> Array:
         values = alignment(p, h[:n], u[:n])[1]

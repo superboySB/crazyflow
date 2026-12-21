@@ -79,7 +79,7 @@ def fly(
     cfg: argparse.Namespace,
     training: bool,
 ) -> _Pair | dict[str, Array]:
-    """Render the observed shape but penalize incursions into the conservative inner polygon."""
+    """Use the whole opening for mixed glass shapes and legacy cores for old curricula."""
     b = len(plans["pos"])
     if training and core is not None and cfg.mix:
         v, n = core
@@ -105,7 +105,16 @@ def fly(
         # Same pixels as the inference path, including uint8 rounding. Freeze the
         # backward camera path at the singularity of the near clipping plane.
         c = jnp.where(x[:, 0:1] < -0.30, x, sg(x))
-        rgb = camera.render_led(c[:, :3], ph.rotation(c), s.roll, o[2], s.sensor_keys[i], o[3])
+        rgb = camera.render_led(
+            c[:, :3],
+            ph.rotation(c),
+            s.roll,
+            o[2],
+            s.sensor_keys[i],
+            o[3],
+            plans.get("disc"),
+            plans.get("to_gate"),
+        )
         if training and cfg.exposure:
             gain = jax.random.uniform(
                 jax.random.fold_in(key, 200 + i),
@@ -159,10 +168,16 @@ def fly(
     init = (s.initial, jnp.broadcast_to(ph.NEUTRAL, (b, 4)), jnp.zeros((b, 64)))
     ticks, h, u = jax.lax.scan(tick, init, jnp.arange(task.N))[1]
     x = ticks.reshape(-1, b, 17)
-    overlap, margin = camera.boundary(x, s.roll, core)
+    if "disc" in plans:
+        from flight import shapes
+
+        overlap, margin = shapes.boundary(x, s.roll, o, plans["disc"], plans.get("to_gate"))
+    else:
+        overlap, margin = camera.boundary(x, s.roll, core)
     clearance = jnp.where(overlap, margin, jnp.inf).min(0)
     ground = (x[..., 2] <= -1.5 + jnp.abs(ph.rotation(x)[..., 2, :]) @ task.BOX).any(0)
-    passed = overlap.any(0) & (x[-1, :, 0] > 0.25)
+    coords = x[..., :3] if "to_gate" not in plans else (plans["to_gate"] @ x[..., :3, None])[..., 0]
+    passed = overlap.any(0) & (coords[-1, :, 0] > 0.25)
     valid = jnp.isfinite(x).all((0, 2))
     success = (clearance > 0) & passed & valid & ~ground
     if not training:
@@ -176,12 +191,12 @@ def fly(
         )
     # Smooth supervision at all six physics ticks per camera observation. The
     # time weights are detached so the policy cannot win by avoiding the pass.
-    weights = sg(jax.nn.softmax(-0.5 * (x[..., 0] / 0.055) ** 2, axis=0))
+    weights = sg(jax.nn.softmax(-0.5 * (coords[..., 0] / 0.055) ** 2, axis=0))
     rates = (x[..., 10:12] ** 2).sum(-1)
     near = (
         weights
         * (
-            125 * (x[..., 1:3] ** 2).sum(-1)
+            125 * ((coords[..., 1:3] - plans.get("safe_center", 0.0)) ** 2).sum(-1)
             + 0.025 * (x[..., 8:10] ** 2).sum(-1)
             + 0.005 * rates
             + 0.12 * (x[..., 7] - 2.0) ** 2
@@ -191,7 +206,7 @@ def fly(
     soft = sg(jax.nn.softmax(jnp.where(overlap, deficit, -500.0) * 5.0, axis=0))
     impact = (soft * jax.nn.softplus(deficit * 2.0) ** 2 * 0.25).sum(0)
     floor = jax.nn.relu(-1.20 - x[..., 2]).max(0)
-    missed = jax.nn.relu(0.45 - x[-1, :, 0])
+    missed = jax.nn.relu(0.45 - coords[-1, :, 0])
     smooth = ((u[1:] - u[:-1]) ** 2).sum(-1).mean(0)
     cost = near + cfg.clearance * impact + 0.03 * smooth + 5 * floor**2 + 50 * missed**2
     if randomized:
@@ -221,6 +236,10 @@ def fly(
 
         # h[t] encodes the pose before u[t] is applied. Align pose and observation.
         poses = jnp.concatenate((s.initial[None], ticks[:-1, -1]), 0)
+        if "to_gate" in plans:
+            poses = poses.at[..., :3].set((plans["to_gate"] @ poses[..., :3, None])[..., 0])
+        if "disc" in plans:
+            poses = poses.at[..., 1:3].add(-plans["safe_center"])
         more, errors = motion.loss(p, delta(p, h)[0], u, poses)
         loss += cfg.kinematics * more
         aux = jnp.concatenate((aux, errors))
@@ -242,6 +261,12 @@ def load_plans(path: Path) -> _Batch:
     """Load scene initial conditions and perimeters only, excluding teacher actions."""
     with np.load(path) as f:
         data = {k: f[k] for k in ("pos", "vel", "vertices", "nverts")}
+        if "disc" in f:
+            if "core_vertices" in f:
+                raise ValueError("The full glass outline is required")
+            data.update(disc=f["disc"], safe_center=f["safe_center"])
+            if "to_gate" in f:
+                data["to_gate"] = f["to_gate"]
         core = (f["core_vertices"], f["core_nverts"]) if "core_vertices" in f else None
     return jax.tree.map(jnp.asarray, (data, core))
 

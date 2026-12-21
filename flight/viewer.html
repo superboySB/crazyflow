@@ -7,7 +7,7 @@
 :root { color-scheme:dark; --sky:#61e2eb; --muted:#9cb5c9; --line:#294259; }
 * { box-sizing:border-box; }
 body { margin:0; color:#f1f8ff; background:#04101c; font:15px/1.55 system-ui,sans-serif; }
-main { width:min(1040px,98vw); margin:22px auto; }
+main { width:min(1280px,97vw,max(700px,calc((100vh - 202px)*1.77778))); margin:22px auto; }
 header,footer,.controls { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
 header { margin:0 8px 14px; }
 h1 { font-size:21px; margin:0; }
@@ -29,9 +29,9 @@ p { margin:2px 0; }
 @media(max-width:720px) { .controls { padding:0 8px 10px; gap:6px; } button,select { font-size:13px; padding:7px; } header small { width:100%; } }
 </style>
 <main>
-<header><h1>钻缝飞行回放</h1><small><span id="suite"></span>　 /　合成相机　·　闭环仿真　·　离线播放</small></header>
+<header><h1>Crazyflow　钻缝飞行回放</h1><small><span id="suite"></span>　 /　合成相机　·　闭环仿真　·　离线播放</small></header>
 <section>
-<img id="view" width="1000" alt="当前飞行画面、门洞正视投影与机载 RGB">
+<img id="view" width="1280" alt="当前飞行画面、门洞正视投影与机载 RGB">
 <div class="controls">
 <input type="range" id="time" aria-label="飞行时间" min="0" max="192" value="0" step="1">
 <select id="scene" aria-label="场景"></select>
@@ -43,12 +43,12 @@ p { margin:2px 0; }
 <option value="0.1">0.1 ×</option><option value="0.25" selected>0.25 ×</option>
 <option value="0.5">0.5 ×</option><option value="1">原速</option>
 </select>
-<button id="repeat" aria-pressed="true">循环开</button>
+<button id="repeat" aria-pressed="true">连续播放</button>
 </div>
 </section>
 <footer>
 <p id="result"></p>
-<p>空格播放或暂停，左右键逐帧查看。金色轨迹为机心，右上是碰撞盒投影。仅当机体与墙厚重叠时才检测接触，时间轴的金色段显示该区间。</p>
+<p>空格播放或暂停，左右键逐帧查看。机心到墙面时从入口侧切至出口侧。右上青色为门洞，金色为碰撞盒的正视投影，箭头指向画外的机心。仅当机体与墙厚重叠时才检测接触，时间轴的金色段显示该区间。</p>
 <p>相机每 40 ms 更新，越墙后灯带离开视野。碰撞后继续积分到 1.28 秒，接触即计失败。外部视角仅供回放，模型不读取真实位置或孔洞轮廓。</p>
 <small id="info"></small>
 </footer>
@@ -57,9 +57,10 @@ p { margin:2px 0; }
 "use strict";
 const flights=__FLIGHT_DATA__, node=id=>document.getElementById(id);
 const view=node("view"), scene=node("scene"), slider=node("time"), start=node("start");
-let flight, index=-1, running=false, loop=true, at=0, last=0;
+let flight, index=-1, running=false, mode=0, at=0, last=0;
+const shapes={triangle:"三角形", circle:"圆形",square:"正方形",convex:"凸形碎玻璃",concave:"非凸碎玻璃"};
 for(const [i,row] of flights.entries()){
- const opt=new Option("#"+String(row.id).padStart(4,"0")+"　"+row.family+" · "+(row.success?"通过":"失败"),i);
+ const opt=new Option("#"+String(row.id).padStart(4,"0")+"　"+(shapes[row.family]||row.family)+" · "+(row.success?"通过":"失败"),i);
  scene.add(opt);
 }
 function show(k){
@@ -101,8 +102,13 @@ function update(now){
  if(running){
    at+=(now-last)*0.15*Number(node("speed").value);
    if(at>=192){
-     if(!loop){ seek(192); play(false); }
-     else if(at>192+110*Number(node("speed").value)) at=0;
+     if(mode===2){ seek(192); play(false); }
+     else if(at>192+110*Number(node("speed").value)){
+       if(mode===0) {
+         scene.value=String((Number(scene.value)+1)%flights.length);
+         select(); play(true);
+       } else seek(0);
+     }
    }
    seek(at);
  }
@@ -116,9 +122,9 @@ node("next").onclick=()=>step(1);
 start.onclick=()=>play(!running);
 node("closest").onclick=()=>{seek(flight.worst);play(false);};
 node("repeat").onclick=()=>{
- loop=!loop;
- node("repeat").setAttribute("aria-pressed",loop);
- node("repeat").textContent=loop?"循环开":"循环关";
+ mode=(mode+1)%3;
+ node("repeat").setAttribute("aria-pressed",mode!==2);
+ node("repeat").textContent=["连续播放","单例循环","单次播放"][mode];
 };
 document.addEventListener("keydown",e=>{
  if(e.target.tagName==="SELECT")return;

@@ -65,8 +65,12 @@ def render_led(
     points: Array,
     key: Array | None,
     active: Array | None = None,
+    disc: Array | None = None,
+    to_gate: Array | None = None,
 ) -> Array:
     """Common pinhole camera. A padded outline repeats its first point at the end."""
+    if to_gate is not None:
+        pos, rotation = (to_gate @ pos[..., None])[..., 0], to_gate @ rotation
     # Keep the pinhole, exposure and anti-aliasing conventions of vision.render.
     f = vision.FOCAL * vision.TRAIN_WIDTH / vision.WIDTH
     y, z = vision._plane(vision.TRAIN_HEIGHT, vision.TRAIN_WIDTH)
@@ -94,6 +98,31 @@ def render_led(
     if active is not None:
         edges = jnp.where(active.T[..., None, None], edges, 0.0)
     glow = jnp.where(origin[:, 0, None, None] < 0, edges.sum(0), 0.0)
+    if disc is not None:
+        # Ray/plane intersection in the camera's rectified pixel coordinates.
+        # A radial Gaussian integrates the LED strip using its local pixel footprint.
+        ray_world = (
+            rotation[:, None, None, :, 0]
+            + y[..., None] * rotation[:, None, None, :, 1]
+            + z[..., None] * rotation[:, None, None, :, 2]
+        )
+        dx = ray_world[..., 0]
+        scale = -origin[:, None, None, 0] / jnp.maximum(dx, 0.04)
+        offset = (
+            origin[:, None, None, 1:]
+            + scale[..., None] * ray_world[..., 1:]
+            - disc[:, None, None, :2]
+        )
+        radius = jnp.sqrt(jnp.sum(offset**2, -1) + 1e-12)
+        grad = offset / radius[..., None]
+        dr = jnp.sum(grad * ray_world[..., 1:], -1) / jnp.maximum(dx, 0.04)
+        normal = jnp.concatenate([-dr[..., None], grad], -1)
+        pixel = jnp.einsum("bhwi,bij->bhwj", normal, rotation[:, :, 1:])
+        footprint2 = (scale / f) ** 2 * (pixel**2).sum(-1)
+        variance = blur**2 * footprint2 + vision.LED_WIDTH**2 / 12
+        error = radius - disc[:, None, None, 2] - 0.5 * vision.LED_WIDTH
+        ring = jnp.where((scale > 0) & (dx > 0), jnp.exp(-0.5 * error**2 / variance), 0.0)
+        glow = jnp.where(disc[:, None, None, 2] > 0, ring, glow)
     color = jnp.array(vision.LED_RGB)
     if key is not None:
         color = color * jax.random.uniform(key, (len(pos), 1, 1, 1), minval=0.92, maxval=1.07)

@@ -1,0 +1,3901 @@
+{
+  "validation": {
+    "bc": [
+      370,
+      378,
+      372,
+      369,
+      374
+    ],
+    "jepa": [
+      365,
+      378,
+      391,
+      391,
+      377
+    ]
+  },
+  "domain": [
+    0.25,
+    1.0
+  ],
+  "seeds": [
+    61,
+    62,
+    63,
+    64,
+    65
+  ],
+  "resamples": 4096,
+  "bootstrap_seed": 321,
+  "results": {
+    "0.25": {
+      "all": {
+        "metrics": {
+          "mixed-bc": {
+            "count": 398,
+            "total": 12800,
+            "by_seed": [
+              74,
+              87,
+              79,
+              77,
+              81
+            ],
+            "contact": 12274,
+            "not_passed": 245,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -143.1522101163864,
+              -51.021113991737366
+            ],
+            "section_count": 3614,
+            "sampled_section_contact": 9054
+          },
+          "wm-cem": {
+            "count": 1021,
+            "total": 12800,
+            "by_seed": [
+              204,
+              204,
+              213,
+              201,
+              199
+            ],
+            "contact": 11779,
+            "not_passed": 4,
+            "grounded": 1,
+            "margin_mm_q05_q50": [
+              -110.37875078618525,
+              -38.0041878670454
+            ],
+            "section_count": 5881,
+            "sampled_section_contact": 6919
+          },
+          "flat-bc": {
+            "count": 903,
+            "total": 12800,
+            "by_seed": [
+              166,
+              204,
+              180,
+              184,
+              169
+            ],
+            "contact": 11874,
+            "not_passed": 87,
+            "grounded": 52,
+            "margin_mm_q05_q50": [
+              -92.36417412757872,
+              -31.58792108297348
+            ],
+            "section_count": 8735,
+            "sampled_section_contact": 4041
+          },
+          "flat-jepa": {
+            "count": 909,
+            "total": 12800,
+            "by_seed": [
+              177,
+              194,
+              182,
+              179,
+              177
+            ],
+            "contact": 11867,
+            "not_passed": 87,
+            "grounded": 57,
+            "margin_mm_q05_q50": [
+              -95.77098488807678,
+              -31.65881335735321
+            ],
+            "section_count": 8757,
+            "sampled_section_contact": 4019
+          },
+          "bc": {
+            "count": 2801,
+            "total": 12800,
+            "by_seed": [
+              512,
+              596,
+              570,
+              581,
+              542
+            ],
+            "contact": 9998,
+            "not_passed": 16,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -62.693120539188385,
+              -17.948485910892487
+            ],
+            "section_count": 9359,
+            "sampled_section_contact": 3439
+          },
+          "bc-5": {
+            "count": 578,
+            "total": 2560,
+            "by_seed": [
+              578
+            ],
+            "contact": 1982,
+            "not_passed": 2,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -60.06421688944101,
+              -17.079373821616173
+            ],
+            "section_count": 1963,
+            "sampled_section_contact": 597
+          },
+          "jepa": {
+            "count": 2840,
+            "total": 12800,
+            "by_seed": [
+              542,
+              594,
+              582,
+              579,
+              543
+            ],
+            "contact": 9960,
+            "not_passed": 9,
+            "grounded": 1,
+            "margin_mm_q05_q50": [
+              -62.22579553723335,
+              -17.608724534511566
+            ],
+            "section_count": 9469,
+            "sampled_section_contact": 3329
+          },
+          "jepa-5": {
+            "count": 587,
+            "total": 2560,
+            "by_seed": [
+              587
+            ],
+            "contact": 1973,
+            "not_passed": 2,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -61.08619216829538,
+              -17.619526013731956
+            ],
+            "section_count": 1959,
+            "sampled_section_contact": 601
+          }
+        },
+        "pairs": {
+          "jepa vs bc": {
+            "delta_pp": 0.3046875,
+            "ci95_pp": [
+              -0.21093749999999997,
+              0.8203125
+            ],
+            "wins": 559,
+            "losses": 520
+          },
+          "jepa-5 vs bc-5": {
+            "delta_pp": 0.3515625,
+            "ci95_pp": [
+              -0.546875,
+              1.2353515625
+            ],
+            "wins": 71,
+            "losses": 62
+          },
+          "jepa vs flat-bc": {
+            "delta_pp": 15.1328125,
+            "ci95_pp": [
+              13.8515625,
+              16.3798828125
+            ],
+            "wins": 2314,
+            "losses": 377
+          },
+          "bc vs flat-bc": {
+            "delta_pp": 14.828125,
+            "ci95_pp": [
+              13.5732421875,
+              16.0703125
+            ],
+            "wins": 2270,
+            "losses": 372
+          },
+          "jepa vs flat-jepa": {
+            "delta_pp": 15.085937499999998,
+            "ci95_pp": [
+              13.78125,
+              16.3359375
+            ],
+            "wins": 2323,
+            "losses": 392
+          },
+          "jepa vs mixed-bc": {
+            "delta_pp": 19.078125,
+            "ci95_pp": [
+              17.765625,
+              20.3359375
+            ],
+            "wins": 2591,
+            "losses": 149
+          },
+          "jepa vs wm-cem": {
+            "delta_pp": 14.210937500000002,
+            "ci95_pp": [
+              12.971679687500002,
+              15.418945312500002
+            ],
+            "wins": 2190,
+            "losses": 371
+          },
+          "jepa-5 vs jepa": {
+            "delta_pp": 0.7421875,
+            "ci95_pp": [
+              -0.11718750000000003,
+              1.625
+            ],
+            "wins": 719,
+            "losses": 624
+          },
+          "bc-5 vs bc": {
+            "delta_pp": 0.6953125,
+            "ci95_pp": [
+              -0.1923828125,
+              1.5703125000000002
+            ],
+            "wins": 746,
+            "losses": 657
+          }
+        },
+        "section_pairs": {
+          "jepa vs bc": {
+            "delta_pp": 0.8593750000000001,
+            "ci95_pp": [
+              0.32812500000000006,
+              1.3828125000000002
+            ],
+            "wins": 646,
+            "losses": 536
+          },
+          "jepa-5 vs bc-5": {
+            "delta_pp": -0.15625,
+            "ci95_pp": [
+              -0.9765625,
+              0.6640625
+            ],
+            "wins": 54,
+            "losses": 58
+          },
+          "jepa vs flat-bc": {
+            "delta_pp": 5.734375,
+            "ci95_pp": [
+              3.96875,
+              7.484375000000002
+            ],
+            "wins": 2552,
+            "losses": 1818
+          },
+          "bc vs flat-bc": {
+            "delta_pp": 4.875,
+            "ci95_pp": [
+              3.1015625,
+              6.645507812500001
+            ],
+            "wins": 2469,
+            "losses": 1845
+          },
+          "jepa vs flat-jepa": {
+            "delta_pp": 5.5625,
+            "ci95_pp": [
+              3.78125,
+              7.3408203125
+            ],
+            "wins": 2541,
+            "losses": 1829
+          },
+          "jepa vs mixed-bc": {
+            "delta_pp": 45.7421875,
+            "ci95_pp": [
+              44.0419921875,
+              47.43750000000001
+            ],
+            "wins": 6269,
+            "losses": 414
+          },
+          "jepa vs wm-cem": {
+            "delta_pp": 28.031250000000004,
+            "ci95_pp": [
+              26.4560546875,
+              29.609375
+            ],
+            "wins": 4273,
+            "losses": 685
+          },
+          "jepa-5 vs jepa": {
+            "delta_pp": 2.546875,
+            "ci95_pp": [
+              1.65625,
+              3.4218750000000004
+            ],
+            "wins": 940,
+            "losses": 614
+          },
+          "bc-5 vs bc": {
+            "delta_pp": 3.5624999999999996,
+            "ci95_pp": [
+              2.6250000000000004,
+              4.468750000000001
+            ],
+            "wins": 1051,
+            "losses": 595
+          }
+        }
+      },
+      "triangle": {
+        "metrics": {
+          "mixed-bc": {
+            "count": 122,
+            "total": 2560,
+            "by_seed": [
+              25,
+              27,
+              23,
+              22,
+              25
+            ],
+            "contact": 2438,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -94.76384036242962,
+              -47.53994941711426
+            ],
+            "section_count": 952,
+            "sampled_section_contact": 1608
+          },
+          "wm-cem": {
+            "count": 366,
+            "total": 2560,
+            "by_seed": [
+              73,
+              77,
+              67,
+              74,
+              75
+            ],
+            "contact": 2194,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -85.9038732945919,
+              -29.202431440353394
+            ],
+            "section_count": 1558,
+            "sampled_section_contact": 1002
+          },
+          "flat-bc": {
+            "count": 278,
+            "total": 2560,
+            "by_seed": [
+              55,
+              62,
+              55,
+              53,
+              53
+            ],
+            "contact": 2282,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -63.44139128923416,
+              -26.272641494870186
+            ],
+            "section_count": 1868,
+            "sampled_section_contact": 692
+          },
+          "flat-jepa": {
+            "count": 276,
+            "total": 2560,
+            "by_seed": [
+              54,
+              61,
+              57,
+              55,
+              49
+            ],
+            "contact": 2284,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -63.22416588664055,
+              -26.553839445114136
+            ],
+            "section_count": 1859,
+            "sampled_section_contact": 701
+          },
+          "bc": {
+            "count": 930,
+            "total": 2560,
+            "by_seed": [
+              173,
+              193,
+              183,
+              199,
+              182
+            ],
+            "contact": 1630,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -47.69186619669199,
+              -6.69671967625618
+            ],
+            "section_count": 2228,
+            "sampled_section_contact": 332
+          },
+          "bc-5": {
+            "count": 183,
+            "total": 512,
+            "by_seed": [
+              183
+            ],
+            "contact": 329,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -45.63064109534025,
+              -6.855584681034088
+            ],
+            "section_count": 460,
+            "sampled_section_contact": 52
+          },
+          "jepa": {
+            "count": 938,
+            "total": 2560,
+            "by_seed": [
+              176,
+              190,
+              186,
+              191,
+              195
+            ],
+            "contact": 1622,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -48.130081966519356,
+              -7.0312488824129105
+            ],
+            "section_count": 2234,
+            "sampled_section_contact": 326
+          },
+          "jepa-5": {
+            "count": 199,
+            "total": 512,
+            "by_seed": [
+              199
+            ],
+            "contact": 313,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -46.48568704724312,
+              -6.431441754102707
+            ],
+            "section_count": 454,
+            "sampled_section_contact": 58
+          }
+        },
+        "pairs": {
+          "jepa vs bc": {
+            "delta_pp": 0.3125,
+            "ci95_pp": [
+              -0.9765625,
+              1.6796875000000002
+            ],
+            "wins": 158,
+            "losses": 150
+          },
+          "jepa-5 vs bc-5": {
+            "delta_pp": 3.125,
+            "ci95_pp": [
+              0.78125,
+              5.46875
+            ],
+            "wins": 26,
+            "losses": 10
+          },
+          "jepa vs flat-bc": {
+            "delta_pp": 25.78125,
+            "ci95_pp": [
+              22.319335937500004,
+              29.218750000000004
+            ],
+            "wins": 745,
+            "losses": 85
+          },
+          "bc vs flat-bc": {
+            "delta_pp": 25.46875,
+            "ci95_pp": [
+              22.045898437500004,
+              28.8134765625
+            ],
+            "wins": 736,
+            "losses": 84
+          },
+          "jepa vs flat-jepa": {
+            "delta_pp": 25.859375,
+            "ci95_pp": [
+              22.421875,
+              29.375
+            ],
+            "wins": 746,
+            "losses": 84
+          },
+          "jepa vs mixed-bc": {
+            "delta_pp": 31.874999999999996,
+            "ci95_pp": [
+              28.3203125,
+              35.46875
+            ],
+            "wins": 850,
+            "losses": 34
+          },
+          "jepa vs wm-cem": {
+            "delta_pp": 22.34375,
+            "ci95_pp": [
+              18.7646484375,
+              25.6494140625
+            ],
+            "wins": 684,
+            "losses": 112
+          },
+          "jepa-5 vs jepa": {
+            "delta_pp": 2.2265625,
+            "ci95_pp": [
+              0.039062499999999827,
+              4.4140625
+            ],
+            "wins": 203,
+            "losses": 146
+          },
+          "bc-5 vs bc": {
+            "delta_pp": -0.5859375,
+            "ci95_pp": [
+              -2.8125,
+              1.7431640625
+            ],
+            "wins": 179,
+            "losses": 194
+          }
+        },
+        "section_pairs": {
+          "jepa vs bc": {
+            "delta_pp": 0.234375,
+            "ci95_pp": [
+              -0.703125,
+              1.171875
+            ],
+            "wins": 91,
+            "losses": 85
+          },
+          "jepa-5 vs bc-5": {
+            "delta_pp": -1.171875,
+            "ci95_pp": [
+              -2.734375,
+              0.390625
+            ],
+            "wins": 5,
+            "losses": 11
+          },
+          "jepa vs flat-bc": {
+            "delta_pp": 14.296875,
+            "ci95_pp": [
+              10.7421875,
+              17.8515625
+            ],
+            "wins": 585,
+            "losses": 219
+          },
+          "bc vs flat-bc": {
+            "delta_pp": 14.0625,
+            "ci95_pp": [
+              10.5078125,
+              17.6953125
+            ],
+            "wins": 575,
+            "losses": 215
+          },
+          "jepa vs flat-jepa": {
+            "delta_pp": 14.6484375,
+            "ci95_pp": [
+              11.09375,
+              18.28125
+            ],
+            "wins": 586,
+            "losses": 211
+          },
+          "jepa vs mixed-bc": {
+            "delta_pp": 50.07812499999999,
+            "ci95_pp": [
+              45.703125,
+              54.17968749999999
+            ],
+            "wins": 1369,
+            "losses": 87
+          },
+          "jepa vs wm-cem": {
+            "delta_pp": 26.406249999999996,
+            "ci95_pp": [
+              22.7734375,
+              30.117187499999996
+            ],
+            "wins": 809,
+            "losses": 133
+          },
+          "jepa-5 vs jepa": {
+            "delta_pp": 1.40625,
+            "ci95_pp": [
+              -0.31249999999999994,
+              3.0859375000000004
+            ],
+            "wins": 131,
+            "losses": 95
+          },
+          "bc-5 vs bc": {
+            "delta_pp": 2.8125,
+            "ci95_pp": [
+              1.2109375000000002,
+              4.453124999999999
+            ],
+            "wins": 142,
+            "losses": 70
+          }
+        }
+      },
+      "circle": {
+        "metrics": {
+          "mixed-bc": {
+            "count": 29,
+            "total": 2560,
+            "by_seed": [
+              3,
+              7,
+              6,
+              6,
+              7
+            ],
+            "contact": 2403,
+            "not_passed": 244,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -350.8759558200836,
+              -86.134172976017
+            ],
+            "section_count": 419,
+            "sampled_section_contact": 2009
+          },
+          "wm-cem": {
+            "count": 89,
+            "total": 2560,
+            "by_seed": [
+              20,
+              16,
+              27,
+              14,
+              12
+            ],
+            "contact": 2471,
+            "not_passed": 4,
+            "grounded": 1,
+            "margin_mm_q05_q50": [
+              -263.2318079471588,
+              -60.94655022025108
+            ],
+            "section_count": 779,
+            "sampled_section_contact": 1781
+          },
+          "flat-bc": {
+            "count": 17,
+            "total": 2560,
+            "by_seed": [
+              5,
+              5,
+              2,
+              4,
+              1
+            ],
+            "contact": 2520,
+            "not_passed": 85,
+            "grounded": 52,
+            "margin_mm_q05_q50": [
+              -411.9909465312958,
+              -47.90901392698288
+            ],
+            "section_count": 1313,
+            "sampled_section_contact": 1224
+          },
+          "flat-jepa": {
+            "count": 19,
+            "total": 2560,
+            "by_seed": [
+              4,
+              7,
+              2,
+              4,
+              2
+            ],
+            "contact": 2517,
+            "not_passed": 86,
+            "grounded": 57,
+            "margin_mm_q05_q50": [
+              -408.40213000774384,
+              -48.03862050175667
+            ],
+            "section_count": 1320,
+            "sampled_section_contact": 1216
+          },
+          "bc": {
+            "count": 422,
+            "total": 2560,
+            "by_seed": [
+              77,
+              90,
+              92,
+              77,
+              86
+            ],
+            "contact": 2137,
+            "not_passed": 16,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -80.71533590555191,
+              -21.160639822483063
+            ],
+            "section_count": 1578,
+            "sampled_section_contact": 980
+          },
+          "bc-5": {
+            "count": 85,
+            "total": 512,
+            "by_seed": [
+              85
+            ],
+            "contact": 427,
+            "not_passed": 2,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -70.28723694384098,
+              -18.968116492033005
+            ],
+            "section_count": 349,
+            "sampled_section_contact": 163
+          },
+          "jepa": {
+            "count": 449,
+            "total": 2560,
+            "by_seed": [
+              83,
+              98,
+              100,
+              87,
+              81
+            ],
+            "contact": 2111,
+            "not_passed": 9,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -80.72382993996143,
+              -20.139437168836594
+            ],
+            "section_count": 1629,
+            "sampled_section_contact": 929
+          },
+          "jepa-5": {
+            "count": 84,
+            "total": 512,
+            "by_seed": [
+              84
+            ],
+            "contact": 428,
+            "not_passed": 2,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -71.93313539028168,
+              -18.56786757707596
+            ],
+            "section_count": 351,
+            "sampled_section_contact": 161
+          }
+        },
+        "pairs": {
+          "jepa vs bc": {
+            "delta_pp": 1.0546875,
+            "ci95_pp": [
+              -0.1953125,
+              2.2656250000000004
+            ],
+            "wins": 128,
+            "losses": 101
+          },
+          "jepa-5 vs bc-5": {
+            "delta_pp": -0.1953125,
+            "ci95_pp": [
+              -2.1484375,
+              1.7578125
+            ],
+            "wins": 14,
+            "losses": 15
+          },
+          "jepa vs flat-bc": {
+            "delta_pp": 16.875,
+            "ci95_pp": [
+              14.53125,
+              19.2431640625
+            ],
+            "wins": 448,
+            "losses": 16
+          },
+          "bc vs flat-bc": {
+            "delta_pp": 15.8203125,
+            "ci95_pp": [
+              13.515625,
+              18.1640625
+            ],
+            "wins": 420,
+            "losses": 15
+          },
+          "jepa vs flat-jepa": {
+            "delta_pp": 16.796875,
+            "ci95_pp": [
+              14.375,
+              19.179687500000004
+            ],
+            "wins": 445,
+            "losses": 15
+          },
+          "jepa vs mixed-bc": {
+            "delta_pp": 16.40625,
+            "ci95_pp": [
+              13.984374999999998,
+              18.828125
+            ],
+            "wins": 445,
+            "losses": 25
+          },
+          "jepa vs wm-cem": {
+            "delta_pp": 14.0625,
+            "ci95_pp": [
+              11.875,
+              16.3671875
+            ],
+            "wins": 407,
+            "losses": 47
+          },
+          "jepa-5 vs jepa": {
+            "delta_pp": -1.1328125,
+            "ci95_pp": [
+              -3.2031249999999996,
+              0.8984375000000004
+            ],
+            "wins": 151,
+            "losses": 180
+          },
+          "bc-5 vs bc": {
+            "delta_pp": 0.1171875,
+            "ci95_pp": [
+              -1.9921875000000002,
+              2.2265624999999996
+            ],
+            "wins": 165,
+            "losses": 162
+          }
+        },
+        "section_pairs": {
+          "jepa vs bc": {
+            "delta_pp": 1.9921874999999998,
+            "ci95_pp": [
+              0.546875,
+              3.4765625
+            ],
+            "wins": 192,
+            "losses": 141
+          },
+          "jepa-5 vs bc-5": {
+            "delta_pp": 0.390625,
+            "ci95_pp": [
+              -1.5625,
+              2.5390625
+            ],
+            "wins": 16,
+            "losses": 14
+          },
+          "jepa vs flat-bc": {
+            "delta_pp": 12.34375,
+            "ci95_pp": [
+              8.28125,
+              16.40625
+            ],
+            "wins": 686,
+            "losses": 370
+          },
+          "bc vs flat-bc": {
+            "delta_pp": 10.3515625,
+            "ci95_pp": [
+              6.406249999999999,
+              14.374999999999998
+            ],
+            "wins": 648,
+            "losses": 383
+          },
+          "jepa vs flat-jepa": {
+            "delta_pp": 12.0703125,
+            "ci95_pp": [
+              8.046875,
+              16.1572265625
+            ],
+            "wins": 676,
+            "losses": 367
+          },
+          "jepa vs mixed-bc": {
+            "delta_pp": 47.265625,
+            "ci95_pp": [
+              43.984375,
+              50.625
+            ],
+            "wins": 1287,
+            "losses": 77
+          },
+          "jepa vs wm-cem": {
+            "delta_pp": 33.203125,
+            "ci95_pp": [
+              29.8828125,
+              36.484375
+            ],
+            "wins": 1007,
+            "losses": 157
+          },
+          "jepa-5 vs jepa": {
+            "delta_pp": 4.921875,
+            "ci95_pp": [
+              2.265625,
+              7.6171875
+            ],
+            "wins": 329,
+            "losses": 203
+          },
+          "bc-5 vs bc": {
+            "delta_pp": 6.5234375,
+            "ci95_pp": [
+              3.671875000000001,
+              9.375
+            ],
+            "wins": 374,
+            "losses": 207
+          }
+        }
+      },
+      "square": {
+        "metrics": {
+          "mixed-bc": {
+            "count": 27,
+            "total": 2560,
+            "by_seed": [
+              5,
+              9,
+              4,
+              5,
+              4
+            ],
+            "contact": 2533,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -93.81117299199104,
+              -53.75789478421211
+            ],
+            "section_count": 728,
+            "sampled_section_contact": 1832
+          },
+          "wm-cem": {
+            "count": 130,
+            "total": 2560,
+            "by_seed": [
+              23,
+              28,
+              25,
+              28,
+              26
+            ],
+            "contact": 2430,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -87.85417675971985,
+              -40.60530662536621
+            ],
+            "section_count": 1246,
+            "sampled_section_contact": 1314
+          },
+          "flat-bc": {
+            "count": 75,
+            "total": 2560,
+            "by_seed": [
+              13,
+              19,
+              16,
+              15,
+              12
+            ],
+            "contact": 2485,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -72.11802490055561,
+              -35.64829006791115
+            ],
+            "section_count": 1743,
+            "sampled_section_contact": 817
+          },
+          "flat-jepa": {
+            "count": 70,
+            "total": 2560,
+            "by_seed": [
+              14,
+              14,
+              14,
+              14,
+              14
+            ],
+            "contact": 2490,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -72.67037183046341,
+              -36.124398931860924
+            ],
+            "section_count": 1751,
+            "sampled_section_contact": 809
+          },
+          "bc": {
+            "count": 489,
+            "total": 2560,
+            "by_seed": [
+              98,
+              103,
+              91,
+              107,
+              90
+            ],
+            "contact": 2071,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -64.58040177822113,
+              -18.59096623957157
+            ],
+            "section_count": 2004,
+            "sampled_section_contact": 556
+          },
+          "bc-5": {
+            "count": 106,
+            "total": 512,
+            "by_seed": [
+              106
+            ],
+            "contact": 406,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -61.49098593741655,
+              -18.288401886820793
+            ],
+            "section_count": 405,
+            "sampled_section_contact": 107
+          },
+          "jepa": {
+            "count": 493,
+            "total": 2560,
+            "by_seed": [
+              99,
+              105,
+              99,
+              101,
+              89
+            ],
+            "contact": 2067,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -63.51159363985062,
+              -18.5620728880167
+            ],
+            "section_count": 2044,
+            "sampled_section_contact": 516
+          },
+          "jepa-5": {
+            "count": 100,
+            "total": 512,
+            "by_seed": [
+              100
+            ],
+            "contact": 412,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -64.88169953227043,
+              -18.942072987556458
+            ],
+            "section_count": 411,
+            "sampled_section_contact": 101
+          }
+        },
+        "pairs": {
+          "jepa vs bc": {
+            "delta_pp": 0.15625,
+            "ci95_pp": [
+              -0.8593750000000001,
+              1.171875
+            ],
+            "wins": 91,
+            "losses": 87
+          },
+          "jepa-5 vs bc-5": {
+            "delta_pp": -1.171875,
+            "ci95_pp": [
+              -3.125,
+              0.78125
+            ],
+            "wins": 11,
+            "losses": 17
+          },
+          "jepa vs flat-bc": {
+            "delta_pp": 16.328125,
+            "ci95_pp": [
+              13.554687500000002,
+              19.1796875
+            ],
+            "wins": 444,
+            "losses": 26
+          },
+          "bc vs flat-bc": {
+            "delta_pp": 16.171875,
+            "ci95_pp": [
+              13.515625,
+              18.984375
+            ],
+            "wins": 437,
+            "losses": 23
+          },
+          "jepa vs flat-jepa": {
+            "delta_pp": 16.5234375,
+            "ci95_pp": [
+              13.671875,
+              19.453125
+            ],
+            "wins": 451,
+            "losses": 28
+          },
+          "jepa vs mixed-bc": {
+            "delta_pp": 18.203125,
+            "ci95_pp": [
+              15.2880859375,
+              21.2109375
+            ],
+            "wins": 475,
+            "losses": 9
+          },
+          "jepa vs wm-cem": {
+            "delta_pp": 14.179687499999998,
+            "ci95_pp": [
+              11.679687500000002,
+              16.757812500000004
+            ],
+            "wins": 389,
+            "losses": 26
+          },
+          "jepa-5 vs jepa": {
+            "delta_pp": 0.2734375,
+            "ci95_pp": [
+              -1.2890625000000002,
+              1.953125
+            ],
+            "wins": 100,
+            "losses": 93
+          },
+          "bc-5 vs bc": {
+            "delta_pp": 1.6015624999999998,
+            "ci95_pp": [
+              -2.8189256484623115e-16,
+              3.28125
+            ],
+            "wins": 128,
+            "losses": 87
+          }
+        },
+        "section_pairs": {
+          "jepa vs bc": {
+            "delta_pp": 1.5625,
+            "ci95_pp": [
+              0.46875000000000006,
+              2.6806640625
+            ],
+            "wins": 124,
+            "losses": 84
+          },
+          "jepa-5 vs bc-5": {
+            "delta_pp": 1.171875,
+            "ci95_pp": [
+              -0.1953125,
+              2.5390625
+            ],
+            "wins": 10,
+            "losses": 4
+          },
+          "jepa vs flat-bc": {
+            "delta_pp": 11.7578125,
+            "ci95_pp": [
+              7.5537109375,
+              15.937499999999998
+            ],
+            "wins": 589,
+            "losses": 288
+          },
+          "bc vs flat-bc": {
+            "delta_pp": 10.1953125,
+            "ci95_pp": [
+              5.9912109375,
+              14.335937500000002
+            ],
+            "wins": 574,
+            "losses": 313
+          },
+          "jepa vs flat-jepa": {
+            "delta_pp": 11.4453125,
+            "ci95_pp": [
+              7.202148437500001,
+              15.5859375
+            ],
+            "wins": 587,
+            "losses": 294
+          },
+          "jepa vs mixed-bc": {
+            "delta_pp": 51.40625,
+            "ci95_pp": [
+              47.7099609375,
+              55.1025390625
+            ],
+            "wins": 1363,
+            "losses": 47
+          },
+          "jepa vs wm-cem": {
+            "delta_pp": 31.171875,
+            "ci95_pp": [
+              27.890625000000004,
+              34.4140625
+            ],
+            "wins": 869,
+            "losses": 71
+          },
+          "jepa-5 vs jepa": {
+            "delta_pp": 0.42968750000000006,
+            "ci95_pp": [
+              -1.1328125000000002,
+              1.9921874999999998
+            ],
+            "wins": 110,
+            "losses": 99
+          },
+          "bc-5 vs bc": {
+            "delta_pp": 0.8203125,
+            "ci95_pp": [
+              -0.9375,
+              2.4609375000000004
+            ],
+            "wins": 127,
+            "losses": 106
+          }
+        }
+      },
+      "convex": {
+        "metrics": {
+          "mixed-bc": {
+            "count": 12,
+            "total": 2560,
+            "by_seed": [
+              3,
+              2,
+              4,
+              2,
+              1
+            ],
+            "contact": 2548,
+            "not_passed": 1,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -83.33361521363258,
+              -50.38160644471645
+            ],
+            "section_count": 514,
+            "sampled_section_contact": 2046
+          },
+          "wm-cem": {
+            "count": 103,
+            "total": 2560,
+            "by_seed": [
+              19,
+              24,
+              23,
+              19,
+              18
+            ],
+            "contact": 2457,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -76.04274339973927,
+              -42.1593077480793
+            ],
+            "section_count": 944,
+            "sampled_section_contact": 1616
+          },
+          "flat-bc": {
+            "count": 82,
+            "total": 2560,
+            "by_seed": [
+              14,
+              16,
+              18,
+              20,
+              14
+            ],
+            "contact": 2478,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -61.58750839531422,
+              -32.660024240612984
+            ],
+            "section_count": 1902,
+            "sampled_section_contact": 658
+          },
+          "flat-jepa": {
+            "count": 83,
+            "total": 2560,
+            "by_seed": [
+              16,
+              16,
+              21,
+              15,
+              15
+            ],
+            "contact": 2477,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -61.35443225502968,
+              -32.35788270831108
+            ],
+            "section_count": 1919,
+            "sampled_section_contact": 641
+          },
+          "bc": {
+            "count": 268,
+            "total": 2560,
+            "by_seed": [
+              45,
+              60,
+              55,
+              59,
+              49
+            ],
+            "contact": 2292,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -63.58923278748989,
+              -28.462843969464302
+            ],
+            "section_count": 1627,
+            "sampled_section_contact": 933
+          },
+          "bc-5": {
+            "count": 60,
+            "total": 512,
+            "by_seed": [
+              60
+            ],
+            "contact": 452,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -62.174392119050026,
+              -27.34770067036152
+            ],
+            "section_count": 344,
+            "sampled_section_contact": 168
+          },
+          "jepa": {
+            "count": 264,
+            "total": 2560,
+            "by_seed": [
+              53,
+              59,
+              51,
+              56,
+              45
+            ],
+            "contact": 2296,
+            "not_passed": 0,
+            "grounded": 1,
+            "margin_mm_q05_q50": [
+              -63.022949546575546,
+              -27.96105481684208
+            ],
+            "section_count": 1629,
+            "sampled_section_contact": 931
+          },
+          "jepa-5": {
+            "count": 60,
+            "total": 512,
+            "by_seed": [
+              60
+            ],
+            "contact": 452,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -62.7743735909462,
+              -27.373523451387882
+            ],
+            "section_count": 345,
+            "sampled_section_contact": 167
+          }
+        },
+        "pairs": {
+          "jepa vs bc": {
+            "delta_pp": -0.15625,
+            "ci95_pp": [
+              -1.015625,
+              0.6640625000000001
+            ],
+            "wins": 62,
+            "losses": 66
+          },
+          "jepa-5 vs bc-5": {
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              -1.3671875,
+              1.3671875
+            ],
+            "wins": 6,
+            "losses": 6
+          },
+          "jepa vs flat-bc": {
+            "delta_pp": 7.109375,
+            "ci95_pp": [
+              5.0,
+              9.21875
+            ],
+            "wins": 224,
+            "losses": 42
+          },
+          "bc vs flat-bc": {
+            "delta_pp": 7.265625000000001,
+            "ci95_pp": [
+              5.15625,
+              9.375
+            ],
+            "wins": 229,
+            "losses": 43
+          },
+          "jepa vs flat-jepa": {
+            "delta_pp": 7.070312500000001,
+            "ci95_pp": [
+              4.9609375,
+              9.140625
+            ],
+            "wins": 227,
+            "losses": 46
+          },
+          "jepa vs mixed-bc": {
+            "delta_pp": 9.84375,
+            "ci95_pp": [
+              7.773437499999999,
+              11.9921875
+            ],
+            "wins": 257,
+            "losses": 5
+          },
+          "jepa vs wm-cem": {
+            "delta_pp": 6.289062500000001,
+            "ci95_pp": [
+              4.335937500000001,
+              8.2421875
+            ],
+            "wins": 202,
+            "losses": 41
+          },
+          "jepa-5 vs jepa": {
+            "delta_pp": 1.40625,
+            "ci95_pp": [
+              -0.11718750000000001,
+              2.9541015625
+            ],
+            "wins": 95,
+            "losses": 59
+          },
+          "bc-5 vs bc": {
+            "delta_pp": 1.25,
+            "ci95_pp": [
+              -0.19531250000000008,
+              2.734375
+            ],
+            "wins": 90,
+            "losses": 58
+          }
+        },
+        "section_pairs": {
+          "jepa vs bc": {
+            "delta_pp": 0.078125,
+            "ci95_pp": [
+              -1.1328125,
+              1.2744140625
+            ],
+            "wins": 126,
+            "losses": 124
+          },
+          "jepa-5 vs bc-5": {
+            "delta_pp": 0.1953125,
+            "ci95_pp": [
+              -1.7578125,
+              2.34375
+            ],
+            "wins": 15,
+            "losses": 14
+          },
+          "jepa vs flat-bc": {
+            "delta_pp": -10.6640625,
+            "ci95_pp": [
+              -14.765625,
+              -6.640625
+            ],
+            "wins": 303,
+            "losses": 576
+          },
+          "bc vs flat-bc": {
+            "delta_pp": -10.7421875,
+            "ci95_pp": [
+              -14.765624999999998,
+              -6.850585937500002
+            ],
+            "wins": 287,
+            "losses": 562
+          },
+          "jepa vs flat-jepa": {
+            "delta_pp": -11.328125,
+            "ci95_pp": [
+              -15.4296875,
+              -7.304687500000001
+            ],
+            "wins": 302,
+            "losses": 592
+          },
+          "jepa vs mixed-bc": {
+            "delta_pp": 43.5546875,
+            "ci95_pp": [
+              39.7265625,
+              47.1875
+            ],
+            "wins": 1193,
+            "losses": 78
+          },
+          "jepa vs wm-cem": {
+            "delta_pp": 26.7578125,
+            "ci95_pp": [
+              23.3984375,
+              30.078125
+            ],
+            "wins": 827,
+            "losses": 142
+          },
+          "jepa-5 vs jepa": {
+            "delta_pp": 3.75,
+            "ci95_pp": [
+              1.6796875000000002,
+              5.8203125
+            ],
+            "wins": 203,
+            "losses": 107
+          },
+          "bc-5 vs bc": {
+            "delta_pp": 3.6328125000000004,
+            "ci95_pp": [
+              1.5624999999999998,
+              5.625000000000001
+            ],
+            "wins": 209,
+            "losses": 116
+          }
+        }
+      },
+      "concave": {
+        "metrics": {
+          "mixed-bc": {
+            "count": 208,
+            "total": 2560,
+            "by_seed": [
+              38,
+              42,
+              42,
+              42,
+              44
+            ],
+            "contact": 2352,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -74.30824339389801,
+              -36.82916797697544
+            ],
+            "section_count": 1001,
+            "sampled_section_contact": 1559
+          },
+          "wm-cem": {
+            "count": 333,
+            "total": 2560,
+            "by_seed": [
+              69,
+              59,
+              71,
+              66,
+              68
+            ],
+            "contact": 2227,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -65.63746631145477,
+              -26.714034378528595
+            ],
+            "section_count": 1354,
+            "sampled_section_contact": 1206
+          },
+          "flat-bc": {
+            "count": 451,
+            "total": 2560,
+            "by_seed": [
+              79,
+              102,
+              89,
+              92,
+              89
+            ],
+            "contact": 2109,
+            "not_passed": 2,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -52.579332143068314,
+              -19.68454010784626
+            ],
+            "section_count": 1909,
+            "sampled_section_contact": 650
+          },
+          "flat-jepa": {
+            "count": 461,
+            "total": 2560,
+            "by_seed": [
+              89,
+              96,
+              88,
+              91,
+              97
+            ],
+            "contact": 2099,
+            "not_passed": 1,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -52.212825417518616,
+              -19.619153812527657
+            ],
+            "section_count": 1908,
+            "sampled_section_contact": 652
+          },
+          "bc": {
+            "count": 692,
+            "total": 2560,
+            "by_seed": [
+              119,
+              150,
+              149,
+              139,
+              135
+            ],
+            "contact": 1868,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -53.30027583986521,
+              -15.181376598775387
+            ],
+            "section_count": 1922,
+            "sampled_section_contact": 638
+          },
+          "bc-5": {
+            "count": 144,
+            "total": 512,
+            "by_seed": [
+              144
+            ],
+            "contact": 368,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -52.41955202072859,
+              -15.798154287040234
+            ],
+            "section_count": 405,
+            "sampled_section_contact": 107
+          },
+          "jepa": {
+            "count": 696,
+            "total": 2560,
+            "by_seed": [
+              131,
+              142,
+              146,
+              144,
+              133
+            ],
+            "contact": 1864,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -54.67111635953188,
+              -14.721354469656944
+            ],
+            "section_count": 1933,
+            "sampled_section_contact": 627
+          },
+          "jepa-5": {
+            "count": 144,
+            "total": 512,
+            "by_seed": [
+              144
+            ],
+            "contact": 368,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -53.79683170467615,
+              -16.0701684653759
+            ],
+            "section_count": 398,
+            "sampled_section_contact": 114
+          }
+        },
+        "pairs": {
+          "jepa vs bc": {
+            "delta_pp": 0.15625,
+            "ci95_pp": [
+              -1.0546875,
+              1.3671875
+            ],
+            "wins": 120,
+            "losses": 116
+          },
+          "jepa-5 vs bc-5": {
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              -2.1484375,
+              2.1484375
+            ],
+            "wins": 14,
+            "losses": 14
+          },
+          "jepa vs flat-bc": {
+            "delta_pp": 9.5703125,
+            "ci95_pp": [
+              6.4453125,
+              12.734375
+            ],
+            "wins": 453,
+            "losses": 208
+          },
+          "bc vs flat-bc": {
+            "delta_pp": 9.4140625,
+            "ci95_pp": [
+              6.328125,
+              12.5390625
+            ],
+            "wins": 448,
+            "losses": 207
+          },
+          "jepa vs flat-jepa": {
+            "delta_pp": 9.1796875,
+            "ci95_pp": [
+              5.9375,
+              12.5
+            ],
+            "wins": 454,
+            "losses": 219
+          },
+          "jepa vs mixed-bc": {
+            "delta_pp": 19.0625,
+            "ci95_pp": [
+              15.898437500000002,
+              22.109375000000004
+            ],
+            "wins": 564,
+            "losses": 76
+          },
+          "jepa vs wm-cem": {
+            "delta_pp": 14.179687499999998,
+            "ci95_pp": [
+              10.9765625,
+              17.265625
+            ],
+            "wins": 508,
+            "losses": 145
+          },
+          "jepa-5 vs jepa": {
+            "delta_pp": 0.9375,
+            "ci95_pp": [
+              -1.0546875,
+              2.96875
+            ],
+            "wins": 170,
+            "losses": 146
+          },
+          "bc-5 vs bc": {
+            "delta_pp": 1.09375,
+            "ci95_pp": [
+              -1.0546875,
+              3.3203125
+            ],
+            "wins": 184,
+            "losses": 156
+          }
+        },
+        "section_pairs": {
+          "jepa vs bc": {
+            "delta_pp": 0.42968750000000006,
+            "ci95_pp": [
+              -0.7031250000000001,
+              1.6015624999999998
+            ],
+            "wins": 113,
+            "losses": 102
+          },
+          "jepa-5 vs bc-5": {
+            "delta_pp": -1.3671875,
+            "ci95_pp": [
+              -3.125,
+              0.390625
+            ],
+            "wins": 8,
+            "losses": 15
+          },
+          "jepa vs flat-bc": {
+            "delta_pp": 0.9375,
+            "ci95_pp": [
+              -2.6171874999999996,
+              4.648437499999999
+            ],
+            "wins": 389,
+            "losses": 365
+          },
+          "bc vs flat-bc": {
+            "delta_pp": 0.5078125,
+            "ci95_pp": [
+              -3.0859375,
+              4.140625000000001
+            ],
+            "wins": 385,
+            "losses": 372
+          },
+          "jepa vs flat-jepa": {
+            "delta_pp": 0.9765625,
+            "ci95_pp": [
+              -2.5000000000000004,
+              4.609375
+            ],
+            "wins": 390,
+            "losses": 365
+          },
+          "jepa vs mixed-bc": {
+            "delta_pp": 36.40625,
+            "ci95_pp": [
+              32.0849609375,
+              40.7421875
+            ],
+            "wins": 1057,
+            "losses": 125
+          },
+          "jepa vs wm-cem": {
+            "delta_pp": 22.6171875,
+            "ci95_pp": [
+              18.9453125,
+              26.3671875
+            ],
+            "wins": 761,
+            "losses": 182
+          },
+          "jepa-5 vs jepa": {
+            "delta_pp": 2.2265625,
+            "ci95_pp": [
+              0.3906249999999999,
+              4.0869140625
+            ],
+            "wins": 167,
+            "losses": 110
+          },
+          "bc-5 vs bc": {
+            "delta_pp": 4.0234375,
+            "ci95_pp": [
+              2.109375,
+              6.015625
+            ],
+            "wins": 199,
+            "losses": 96
+          }
+        }
+      }
+    },
+    "1.0": {
+      "all": {
+        "metrics": {
+          "mixed-bc": {
+            "count": 109,
+            "total": 12800,
+            "by_seed": [
+              20,
+              22,
+              23,
+              24,
+              20
+            ],
+            "contact": 12554,
+            "not_passed": 344,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -267.7713871002197,
+              -65.59599190950394
+            ],
+            "section_count": 913,
+            "sampled_section_contact": 11749
+          },
+          "wm-cem": {
+            "count": 184,
+            "total": 12800,
+            "by_seed": [
+              38,
+              35,
+              38,
+              37,
+              36
+            ],
+            "contact": 12609,
+            "not_passed": 94,
+            "grounded": 12,
+            "margin_mm_q05_q50": [
+              -198.96052181720734,
+              -57.68752470612526
+            ],
+            "section_count": 1430,
+            "sampled_section_contact": 11362
+          },
+          "flat-bc": {
+            "count": 1180,
+            "total": 12800,
+            "by_seed": [
+              214,
+              251,
+              238,
+              247,
+              230
+            ],
+            "contact": 11555,
+            "not_passed": 262,
+            "grounded": 124,
+            "margin_mm_q05_q50": [
+              -112.3025730252266,
+              -34.447209909558296
+            ],
+            "section_count": 7034,
+            "sampled_section_contact": 5685
+          },
+          "flat-jepa": {
+            "count": 1187,
+            "total": 12800,
+            "by_seed": [
+              226,
+              245,
+              241,
+              259,
+              216
+            ],
+            "contact": 11550,
+            "not_passed": 268,
+            "grounded": 138,
+            "margin_mm_q05_q50": [
+              -108.9222714304924,
+              -34.388333559036255
+            ],
+            "section_count": 7014,
+            "sampled_section_contact": 5701
+          },
+          "bc": {
+            "count": 1902,
+            "total": 12800,
+            "by_seed": [
+              360,
+              404,
+              376,
+              376,
+              386
+            ],
+            "contact": 10896,
+            "not_passed": 31,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -78.68432588875294,
+              -27.432098984718323
+            ],
+            "section_count": 6662,
+            "sampled_section_contact": 6136
+          },
+          "bc-5": {
+            "count": 398,
+            "total": 2560,
+            "by_seed": [
+              398
+            ],
+            "contact": 2162,
+            "not_passed": 3,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -74.45966452360153,
+              -26.21486410498619
+            ],
+            "section_count": 1429,
+            "sampled_section_contact": 1131
+          },
+          "jepa": {
+            "count": 1882,
+            "total": 12800,
+            "by_seed": [
+              374,
+              388,
+              399,
+              362,
+              359
+            ],
+            "contact": 10917,
+            "not_passed": 30,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -79.78419214487076,
+              -27.409138157963753
+            ],
+            "section_count": 6700,
+            "sampled_section_contact": 6099
+          },
+          "jepa-5": {
+            "count": 415,
+            "total": 2560,
+            "by_seed": [
+              415
+            ],
+            "contact": 2145,
+            "not_passed": 3,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -75.50158277153969,
+              -25.571852922439575
+            ],
+            "section_count": 1439,
+            "sampled_section_contact": 1121
+          }
+        },
+        "pairs": {
+          "jepa vs bc": {
+            "delta_pp": -0.15625,
+            "ci95_pp": [
+              -0.5859375,
+              0.2656250000000001
+            ],
+            "wins": 379,
+            "losses": 399
+          },
+          "jepa-5 vs bc-5": {
+            "delta_pp": 0.6640625,
+            "ci95_pp": [
+              -0.078125,
+              1.40625
+            ],
+            "wins": 55,
+            "losses": 38
+          },
+          "jepa vs flat-bc": {
+            "delta_pp": 5.484375,
+            "ci95_pp": [
+              4.296875,
+              6.71875
+            ],
+            "wins": 1417,
+            "losses": 715
+          },
+          "bc vs flat-bc": {
+            "delta_pp": 5.640625,
+            "ci95_pp": [
+              4.453125,
+              6.8828125
+            ],
+            "wins": 1439,
+            "losses": 717
+          },
+          "jepa vs flat-jepa": {
+            "delta_pp": 5.4296875,
+            "ci95_pp": [
+              4.2421875,
+              6.6533203125
+            ],
+            "wins": 1413,
+            "losses": 718
+          },
+          "jepa vs mixed-bc": {
+            "delta_pp": 13.8515625,
+            "ci95_pp": [
+              12.773437500000002,
+              15.015625000000002
+            ],
+            "wins": 1838,
+            "losses": 65
+          },
+          "jepa vs wm-cem": {
+            "delta_pp": 13.265625,
+            "ci95_pp": [
+              12.21875,
+              14.390624999999998
+            ],
+            "wins": 1764,
+            "losses": 66
+          },
+          "jepa-5 vs jepa": {
+            "delta_pp": 1.5078125,
+            "ci95_pp": [
+              0.7656250000000001,
+              2.2734374999999996
+            ],
+            "wins": 602,
+            "losses": 409
+          },
+          "bc-5 vs bc": {
+            "delta_pp": 0.6875,
+            "ci95_pp": [
+              -0.046875000000000014,
+              1.4501953125
+            ],
+            "wins": 548,
+            "losses": 460
+          }
+        },
+        "section_pairs": {
+          "jepa vs bc": {
+            "delta_pp": 0.296875,
+            "ci95_pp": [
+              -0.2734375,
+              0.84375
+            ],
+            "wins": 671,
+            "losses": 633
+          },
+          "jepa-5 vs bc-5": {
+            "delta_pp": 0.390625,
+            "ci95_pp": [
+              -0.5078125,
+              1.2890625
+            ],
+            "wins": 72,
+            "losses": 62
+          },
+          "jepa vs flat-bc": {
+            "delta_pp": -2.609375,
+            "ci95_pp": [
+              -4.593750000000001,
+              -0.5966796875
+            ],
+            "wins": 2352,
+            "losses": 2686
+          },
+          "bc vs flat-bc": {
+            "delta_pp": -2.90625,
+            "ci95_pp": [
+              -4.861328125,
+              -0.9453124999999997
+            ],
+            "wins": 2287,
+            "losses": 2659
+          },
+          "jepa vs flat-jepa": {
+            "delta_pp": -2.453125,
+            "ci95_pp": [
+              -4.4736328125,
+              -0.4453125
+            ],
+            "wins": 2351,
+            "losses": 2665
+          },
+          "jepa vs mixed-bc": {
+            "delta_pp": 45.2109375,
+            "ci95_pp": [
+              43.5546875,
+              46.9453125
+            ],
+            "wins": 5965,
+            "losses": 178
+          },
+          "jepa vs wm-cem": {
+            "delta_pp": 41.171875,
+            "ci95_pp": [
+              39.59374999999999,
+              42.8251953125
+            ],
+            "wins": 5508,
+            "losses": 238
+          },
+          "jepa-5 vs jepa": {
+            "delta_pp": 3.8671875,
+            "ci95_pp": [
+              2.9453125000000004,
+              4.796875
+            ],
+            "wins": 1092,
+            "losses": 597
+          },
+          "bc-5 vs bc": {
+            "delta_pp": 3.7734375,
+            "ci95_pp": [
+              2.8359375,
+              4.734375
+            ],
+            "wins": 1114,
+            "losses": 631
+          }
+        }
+      },
+      "triangle": {
+        "metrics": {
+          "mixed-bc": {
+            "count": 41,
+            "total": 2560,
+            "by_seed": [
+              8,
+              9,
+              8,
+              9,
+              7
+            ],
+            "contact": 2519,
+            "not_passed": 11,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -170.37232741713524,
+              -64.22089412808418
+            ],
+            "section_count": 219,
+            "sampled_section_contact": 2341
+          },
+          "wm-cem": {
+            "count": 79,
+            "total": 2560,
+            "by_seed": [
+              15,
+              16,
+              18,
+              16,
+              14
+            ],
+            "contact": 2481,
+            "not_passed": 14,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -96.44366912543774,
+              -55.209049955010414
+            ],
+            "section_count": 425,
+            "sampled_section_contact": 2135
+          },
+          "flat-bc": {
+            "count": 355,
+            "total": 2560,
+            "by_seed": [
+              63,
+              81,
+              68,
+              74,
+              69
+            ],
+            "contact": 2204,
+            "not_passed": 9,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -71.6383621096611,
+              -27.741238474845886
+            ],
+            "section_count": 1567,
+            "sampled_section_contact": 990
+          },
+          "flat-jepa": {
+            "count": 351,
+            "total": 2560,
+            "by_seed": [
+              68,
+              76,
+              64,
+              78,
+              65
+            ],
+            "contact": 2208,
+            "not_passed": 11,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -72.21319004893303,
+              -27.833525091409683
+            ],
+            "section_count": 1548,
+            "sampled_section_contact": 1009
+          },
+          "bc": {
+            "count": 661,
+            "total": 2560,
+            "by_seed": [
+              132,
+              142,
+              135,
+              119,
+              133
+            ],
+            "contact": 1899,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -62.49948292970657,
+              -14.066636562347412
+            ],
+            "section_count": 1771,
+            "sampled_section_contact": 789
+          },
+          "bc-5": {
+            "count": 133,
+            "total": 512,
+            "by_seed": [
+              133
+            ],
+            "contact": 379,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -59.99901592731476,
+              -13.381663709878922
+            ],
+            "section_count": 373,
+            "sampled_section_contact": 139
+          },
+          "jepa": {
+            "count": 656,
+            "total": 2560,
+            "by_seed": [
+              133,
+              134,
+              137,
+              129,
+              123
+            ],
+            "contact": 1904,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -62.25358247756958,
+              -14.704350382089615
+            ],
+            "section_count": 1755,
+            "sampled_section_contact": 805
+          },
+          "jepa-5": {
+            "count": 146,
+            "total": 512,
+            "by_seed": [
+              146
+            ],
+            "contact": 366,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -58.0339627340436,
+              -12.57588341832161
+            ],
+            "section_count": 377,
+            "sampled_section_contact": 135
+          }
+        },
+        "pairs": {
+          "jepa vs bc": {
+            "delta_pp": -0.1953125,
+            "ci95_pp": [
+              -1.3671875000000002,
+              1.0546875
+            ],
+            "wins": 122,
+            "losses": 127
+          },
+          "jepa-5 vs bc-5": {
+            "delta_pp": 2.5390625,
+            "ci95_pp": [
+              0.78125,
+              4.296875
+            ],
+            "wins": 17,
+            "losses": 4
+          },
+          "jepa vs flat-bc": {
+            "delta_pp": 11.7578125,
+            "ci95_pp": [
+              8.6328125,
+              15.0634765625
+            ],
+            "wins": 471,
+            "losses": 170
+          },
+          "bc vs flat-bc": {
+            "delta_pp": 11.953125,
+            "ci95_pp": [
+              8.8037109375,
+              15.15625
+            ],
+            "wins": 473,
+            "losses": 167
+          },
+          "jepa vs flat-jepa": {
+            "delta_pp": 11.9140625,
+            "ci95_pp": [
+              8.828125,
+              15.156249999999998
+            ],
+            "wins": 469,
+            "losses": 164
+          },
+          "jepa vs mixed-bc": {
+            "delta_pp": 24.0234375,
+            "ci95_pp": [
+              20.9765625,
+              27.2265625
+            ],
+            "wins": 638,
+            "losses": 23
+          },
+          "jepa vs wm-cem": {
+            "delta_pp": 22.5390625,
+            "ci95_pp": [
+              19.6875,
+              25.546875000000004
+            ],
+            "wins": 593,
+            "losses": 16
+          },
+          "jepa-5 vs jepa": {
+            "delta_pp": 2.890625,
+            "ci95_pp": [
+              0.8984375000000001,
+              4.8046875
+            ],
+            "wins": 185,
+            "losses": 111
+          },
+          "bc-5 vs bc": {
+            "delta_pp": 0.15625,
+            "ci95_pp": [
+              -1.7187500000000002,
+              2.0703125000000004
+            ],
+            "wins": 145,
+            "losses": 141
+          }
+        },
+        "section_pairs": {
+          "jepa vs bc": {
+            "delta_pp": -0.625,
+            "ci95_pp": [
+              -1.7578125000000002,
+              0.5078125
+            ],
+            "wins": 117,
+            "losses": 133
+          },
+          "jepa-5 vs bc-5": {
+            "delta_pp": 0.78125,
+            "ci95_pp": [
+              -0.78125,
+              2.5390625
+            ],
+            "wins": 11,
+            "losses": 7
+          },
+          "jepa vs flat-bc": {
+            "delta_pp": 7.34375,
+            "ci95_pp": [
+              2.788085937500001,
+              11.796875
+            ],
+            "wins": 625,
+            "losses": 437
+          },
+          "bc vs flat-bc": {
+            "delta_pp": 7.968749999999999,
+            "ci95_pp": [
+              3.5546875000000004,
+              12.421874999999998
+            ],
+            "wins": 622,
+            "losses": 418
+          },
+          "jepa vs flat-jepa": {
+            "delta_pp": 8.0859375,
+            "ci95_pp": [
+              3.554687499999999,
+              12.5
+            ],
+            "wins": 636,
+            "losses": 429
+          },
+          "jepa vs mixed-bc": {
+            "delta_pp": 60.0,
+            "ci95_pp": [
+              56.09375,
+              63.63281249999999
+            ],
+            "wins": 1574,
+            "losses": 38
+          },
+          "jepa vs wm-cem": {
+            "delta_pp": 51.953125,
+            "ci95_pp": [
+              48.16406250000001,
+              55.54687499999999
+            ],
+            "wins": 1379,
+            "losses": 49
+          },
+          "jepa-5 vs jepa": {
+            "delta_pp": 5.078125,
+            "ci95_pp": [
+              3.2031249999999996,
+              6.835937500000001
+            ],
+            "wins": 218,
+            "losses": 88
+          },
+          "bc-5 vs bc": {
+            "delta_pp": 3.671875,
+            "ci95_pp": [
+              1.6943359375,
+              5.5859375
+            ],
+            "wins": 201,
+            "losses": 107
+          }
+        }
+      },
+      "circle": {
+        "metrics": {
+          "mixed-bc": {
+            "count": 7,
+            "total": 2560,
+            "by_seed": [
+              1,
+              1,
+              2,
+              2,
+              1
+            ],
+            "contact": 2417,
+            "not_passed": 289,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -466.87541753053665,
+              -166.68244451284409
+            ],
+            "section_count": 130,
+            "sampled_section_contact": 2293
+          },
+          "wm-cem": {
+            "count": 7,
+            "total": 2560,
+            "by_seed": [
+              0,
+              1,
+              2,
+              1,
+              3
+            ],
+            "contact": 2546,
+            "not_passed": 41,
+            "grounded": 11,
+            "margin_mm_q05_q50": [
+              -455.8256387710571,
+              -125.36948919296265
+            ],
+            "section_count": 164,
+            "sampled_section_contact": 2389
+          },
+          "flat-bc": {
+            "count": 59,
+            "total": 2560,
+            "by_seed": [
+              14,
+              10,
+              12,
+              12,
+              11
+            ],
+            "contact": 2442,
+            "not_passed": 201,
+            "grounded": 124,
+            "margin_mm_q05_q50": [
+              -695.5305337905884,
+              -55.819667875766754
+            ],
+            "section_count": 972,
+            "sampled_section_contact": 1527
+          },
+          "flat-jepa": {
+            "count": 57,
+            "total": 2560,
+            "by_seed": [
+              8,
+              13,
+              13,
+              11,
+              12
+            ],
+            "contact": 2446,
+            "not_passed": 206,
+            "grounded": 138,
+            "margin_mm_q05_q50": [
+              -725.8923768997192,
+              -56.010499596595764
+            ],
+            "section_count": 968,
+            "sampled_section_contact": 1531
+          },
+          "bc": {
+            "count": 222,
+            "total": 2560,
+            "by_seed": [
+              40,
+              50,
+              44,
+              45,
+              43
+            ],
+            "contact": 2336,
+            "not_passed": 31,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -122.92540520429611,
+              -38.12108933925629
+            ],
+            "section_count": 907,
+            "sampled_section_contact": 1651
+          },
+          "bc-5": {
+            "count": 52,
+            "total": 512,
+            "by_seed": [
+              52
+            ],
+            "contact": 460,
+            "not_passed": 3,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -114.2241608351469,
+              -36.300789564847946
+            ],
+            "section_count": 203,
+            "sampled_section_contact": 309
+          },
+          "jepa": {
+            "count": 201,
+            "total": 2560,
+            "by_seed": [
+              39,
+              44,
+              42,
+              43,
+              33
+            ],
+            "contact": 2358,
+            "not_passed": 30,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -123.09747263789177,
+              -37.82054781913757
+            ],
+            "section_count": 944,
+            "sampled_section_contact": 1615
+          },
+          "jepa-5": {
+            "count": 48,
+            "total": 512,
+            "by_seed": [
+              48
+            ],
+            "contact": 464,
+            "not_passed": 3,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -109.84639786183834,
+              -35.55277734994888
+            ],
+            "section_count": 208,
+            "sampled_section_contact": 304
+          }
+        },
+        "pairs": {
+          "jepa vs bc": {
+            "delta_pp": -0.8203125,
+            "ci95_pp": [
+              -1.7187500000000002,
+              0.07812500000000003
+            ],
+            "wins": 49,
+            "losses": 70
+          },
+          "jepa-5 vs bc-5": {
+            "delta_pp": -0.78125,
+            "ci95_pp": [
+              -2.34375,
+              0.78125
+            ],
+            "wins": 7,
+            "losses": 11
+          },
+          "jepa vs flat-bc": {
+            "delta_pp": 5.546875,
+            "ci95_pp": [
+              3.5546875,
+              7.578124999999999
+            ],
+            "wins": 192,
+            "losses": 50
+          },
+          "bc vs flat-bc": {
+            "delta_pp": 6.3671875,
+            "ci95_pp": [
+              4.2578125,
+              8.476562500000002
+            ],
+            "wins": 216,
+            "losses": 53
+          },
+          "jepa vs flat-jepa": {
+            "delta_pp": 5.625,
+            "ci95_pp": [
+              3.6328125000000004,
+              7.641601562500001
+            ],
+            "wins": 194,
+            "losses": 50
+          },
+          "jepa vs mixed-bc": {
+            "delta_pp": 7.578124999999999,
+            "ci95_pp": [
+              5.8203125,
+              9.4140625
+            ],
+            "wins": 201,
+            "losses": 7
+          },
+          "jepa vs wm-cem": {
+            "delta_pp": 7.578124999999999,
+            "ci95_pp": [
+              5.859375,
+              9.375
+            ],
+            "wins": 198,
+            "losses": 4
+          },
+          "jepa-5 vs jepa": {
+            "delta_pp": 1.5234375,
+            "ci95_pp": [
+              -0.07812500000000015,
+              3.1640625000000004
+            ],
+            "wins": 105,
+            "losses": 66
+          },
+          "bc-5 vs bc": {
+            "delta_pp": 1.484375,
+            "ci95_pp": [
+              -0.14160156250000003,
+              3.1494140625
+            ],
+            "wins": 113,
+            "losses": 75
+          }
+        },
+        "section_pairs": {
+          "jepa vs bc": {
+            "delta_pp": 1.4453125,
+            "ci95_pp": [
+              0.1318359375,
+              2.734375
+            ],
+            "wins": 149,
+            "losses": 112
+          },
+          "jepa-5 vs bc-5": {
+            "delta_pp": 0.9765625,
+            "ci95_pp": [
+              -0.9033203125,
+              2.9296875
+            ],
+            "wins": 15,
+            "losses": 10
+          },
+          "jepa vs flat-bc": {
+            "delta_pp": -1.09375,
+            "ci95_pp": [
+              -5.2197265625,
+              3.0322265624999996
+            ],
+            "wins": 459,
+            "losses": 487
+          },
+          "bc vs flat-bc": {
+            "delta_pp": -2.5390625,
+            "ci95_pp": [
+              -6.5478515625,
+              1.4843750000000004
+            ],
+            "wins": 432,
+            "losses": 497
+          },
+          "jepa vs flat-jepa": {
+            "delta_pp": -0.9375,
+            "ci95_pp": [
+              -5.1953125,
+              3.1250000000000004
+            ],
+            "wins": 453,
+            "losses": 477
+          },
+          "jepa vs mixed-bc": {
+            "delta_pp": 31.796875000000004,
+            "ci95_pp": [
+              28.554687499999996,
+              35.15625
+            ],
+            "wins": 852,
+            "losses": 38
+          },
+          "jepa vs wm-cem": {
+            "delta_pp": 30.46875,
+            "ci95_pp": [
+              27.2265625,
+              33.65722656249999
+            ],
+            "wins": 844,
+            "losses": 64
+          },
+          "jepa-5 vs jepa": {
+            "delta_pp": 3.75,
+            "ci95_pp": [
+              1.4843749999999998,
+              6.093750000000001
+            ],
+            "wins": 251,
+            "losses": 155
+          },
+          "bc-5 vs bc": {
+            "delta_pp": 4.21875,
+            "ci95_pp": [
+              1.9531250000000002,
+              6.601562500000001
+            ],
+            "wins": 264,
+            "losses": 156
+          }
+        }
+      },
+      "square": {
+        "metrics": {
+          "mixed-bc": {
+            "count": 3,
+            "total": 2560,
+            "by_seed": [
+              0,
+              1,
+              1,
+              0,
+              1
+            ],
+            "contact": 2556,
+            "not_passed": 16,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -150.85240602493286,
+              -65.19559770822525
+            ],
+            "section_count": 190,
+            "sampled_section_contact": 2369
+          },
+          "wm-cem": {
+            "count": 15,
+            "total": 2560,
+            "by_seed": [
+              4,
+              1,
+              3,
+              4,
+              3
+            ],
+            "contact": 2545,
+            "not_passed": 12,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -94.95554603636265,
+              -57.379310950636864
+            ],
+            "section_count": 274,
+            "sampled_section_contact": 2285
+          },
+          "flat-bc": {
+            "count": 145,
+            "total": 2560,
+            "by_seed": [
+              27,
+              31,
+              27,
+              30,
+              30
+            ],
+            "contact": 2415,
+            "not_passed": 11,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -79.59156632423401,
+              -39.26510736346245
+            ],
+            "section_count": 1404,
+            "sampled_section_contact": 1152
+          },
+          "flat-jepa": {
+            "count": 145,
+            "total": 2560,
+            "by_seed": [
+              28,
+              32,
+              26,
+              29,
+              30
+            ],
+            "contact": 2414,
+            "not_passed": 12,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -79.5328114181757,
+              -39.07781466841698
+            ],
+            "section_count": 1397,
+            "sampled_section_contact": 1157
+          },
+          "bc": {
+            "count": 347,
+            "total": 2560,
+            "by_seed": [
+              66,
+              69,
+              68,
+              71,
+              73
+            ],
+            "contact": 2213,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -76.8477912992239,
+              -29.20355834066868
+            ],
+            "section_count": 1400,
+            "sampled_section_contact": 1160
+          },
+          "bc-5": {
+            "count": 73,
+            "total": 512,
+            "by_seed": [
+              73
+            ],
+            "contact": 439,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -76.22661665081978,
+              -28.44124101102352
+            ],
+            "section_count": 289,
+            "sampled_section_contact": 223
+          },
+          "jepa": {
+            "count": 350,
+            "total": 2560,
+            "by_seed": [
+              73,
+              71,
+              78,
+              65,
+              63
+            ],
+            "contact": 2210,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -77.04352289438248,
+              -28.770998120307922
+            ],
+            "section_count": 1411,
+            "sampled_section_contact": 1149
+          },
+          "jepa-5": {
+            "count": 74,
+            "total": 512,
+            "by_seed": [
+              74
+            ],
+            "contact": 438,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -78.72320786118507,
+              -27.46414951980114
+            ],
+            "section_count": 290,
+            "sampled_section_contact": 222
+          }
+        },
+        "pairs": {
+          "jepa vs bc": {
+            "delta_pp": 0.1171875,
+            "ci95_pp": [
+              -0.7421875,
+              0.9375000000000001
+            ],
+            "wins": 72,
+            "losses": 69
+          },
+          "jepa-5 vs bc-5": {
+            "delta_pp": 0.1953125,
+            "ci95_pp": [
+              -1.3671875,
+              1.7578125
+            ],
+            "wins": 8,
+            "losses": 7
+          },
+          "jepa vs flat-bc": {
+            "delta_pp": 8.0078125,
+            "ci95_pp": [
+              5.15625,
+              10.859375000000002
+            ],
+            "wins": 306,
+            "losses": 101
+          },
+          "bc vs flat-bc": {
+            "delta_pp": 7.890625,
+            "ci95_pp": [
+              5.131835937500001,
+              10.664062499999998
+            ],
+            "wins": 300,
+            "losses": 98
+          },
+          "jepa vs flat-jepa": {
+            "delta_pp": 8.0078125,
+            "ci95_pp": [
+              5.1708984375,
+              10.859375
+            ],
+            "wins": 308,
+            "losses": 103
+          },
+          "jepa vs mixed-bc": {
+            "delta_pp": 13.554687500000002,
+            "ci95_pp": [
+              11.132812499999998,
+              16.09375
+            ],
+            "wins": 349,
+            "losses": 2
+          },
+          "jepa vs wm-cem": {
+            "delta_pp": 13.0859375,
+            "ci95_pp": [
+              10.6640625,
+              15.5859375
+            ],
+            "wins": 341,
+            "losses": 6
+          },
+          "jepa-5 vs jepa": {
+            "delta_pp": 0.78125,
+            "ci95_pp": [
+              -0.6640625000000001,
+              2.34375
+            ],
+            "wins": 89,
+            "losses": 69
+          },
+          "bc-5 vs bc": {
+            "delta_pp": 0.703125,
+            "ci95_pp": [
+              -0.6103515625,
+              2.0703125
+            ],
+            "wins": 85,
+            "losses": 67
+          }
+        },
+        "section_pairs": {
+          "jepa vs bc": {
+            "delta_pp": 0.42968750000000006,
+            "ci95_pp": [
+              -0.9228515625000001,
+              1.7187500000000002
+            ],
+            "wins": 126,
+            "losses": 115
+          },
+          "jepa-5 vs bc-5": {
+            "delta_pp": 0.1953125,
+            "ci95_pp": [
+              -1.953125,
+              2.34375
+            ],
+            "wins": 15,
+            "losses": 14
+          },
+          "jepa vs flat-bc": {
+            "delta_pp": 0.2734375,
+            "ci95_pp": [
+              -4.609375,
+              4.829101562499999
+            ],
+            "wins": 519,
+            "losses": 512
+          },
+          "bc vs flat-bc": {
+            "delta_pp": -0.15625,
+            "ci95_pp": [
+              -5.0,
+              4.21875
+            ],
+            "wins": 499,
+            "losses": 503
+          },
+          "jepa vs flat-jepa": {
+            "delta_pp": 0.546875,
+            "ci95_pp": [
+              -4.335937500000001,
+              5.117187500000001
+            ],
+            "wins": 517,
+            "losses": 503
+          },
+          "jepa vs mixed-bc": {
+            "delta_pp": 47.6953125,
+            "ci95_pp": [
+              43.7255859375,
+              51.4697265625
+            ],
+            "wins": 1247,
+            "losses": 26
+          },
+          "jepa vs wm-cem": {
+            "delta_pp": 44.4140625,
+            "ci95_pp": [
+              40.625,
+              48.0322265625
+            ],
+            "wins": 1159,
+            "losses": 22
+          },
+          "jepa-5 vs jepa": {
+            "delta_pp": 1.5234375,
+            "ci95_pp": [
+              -0.19531249999999997,
+              3.2812499999999996
+            ],
+            "wins": 147,
+            "losses": 108
+          },
+          "bc-5 vs bc": {
+            "delta_pp": 1.7578125,
+            "ci95_pp": [
+              -0.19531250000000003,
+              3.6328125000000004
+            ],
+            "wins": 167,
+            "losses": 122
+          }
+        }
+      },
+      "convex": {
+        "metrics": {
+          "mixed-bc": {
+            "count": 5,
+            "total": 2560,
+            "by_seed": [
+              2,
+              1,
+              1,
+              1,
+              0
+            ],
+            "contact": 2555,
+            "not_passed": 23,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -174.3969440460205,
+              -58.35101753473282
+            ],
+            "section_count": 131,
+            "sampled_section_contact": 2429
+          },
+          "wm-cem": {
+            "count": 10,
+            "total": 2560,
+            "by_seed": [
+              2,
+              2,
+              2,
+              2,
+              2
+            ],
+            "contact": 2550,
+            "not_passed": 14,
+            "grounded": 1,
+            "margin_mm_q05_q50": [
+              -95.85175439715385,
+              -50.95252953469753
+            ],
+            "section_count": 174,
+            "sampled_section_contact": 2386
+          },
+          "flat-bc": {
+            "count": 162,
+            "total": 2560,
+            "by_seed": [
+              29,
+              37,
+              35,
+              29,
+              32
+            ],
+            "contact": 2398,
+            "not_passed": 9,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -67.4895104020834,
+              -35.10270267724991
+            ],
+            "section_count": 1482,
+            "sampled_section_contact": 1077
+          },
+          "flat-jepa": {
+            "count": 160,
+            "total": 2560,
+            "by_seed": [
+              34,
+              33,
+              36,
+              31,
+              26
+            ],
+            "contact": 2400,
+            "not_passed": 9,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -67.96049736440182,
+              -34.5607902854681
+            ],
+            "section_count": 1479,
+            "sampled_section_contact": 1078
+          },
+          "bc": {
+            "count": 185,
+            "total": 2560,
+            "by_seed": [
+              31,
+              38,
+              35,
+              45,
+              36
+            ],
+            "contact": 2375,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -68.44743825495243,
+              -34.083181992173195
+            ],
+            "section_count": 1102,
+            "sampled_section_contact": 1458
+          },
+          "bc-5": {
+            "count": 37,
+            "total": 512,
+            "by_seed": [
+              37
+            ],
+            "contact": 475,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -68.1782629340887,
+              -33.07713568210602
+            ],
+            "section_count": 241,
+            "sampled_section_contact": 271
+          },
+          "jepa": {
+            "count": 184,
+            "total": 2560,
+            "by_seed": [
+              32,
+              37,
+              39,
+              38,
+              38
+            ],
+            "contact": 2376,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -67.82761700451374,
+              -33.7111484259367
+            ],
+            "section_count": 1111,
+            "sampled_section_contact": 1449
+          },
+          "jepa-5": {
+            "count": 41,
+            "total": 512,
+            "by_seed": [
+              41
+            ],
+            "contact": 471,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -68.17416846752167,
+              -33.11886452138424
+            ],
+            "section_count": 242,
+            "sampled_section_contact": 270
+          }
+        },
+        "pairs": {
+          "jepa vs bc": {
+            "delta_pp": -0.0390625,
+            "ci95_pp": [
+              -0.6640625000000001,
+              0.625
+            ],
+            "wins": 46,
+            "losses": 47
+          },
+          "jepa-5 vs bc-5": {
+            "delta_pp": 0.78125,
+            "ci95_pp": [
+              0.0,
+              1.7578125
+            ],
+            "wins": 5,
+            "losses": 1
+          },
+          "jepa vs flat-bc": {
+            "delta_pp": 0.8593750000000001,
+            "ci95_pp": [
+              -1.2499999999999998,
+              3.0078124999999996
+            ],
+            "wins": 134,
+            "losses": 112
+          },
+          "bc vs flat-bc": {
+            "delta_pp": 0.8984374999999999,
+            "ci95_pp": [
+              -1.171875,
+              3.046875
+            ],
+            "wins": 135,
+            "losses": 112
+          },
+          "jepa vs flat-jepa": {
+            "delta_pp": 0.9375,
+            "ci95_pp": [
+              -1.1572265625,
+              3.0859375
+            ],
+            "wins": 136,
+            "losses": 112
+          },
+          "jepa vs mixed-bc": {
+            "delta_pp": 6.992187499999999,
+            "ci95_pp": [
+              5.3515625,
+              8.8671875
+            ],
+            "wins": 181,
+            "losses": 2
+          },
+          "jepa vs wm-cem": {
+            "delta_pp": 6.796874999999999,
+            "ci95_pp": [
+              5.0390625,
+              8.7353515625
+            ],
+            "wins": 182,
+            "losses": 8
+          },
+          "jepa-5 vs jepa": {
+            "delta_pp": 0.8203125,
+            "ci95_pp": [
+              -0.46875000000000006,
+              2.1484375
+            ],
+            "wins": 69,
+            "losses": 48
+          },
+          "bc-5 vs bc": {
+            "delta_pp": 0.0,
+            "ci95_pp": [
+              -1.25,
+              1.2890625000000002
+            ],
+            "wins": 58,
+            "losses": 58
+          }
+        },
+        "section_pairs": {
+          "jepa vs bc": {
+            "delta_pp": 0.3515625,
+            "ci95_pp": [
+              -0.8593750000000001,
+              1.640625
+            ],
+            "wins": 144,
+            "losses": 135
+          },
+          "jepa-5 vs bc-5": {
+            "delta_pp": 0.1953125,
+            "ci95_pp": [
+              -2.1484375,
+              2.734375
+            ],
+            "wins": 21,
+            "losses": 20
+          },
+          "jepa vs flat-bc": {
+            "delta_pp": -14.4921875,
+            "ci95_pp": [
+              -18.7353515625,
+              -10.390625
+            ],
+            "wins": 322,
+            "losses": 693
+          },
+          "bc vs flat-bc": {
+            "delta_pp": -14.84375,
+            "ci95_pp": [
+              -18.984375,
+              -10.78125
+            ],
+            "wins": 305,
+            "losses": 685
+          },
+          "jepa vs flat-jepa": {
+            "delta_pp": -14.374999999999998,
+            "ci95_pp": [
+              -18.59375,
+              -10.273437499999998
+            ],
+            "wins": 319,
+            "losses": 687
+          },
+          "jepa vs mixed-bc": {
+            "delta_pp": 38.28125,
+            "ci95_pp": [
+              34.70214843750001,
+              41.8359375
+            ],
+            "wins": 1004,
+            "losses": 24
+          },
+          "jepa vs wm-cem": {
+            "delta_pp": 36.6015625,
+            "ci95_pp": [
+              33.0859375,
+              39.94628906249999
+            ],
+            "wins": 974,
+            "losses": 37
+          },
+          "jepa-5 vs jepa": {
+            "delta_pp": 3.8671875,
+            "ci95_pp": [
+              1.6406249999999998,
+              6.1328125
+            ],
+            "wins": 230,
+            "losses": 131
+          },
+          "bc-5 vs bc": {
+            "delta_pp": 4.0234375,
+            "ci95_pp": [
+              1.8750000000000002,
+              6.210937499999999
+            ],
+            "wins": 234,
+            "losses": 131
+          }
+        }
+      },
+      "concave": {
+        "metrics": {
+          "mixed-bc": {
+            "count": 53,
+            "total": 2560,
+            "by_seed": [
+              9,
+              10,
+              11,
+              12,
+              11
+            ],
+            "contact": 2507,
+            "not_passed": 5,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -139.33309763669968,
+              -54.42695505917072
+            ],
+            "section_count": 243,
+            "sampled_section_contact": 2317
+          },
+          "wm-cem": {
+            "count": 73,
+            "total": 2560,
+            "by_seed": [
+              17,
+              15,
+              13,
+              14,
+              14
+            ],
+            "contact": 2487,
+            "not_passed": 13,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -89.3454983830452,
+              -49.11256209015846
+            ],
+            "section_count": 393,
+            "sampled_section_contact": 2167
+          },
+          "flat-bc": {
+            "count": 459,
+            "total": 2560,
+            "by_seed": [
+              81,
+              92,
+              96,
+              102,
+              88
+            ],
+            "contact": 2096,
+            "not_passed": 32,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -59.05519835650921,
+              -21.504420787096024
+            ],
+            "section_count": 1609,
+            "sampled_section_contact": 939
+          },
+          "flat-jepa": {
+            "count": 474,
+            "total": 2560,
+            "by_seed": [
+              88,
+              91,
+              102,
+              110,
+              83
+            ],
+            "contact": 2082,
+            "not_passed": 30,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -59.28625985980034,
+              -21.76083344966173
+            ],
+            "section_count": 1622,
+            "sampled_section_contact": 926
+          },
+          "bc": {
+            "count": 487,
+            "total": 2560,
+            "by_seed": [
+              91,
+              105,
+              94,
+              96,
+              101
+            ],
+            "contact": 2073,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -63.41159790754318,
+              -21.93581871688366
+            ],
+            "section_count": 1482,
+            "sampled_section_contact": 1078
+          },
+          "bc-5": {
+            "count": 103,
+            "total": 512,
+            "by_seed": [
+              103
+            ],
+            "contact": 409,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -61.285511776804924,
+              -19.854823127388954
+            ],
+            "section_count": 323,
+            "sampled_section_contact": 189
+          },
+          "jepa": {
+            "count": 491,
+            "total": 2560,
+            "by_seed": [
+              97,
+              102,
+              103,
+              87,
+              102
+            ],
+            "contact": 2069,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -63.43602053821087,
+              -22.210147231817245
+            ],
+            "section_count": 1479,
+            "sampled_section_contact": 1081
+          },
+          "jepa-5": {
+            "count": 106,
+            "total": 512,
+            "by_seed": [
+              106
+            ],
+            "contact": 406,
+            "not_passed": 0,
+            "grounded": 0,
+            "margin_mm_q05_q50": [
+              -61.644380912184715,
+              -19.877374172210693
+            ],
+            "section_count": 322,
+            "sampled_section_contact": 190
+          }
+        },
+        "pairs": {
+          "jepa vs bc": {
+            "delta_pp": 0.15625,
+            "ci95_pp": [
+              -0.8203125,
+              1.1328125
+            ],
+            "wins": 90,
+            "losses": 86
+          },
+          "jepa-5 vs bc-5": {
+            "delta_pp": 0.5859375,
+            "ci95_pp": [
+              -1.5625,
+              2.734375
+            ],
+            "wins": 18,
+            "losses": 15
+          },
+          "jepa vs flat-bc": {
+            "delta_pp": 1.25,
+            "ci95_pp": [
+              -2.109375,
+              4.609375
+            ],
+            "wins": 314,
+            "losses": 282
+          },
+          "bc vs flat-bc": {
+            "delta_pp": 1.09375,
+            "ci95_pp": [
+              -2.1875,
+              4.4140625
+            ],
+            "wins": 315,
+            "losses": 287
+          },
+          "jepa vs flat-jepa": {
+            "delta_pp": 0.6640625,
+            "ci95_pp": [
+              -2.734375,
+              4.0234375
+            ],
+            "wins": 306,
+            "losses": 289
+          },
+          "jepa vs mixed-bc": {
+            "delta_pp": 17.109375,
+            "ci95_pp": [
+              14.218750000000002,
+              20.0244140625
+            ],
+            "wins": 469,
+            "losses": 31
+          },
+          "jepa vs wm-cem": {
+            "delta_pp": 16.328125,
+            "ci95_pp": [
+              13.608398437499998,
+              19.21875
+            ],
+            "wins": 450,
+            "losses": 32
+          },
+          "jepa-5 vs jepa": {
+            "delta_pp": 1.5234375,
+            "ci95_pp": [
+              -0.42968749999999994,
+              3.671875
+            ],
+            "wins": 154,
+            "losses": 115
+          },
+          "bc-5 vs bc": {
+            "delta_pp": 1.09375,
+            "ci95_pp": [
+              -0.8056640625,
+              3.046875
+            ],
+            "wins": 147,
+            "losses": 119
+          }
+        },
+        "section_pairs": {
+          "jepa vs bc": {
+            "delta_pp": -0.1171875,
+            "ci95_pp": [
+              -1.40625,
+              1.1572265625
+            ],
+            "wins": 135,
+            "losses": 138
+          },
+          "jepa-5 vs bc-5": {
+            "delta_pp": -0.1953125,
+            "ci95_pp": [
+              -1.953125,
+              1.5625
+            ],
+            "wins": 10,
+            "losses": 11
+          },
+          "jepa vs flat-bc": {
+            "delta_pp": -5.078125,
+            "ci95_pp": [
+              -9.296875,
+              -0.7958984375000002
+            ],
+            "wins": 427,
+            "losses": 557
+          },
+          "bc vs flat-bc": {
+            "delta_pp": -4.9609375,
+            "ci95_pp": [
+              -9.101562499999998,
+              -0.7421874999999997
+            ],
+            "wins": 429,
+            "losses": 556
+          },
+          "jepa vs flat-jepa": {
+            "delta_pp": -5.5859375,
+            "ci95_pp": [
+              -9.882812500000002,
+              -1.3037109375
+            ],
+            "wins": 426,
+            "losses": 569
+          },
+          "jepa vs mixed-bc": {
+            "delta_pp": 48.28125,
+            "ci95_pp": [
+              44.4921875,
+              52.32910156249999
+            ],
+            "wins": 1288,
+            "losses": 52
+          },
+          "jepa vs wm-cem": {
+            "delta_pp": 42.421875,
+            "ci95_pp": [
+              38.59375,
+              46.17187499999999
+            ],
+            "wins": 1152,
+            "losses": 66
+          },
+          "jepa-5 vs jepa": {
+            "delta_pp": 5.1171875,
+            "ci95_pp": [
+              3.0468749999999996,
+              7.1484375
+            ],
+            "wins": 246,
+            "losses": 115
+          },
+          "bc-5 vs bc": {
+            "delta_pp": 5.1953125,
+            "ci95_pp": [
+              3.125,
+              7.34375
+            ],
+            "wins": 248,
+            "losses": 115
+          }
+        }
+      }
+    }
+  }
+}

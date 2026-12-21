@@ -5,12 +5,22 @@ cd "$(dirname "$0")"
 command_name=${1:-help}
 if (( $# )); then shift; fi
 run=./gap_jepa/run
-method=field
+method=jepa
+study=glass
+geometry=()
+show_help=false
+for option in "$@"; do
+    if [[ $option == --help || $option == -h ]]; then show_help=true; fi
+    if [[ $option == --inclined ]]; then
+        study=incline
+        geometry=(--inclined)
+    fi
+done
 prepare_data() {
     local split
-    for split in train pilot previous test; do
-        if [[ ! -s outputs/pulse/$split.npz ]]; then
-            GPU=cpu "$run" pulse data
+    for split in train pilot test; do
+        if [[ ! -s outputs/$study/$split.npz ]]; then
+            GPU=cpu "$run" glass data "${geometry[@]}"
             return
         fi
     done
@@ -27,30 +37,30 @@ case "$command_name" in
     play)
         exec "$run" flight.viewer "$@" ;;
     report)
-        GPU=cpu "$run" pulse_report --json outputs/pulse-summary.json "$@"
+        GPU=cpu "$run" glass summary --json "outputs/$study-summary.json" "$@"
         if (( $# == 0 )); then
-            GPU=cpu "$run" narrow summary --json outputs/narrow-summary.json
-            GPU=cpu "$run" consensus summary --json outputs/consensus-summary.json
+            GPU=cpu "$run" glass summary --inclined --json outputs/incline-summary.json
         fi ;;
     data)
-        exec env GPU=cpu "$run" pulse data "$@" ;;
+        exec env GPU=cpu "$run" glass data "$@" ;;
     train|evaluate)
-        if [[ ${1:-} != --help && ${1:-} != -h ]]; then prepare_data; fi
-        if (( $# == 0 )); then set -- --methods "$method" --seeds 63; fi
+        if [[ $show_help == false ]]; then prepare_data; fi
+        if (( $# == ${#geometry[@]} )); then set -- "$@" --methods "$method" --seeds 63; fi
         if [[ $command_name == train ]]; then
-            exec "$run" pulse train "$@"
+            exec "$run" glass train "$@"
         fi
-        exec "$run" pulse fly --release "$@" ;;
+        exec "$run" glass fly --release "$@" ;;
     test)
         exec env GPU=cpu ./gap test -q "$@" ;;
     help|-h|--help)
         cat <<'HELP'
 ./jepa setup [cpu|gpu]      Build the Docker image. Default includes CUDA.
-./jepa report               Audit published episode records on CPU.
-./jepa play [--gif]         Generate outputs/viewer/index.html on CPU by default.
+./jepa report               Audit both published datasets on CPU.
+./jepa play [--mp4|--gif]   Export the offline viewer, MP4 or MP4 with GIF.
 ./jepa data                 Generate training, pilot and evaluation scenes.
 GPU=0 ./jepa train          Train one JEPA policy from a published initial policy.
-GPU=0 ./jepa evaluate       Re-fly the corresponding published policy on all splits.
+GPU=0 ./jepa evaluate       Re-fly the corresponding published policy on five held-out families.
+Pass --inclined to data, train or evaluate for the tilted-wall challenge.
 ./jepa test                 Run CPU regression tests.
 Use ./jepa play --help for scene, domain, model and playback settings.
 HELP

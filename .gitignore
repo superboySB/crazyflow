@@ -18,6 +18,7 @@ saves/
 *.log
 events.out.tfevents.*
 *.mp4
+!assets/media/gap-flight.mp4
 .env
 *.secret
 .vscode/
