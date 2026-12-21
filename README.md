@@ -18,7 +18,7 @@
 | 新绕障起点中，首帧目标可辨的 25 例 | **42/75（56.00%）** | 42/75（56.00%） | 9/75 成功，50 次碰撞 |
 | 新绕障起点全部 71 例，含上述 25 例 | **86/213（40.38%）** | 79/213（37.09%） | 30/213 成功，118 次碰撞 |
 
-在原基准上，短程 JEPA 相对短程 BC 提高 **3.61 个百分点**，按房间配对的 95% 区间为 [+0.78, +6.67]。全量训练的 JEPA 在这里成功 397/471，在首帧可辨组成功 47/75。缩短示教后，原验证集的加权航点误差从 0.6654 m 升至 0.8276 m。**新起点上的主要收益来自避障**，短程 JEPA 与 BC 在首帧可辨组打平。误停仍是首要失败原因。
+在原基准上，短程 JEPA 相对短程 BC 提高 **3.61 个百分点**，按房间配对的 95% 区间为 [+0.78, +6.67]。全量训练的 JEPA 在这里成功 397/471，在首帧可辨组成功 47/75。缩短示教后，原验证集的加权航点误差从 0.6654 m 升至 0.8276 m。**新起点上的主要收益来自避障**，短程 JEPA 与 BC 在首帧可辨组打平。[逐拍复核](docs/detours.md)显示，短程 JEPA 的 33 次失败中，仅 1 次曾在决策时刻进入可成功停车的位置。
 
 新起点复用测试房间、目标和指令，参考最短路均不超过 4.76 m。换位置后可能有遮挡或方位歧义，所以分别报告[首帧复核](assets/detours/visibility.json)与全部压力测试。可见性复核和回放选择都未用于训练。这里的净空按判碰网格模拟，无法据此推断实体传感器上的表现。
 
@@ -34,6 +34,7 @@ cd crazyflow
 export NAV_ROOT=/diff/dzp_is_sb/tencent-231/scale-nav
 ./nav build
 ./nav python scripts/summarize_detours.py --verify
+./nav python scripts/detour_reach.py --verify
 ./nav python scripts/summarize_short.py --verify
 ./nav python scripts/summarize_room.py --verify
 ./nav python scripts/room_training.py

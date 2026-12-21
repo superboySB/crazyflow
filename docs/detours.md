@@ -43,12 +43,26 @@
 
 按房间配对重采样 10,000 次，保留同房间所有起点和种子。首帧可辨组的短程 JEPA 开启避障比关闭提高 **44.00 个百分点**，95% 区间 [+27.27, +61.54]。开启时短程 JEPA 相对短程 BC 的差为 **0.00** [−7.02, +5.95]，全部起点为 **+3.29** [−1.04, +6.99]。短程训练的更新次数也更少，详见[训练对照](short.md)。这里没有证据说明缩短训练或引入转移损失能稳定提高绕障成功率。
 
+### 只改停车时机会挽回多少失败
+
+对开启避障的 852 条轨迹，在每个真实决策时刻用原语义合同询问“如果这一拍停车，能通过吗”。所有初态均在成功区外。这里排除了起飞帧以及超时后不再询问模型的末帧。只复核 4 Hz 的离散观测，不插值、不修改实际成功率，不把真值送入策略。
+
+| 首帧可辨组 | 失败总数 | 曾有机会成功停车 | 决策时始终在区外 |
+|---|---:|---:|---:|
+| 短程 JEPA | 33 | 1 | 32 |
+| 短程 BC | 33 | 1 | 32 |
+| 全量 JEPA | 28 | 2 | 26 |
+| 全量 BC | 30 | 2 | 28 |
+
+按[逐拍诊断](../reports/detours-reach.json)，即使在既有轨迹上选到最好的停车时刻，短程 JEPA 也只能从 42/75 提到 43/75。全部 71 例中，127 次失败里只有 5 次经过可停车的位置。下一步应检查绕障后的航点是否仍指向目标。过早停车也可能截断后续飞行，继续飞行的效果需要另作闭环测试。
+
 ## 从发布文件重建
 
 设置数据盘上的 `NAV_ROOT`，按[环境说明](setup.md)准备容器。仅复算统计时无需场景和 GPU。
 
 ```bash
 ./nav python scripts/summarize_detours.py --verify
+./nav python scripts/detour_reach.py --verify
 ```
 
 校验 12 份上层权重、ToF 权重、起点清单、可见性标注、各组结局和十份展示记录。`reports/detours.json` 按清单顺序展开，每个起点依次是种子 0、1、2。每条由结局、SPL、起停连线在禁区内的长度和相对连线的最大偏移组成。S、C、F、T 分别表示成功、碰撞、误停和超时。汇总保留配对摘要，完整逐拍命令只附展示用的十条。
@@ -81,6 +95,16 @@ NAV_GPU=1 ./nav python scripts/detour_suite.py fly short-jepa
   /nav/runs/detours/repro/short-jepa /nav/runs/detours/repro/short-bc \
   /nav/runs/detours/repro/full-jepa /nav/runs/detours/repro/full-bc
 ./nav python scripts/summarize_detours.py --verify /nav/runs/detours/summary.json
+```
+
+继续复算每条开启避障轨迹首次能够成功停车的决策步。`null` 表示没有这样的决策步。该命令读取复飞生成的原始位姿、场景标签和同一轮汇总，保持与主报告相同的起点和种子顺序。
+
+```bash
+./nav python scripts/detour_reach.py --report /nav/runs/detours/summary.json --flights \
+  /nav/runs/detours/repro/short-jepa /nav/runs/detours/repro/short-bc \
+  /nav/runs/detours/repro/full-jepa /nav/runs/detours/repro/full-bc
+./nav python scripts/detour_reach.py --report /nav/runs/detours/summary.json \
+  --verify /nav/runs/detours/reach.json
 ```
 
 如下可独立重建候选清单并导出所有起点首帧。原始场景和标注需要对应版本。首帧输出在 `$NAV_ROOT/runs/detours/survey`，可与可见性标注逐项对照。

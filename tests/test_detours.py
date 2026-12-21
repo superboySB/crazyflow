@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
+from scripts import detour_reach
 from scripts import summarize_detours as audit
 
 
@@ -80,3 +81,15 @@ def test_start_and_target_preserved():
     assert task["episode_id"] == "e" and episode["episode_id"] == "new"
     with pytest.raises(ValueError, match="Unmatched"):
         scenario(task, dict(scene="other", episode="e", id="new", **p))
+
+
+def test_guarded_stop_opportunities():
+    report = audit.read(audit.REPORT)
+    data = audit.read(detour_reach.PUBLISHED)
+    assert data["paired_report_sha256"] == audit.digest(audit.REPORT)
+    first = data["first_step"]
+    assert detour_reach.statistics(first, report) == data["statistics"]
+    i = next(i for i, row in enumerate(report["runs"]["short-jepa"]) if row[0] == "S")
+    first["short-jepa"][i] = None
+    with pytest.raises(ValueError, match="without legal STOP"):
+        detour_reach.statistics(first, report)
