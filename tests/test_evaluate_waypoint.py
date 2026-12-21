@@ -207,3 +207,13 @@ def test_noise_is_paired_and_resets(monkeypatch):
             )
     assert inputs[:2] == inputs[-2:] and inputs[:2] != inputs[2:4]
     assert inputs[0][1] == [0.0, 0.0, 0.0] and inputs[1][1] != [0.1, 0.0, 0.0]
+
+
+@pytest.mark.parametrize(
+    "key", ["approach_stop", "surface_proxy", "braking_band", "range_geometry"]
+)
+def test_merge_rejects_protocol_change(key):
+    with pytest.raises(ValueError):
+        wp.check_bindings(
+            SimpleNamespace(), {key: "clearance" if key == "range_geometry" else True}
+        )

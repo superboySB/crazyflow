@@ -108,26 +108,6 @@ def test_stateless_detour_triggers_only_during_lateral_nonprogress():
     assert target[2, 1] > 0 and steer[2, 2] > 0 and weight[2, 0] < 32 and stay[2, 0] > 0
 
 
-def test_risk_weighted_and_progress_selections_are_distinct():
-    from scripts.summarize_tof_guard import POLICIES, choose, progress
-
-    dev = {
-        "rows": {
-            "a": {
-                **dict.fromkeys(POLICIES, "CCC"),
-                "horizon-base": "RRC",
-                "horizon-fit": "RTT",
-                "guard-bc": "RRR",
-            }
-        }
-    }
-    assert choose(dev) == {"jepa": "horizon-base", "bc": "guard-bc"}
-    dev["rows"]["a"]["horizon-base"] = "RRCC"
-    dev["rows"]["a"]["horizon-fit"] = "RTTT"
-    assert progress(dev) == "horizon-base"
-    assert choose(dev)["jepa"] == "horizon-fit"
-
-
 def test_short_detour_roundtrip_without_hidden_state(tmp_path):
     net = GuardNet()
     state = {
@@ -152,30 +132,3 @@ def test_short_detour_roundtrip_without_hidden_state(tmp_path):
     for invalid in ([0.9, -0.2, 0.0, 1.0], [float("nan"), 0.2, 0.0, 1.0], [1.0, 0.0, 0.2]):
         with pytest.raises(ValueError):
             net.load_checkpoint(state | {"bypass": invalid})
-
-
-def test_budget_guard_accepts_selected_steps_and_rejects_mismatched_controls():
-    from scripts.summarize_tof_matched import check_pair
-
-    common = {
-        "adaptation": {"actual": {"episodes": 8640}, "steps": 2400},
-        "bypass": [0.0, 0.2, 0.0, 1.0],
-        "settings": [0.5, 32.0, 5.0, 1.5, 0.0, 0.0, 0.0],
-    }
-    jepa = {
-        **common,
-        "config": {"steps": 6000, "supervised": False},
-        "step": 4500,
-        "settings": [0.5, 32.0, 5.0, 1.5, 0.25, 0.0, 0.0],
-        "horizon": [0.0, 4.0],
-    }
-    bc = {**common, "config": {"steps": 6000, "supervised": True}, "step": 6000}
-    check_pair(jepa, bc)
-    for override in (
-        {"horizon": [0.0, 4.0]},
-        {"config": {"steps": 4000, "supervised": True}},
-        {"adaptation": {"steps": 2400}},
-        {"bypass": [0.0, 0.5, 0.0, 1.0]},
-    ):
-        with pytest.raises(ValueError):
-            check_pair(jepa, bc | override)

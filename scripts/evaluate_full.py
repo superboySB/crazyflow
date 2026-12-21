@@ -296,7 +296,7 @@ def run_records(args, tasks, videos, folder, urls, clients, config, sensor_facto
                             flight = make_flight()
                     use_tof = getattr(policy, "use_tof", False)
                     if use_tof and sensor is None:
-                        sensor = sensor_factory(camera)
+                        sensor = sensor_factory(camera, mesh)
                     row = run_one(
                         task,
                         name,

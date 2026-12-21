@@ -25,6 +25,28 @@ class WaypointDecision(Decision):
     base: np.ndarray
 
 
+def braking_band(clearance):
+    """Keep the last command length exact and compress the guard's intervention horizon."""
+    return np.minimum(clearance + np.clip(2 * (clearance - 0.14), 0, 0.56), 4.0).astype("<f4")
+
+
+def surface_proxy(clearance):
+    """Map centre clearance to the input convention of a wall-trained controller.
+
+    Restore one baked radius (0.10 m) and remove one 4 Hz anticipation
+    step (0.14 m) in open space. Taper to zero at contact so the last
+    command cannot be justified by an artificial minimum clearance.
+    """
+    margin = np.minimum(0.24, 0.8 * clearance)
+    return np.minimum(clearance + margin, 4.0).astype("<f4")
+
+
+def approach_stop(waypoint, front, displacement):
+    """A short, initially visible target may end at the first obstructing surface."""
+    x, y = waypoint
+    return bool(displacement >= 1.0 and 0 < x <= 1.5 and abs(y) <= 0.6 * x and front <= 0.55)
+
+
 class WaypointClient(StudentClient):
     """A fresh random session for each episode. Never retry a possibly consumed frame."""
 
@@ -37,9 +59,14 @@ class WaypointClient(StudentClient):
         self.use_tof = planner == "tof"
 
     noise = False
+    approach = False
+    proxy = False
+    band = False
 
     def reset(self, instruction, seed=None):
         super().reset(instruction, seed)
+        self.launch = np.zeros(2)
+        self.yaw = 0.0
         if self.noise:
             if seed is None:
                 raise ValueError("Paired perturbations require an episode seed")
@@ -90,7 +117,8 @@ class WaypointClient(StudentClient):
                     odometry[:2] *= 1 + self.bias[:2]
                     odometry[2] += self.bias[2]
                     odometry += self.rng.normal(size=3) * [0.005, 0.005, 0.005]
-            body += meters.tobytes()
+            encoded = surface_proxy(meters) if self.proxy else meters
+            body += (braking_band(meters) if self.band else encoded).tobytes()
         state = {
             "instruction": self.instruction,
             "previous": previous.tolist(),
@@ -106,6 +134,13 @@ class WaypointClient(StudentClient):
         p = float(response["stop"])
         if not 0 <= p <= 1:
             raise ValueError("Invalid STOP probability")
+        if self.approach:
+            from .waypoint_tracking import rotate
+
+            self.launch += rotate(odometry[:2], self.yaw)
+            self.yaw += odometry[2]
+            if approach_stop(waypoint, meters[0].min(), np.linalg.norm(self.launch)):
+                p = 1.0
         self.stop_probabilities.append(p)
         self.consecutive = self.consecutive + 1 if p >= self.threshold else 0
         stop = self.consecutive >= self.confirmations

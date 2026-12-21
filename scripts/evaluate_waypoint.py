@@ -31,6 +31,14 @@ def make_sensor(camera):
 
 def check_bindings(args, config):
     """Check live service identities or saved shard identities against local selections."""
+    if config.get("range_geometry", "splat") != getattr(args, "range_geometry", "splat"):
+        raise ValueError("Range geometry differs from saved run")
+    if bool(config.get("approach_stop")) != getattr(args, "approach_stop", False):
+        raise ValueError("Mismatched approach STOP")
+    if bool(config.get("surface_proxy")) != getattr(args, "surface_proxy", False):
+        raise ValueError("Mismatched ToF calibration")
+    if bool(config.get("braking_band")) != getattr(args, "braking_band", False):
+        raise ValueError("Mismatched braking band")
     bindings = config.get("waypoint_services", {})
     if sorted(bindings) != config["policies"]:
         raise ValueError("Missing waypoint service bindings")
@@ -95,6 +103,21 @@ def run(args, folder, tasks, videos):
         if planner == "tof" and not args.tof_checkpoint:
             raise ValueError("A ToF policy requires --tof-checkpoint")
         client = WaypointClient(url, planner, args.stop_threshold, args.stop_confirmations)
+        if getattr(args, "approach_stop", False):
+            if planner != "tof":
+                raise ValueError("Approach STOP requires ToF")
+            client.approach = True
+            config["approach_stop"] = True
+        if getattr(args, "surface_proxy", False):
+            if planner != "tof" or args.range_geometry != "clearance":
+                raise ValueError("Calibration requires measured centre clearance")
+            client.proxy = True
+            config["surface_proxy"] = True
+        if getattr(args, "braking_band", False):
+            if planner != "tof" or args.range_geometry != "clearance" or client.proxy:
+                raise ValueError("Braking band requires unmodified centre clearance")
+            client.band = True
+            config["braking_band"] = True
         if args.sensor_noise:
             if planner != "tof":
                 raise ValueError("Noise stress requires the four-view planner")
@@ -128,8 +151,23 @@ def run(args, folder, tasks, videos):
         tof_sha256=tof_sha,
         checkpoint_sha256={name: b["checkpoint_sha256"] for name, b in bindings.items()},
     )
+    geometry = getattr(args, "range_geometry", "splat")
+    if geometry != "splat":
+        config["range_geometry"] = geometry
     check_bindings(args, config)
-    return ev.run_records(args, tasks, videos, folder, urls, clients, config, make_sensor)
+
+    def build(camera, mesh):
+        if geometry == "clearance":
+            from scale_nav.clearance import ClearanceSensor
+
+            return ClearanceSensor(mesh)
+        if geometry == "near-field":
+            from scale_nav.clearance import NearFieldSensor
+
+            return NearFieldSensor(mesh, make_sensor(camera))
+        return make_sensor(camera)
+
+    return ev.run_records(args, tasks, videos, folder, urls, clients, config, build)
 
 
 def check_commands(config, rows):
@@ -154,6 +192,12 @@ def main(argv=None):
         action="store_true",
         help="Fixed paired ToF dropout and odometry drift stress",
     )
+    parser.add_argument(
+        "--range-geometry", choices=("splat", "clearance", "near-field"), default="splat"
+    )
+    parser.add_argument("--surface-proxy", action="store_true")
+    parser.add_argument("--braking-band", action="store_true")
+    parser.add_argument("--approach-stop", action="store_true")
     args = parser.parse_args(argv)
     ev.validate_args(parser, args)
     tasks, videos = ev.tasks_for_run(args)

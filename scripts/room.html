@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ScaleNav · 室内飞行回放</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a141c;color:#f6fbfd;font:15px/1.5 system-ui,"Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(100%,1116px);padding:22px 24px;margin:auto}header,.line,footer,.bar,.controls,.switch{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding-bottom:14px;border-bottom:1px solid #2a3c46}b{font-size:21px;letter-spacing:-.6px}em{font-style:normal;color:#5fe9cb}span,small{color:#a7bcc9}small{font-size:13px}
+button{cursor:pointer;border:1px solid #3b515e;border-radius:8px;background:#152938;color:#c7dbe6;padding:7px 14px;font:inherit}button:hover{border-color:#72e8cf}button.on{color:#092326;background:#66e6c8;border-color:#66e6c8;font-weight:650}
+.switch{gap:6px}.line{margin:16px 0}.line strong{font-size:18px;font-weight:550}#state{font-weight:650;flex-shrink:0;color:#64e4c5}
+.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px}
+.panel{background:#10232f;border:1px solid #253d49;border-radius:13px;overflow:hidden}
+#eye{width:100%;aspect-ratio:16/9;display:block;object-fit:contain}.bar{padding:10px 14px;font-weight:600;font-size:14px}
+#map{width:100%;display:block}.legend{display:flex;justify-content:center;gap:15px;font-size:13px;padding-bottom:10px}
+#tof{margin-top:14px;display:grid;grid-template-columns:1.15fr repeat(4,1fr);align-items:center;gap:12px;padding:12px 16px}
+#tof strong{display:block;font-size:16px}#tof .range{display:grid;grid-template-columns:88px auto;align-items:center;gap:10px}
+.range canvas{width:88px;height:88px}#tof .range strong{font-size:18px}.controls{margin:14px 0 8px}.controls input{flex:1;min-width:60px;accent-color:#65e6c9}
+#time{font-family:monospace;color:#d9e6eb;font-size:15px}footer{font-size:12px;color:#99acb6}#state.bad{color:#ffac76}#play{min-width:88px}
+@media(max-width:910px){.layout{grid-template-columns:1fr}#map{max-height:340px;object-fit:contain}header,.line,footer{flex-wrap:wrap}#tof{grid-template-columns:1fr 1fr}#tof>div:first-child{grid-column:1/-1}main{padding:12px}button{font-size:12px;padding:6px 8px}.switch{flex-wrap:wrap}.range canvas{max-width:74px;max-height:74px}#tof .range{grid-template-columns:auto auto;gap:2px}#tof .range strong{font-size:14px}}
+</style>
+<main>
+<header><b>Scale<em>Nav</em>　<span style="font-weight:400;font-size:16px">Crazyflow 飞行回放</span></b><div id="tabs" class="switch"></div></header>
+<div class="line"><strong id="instruction"></strong><span id="state"></span></div>
+<div class="layout">
+<div class="panel"><div class="bar">前视 RGB　<span>3DGS · 512 × 288</span><small id="scene"></small></div><img id="eye" alt="当前时刻的模拟机载画面"></div>
+<div class="panel"><div class="bar">飞行路径 <small>俯视 · 仅供回放</small></div><canvas id="map" width="720" height="720"></canvas>
+<div class="legend"><em>━ 实际轨迹</em><span style="color:#ffc578">◇ 预测航点</span><span>━ 碰撞边界</span></div></div>
+</div>
+<div id="tof" class="panel"><div><strong>四向测距</strong><small>每面 8 × 8 · 最近距离</small><br><small style="color:#ffad7d">近</small>　<small style="color:#6faccf">远</small>　<small>量程 4 m</small></div></div>
+<div class="controls"><button class="on" id="play">▶ 播放</button><input type="range" id="pos" aria-label="回放步" value="0" min="0" step="1"><span id="time"></span><button id="rate">1×</button></div>
+<footer><span id="note"></span><span>策略 4 Hz · 动力学 500 Hz · CF21B</span></footer>
+</main>
+<script>
+const data=__REPLAY__, $=s=>document.getElementById(s);
+let chosen=0,tick=0,rate=1,job=null;
+$("instruction").textContent=data.instruction;$("scene").textContent=data.scene;
+const views=["前","右","后","左"].map(t=>{
+ const w=document.createElement("div");w.className="range";w.innerHTML="<canvas width='176' height='176'></canvas><div><span>"+t+"</span><strong></strong></div>";$("tof").append(w);return w
+});
+const names=data.runs.map((r,i)=>{
+ const b=document.createElement("button");b.textContent=r.title+" · "+({"clearance":"同源测距","near-field":"近场融合","splat":"原测距"}[r.geometry]);
+ b.onclick=()=>choose(i);$("tabs").append(b);return b
+});
+function map(run,frame){
+ const ctx=$("map").getContext("2d"),ps=run.frames.map(f=>f.pose);
+ const center=[0,1].map(k=>(Math.min(...ps.map(p=>p[k]))+Math.max(...ps.map(p=>p[k])))/2);
+ const span=Math.max(4,...ps.flatMap(p=>[0,1].map(k=>2*Math.abs(p[k]-center[k])+2)));
+ const zoom=720/span,xy=p=>[360+(p[0]-center[0])*zoom,360-(p[1]-center[1])*zoom];
+ ctx.fillStyle="#0e1e28";ctx.fillRect(0,0,720,720);
+ function line(arr,color,width,dash=[]){ctx.beginPath();ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin="round";arr.forEach((p,j)=>j?ctx.lineTo(...p):ctx.moveTo(...p));ctx.stroke()}
+ for(let u=360%zoom;u<720;u+=zoom){line([[u,0],[u,720]],"#203541",2);line([[0,u],[720,u]],"#203541",2)}
+ for(const e of data.edges)line(e.map(xy),"#7891a2",5);
+ let now=xy(frame.pose),ang=frame.pose[3];line(ps.slice(0,tick+1).map(xy),"#52e4c2",8);
+ if(frame.waypoint){const [x,y]=xy(frame.waypoint);line([now,[x,y]],"#ffc578",4,[10,8]);line([[x-14,y],[x,y-14],[x+14,y],[x,y+14],[x-14,y]],"#ffc578",5)}
+ ctx.fillStyle="#53dfc0";ctx.beginPath();ctx.arc(...xy(ps[0]),10,0,2*Math.PI);ctx.fill();
+ ctx.save();ctx.translate(...now);ctx.rotate(-ang);ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,96,-.6,.6);ctx.fillStyle="#43c6ac44";ctx.fill();
+ ctx.beginPath();ctx.moveTo(27,0);ctx.lineTo(-18,-18);ctx.lineTo(-10,0);ctx.lineTo(-18,18);ctx.closePath();ctx.fillStyle="#eafffa";ctx.fill();ctx.restore();
+ line([[26,670],[26+zoom,670]],"#d1e2eb",4);ctx.font="24px sans-serif";ctx.fillStyle="#d1e2eb";ctx.fillText("1 m",26,656)
+}
+function paint(i){
+ const r=data.runs[chosen];tick=Math.max(0,Math.min(i,r.frames.length-1));
+ const f=r.frames[tick],end=tick===r.frames.length-1;$("eye").src=f.image;$("pos").value=tick;
+ $("state").textContent=end?(r.success?"✓ 成功停车":r.result==="collision"?"碰撞":r.result==="max_steps"?"超时":"误停"):"● 飞行中";
+ $("state").className=end&&!r.success?"bad":"";
+ $("time").textContent=(tick/4).toFixed(2)+" / "+((r.frames.length-1)/4).toFixed(2)+" s";
+ $("note").textContent=r.policy+"　·　"+({"splat":"3DGS 体素射线","clearance":"导航网格净空仿真","near-field":"近场净空与体素射线"}[r.geometry])+"　·　整段 "+r.length.toFixed(2)+" m　·　SPL "+r.spl.toFixed(3);
+ map(r,f);
+ f.tof.forEach((v,k)=>{
+  const el=views[k],ctx=el.querySelector("canvas").getContext("2d");
+  v.flat().forEach((z,j)=>{const t=Math.min(1,z/185);ctx.fillStyle=t<.45?"rgb(251,"+(100+220*t)+",94)":"rgb("+(122-84*t)+","+(210-103*t)+","+(227-73*t)+")";
+   ctx.fillRect((j%8)*22,Math.floor(j/8)*22,19,19)});
+  el.querySelector("strong").textContent=(Math.min(...v.flat())/100).toFixed(2)+" m"
+ });
+}
+function pause(){clearInterval(job);job=null;$("play").textContent="▶ 播放"}
+function play(){if(tick===data.runs[chosen].frames.length-1)paint(0);$("play").textContent="Ⅱ 暂停";job=setInterval(()=>{paint(tick+1);if(tick===data.runs[chosen].frames.length-1)pause()},250/rate)}
+function choose(i){pause();chosen=i;names.forEach((b,j)=>{b.className=j===i?"on":"";b.setAttribute("aria-pressed",String(j===i))});$("pos").max=data.runs[i].frames.length-1;paint(0)}
+$("pos").oninput=e=>{pause();paint(Number(e.target.value))};
+$("play").onclick=()=>job?pause():play();$("rate").onclick=()=>{rate=rate===2 ? .5 : rate*2;$("rate").textContent=rate+"×";if(job){pause();play()}};
+choose(0);
+</script></html>

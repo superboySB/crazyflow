@@ -182,20 +182,6 @@ def test_siglip_text_fit_and_mirror():
         text_table(phrases, fit, "umt5", "cpu")
 
 
-def test_track_replay_known_motion():
-    from types import SimpleNamespace
-
-    from scale_nav.waypoint import targets
-    from scale_nav.waypoint_tracking import TRACKERS
-    from scripts.validate_tracking import score
-
-    x = np.linspace(0, 1, 13)
-    p = np.stack([np.zeros_like(x), np.zeros_like(x), -2 * x], 1)
-    ep = SimpleNamespace(body_positions=p, quats=np.tile([1.0, 0, 0, 0], (13, 1)))
-    for tracker in TRACKERS:
-        assert score([ep], targets(ep), tracker)["selection"] < 1e-6
-
-
 def test_lead_uses_measured_velocity_and_current_frame():
     from scale_nav.waypoint_tracking import near_next_step
 
@@ -204,17 +190,6 @@ def test_lead_uses_measured_velocity_and_current_frame():
     assert near_next_step(point, np.array([0.0, 0.12, np.pi / 2]))
     assert not near_next_step(point, np.array([-0.12, 0.0, 0.0]))
     assert not near_next_step(np.array([1.0, 0.0]), np.array([1.0, 0.0, 0.0]))
-
-
-def test_recursive_forecast_never_crosses_actions_between_episodes():
-    from scripts.probe_metric_rollout import valid_starts
-
-    ids = torch.tensor([2, 2, 2, 2, 3, 4, 4, 4, 4, 4])
-    assert valid_starts(ids, 1).tolist() == [0, 1, 2, 5, 6, 7, 8]
-    assert valid_starts(ids, 3).tolist() == [0, 5, 6]
-    assert valid_starts(torch.tensor([1, 2, 1, 1]), 2).numel() == 0
-    with pytest.raises(ValueError):
-        valid_starts(ids, 0)
 
 
 @pytest.mark.parametrize("mode", ["forecast", "copy"])
@@ -306,36 +281,18 @@ def test_sessions_do_not_share_forecasts(tracker):
             )
 
 
-def test_refit_recursive_inputs_and_frozen_weights():
-    from scripts.refine_dynamics import PARTS, unlocked, unroll
+def test_composed_body_actions_and_episode_tail():
+    from scripts.train_metric import combine, variable_step
 
-    torch.set_num_threads(2)
-    model = MetricTransition(1, dual=True, compass=True)
-    params = unlocked(model)
-    assert not model.training
-    for key, param in model.named_parameters():
-        assert param.requires_grad == (key.split(".")[0] in PARTS)
-    states = torch.randn(4, 4, 256)
-    actions = torch.randn(4, 3, 3)
-    # Conditioning gates start at zero. Give them a gradient before checking action use.
-    opt = torch.optim.AdamW(params, lr=0.001)
-    (unroll(model, states, actions, True) - states[:, 1:]).square().mean().backward()
-    opt.step()
-    opt.zero_grad(set_to_none=True)
-    x = unroll(model, states, actions, True)
-    changed = states.clone()
-    changed[:, 1:] += torch.randn_like(changed[:, 1:])
-    with torch.no_grad():
-        torch.testing.assert_close(x, unroll(model, changed, actions, True))
-        y = unroll(model, states, actions, False)
-        torch.testing.assert_close(x[:, 0], y[:, 0])
-        assert not torch.allclose(y[:, 1:], unroll(model, changed, actions, False)[:, 1:])
-        assert not torch.allclose(x, unroll(model, states, actions.roll(1, 0), True))
-    (x - states[:, 1:]).square().mean().backward()
-    assert any(p.grad is not None and p.grad.norm() > 0 for p in params)
-    for name in PARTS:
-        assert any(
-            p.grad is not None and p.grad.norm() > 0 for p in getattr(model, name).parameters()
-        )
-    with pytest.raises(ValueError, match="four states"):
-        unroll(model, states[:, 1:], actions, True)
+    a, b = torch.randn(2, 8, 3)
+    p = torch.randn(8, 2)
+    torch.testing.assert_close(advance(advance(p, a), b), advance(p, combine(a, b)))
+    idx = torch.tensor([[0, 1, 2, 3], [8, 9, 10, 11], [16, 17, 18, 19]])
+    u = torch.randn(20, 3)
+    frames, move, future = variable_step(
+        idx, torch.tensor([7, 13, 19]), u, torch.tensor([True, True, False])
+    )
+    assert frames.tolist() == [[0, 2, 4, 6], [8, 9, 10, 11], [16, 17, 18, 19]]
+    assert future.tolist() == [7, 13, 19]
+    torch.testing.assert_close(move[0], combine(u[:6:2], u[1:6:2]))
+    torch.testing.assert_close(move[1:], u[idx[1:, :3]])

@@ -1,113 +1,87 @@
-# ScaleNav × Crazyflow
+# ScaleNav · 让 Crazyflie 听指令飞到门边
 
-用语言指令或一张固定目标图，结合前视 RGB 控制固定高度的 CF21B，任务限定在起点可见的短程目标。仓库包含 Crazyflow 的动力学与相机代码、ScaleNav 数据桥接、3DGS 回放、教师服务客户端和闭环评测。场景、外部预训练模型、缓存和训练记录留在数据盘。仓库内附可直接推理的航点与低层权重、小型报告和完整复现入口。
+一条指令、一幅前视 RGB 画面、四面各 8×8 的测距阵列。上层预测机体系航点和停车概率，下层从 11 条候选命令中选择动作。Crazyflow 以 500 Hz 执行动力学，每 250 ms 重新观察并决策。
 
-**[短程 JEPA 航点与四向 ToF 实验](reports/updates.md)** · [离线交互比较](reports/updates.html) · [训练与部署](docs/updates.md) · [避障对照](reports/tof_guard.md) · [同预算飞行](reports/tof_matched.md)
+**45 个房间，157 条短程指令，3 个独立训练种子。** 同源测距加近场制动（`band`）成功 **397/471（84.29%）**，零碰撞，SPL 0.788。相同避障底座的 BC 成功 **392/471（83.23%）**，也零碰撞。按房间配对，成功率差为 +1.06 个百分点，95% 区间 [−1.75, +3.87]。这轮最明确的改善是测距与碰撞几何一致后，原来的 20 次碰撞全部消失。上层 JEPA 相对 BC 的优势仍需新房间验证。
 
-短程 VLN 的上层使用 RGB、指令和相对起飞朝向，训练时学习动作条件潜变量转移，输出相对航点和停车概率。下层依据四向 8×8 测距、相对航点和上一条命令选择绕行动作。两层通过航点连接。目标实例的轮廓和真值坐标只供评测使用。
+![真实仿真回放。左侧是前视 3DGS，右侧为轨迹和航点，下方显示四面净空及播放进度。](reports/flight.gif)
 
-**两拍航点**　推荐先试 `copy-static-sig-export`。训练时学习真实动作条件下的状态转移，执行时只保存上一拍原始视觉向量并与当前编码平均。文字使用冻结的 SigLIP，四向 ToF 按当前风险打分。对应的 `copy-static-sig` 三个种子在 Crazyflow + 3DGS 中共成功 **389/471（82.59%）**，碰撞 20 次，SPL 0.7795。同配置监督上层成功 374 次，碰撞 16 次。
+下载后用浏览器打开 [交互回放](reports/flight.html)，无需下载模型或场景。点右上角切换策略，拖动进度条观察左前方边界。这个例子专门展示改测距的影响，选用同一房间、指令和种子 1。原 3DGS 测距在第 7 拍发生碰撞，直接使用同源测距（`aligned`）时 JEPA 第 21 拍成功停车，BC 第 19 拍误停。动图对应 `aligned`，表中的 `band` 还改变了避障网络的干预距离。俯视图和终点评分只在回放时绘制。
 
-换成 UMT5 文字的 `copy-static` 同样成功 389 次，碰撞 21 次。`copy` 还用下一步风险调整动作，成功 388 次，碰撞 22 次。这 1 次差异不足以区分两种底层。用实测动作预测上一拍视觉状态再融合的 `forecast` 成功 381 次，碰撞 19 次。
+[准备数据](docs/setup.md) · [所有对照和置信区间](reports/room.md) · [避障训练](docs/tof_forks.md) · [独立避障报告](reports/tof_forks.md) · [钻缝分支](https://github.com/superboySB/crazyflow/tree/dani-jepa)
 
-**单帧航点**　`sig-static` 使用[冻结的 SigLIP 文字与双塔视觉](assets/metric-siglip)，[四向 ToF 底层](assets/tof/transition-progress-static.pt)仍按 JEPA 训练，执行时只对当前风险打分。无需 UMT5。三个种子各成功 128/157，合计 **384/471（81.53%）**，碰撞 20 次。底层再用下一拍风险调整动作的 `sig-progress` 成功 379 次，碰撞 21 次。上一轮 `recovery` 成功 357 次，碰撞 28 次。
+## 1. 离线复核结果
 
-**如何解读**　两拍 SigLIP 比同配置监督上层多成功 15 次，多碰撞 4 次。成功率差为 +3.18 个百分点，九项上层比较的 95% 同时区间为 [−0.96, +7.33]。把每个场景依次留出、只用其他场景选方案，汇总为 373/471。仍需新场景验证。
-
-**发布权重复飞**　每个命令都运行验证集选定的单模型和三模型集成，每项 157 个任务。表内列出成功数。扰动仅影响送入控制器的测距和里程计，错配仅替换指令。
-
-| 运行组 | 单模型 | 集成 | 扰动单模型 | 指令错配单模型 |
-|---|---:|---:|---:|---:|
-| `copy-static-sig-export`　两拍 SigLIP | 131 | 130 | 125 | 105 |
-| `sig-static-export`　单帧 SigLIP | 128 | 129 | 125 | 102 |
-| `copy-static-export`　两拍 UMT5 | 127 | 129 | 127 | 102 |
-| `copy-export`　两拍 UMT5 加下一步风险 | 128 | 129 | 124 | 103 |
-
-优先试单帧时，按[部署说明](docs/updates.md#最简单的单帧演示)运行 `sig-static-export`。要在这套上层下启用下一步风险，使用 `deploy-sig-progress`，复飞单模型和集成分别成功 126 和 127 次。
-
-此设置使用由示教得到的起始距离和方向约束，不能直接推广到近距离和侧后方目标。单帧上层只看当前帧，两拍上层额外保存上一拍视觉向量。局部跟踪器保存相对位移和二维终点。45 个测试场景与示教分离，但经历了多轮复用，所有提升按探索性结果解读。没有实机验证。两拍 SigLIP 的 20 次网格碰撞中有 9 次在判碰点半米内没有占用体素，详见[几何重放](reports/updates.md#失效定位)。
-
-在容器中运行 `python scripts/summarize_updates.py --verify` 校验新模型与报告。此前方案见[第一轮单帧航点](reports/metric.md)、[原复现流程](docs/metric.md)与[底层基线](reports/tof_transition.md)。
-
-[上一轮单帧转移](reports/transition.md) · [上一版底层](reports/tof_foundation.md) · [首版航点对照](reports/waypoint.md)
-
-**[全量语言实验](reports/full.md)** · [交互比较](reports/full.html) · [逐次成绩](reports/full.csv) · [无语言目标图实验](reports/image_goal.md)
-
-全量实验覆盖 18,249 个互联网片段和 2,600 条模拟示教。见[数据、训练和对照设计](docs/full.md)、[原版模型参数拆分](reports/parameters.md)和[独立场景评测](docs/full_evaluation.md)。训练和验证分别包含 618 和 32 个场景，闭环测试另有 45 个不在学生训练和验证集中的场景。
-
-早期公开子集的结果见[实测记录](reports/progress.md)。几何可达、专家动作跟踪、策略 STOP 和任务成功是四种不同的检查。未提供目标实例轮廓的物体任务只做轨迹诊断，不能以专家终点替代物体轮廓计算 SR。
-
-另有[短程 VLN 学生训练](docs/student.md)，同时提供 BC 和基于 open_solved_jepa 的 NAV0。首轮在 36 个训练场景和 1 个留出场景上做了三次独立训练。两种学生在留出场景上仍有较大终点偏差，详见[实验与失效分析](reports/nav0.md)。
-
-## 快速验证
-
-使用 Linux x86_64、Docker、NVIDIA Container Toolkit。先将 `NAV_ROOT` 设为数据盘上的空闲目录。Docker 构建会使用本机 Docker 的存储目录。若服务器不能写系统盘，请直接复用已有镜像和数据盘依赖，见[运行环境](docs/runtime.md)。
+已有 Docker 环境可先在 CPU 复核逐场结果。新机器先阅读[环境与目录](docs/setup.md)，将仓库和 `NAV_ROOT` 放在数据盘。所有命令从本分支根目录运行。
 
 ```bash
-export NAV_ROOT=/path/on/data-volume/scale-nav
-export NAV_GPU=4
-./nav fetch
+export NAV_ROOT=/diff/dzp_is_sb/tencent-231/scale-nav
 ./nav build
-./nav assets public --scene 0007_840137 --scene 0047_839892 --scene 0088_839961
-./nav assets navmeshes
-./nav audit
-./nav tests
-./nav camera
-./nav flight --video
-./nav render
-./nav replay --available
+./nav python scripts/summarize_room.py --verify
+./nav python scripts/room_training.py
+./nav python scripts/summarize_tof_forks.py --verify
 ```
 
-`./nav fetch` 在 `$NAV_ROOT/refs/ScaleNav` 准备[固定提交](https://github.com/MachEmbodied/ScaleNav/tree/40b74e2e83948d76623d17067d7644a46a6d08dc)。`./nav` 只将所选一张 GPU 暴露给仿真容器，容器内看到的编号为 0。未设置 `NAV_GPU` 时可做 CPU 数据审计。启动器把宿主机的数据、日志目录分别映射到 `/nav/data` 与 `/nav/runs`。
+上面三条校验分别复算 [各航次结局与 SPL](reports/room.json)、核对 [12 次上层训练的逐轮指标与选模](reports/training.json)，再复算 [独立避障结果](reports/tof_forks.json)。校验只读取发布包。需要实际复飞时，按[准备手册第 1、2 节](docs/setup.md)构建 Torch 镜像、取固定版本的源码、冻结视觉塔和 45 个有授权的场景，并恢复 [SigLIP 语言向量](assets/language)。`./nav fetch --metric` 要在 `./nav build` 之后运行。
 
-| 命令 | 检查内容 | 主要产物 |
-|---|---|---|
-| `./nav audit` | 标注哈希、切分、相邻位姿复算动作、导航网格 | 标准输出 JSON |
-| `./nav camera` | 光心、水平视场角、四元数、编译后的 FPV 外参 | `runs/camera.json` |
-| `./nav flight --video` | 4 条官方 smoke 专家动作和 9 个方向用例 | `runs/flight/` |
-| `./nav render` | 直接光心渲染与原生 FPV 的同帧差异 | `runs/render/pair_*.png` |
-| `./nav replay --available` | 逐帧原始姿态重建 RGB，写官方训练索引 | `data/simulation/` |
+## 2. 在一个房间里复飞
 
-### 检查闭环
-
-先用 12 条固定命令检查时钟、视频和碰撞终止。再在留出场景上执行原始专家动作。两者均不计算模型成功率。
+两个终端都设置同一 `NAV_ROOT`。终端 A 启动模型，看到 `wp-net-2 ready` 后保持运行。默认在 127.0.0.1 的 23200–23202 端口分别服务种子 0、1、2。两边均可用 `--port` 更改起始端口。
 
 ```bash
-export CASE=0088_839961/base_mixed_v4__seg_00001
-./nav evaluate --mode dynamics --policy probe --episode "$CASE" --output /nav/runs/probe
-./nav diagnose --scene 0047_839892 --mode dynamics --policy expert --output /nav/runs/expert-val
+export NAV_ROOT=/diff/dzp_is_sb/tencent-231/scale-nav
+NAV_GPU=0 ./nav torch scripts/room_suite.py serve band
 ```
 
-按[教师说明](docs/teacher.md)在独立的 PyTorch 环境下载校验权重，并在同一主机启动 `scripts/serve_teacher.py`。服务只监听回环地址。一个服务有一份观测历史，串行运行各回合。
+终端 B 运行 0058_839911 房间的 3 条指令和 3 个种子，再把其中一条轨迹重渲染为自包含页面。浏览器打开数据盘上的 `runs/room/band/demo.html` 即可。额外的俯视边界不会发给模型。
 
 ```bash
-for mode in kinematic dynamics; do
-    ./nav evaluate --mode "$mode" --policy teacher --episode "$CASE" \
-      --output "/nav/runs/teacher-$mode"
+export NAV_ROOT=/diff/dzp_is_sb/tencent-231/scale-nav
+export NAV_GPU=1
+./nav python scripts/room_suite.py demo band
+./nav python scripts/replay_room.py --demo --trial JEPA=room/band \
+  --output /nav/runs/room/band/demo.html
+```
+
+## 3. 跑完 45 个房间并对比 BC
+
+保持终端 A 的 `band` 服务，在 B 执行第一行。跑完后在 A 用 Ctrl+C 停掉旧服务，改用 `serve band-bc`，再执行余下两行。每次完整运行包含 8 个分片，默认串行。显存足够时可在 `eval` 命令末尾加 `--jobs 4` 或 `--jobs 8`。中断后用原命令恢复。换权重或配置请用新的 `--run` 目录。
+
+```bash
+./nav python scripts/room_suite.py eval band
+./nav python scripts/room_suite.py eval band-bc
+./nav python scripts/summarize_room.py --trials band band-bc
+```
+
+结果保存在 `$NAV_ROOT/runs/room/{band,band-bc}/eval/`。`episode_results.jsonl` 逐拍记录姿态、指令、航点、各面最小测距和终止原因。`episode_reach.jsonl` 是离线停车诊断。**只有主动停车并通过原语义判定才算成功**，途经目标区、碰撞或超时均不算。汇总文件默认为 `$NAV_ROOT/runs/room.json`。可给 `room_suite.py` 的任一命令追加 `--dry-run` 查看完整参数。
+
+[对照表](reports/room.md)列出了全部试验名。按上述方法分别跑 `splat`、`splat-bc`、`aligned`、`aligned-bc` 后，用以下命令检查测距和重建首页的三条轨迹。
+
+```bash
+./nav python scripts/check_clearance.py
+./nav python scripts/replay_room.py
+```
+
+## 4. 训练与导出
+
+先按[准备手册第 3 节](docs/setup.md)生成 650 个示教房间的训练与验证缓存。四种训练配方各自训练 3 个种子。基础上层由 `band` 与 `band-bc` 训练，其它单步实验复用同一份权重。`rate` 和 `rate-bc` 额外随机组合相邻动作，每段训练窗口随机使用一步或两步的转移。
+
+```bash
+export NAV_GPU=0
+for trial in band band-bc rate rate-bc; do
+  ./nav torch scripts/room_suite.py train "$trial"
+  ./nav torch scripts/room_suite.py export "$trial"
 done
+./nav torch scripts/room_training.py --exports /nav/runs/dec21/export --output /nav/runs/my-training.json
 ```
 
-省略 `--episode` 会遍历整个 HabitatGS-LN 清单，逐个校验可用场景。缺失资产记录到 `missing.json`。增加 `--allow-unscored` 可对缺少标签但具备场景与网格的任务进行无分数回放。输出包括同步视频、逐步原始动作、下发命令、实际位移、碰撞时刻、耗时、`episode_results.jsonl` 和 `summary.json`。统计时先看 requested、executed 和 scored 三个分母。测试场景不得用于训练或选择超参数。
+训练快照在 `runs/dec21/upper`，部署模型在 `runs/dec21/export`。复飞新权重时给服务和评测两边都加 `--trained`，评测再加 `--run retrained`。`room_training.py` 的校验默认绑定发布权重，重训资料的使用方法见[实验说明](reports/room.md)。低层可先直接用发布权重，重新训练按[四向 ToF 手册](docs/tof_forks.md)准备动作分支与 500 Hz 飞行状态。
 
-### 扩展数据
+## 5. 模型输入与适用范围
 
-- `./nav assets public` 下载与训练示教重合的 38 个公开视觉场景、6 个官方测试视觉场景及对应导航网格。重新运行 `./nav replay --available` 可增量补齐同一份索引。
-- `./nav assets internet --smoke` 下载并核验 17 段互联网样例。省略 `--smoke` 准备完整互联网数据。此类视频没有专家动作。
-- 完整 650 个训练和验证场景以及 45 个测试场景的实例标签需要 [InteriorGS 访问权限](https://huggingface.co/datasets/spatialverse/InteriorGS)。见[完整数据流程](docs/data.md)。使用独立目录，避免混用不同来源的点云。
-- [缓存与训练器检查](docs/cache.md)把 Crazyflow 视频和互联网视频送进原版 Wan VAE，核验后训练数据。发布的最终教师用于推理。官方从头训练还需要原始 Wan 模型与各阶段训练状态。
+- 上层用冻结的 SigLIP 和 DINOv2 图像塔、SigLIP 文本塔。训练借鉴 [Open Solved JEPA](https://github.com/vanwayplus/open_solved_jepa/tree/83d3af6bd679f65f5573591074dbd1e550533523)，学习给定动作后的表征变化，另有逆动力学、航点与停车损失。两组均训练 8 轮，每轮 472 步，初值、批次及验证准则匹配。每份上层训练网络 13,733,510 参数，部署保留 5,305,204，冻结视觉塔另计。
+- 推理只保留上一拍未融合视觉编码，与当前编码等权平均。另用相对里程计维护起飞朝向和局部目标位置。初始航点限制在起飞前方 ±0.65 rad、至少 1.75 m 的示教范围。位移至少 1 m 后才允许停车，需连续两拍确认。这些先验适用于初始视野可见的短程任务。
+- 这里固定高度约 0.35 m。RGB 始终来自 3DGS。`band` 测量的是飞机中心到已计入机体半径的可飞区域边界的距离。它借助仿真几何，不能直接当成真实 L5 传感器精度。控制器只见测距、相对航点、跟踪命令和上一拍命令，拿不到网格、真值目标或语义标签。
+- 2,460 条训练示教来自 618 个房间，140 条验证示教来自另外 32 个房间。测试的 45 个房间与两者互斥。本分支多次查看过同一批测试结果，所有差值均属探索性比较。三个种子共享 157 条任务。跨版本的浮点舍入可能影响临界停车或碰撞。
 
-## 实现边界
-
-| 部分 | 实现 |
-|---|---|
-| 控制 | [Crazyflow research](https://github.com/superboySB/crazyflow/tree/595b4260cb8f7aa08e1bda85573639632e05de87) 的 CF21B、first principles、state control。每次 0.25 s 对应 25 次位置控制和 125 次物理更新，详见[动力学](docs/flight.md) |
-| 视觉 | 512×288、4 Hz、稳定虚拟相机。场景保留 Habitat Y-up，机体使用 Z-up，渲染时转换光心和完整朝向，保留 Gaussian 协方差与球谐系数 |
-| 策略 | 语言动作策略使用指令、RGB 和动作历史。航点策略额外使用相对里程计，避障组使用四向 8×8 ToF。目标图策略使用当前 RGB、固定目标图和上一动作。目标图由已知终点离线渲染，策略不直接接收位置、轮廓、地图或专家轨迹 |
-| 通行性 | 对官方平面导航网格做连续线段检查，越界即终止。网格已包含地面半径。它不能验证飞行高度处的悬空障碍或三维碰撞响应 |
-| 计分 | 复用上游 `prepare_episode`、`evaluate_semantic_goal`、`navigation_success`，必须由策略 STOP。门口按网格路径距离小于 1.25 m 判断，物体按轮廓规则。SPL 使用实际路径长度 |
-
-官方 Habitat-GS 使用独立仿真器及吸附规则。本分支限制单步前向、右向、顺时针增量的绝对值为 0.18 m、0.065 m、0.26 rad，取训练集各轴最大值向上取整。动力学模式沿 500 Hz 实际轨迹累计平面路程，运动学模式直接更新 SE(2)。两种模式都对首次越界做二分定位。报告中的 CF 指标不能作为官方 Habitat-GS 跑分。Short-Horizon OVON 采用 HM3D 网格场景，本分支只审计其任务标注。
-
-## 来源
-
-版本清单见 [versions.lock.json](versions.lock.json)。`crazyflow/` 来源于上述 research 提交，保留 [MIT 许可](LICENSE)，仅将可选网页查看器改为按需导入。`scale_nav/` 和 `scripts/` 是本分支的适配与实验代码。ScaleNav 上游代码、标注、视频、模型和场景分别遵循其来源授权，参见[上游第三方声明](https://github.com/MachEmbodied/ScaleNav/blob/40b74e2e83948d76623d17067d7644a46a6d08dc/THIRD_PARTY_NOTICES.md)。本仓库不分发这些资产。
+本分支保留复现当前结果所需的程序、部署模型、文字缓存和逐场统计。原始场景、训练中间文件与 TensorBoard 目录留在数据盘。早期 ScaleNav 5B、目标图和 UMT5 对照可查阅[历史版本 a52c70f](https://github.com/superboySB/crazyflow/tree/a52c70f63cec3c08e4ee2dd5032440aad5f935f5)。

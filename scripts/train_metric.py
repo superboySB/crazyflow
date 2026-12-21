@@ -112,7 +112,27 @@ def cues(hint, yaw):
     return torch.cat((hint[:, None].expand(-1, yaw.shape[1], -1), yaw[..., None]), -1)
 
 
-def batch(d, order):
+def combine(a, b):
+    """Compose two body-frame translations and clockwise rotations, in execution order."""
+    x, y, angle = a.unbind(-1)
+    u, v, turn = b.unbind(-1)
+    c, s = angle.cos(), angle.sin()
+    return torch.stack((x + c * u - s * v, y + s * u + c * v, angle + turn), -1)
+
+
+def variable_step(idx, end, physical, double):
+    """Use a two-step transition only if all three transitions fit this episode."""
+    stride = 1 + (double & (idx[:, 0] + 6 <= end)).long()
+    frames = idx[:, :1] + (idx - idx[:, :1]) * stride[:, None]
+    start = frames[:, :-1]
+    a = physical[start]
+    b = physical[start + stride[:, None] - 1]
+    move = torch.where((stride == 2)[:, None, None], combine(a, b), a)
+    future = torch.minimum(frames[:, 0] + 5 * stride, end)
+    return frames, move, future
+
+
+def batch(d, order, *, multirate=False):
     idx = d.windows[order]
     ep = d.ids[idx[:, 0]]
     flip, variant = torch.randint(2, (2, len(ep)), device=d.device)
@@ -126,11 +146,16 @@ def batch(d, order):
     late = (end - torch.randint(0, 10, ep.shape, device=d.device)).maximum(middle)
     anchor = torch.stack((start, middle, late), 1)
     offset = flip * len(d.ids)
-    u = d.physical[idx[:, :-1]] * axes
+    if multirate:
+        double = torch.rand(len(order), device=d.device) < 0.5
+        idx, move, future = variable_step(idx, end, d.physical, double)
+    else:
+        move, future = d.physical[idx[:, :-1]], lookahead(d, idx, ep)
+    u = move * axes
     past = (d.prev[idx] * d.std + d.mean) * axes
     return (
         d.x[idx + offset[:, None]],
-        d.x[lookahead(d, idx, ep) + offset],
+        d.x[future + offset],
         text,
         cues(hint, d.yaw[idx] * side),
         (past - d.mean) / d.std,
@@ -247,6 +272,8 @@ def run(args, data, seed):
         config["centered"] = True
     if args.siglip_text:
         config["siglip_text"] = digest(args.siglip_text)
+    if args.multirate:
+        config["multirate"] = True
     if args.columns:
         config.update(columns=True, dropout=args.dropout)
     if (dest / "selected.json").exists():
@@ -277,7 +304,7 @@ def run(args, data, seed):
                 opt.param_groups[0]["lr"] = schedule(step, config["steps"], args.lr)
                 opt.zero_grad(set_to_none=True)
                 with torch.autocast("cuda", dtype=torch.bfloat16):
-                    terms = net(*batch(data, order))
+                    terms = net(*batch(data, order, multirate=args.multirate))
                 if args.supervised_only:
                     terms["loss"] = terms["supervised"]
                 terms["loss"].backward()
@@ -344,6 +371,7 @@ if __name__ == "__main__":
     p.add_argument("--lr", type=float, default=0.00035)
     p.add_argument("--siglip-text", type=Path)
     p.add_argument("--columns", action="store_true")
+    p.add_argument("--multirate", action="store_true")
     p.add_argument("--dropout", type=float, default=0.15)
     args = p.parse_args()
     if not args.siglip_text and not all((args.text, args.pretrained, args.reflected)):

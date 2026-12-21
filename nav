@@ -1,75 +1,98 @@
 #!/usr/bin/env bash
-# Run the simulator with external, persistent datasets and outputs.
+# Keep Python, Git checkout and scene conversion in containers.
 set -euo pipefail
 cd "$(dirname "$0")"
-image=${NAV_IMAGE:-scale-nav:sim}
-if [[ ${1:-} == build ]]; then
-    exec docker build -f docker/simulator.Dockerfile -t "$image" .
-fi
-if [[ $# == 0 || $1 == --help ]]; then
-    cat <<'HELP'
+sim_image=${NAV_IMAGE:-scale-nav:sim}
+torch_image=${NAV_TORCH_IMAGE:-scale-nav:torch}
+case "${1:-}" in
+    build)       exec docker build -f docker/simulator.Dockerfile -t "$sim_image" . ;;
+    build-torch) exec docker build -f docker/torch.Dockerfile -t "$torch_image" docker ;;
+    --help|-h|"")
+        cat <<'HELP'
 Usage:
-  ./nav build
-  NAV_ROOT=/path/to/storage ./nav fetch
-  NAV_ROOT=/path/to/storage NAV_GPU=4 ./nav <command> [arguments...]
+  ./nav build                         Build the Crazyflow image
+  ./nav build-torch                   Build the PyTorch image
+  NAV_ROOT=/data/scale-nav ./nav fetch [--metric]
+  NAV_ROOT=/data/scale-nav NAV_GPU=0 ./nav <command> [arguments...]
 
 Commands:
-  assets      select public, navmeshes, internet, or full
-  audit       verify annotations and the 45 evaluation navigation meshes
-  replay      reconstruct demonstration videos
-  flight      check the Crazyflow controller
-  camera      check optical projections on the CPU
-  render      compare the virtual and native FPV camera paths
-  evaluate    evaluate the teacher or run a fixed-action probe
-  diagnose    compare positions with a demonstration endpoint
-  tests       run the simulator and integration tests
-  python      run a Python command in the simulator environment
+  fetch        Fetch pinned ScaleNav, with --metric also Open Solved JEPA and SADL
+  scene-tools  Install the pinned scene converter under /nav/cache
+  assets       Select public, navmeshes, internet, or full
+  audit        Verify annotations and the 45 evaluation navigation meshes
+  replay       Reconstruct demonstration videos
+  flight       Check the Crazyflow controller
+  camera       Check optical projections on the CPU
+  render       Compare the virtual and native FPV camera paths
+  evaluate     Run scale_nav.evaluate
+  diagnose     Compare positions with a demonstration endpoint
+  tests        Run simulator and integration tests
+  python       Run Python in the simulator image
+  torch        Run Python in the PyTorch image
 HELP
-    exit 0
-fi
+        exit 0 ;;
+esac
+
 : "${NAV_ROOT:?Set NAV_ROOT to a persistent data directory}"
 mkdir -p "$NAV_ROOT"/{data,tmp,cache,runs,refs,models}
 root=$(realpath "$NAV_ROOT")
 cmd=$1
 shift
-if [[ "$cmd" == fetch ]]; then
-    ref=$root/refs/ScaleNav
-    revision=$(python3 -c 'import json; print(json.load(open("versions.lock.json"))["MachEmbodied/ScaleNav"])')
-    if [[ ! -e "$ref" ]]; then
-        git clone https://github.com/MachEmbodied/ScaleNav.git "$ref"
-        git -C "$ref" checkout --detach "$revision"
-    fi
-    if [[ $(git -C "$ref" rev-parse HEAD) != "$revision" ]]; then
-        echo "Expected ScaleNav $revision in $ref" >&2
-        exit 1
-    fi
-    exit 0
-fi
 src=/nav/refs/ScaleNav
+meshes=/nav/data/navmeshes
+if [[ -d "$root/data/interior/navmeshes" ]]; then meshes=/nav/data/interior/navmeshes; fi
 common=(--source "$src" --data /nav/data)
+image=$sim_image
+program=python
+refs="$root/refs:/nav/refs:ro"
+pythonpath="/nav/src:$src/src"
 case "$cmd" in
-    assets)     args=(-m scale_nav.assets --source "$src" --output /nav/data) ;;
-    audit)      args=(-m scale_nav.data "$src" --navmeshes /nav/data/navmeshes) ;;
-    replay)     args=(-m scale_nav.replay "${common[@]}" --output /nav/data/simulation) ;;
-    flight)     args=(scripts/check_flight.py --root "$src" --output /nav/runs/flight) ;;
-    camera)     args=(scripts/check_camera.py --root "$src" --output /nav/runs/camera.json) ;;
-    render)     args=(scripts/check_render.py "${common[@]}" --output /nav/runs/render) ;;
-    evaluate)   args=(-m scale_nav.evaluate "${common[@]}") ;;
-    diagnose)   args=(-m scale_nav.diagnose "${common[@]}") ;;
-    tests)      args=(-m pytest -p no:cacheprovider -q tests) ;;
-    python)     args=() ;;
-    *)          echo "Unknown command: $cmd" >&2; exit 2 ;;
+    fetch)       args=(docker/fetch.py); refs="$root/refs:/nav/refs" ;;
+    scene-tools) program=bash; args=(docker/scene-tools.sh /nav/cache/scene-tools) ;;
+    assets)      args=(-m scale_nav.assets --source "$src" --output /nav/data) ;;
+    audit)       args=(-m scale_nav.data "$src" --navmeshes "$meshes") ;;
+    replay)      args=(-m scale_nav.replay "${common[@]}" --output /nav/data/simulation) ;;
+    flight)      args=(scripts/check_flight.py --root "$src" --output /nav/runs/flight) ;;
+    camera)      args=(scripts/check_camera.py --root "$src" --output /nav/runs/camera.json) ;;
+    render)      args=(scripts/check_render.py "${common[@]}" --output /nav/runs/render) ;;
+    evaluate)    args=(-m scale_nav.evaluate "${common[@]}") ;;
+    diagnose)    args=(-m scale_nav.diagnose "${common[@]}") ;;
+    tests)       args=(-m pytest -p no:cacheprovider -q tests) ;;
+    python)      args=() ;;
+    torch)
+        image=$torch_image
+        pythonpath="$pythonpath:/nav/refs:/nav/refs/open_solved_jepa/src:/nav/refs/SADL/src/model"
+        args=() ;;
+    *) echo "Unknown command: $cmd" >&2; exit 2 ;;
 esac
-gpu=()
-if [[ -n ${NAV_GPU:-} ]]; then
-    [[ "$NAV_GPU" =~ ^[0-9]+$ ]] || exit 2
-    gpu=(--gpus "device=$NAV_GPU")
+extra=()
+if [[ -d "$root/refs/ScaleNav/annotations" ]]; then
+    extra+=(-e SCALENAV_ROOT="$src")
 fi
-exec docker run --rm --init --read-only --network host "${gpu[@]}" \
-    --user "$(id -u):$(id -g)" -e USER=nav \
-    -e SCALENAV_ROOT="$src" -e SCALENAV_NAVMESHES=/nav/data/navmeshes \
+if [[ -d "$root/${meshes#/nav/}" ]]; then
+    extra+=(-e SCALENAV_NAVMESHES="$meshes")
+fi
+if [[ -n ${NAV_GPU:-} && "$cmd" != fetch && "$cmd" != scene-tools ]]; then
+    [[ "$NAV_GPU" =~ ^[0-9]+$ ]] || { echo "Expected a single NAV_GPU index" >&2; exit 2; }
+    extra+=(--gpus "device=$NAV_GPU")
+fi
+if [[ -n ${NAV_HF_TOKEN_FILE:-} ]]; then
+    [[ -f "$NAV_HF_TOKEN_FILE" ]] || { echo "Missing NAV_HF_TOKEN_FILE" >&2; exit 2; }
+    extra+=(-v "$(realpath "$NAV_HF_TOKEN_FILE"):/run/secrets/hf:ro" -e HF_TOKEN_PATH=/run/secrets/hf)
+fi
+if [[ -n ${NAV_EXTRA_PYTHONPATH:-} ]]; then
+    [[ -d "$root/envs" ]] || { echo "Missing NAV_ROOT/envs" >&2; exit 2; }
+    extra+=(-v "$root/envs:/nav/envs:ro")
+    pythonpath="$pythonpath:$NAV_EXTRA_PYTHONPATH"
+fi
+
+exec docker run --rm --init -i --read-only --network host --shm-size=4g "${extra[@]}" \
+    --user "$(id -u):$(id -g)" -e USER=nav -e HOME=/nav/cache -e TMPDIR=/nav/tmp \
     -e XDG_CACHE_HOME=/nav/cache -e JAX_COMPILATION_CACHE_DIR=/nav/cache/jax \
-    -v "$root/data:/nav/data" -v "$root/refs:/nav/refs:ro" \
+    -e HF_HOME=/nav/cache/hf -e TORCH_HOME=/nav/cache/torch -e PYTHONPATH="$pythonpath" \
+    -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e SCIPY_ARRAY_API=1 \
+    -e XLA_PYTHON_CLIENT_PREALLOCATE=false -e OMP_NUM_THREADS=4 -e OPENBLAS_NUM_THREADS=1 \
+    -v "$root/data:/nav/data" -v "$refs" -v "$root/models:/nav/models" \
     -v "$root/tmp:/nav/tmp" -v "$root/tmp:/tmp" -v "$root/runs:/nav/runs" \
-    -v "$root/cache:/nav/cache" -v "$PWD:/nav/src:ro" \
-    "$image" python "${args[@]}" "$@"
+    -v "$root/cache:/nav/cache" -v "$PWD:/nav/src:ro" -w /nav/src \
+    --entrypoint "$program" "$image" "${args[@]}" "$@"

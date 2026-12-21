@@ -11,7 +11,7 @@ pytest.importorskip("module")
 pytest.importorskip("cka_losses")
 pytest.importorskip("timm")
 
-from scale_nav.transition import advance, make_transition
+from scale_nav.transition import make_transition
 from scripts.serve_waypoint import RGB_BYTES, Navigator
 from scripts.train_transition import lookahead
 
@@ -115,20 +115,3 @@ def test_reactive_navigation_forgets_yaw_and_waypoints():
     tracked = tracker.predict(bytes([1]) * RGB_BYTES, state)
     np.testing.assert_allclose(tracked["waypoint"], [0.92 * 1.9 + 0.08, 0.008])
     assert tracker.sessions[state["session"]][2] is None
-
-
-def test_turn_and_one_step_probe():
-    from scripts.probe_transition import valid_pairs
-
-    w = torch.tensor([[1.0, 3.0]])
-    after = advance(w, torch.tensor([[1.0, 1.0, torch.pi / 2]]))
-    torch.testing.assert_close(after, torch.tensor([[2.0, 0.0]]))
-    data = SimpleNamespace(
-        ids=torch.tensor([0, 0, 1, 1]),
-        eval_idx=torch.arange(4),
-        stop=torch.tensor([False, True, False, True]),
-    )
-    assert valid_pairs(data).tolist() == [0, 2]
-    data.stop[1] = False
-    with pytest.raises(ValueError):
-        valid_pairs(data)

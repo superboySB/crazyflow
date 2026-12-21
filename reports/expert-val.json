@@ -1,9 +1,0 @@
-{
-  "episodes": 8,
-  "policy": "expert",
-  "mode": "state_dynamics",
-  "mean_endpoint_m": 0.018195029442206342,
-  "mean_closest_m": 0.012911500603421493,
-  "collisions": 0,
-  "model_stops": 0
-}
