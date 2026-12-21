@@ -38,6 +38,12 @@ def scenario(t, c):
 def rows(args):
     b = load_benchmark(args.nav / "refs/ScaleNav")
     tasks = {(t["scene_id"], t["episode_id"]): t for t in b["episodes"]}
+    if args.standard:
+        if args.only or args.demo:
+            raise ValueError("Cannot select detours on the original benchmark")
+        scenes = sorted({s for s, _ in tasks})[args.shard :: args.shards]
+        batch = [t for (s, _), t in tasks.items() if s in scenes]
+        return prepare(b, batch, args.nav)
     cases = json.loads(args.cases.read_bytes())
     ids = [c["id"] for c in cases]
     if len(set(ids)) != len(cases) or not cases:
@@ -52,7 +58,11 @@ def rows(args):
         cases = [c for c in cases if c["id"] in args.only]
     selected = sorted({c["scene"] for c in cases})[args.shard :: args.shards]
     batch = [scenario(tasks[c["scene"], c["episode"]], c) for c in cases if c["scene"] in selected]
-    prepared, missing = available_tasks({**b, "episodes": batch}, args.nav / "data/interior")
+    return prepare(b, batch, args.nav)
+
+
+def prepare(b, batch, nav):
+    prepared, missing = available_tasks({**b, "episodes": batch}, nav / "data/interior")
     if missing or len(batch) != len(prepared):
         raise ValueError(f"Missing assets {missing}")
     return prepared
@@ -108,7 +118,7 @@ def main(a):
         "max_steps": 100,
         "stop_threshold": 0.5,
         "stop_confirmations": 2,
-        "cases": hashlib.sha256(a.cases.read_bytes()).hexdigest(),
+        "cases": "benchmark" if a.standard else hashlib.sha256(a.cases.read_bytes()).hexdigest(),
         "policies": meta,
         "geometry": "clearance",
         "braking_band": True,
@@ -123,7 +133,8 @@ def main(a):
         rig = ClearanceSensor(mesh)
         for t in group:
             for name, client in clients.items():
-                path = out / (t["episode_id"] + "__" + name + ".json")
+                file_id = (scene + "-" if a.standard else "") + t["episode_id"]
+                path = out / (file_id + "__" + name + ".json")
                 if path.exists():
                     r = json.loads(path.read_bytes())
                     if r["binding"] != meta[name] or r["cases_sha256"] != config["cases"]:
@@ -159,6 +170,7 @@ if __name__ == "__main__":
         required=True,
         help="name=port. Suffix -direct bypasses avoidance",
     )
+    p.add_argument("--standard", action="store_true", help="Run the complete original 157 tasks")
     p.add_argument("--only", nargs="+")
     p.add_argument("--demo", action="store_true", help="Fly the five published starts only")
     p.add_argument("--shards", type=int, default=1)

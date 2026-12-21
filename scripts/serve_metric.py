@@ -218,6 +218,7 @@ if __name__ == "__main__":
         default="carry",
     )
     p.add_argument("--direct", action="store_true")
+    p.add_argument("--fusion", nargs="+", help="For each seed serve these waypoint rules in order")
     p.add_argument("--cuda-graph", action="store_true")
     p.add_argument("--seeds", type=int, nargs="*", default=[0, 1, 2])
     p.add_argument(
@@ -229,5 +230,26 @@ if __name__ == "__main__":
     if not args.seeds and not args.ensemble:
         p.error("At least one policy is required")
     torch.set_num_threads(1)
-    with serve(load(args), args.port):
+    navigators = load(args)
+    if args.fusion:
+        from scale_nav.reacquire import MODES
+        from scale_nav.refocus import RULES
+
+        if (
+            args.tracker != "copy"
+            or args.direct
+            or args.shuffle
+            or not set(args.fusion) <= set(RULES) | set(MODES)
+        ):
+            p.error("Expected named goal updates with --tracker copy")
+        navigators = [
+            Navigator(
+                dict(nav.info, fusion=rule, **({"reacquire": True} if rule in MODES else {})),
+                nav.inference,
+                nav.planner,
+            )
+            for nav in navigators
+            for rule in args.fusion
+        ]
+    with serve(navigators, args.port):
         threading.Event().wait()

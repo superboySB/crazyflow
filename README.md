@@ -1,4 +1,37 @@
-# ScaleNav · 让 Crazyflie 看懂指令，绕过眼前的障碍
+# ScaleNav · 飞机绕过障碍后，还记得要找什么吗？
+
+[**看四组并排飞行（31 秒）**](reports/refocus.mp4) · [交互回放 375 条轨迹](reports/refocus.html) · [重训、复飞和消融手册](docs/refocus.md) · [钻缝分支](https://github.com/superboySB/crazyflow/tree/dani-jepa)
+
+**同一起点，目标是右前方的储物柜。** 旧策略在到达前就停下了。新版在转向避让时保留原来的目标，重新对准后再根据 RGB 更新航点。视频左右两边使用相同的四向 ToF 避障网络。下载仓库后双击 `reports/refocus.html`，选择第 2 例、种子 2，在两版策略间切换。拖动时间条能看到航点和机体如何移动。第 23 例种子 0 还可以看到飞机一直找不到出路的情形。
+
+## 最新结果 · 短程指令导航
+
+[Open Solved JEPA](https://github.com/vanwayplus/open_solved_jepa) 用于上层的动作条件转移训练。每个窗口四帧，连续递推三次，同时约束不同观测下预测的终点。飞行时只融合相邻两拍的视觉表征，使用里程计把航点保持在起飞坐标系中。绕开障碍后，**方向跟随新画面快速修正，剩余距离缓慢更新**。BC 使用同样的视觉塔、几何监督、航点规则、四向 ToF 权重和动力学。
+
+| 三种子成功次数 | 旧短程 JEPA | 新 JEPA `guj` | 同设置 BC `gub` | JEPA 相对 BC |
+|---|---:|---:|---:|---:|
+| 71 个直线受阻起点 | 86/213 | **131/213** | 125/213 | +2.82 个百分点 |
+| 其中首帧可辨的 25 个 | 42/75 | **62/75** | 58/75 | +5.33 个百分点 |
+| 原基准 157 条指令 | 398/471 | **405/471** | 389/471 | +3.40 个百分点 |
+| 另抽 29 个受阻起点 | 10/87 | **20/87** | 19/87 | +1.15 个百分点 |
+
+表内均零碰撞。旧 JEPA 只改跟踪策略就可达到 126/213。**大部分收益来自航点更新和脱困。** 对比先固定的新版，分开更新后，在双方都越过阻挡末端投影且都有航点的 158 对里，平均平面误差从 1.210 m 降至 1.078 m。原基准 SPL 从旧版 0.791 降到 0.774。71 例中对 BC 的成功率差 95% 区间为 [−2.26, +8.85] 个百分点，仍不能断言稳定领先。
+
+训练、验证、测试房间互斥。绕障起点沿用测试房间和指令，71 例多次参与调参。先固定的 `gsj` 在 71 例比同设置 BC 多成功 13 次，在追加的 29 例反而少 3 次。`guj` 是看过这批结果后追加的实验。新起点的独立首帧复核只有 4/29 能确认目标。全部数据及负结果见[11,726 次飞行](docs/refocus.md)、[转移训练](docs/consistent.md)、[视角偏移训练](docs/offset.md)和[失败分析](docs/reacquisition.md)。
+
+**想复飞新版**，先按[准备手册](docs/setup.md)完成前两节，两个终端设置同一数据盘 `NAV_ROOT`，按下列命令运行。先等 A 的六个端口就绪。BC 用 `assets/consistent/bc` 与 `gsb=slide gub=bearingfree` 替换两端对应参数。训练和汇总见[完整步骤](docs/refocus.md#复现)。
+
+```bash
+# 终端 A
+NAV_GPU=0 ./nav torch scripts/refocus_suite.py serve \
+  --checkpoints assets/consistent/jepa --trials gsj=slide guj=bearingfree
+
+# 终端 B
+NAV_GPU=1 ./nav python scripts/refocus_suite.py fly \
+  --checkpoints assets/consistent/jepa --trials gsj=slide guj=bearingfree --jobs 4
+```
+
+## 旧版演示 · 关闭四向避障会发生什么？
 
 [**观看五段绕障 MP4（720p，49 秒）**](reports/detours.mp4) · [离线播放器](reports/flight.html) · [重飞五个场景](docs/detours.md) · [筛选与训练](docs/short.md) · [钻缝分支](https://github.com/superboySB/crazyflow/tree/dani-jepa)
 
@@ -8,7 +41,7 @@
 
 飞机每 250 ms 接收一幅 3DGS 前视 RGB 和四面各 8×8 的模拟测距。上层根据指令和画面给出局部航点及停车概率，下层从 11 条候选命令中选择动作。Crazyflow 以 500 Hz 积分。俯视图中的青线和橙线分别来自开启、关闭避障的两次闭环飞行。五段均选自成功绕行且关闭避障会碰撞的样例。
 
-## 结果速览
+### 旧短程基线
 
 短程训练从 2,460 条示教中保留 1,164 条。按路程、转角、初始水平视场和终点持续离开视野的时间过滤，尽量减少长程记忆需求。验证集和测试房间保持不变。每个起点配对三个训练种子，以下两列共用四向避障，碰撞均为零。
 
@@ -33,6 +66,9 @@ git clone --branch scale-nav https://github.com/superboySB/crazyflow.git
 cd crazyflow
 export NAV_ROOT=/diff/dzp_is_sb/tencent-231/scale-nav
 ./nav build
+./nav python scripts/summarize_refocus.py --verify
+./nav python scripts/summarize_consistent.py --verify
+./nav python scripts/summarize_offset.py --verify
 ./nav python scripts/summarize_detours.py --verify
 ./nav python scripts/detour_reach.py --verify
 ./nav python scripts/summarize_short.py --verify
@@ -79,7 +115,7 @@ NAV_GPU=1 ./nav python scripts/render_detours.py --flights /nav/runs/detours/fli
 
 ## 4. 训练与导出
 
-视频中的模型按[短程重训步骤](docs/short.md)重新构建训练窗口，用 `--short-routes` 选出示教。以下命令用于全量对照。
+旧版五段视频中的模型按[短程重训步骤](docs/short.md)重新构建训练窗口，用 `--short-routes` 选出示教。以下命令用于全量对照。
 
 先按[准备手册第 3 节](docs/setup.md)生成 650 个示教房间的训练与验证缓存。四种训练配方各自训练 3 个种子。基础上层由 `band` 与 `band-bc` 训练，其它单步实验复用同一份权重。`rate` 和 `rate-bc` 额外随机组合相邻动作，每段训练窗口随机使用一步或两步的转移。
 

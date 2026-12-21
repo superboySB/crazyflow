@@ -49,6 +49,11 @@ def test_shortest_geodesic_and_island(nav_file):
     start, goal = [1, 2], [5, 2]
     route = mesh.shortest_path(start, goal)
     assert len(route) == 4 and mesh.first_collision(route) is None
+    assert not len(mesh.shortest_path(start, goal, max_length=4.5))
+    assert not len(mesh.shortest_path(start, [1, 3], max_length=0.75))
+    np.testing.assert_allclose(mesh.shortest_path(start, goal, max_length=4.95), route)
+    with pytest.raises(ValueError):
+        mesh.shortest_path(start, goal, max_length=-1)
     assert mesh.distance(start, goal) == pytest.approx(2 + 2 * np.sqrt(2))
     assert mesh.distance(start, [1, 3]) == 1
     assert mesh.distance(start, start) == 0

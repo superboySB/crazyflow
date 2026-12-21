@@ -153,6 +153,9 @@ class Navigator:
         observed = self.mapping[command] if self.mapping else command
         reactive = getattr(self.inference, "reactive", False)
         allow_stop = True
+        aim = None
+        if self.planner is not None:
+            ranges = np.frombuffer(body, "<f4", offset=RGB_BYTES).reshape(4, 8, 8)
         if reactive:
             # Only the prior ablation receives the preceding raw latent and measured motion.
             prior = self.tracker in ("forecast", "forecast-zero", "copy")
@@ -165,7 +168,19 @@ class Navigator:
                 yaw if self.compass else 0.0,
                 motion if prior else previous,
             )
-            if self.tracker != "carry":
+            if self.info.get("reacquire"):
+                from scale_nav.reacquire import MODES, observe
+
+                memory, waypoint, aim, allow_stop = observe(
+                    old, odom, yaw, out[:2], MODES[self.info["fusion"]], previous, ranges
+                )
+            elif self.info.get("fusion"):
+                from scale_nav.refocus import RULES, update
+
+                memory, waypoint, allow_stop = update(
+                    old, odom, yaw, out[:2], RULES[self.info["fusion"]]
+                )
+            elif self.tracker != "carry":
                 memory, waypoint, allow_stop = bounded_waypoint(
                     old, odom, yaw, out[:2], "sector" if prior else self.tracker
                 )
@@ -177,15 +192,16 @@ class Navigator:
             waypoint = update_waypoint(old, odom, out[:2])
         if not np.isfinite(out).all():
             raise ValueError("Invalid model prediction")
-        base = track(waypoint)
+        if aim is None:
+            aim = waypoint
+        base = track(aim)
         stop = 1.0 if np.linalg.norm(waypoint) <= 0.65 else float(out[2])
         if self.tracker == "lead" and near_next_step(waypoint, odom):
             stop = 1.0
         if not allow_stop:
             stop = 0.0
         if self.planner is not None:
-            ranges = np.frombuffer(body, "<f4", offset=RGB_BYTES).reshape(4, 8, 8)
-            delta = self.planner(ranges, waypoint, base, previous)
+            delta = self.planner(ranges, aim, base, previous)
         else:
             delta = base
         context = (

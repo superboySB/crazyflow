@@ -71,7 +71,7 @@ def _corners(area):
     return np.concatenate(corners)
 
 
-def _visible_path(area, start, end):
+def _visible_path(area, start, end, max_length=np.inf):
     """A* on the continuous polygon visibility graph, generating edges on demand."""
     points = np.vstack([start, end, _corners(area)])
     costs = np.full(len(points), np.inf)
@@ -92,7 +92,8 @@ def _visible_path(area, start, end):
             return np.array(path[::-1])
         visited[i] = True
         total = costs[i] + np.linalg.norm(points - points[i], axis=1)
-        indices = np.flatnonzero(~visited & (total < costs))
+        # The remaining straight distance is a lower bound on every path to the goal.
+        indices = np.flatnonzero(~visited & (total < costs) & (total + to_goal <= max_length))
         if not len(indices):
             continue
         segments = np.empty((len(indices), 2, 2))
@@ -102,6 +103,8 @@ def _visible_path(area, start, end):
             costs[j] = total[j]
             parents[j] = i
             heapq.heappush(queue, (costs[j] + to_goal[j], j))
+    if np.isfinite(max_length):
+        return np.empty((0, 2))
     raise RuntimeError("No visibility path found inside a connected navmesh polygon")
 
 
@@ -142,9 +145,13 @@ class NavMesh:
         exits = np.flatnonzero(~sh.covers(self.area, sh.linestrings(segments)))
         return int(moves[exits[0]] + 1) if len(exits) else None
 
-    def shortest_path(self, start_xz, end_xz) -> np.ndarray:
-        """Shortest planar polyline including both endpoints, empty if disconnected."""
+    def shortest_path(self, start_xz, end_xz, *, max_length=np.inf) -> np.ndarray:
+        """Shortest planar polyline including both endpoints, empty if disconnected or too long."""
         start, end = _point(start_xz), _point(end_xz)
+        if np.isnan(max_length) or max_length < 0:
+            raise ValueError("Expected a nonnegative maximum length")
+        if np.linalg.norm(start - end) > max_length:
+            return np.empty((0, 2))
         connected = sh.covers(self.islands, sh.Point(start)) & sh.covers(
             self.islands, sh.Point(end)
         )
@@ -153,7 +160,7 @@ class NavMesh:
         area = self.islands[connected][0]
         if np.array_equal(start, end) or area.covers(sh.LineString([start, end])):
             return np.array([start, end])
-        return _visible_path(area, start, end)
+        return _visible_path(area, start, end, max_length)
 
     def distance(self, start_xz, end_xz) -> float:
         path = self.shortest_path(start_xz, end_xz)

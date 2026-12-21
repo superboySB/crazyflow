@@ -50,14 +50,14 @@ def bearing(v):
     return np.arctan2(-v[..., 1], v[..., 0])
 
 
-def propose(mesh, t, target, seed):
+def propose(mesh, t, target, seed, exclude=None):
     """Draw starts around the original bearing. Retain only routes with a short free detour."""
     start, goal = np.array([t["start_xyz"], t["goal_xyz"]])[:, [0, 2]]
     view = bearing(goal - start)
     original = habitat_poses(t["start_xyz"], t["start_quat_wxyz"])[3]
     side = wrap(original - bearing(target - start))
     rng = np.random.default_rng(seed)
-    n = 768
+    n = 768 if exclude is None else 4096
     turn = rng.uniform(-0.68, 0.68, n)
     angle = view + turn
     dist = rng.uniform(2.35, 4.45, n)
@@ -70,6 +70,8 @@ def propose(mesh, t, target, seed):
         & (np.linalg.norm(origins - start, axis=1) < 2.65)
         & (np.abs(wrap(yaw - angle)) < 0.45)
     )
+    for old in exclude or []:
+        ok &= np.linalg.norm(origins - old, axis=1) >= 0.5
     idx = np.flatnonzero(ok)
     if not len(idx):
         return
@@ -88,7 +90,7 @@ def propose(mesh, t, target, seed):
         ):
             continue
         # No maps or targets are available to the flight policy.
-        route = mesh.shortest_path(a, goal)
+        route = mesh.shortest_path(a, goal, max_length=4.95 + 1e-8)
         length = np.linalg.norm(np.diff(route, axis=0), axis=1).sum()
         if not len(route) or not dist[j] + 0.025 <= length <= 4.95:
             continue
@@ -107,7 +109,8 @@ def propose(mesh, t, target, seed):
             return
 
 
-def generate(source, data):
+def generate(source, data, resample=False):
+    exclude = json.loads(MANIFEST.read_bytes()) if resample else []
     b = load_benchmark(source)
     scenes = {}
     cases = []
@@ -128,9 +131,14 @@ def generate(source, data):
             obj = labels[str(t["target_instance_id"])]
             target = np.mean([[v["x"], -v["y"]] for v in obj["bounding_box"]], 0)
         eid = t["episode_id"]
-        seed = int.from_bytes(hashlib.sha256((s + "/" + eid).encode()).digest()[:8], "little")
-        for i, pose in enumerate(propose(mesh, t, target, seed)):
-            cases.append({"id": f"{s}-{eid}-{i}", "scene": s, "episode": eid, **pose})
+        salt = "/refocus-v1" if resample else ""
+        seed = int.from_bytes(
+            hashlib.sha256((s + "/" + eid + salt).encode()).digest()[:8], "little"
+        )
+        old = [np.asarray(c["start_xyz"])[[0, 2]] for c in exclude if c["scene"] == s]
+        for i, pose in enumerate(propose(mesh, t, target, seed, old if resample else None)):
+            tag = "r" if resample else ""
+            cases.append({"id": f"{s}-{eid}-{tag}{i}", "scene": s, "episode": eid, **pose})
     return cases
 
 
@@ -139,8 +147,13 @@ def main():
     p.add_argument("--source", type=Path, default=Path("/nav/refs/ScaleNav"))
     p.add_argument("--data", type=Path, default=Path("/nav/data/interior"))
     p.add_argument("--out", type=Path, default=Path("/nav/runs/detours/cases.json"))
+    p.add_argument(
+        "--resample",
+        action="store_true",
+        help="Independent starts at least 50 cm from every original detour in the room",
+    )
     a = p.parse_args()
-    cases = generate(a.source, a.data)
+    cases = generate(a.source, a.data, a.resample)
     print(len(cases), "generated starts in", len({t["scene"] for t in cases}), "scenes")
     a.out.parent.mkdir(exist_ok=True, parents=True)
     a.out.write_text(json.dumps(cases, indent=2, allow_nan=False) + "\n")
