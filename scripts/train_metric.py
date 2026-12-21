@@ -31,6 +31,12 @@ def prepare(args, device="cuda"):
         device=device,
     )
     eps = load_episodes(data.source, instructions="diverse")
+    if getattr(args, "short_routes", False):
+        from scripts.short_routes import restrict
+
+        if not args.siglip_text:
+            raise ValueError("Short-route training needs the independent SigLIP text cache")
+        restrict(data, eps)
     data.yaw = torch.as_tensor(
         np.concatenate([habitat_yaw(e.quats)[0] - habitat_yaw(e.quats) for e in eps]),
         dtype=torch.float32,
@@ -262,6 +268,8 @@ def run(args, data, seed):
         "mirror": data.mirror_sha,
         "labels": digest(data.root / "pack" / "labels.npz"),
     }
+    if hasattr(data, "short"):
+        config["short_routes"] = data.short
     if not args.siglip_text:
         config.update(
             reflected=digest(args.reflected),
@@ -362,6 +370,7 @@ if __name__ == "__main__":
     for key in ("root", "source", "output"):
         p.add_argument("--" + key, type=Path, required=True)
     p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
+    p.add_argument("--short-routes", action="store_true")
     p.add_argument("--dual", action="store_true")
     p.add_argument("--compass", action="store_true")
     p.add_argument("--centered", action="store_true")

@@ -1,51 +1,65 @@
-# ScaleNav · 让 Crazyflie 听指令飞到门边
+# ScaleNav · 让 Crazyflie 看懂指令，绕过眼前的障碍
 
-一条指令、一幅前视 RGB 画面、四面各 8×8 的测距阵列。上层预测机体系航点和停车概率，下层从 11 条候选命令中选择动作。Crazyflow 以 500 Hz 执行动力学，每 250 ms 重新观察并决策。
+[**观看五段绕障 MP4（720p，49 秒）**](reports/detours.mp4) · [离线播放器](reports/flight.html) · [重飞五个场景](docs/detours.md) · [筛选与训练](docs/short.md) · [钻缝分支](https://github.com/superboySB/crazyflow/tree/dani-jepa)
 
-**45 个房间，157 条短程指令，3 个独立训练种子。** 同源测距加近场制动（`band`）成功 **397/471（84.29%）**，零碰撞，SPL 0.788。相同避障底座的 BC 成功 **392/471（83.23%）**，也零碰撞。按房间配对，成功率差为 +1.06 个百分点，95% 区间 [−1.75, +3.87]。这轮最明确的改善是测距与碰撞几何一致后，原来的 20 次碰撞全部消失。上层 JEPA 相对 BC 的优势仍需新房间验证。
+[![Crazyflie 在五个房间辨认目标并绕障。左侧为 3DGS 前视画面，下方是四向净空，右侧叠加关闭避障后的碰撞位置。](reports/flight.gif)](reports/detours.mp4)
 
-![真实仿真回放。左侧是前视 3DGS，右侧为轨迹和航点，下方显示四面净空及播放进度。](reports/flight.gif)
+**第一段从卡丁车赛道起飞。** 右前方就是红色卡丁车，直飞会碰到赛道边界。相同的航点网络和起飞姿态，关闭四向避障时 1.52 秒发生碰撞，打开后飞机向侧面绕行，5.50 秒主动停车。视频还展示了柜子、站立的人、婚纱和花束。下载仓库后直接打开 `reports/flight.html` 即可按章节跳转，请保留同目录的 `detours.mp4`。
 
-下载后用浏览器打开 [交互回放](reports/flight.html)，无需下载模型或场景。点右上角切换策略，拖动进度条观察左前方边界。这个例子专门展示改测距的影响，选用同一房间、指令和种子 1。原 3DGS 测距在第 7 拍发生碰撞，直接使用同源测距（`aligned`）时 JEPA 第 21 拍成功停车，BC 第 19 拍误停。动图对应 `aligned`，表中的 `band` 还改变了避障网络的干预距离。俯视图和终点评分只在回放时绘制。
+飞机每 250 ms 接收一幅 3DGS 前视 RGB 和四面各 8×8 的模拟测距。上层根据指令和画面给出局部航点及停车概率，下层从 11 条候选命令中选择动作。Crazyflow 以 500 Hz 积分。俯视图中的青线和橙线分别来自开启、关闭避障的两次闭环飞行。五段均选自成功绕行且关闭避障会碰撞的样例。
 
-[准备数据](docs/setup.md) · [所有对照和置信区间](reports/room.md) · [避障训练](docs/tof_forks.md) · [独立避障报告](reports/tof_forks.md) · [钻缝分支](https://github.com/superboySB/crazyflow/tree/dani-jepa)
+## 结果速览
+
+短程训练从 2,460 条示教中保留 1,164 条。按路程、转角、初始水平视场和终点持续离开视野的时间过滤，尽量减少长程记忆需求。验证集和测试房间保持不变。每个起点配对三个训练种子，以下两列共用四向避障，碰撞均为零。
+
+| 评测 | 短程 JEPA | 短程 BC | 关闭避障后的短程 JEPA |
+|---|---:|---:|---:|
+| 原基准，45 个房间、157 条指令 | **398/471（84.50%）** | 381/471（80.89%） | 未测 |
+| 新绕障起点中，首帧目标可辨的 25 例 | **42/75（56.00%）** | 42/75（56.00%） | 9/75 成功，50 次碰撞 |
+| 新绕障起点全部 71 例，含上述 25 例 | **86/213（40.38%）** | 79/213（37.09%） | 30/213 成功，118 次碰撞 |
+
+在原基准上，短程 JEPA 相对短程 BC 提高 **3.61 个百分点**，按房间配对的 95% 区间为 [+0.78, +6.67]。全量训练的 JEPA 在这里成功 397/471，在首帧可辨组成功 47/75。缩短示教后，原验证集的加权航点误差从 0.6654 m 升至 0.8276 m。**新起点上的主要收益来自避障**，短程 JEPA 与 BC 在首帧可辨组打平。误停仍是首要失败原因。
+
+新起点复用测试房间、目标和指令，参考最短路均不超过 4.76 m。换位置后可能有遮挡或方位歧义，所以分别报告[首帧复核](assets/detours/visibility.json)与全部压力测试。可见性复核和回放选择都未用于训练。这里的净空按判碰网格模拟，无法据此推断实体传感器上的表现。
+
+[准备数据](docs/setup.md) · [1,704 次绕障飞行](docs/detours.md) · [短程训练及原基准结果](docs/short.md) · [全量训练与测距对照](reports/room.md) · [避障训练](docs/tof_forks.md) · [独立避障报告](reports/tof_forks.md)
 
 ## 1. 离线复核结果
 
-已有 Docker 环境可先在 CPU 复核逐场结果。新机器先阅读[环境与目录](docs/setup.md)，将仓库和 `NAV_ROOT` 放在数据盘。所有命令从本分支根目录运行。
+在 Linux 上用 Git 和 Docker 运行。将仓库和 `NAV_ROOT` 置于数据盘。有兼容镜像时按[环境说明](docs/setup.md)设置镜像名并跳过构建。以下检查只读取发布文件，无需场景和 GPU。
 
 ```bash
+git clone --branch scale-nav https://github.com/superboySB/crazyflow.git
+cd crazyflow
 export NAV_ROOT=/diff/dzp_is_sb/tencent-231/scale-nav
 ./nav build
+./nav python scripts/summarize_detours.py --verify
+./nav python scripts/summarize_short.py --verify
 ./nav python scripts/summarize_room.py --verify
 ./nav python scripts/room_training.py
 ./nav python scripts/summarize_tof_forks.py --verify
 ```
 
-上面三条校验分别复算 [各航次结局与 SPL](reports/room.json)、核对 [12 次上层训练的逐轮指标与选模](reports/training.json)，再复算 [独立避障结果](reports/tof_forks.json)。校验只读取发布包。需要实际复飞时，按[准备手册第 1、2 节](docs/setup.md)构建 Torch 镜像、取固定版本的源码、冻结视觉塔和 45 个有授权的场景，并恢复 [SigLIP 语言向量](assets/language)。`./nav fetch --metric` 要在 `./nav build` 之后运行。
+## 2. 在五个房间复飞
 
-## 2. 在一个房间里复飞
+先按[准备手册第 1、2 节](docs/setup.md)取得固定版本源码、冻结视觉塔和获授权场景，恢复 SigLIP 文本缓存。两个终端使用同一 `NAV_ROOT`。终端 A 启动短程 JEPA 服务，等三个端口均显示 ready。
 
-两个终端都设置同一 `NAV_ROOT`。终端 A 启动模型，看到 `wp-net-2 ready` 后保持运行。默认在 127.0.0.1 的 23200–23202 端口分别服务种子 0、1、2。两边均可用 `--port` 更改起始端口。
+```bash
+NAV_GPU=0 ./nav torch scripts/detour_suite.py serve short-jepa
+```
+
+在终端 B 执行以下命令。输出在 `$NAV_ROOT/runs/detours/media`。完整复飞四组和只用已发布记录重新渲染的方法见[绕障实验手册](docs/detours.md)。
 
 ```bash
 export NAV_ROOT=/diff/dzp_is_sb/tencent-231/scale-nav
-NAV_GPU=0 ./nav torch scripts/room_suite.py serve band
+NAV_GPU=1 ./nav python scripts/detour_suite.py fly short-jepa --demo
+NAV_GPU=1 ./nav python scripts/render_detours.py --flights /nav/runs/detours/flights
+./nav python scripts/detour_movie.py
 ```
 
-终端 B 运行 0058_839911 房间的 3 条指令和 3 个种子，再把其中一条轨迹重渲染为自包含页面。浏览器打开数据盘上的 `runs/room/band/demo.html` 即可。额外的俯视边界不会发给模型。
+## 3. 在原始 45 个房间对比 BC
 
-```bash
-export NAV_ROOT=/diff/dzp_is_sb/tencent-231/scale-nav
-export NAV_GPU=1
-./nav python scripts/room_suite.py demo band
-./nav python scripts/replay_room.py --demo --trial JEPA=room/band \
-  --output /nav/runs/room/band/demo.html
-```
-
-## 3. 跑完 45 个房间并对比 BC
-
-保持终端 A 的 `band` 服务，在 B 执行第一行。跑完后在 A 用 Ctrl+C 停掉旧服务，改用 `serve band-bc`，再执行余下两行。每次完整运行包含 8 个分片，默认串行。显存足够时可在 `eval` 命令末尾加 `--jobs 4` 或 `--jobs 8`。中断后用原命令恢复。换权重或配置请用新的 `--run` 目录。
+**短程模型**的完整复飞、训练 ID 与权重校验见[短程实验手册](docs/short.md)。以下为**全量训练**的历史基线，用于隔离测距方式和避障底座的影响。先在终端 A 停掉短程服务，运行 `NAV_GPU=0 ./nav torch scripts/room_suite.py serve band`。在 B 设置 `export NAV_GPU=1`，执行第一行。随后在 A 按 Ctrl+C 改用 `serve band-bc`，再在 B 执行余下两行。默认串行运行八个分片，显存足够时可以在 `eval` 末尾加 `--jobs 4`。更换权重时使用新的 `--run` 目录。
 
 ```bash
 ./nav python scripts/room_suite.py eval band
@@ -55,7 +69,7 @@ export NAV_GPU=1
 
 结果保存在 `$NAV_ROOT/runs/room/{band,band-bc}/eval/`。`episode_results.jsonl` 逐拍记录姿态、指令、航点、各面最小测距和终止原因。`episode_reach.jsonl` 是离线停车诊断。**只有主动停车并通过原语义判定才算成功**，途经目标区、碰撞或超时均不算。汇总文件默认为 `$NAV_ROOT/runs/room.json`。可给 `room_suite.py` 的任一命令追加 `--dry-run` 查看完整参数。
 
-[对照表](reports/room.md)列出了全部试验名。按上述方法分别跑 `splat`、`splat-bc`、`aligned`、`aligned-bc` 后，用以下命令检查测距和重建首页的三条轨迹。
+[对照表](reports/room.md)列出了全部试验名。按上述方法分别跑 `splat`、`splat-bc`、`aligned`、`aligned-bc` 后，用以下命令检查测距并重建 0058_839911 房间的三条历史对照轨迹。
 
 ```bash
 ./nav python scripts/check_clearance.py
@@ -63,6 +77,8 @@ export NAV_GPU=1
 ```
 
 ## 4. 训练与导出
+
+视频中的模型按[短程重训步骤](docs/short.md)重新构建训练窗口，用 `--short-routes` 选出示教。以下命令用于全量对照。
 
 先按[准备手册第 3 节](docs/setup.md)生成 650 个示教房间的训练与验证缓存。四种训练配方各自训练 3 个种子。基础上层由 `band` 与 `band-bc` 训练，其它单步实验复用同一份权重。`rate` 和 `rate-bc` 额外随机组合相邻动作，每段训练窗口随机使用一步或两步的转移。
 
@@ -79,7 +95,7 @@ done
 
 ## 5. 模型输入与适用范围
 
-- 上层用冻结的 SigLIP 和 DINOv2 图像塔、SigLIP 文本塔。训练借鉴 [Open Solved JEPA](https://github.com/vanwayplus/open_solved_jepa/tree/83d3af6bd679f65f5573591074dbd1e550533523)，学习给定动作后的表征变化，另有逆动力学、航点与停车损失。两组均训练 8 轮，每轮 472 步，初值、批次及验证准则匹配。每份上层训练网络 13,733,510 参数，部署保留 5,305,204，冻结视觉塔另计。
+- 上层用冻结的 SigLIP 和 DINOv2 图像塔、SigLIP 文本塔。训练借鉴 [Open Solved JEPA](https://github.com/vanwayplus/open_solved_jepa/tree/83d3af6bd679f65f5573591074dbd1e550533523)，学习给定动作后的表征变化，另有逆动力学、航点与停车损失。两组均训练 8 轮，全量每轮 472 步，短程每轮 199 步，初值、批次及验证准则匹配。每份上层训练网络 13,733,510 参数，部署保留 5,305,204，冻结视觉塔另计。
 - 推理只保留上一拍未融合视觉编码，与当前编码等权平均。另用相对里程计维护起飞朝向和局部目标位置。初始航点限制在起飞前方 ±0.65 rad、至少 1.75 m 的示教范围。位移至少 1 m 后才允许停车，需连续两拍确认。这些先验适用于初始视野可见的短程任务。
 - 这里固定高度约 0.35 m。RGB 始终来自 3DGS。`band` 测量的是飞机中心到已计入机体半径的可飞区域边界的距离。它借助仿真几何，不能直接当成真实 L5 传感器精度。控制器只见测距、相对航点、跟踪命令和上一拍命令，拿不到网格、真值目标或语义标签。
 - 2,460 条训练示教来自 618 个房间，140 条验证示教来自另外 32 个房间。测试的 45 个房间与两者互斥。本分支多次查看过同一批测试结果，所有差值均属探索性比较。三个种子共享 157 条任务。跨版本的浮点舍入可能影响临界停车或碰撞。

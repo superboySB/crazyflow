@@ -168,7 +168,10 @@ def identity():
     return {
         str(f.relative_to(base)): digest(f)
         for f in sorted(base.rglob("*"))
-        if f.is_file() and f.suffix in (".pt", ".npz", ".json")
+        if f.is_file()
+        and f.suffix in (".pt", ".npz", ".json")
+        and f.relative_to(base).parts[0]
+        in {"metric-siglip", "sig-bc", "rate", "rate-bc", "tof", "language"}
     }
 
 

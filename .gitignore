@@ -14,6 +14,7 @@ third_party/
 *.ply
 *.navmesh
 *.mp4
+!/reports/detours.mp4
 .env*
 *.egg-info/
 build/
