@@ -1,0 +1,159 @@
+{
+  "forks_sha256": "4e4ae5b22596135243c14cc57d0b1fd405e312619e080e756423e7cf3f4d5d8b",
+  "pairs": 2048,
+  "horizon_s": 0.2,
+  "seed": 231,
+  "batch": 64,
+  "moving_mps": 0.35,
+  "results": [
+    {
+      "variant": "tiny",
+      "mode": "fork",
+      "seed": 0,
+      "step": 18000,
+      "checkpoint_sha256": "c03e88a2c7dfabe2204ab0c4d5855e6bc5edfd3ab941466952a0c709b17de980",
+      "forecast_calls": 1,
+      "all_sensors": {
+        "all": {
+          "pairs": 2048,
+          "matched": 0.04353757215935217,
+          "flipped": 1.3562125374672278,
+          "copied": 0.6086270592397905,
+          "target_gap": 1.3865738794520939,
+          "predicted_gap": 1.3083066640904315,
+          "wins": 2048,
+          "ties": 0,
+          "losses": 0,
+          "assignment_accuracy": 1.0,
+          "chance_accuracy": 0.5,
+          "gain_vs_flipped": 0.9678976775714963,
+          "gain_vs_copied": 0.9284659275357671
+        },
+        "moving": {
+          "pairs": 1714,
+          "matched": 0.04236741610394693,
+          "flipped": 1.2838710747188515,
+          "copied": 0.5589367709256621,
+          "target_gap": 1.3132033994555623,
+          "predicted_gap": 1.2388348107787173,
+          "wins": 1714,
+          "ties": 0,
+          "losses": 0,
+          "assignment_accuracy": 1.0,
+          "chance_accuracy": 0.5,
+          "gain_vs_flipped": 0.9670002565380447,
+          "gain_vs_copied": 0.924199984134553
+        },
+        "slow": {
+          "pairs": 334,
+          "matched": 0.04954250473110242,
+          "flipped": 1.7274498642657803,
+          "copied": 0.8636245268158868,
+          "target_gap": 1.7630918516498635,
+          "predicted_gap": 1.6648179113247994,
+          "wins": 334,
+          "ties": 0,
+          "losses": 0,
+          "assignment_accuracy": 1.0,
+          "chance_accuracy": 0.5,
+          "gain_vs_flipped": 0.9713204384359024,
+          "gain_vs_copied": 0.9426342082782646
+        }
+      },
+      "no_previous_action": {
+        "all": {
+          "pairs": 2048,
+          "matched": 0.04353757215935217,
+          "flipped": 1.3562125374672278,
+          "copied": 0.6086270592397905,
+          "target_gap": 1.3865738794520939,
+          "predicted_gap": 1.3083066640904315,
+          "wins": 2048,
+          "ties": 0,
+          "losses": 0,
+          "assignment_accuracy": 1.0,
+          "chance_accuracy": 0.5,
+          "gain_vs_flipped": 0.9678976775714963,
+          "gain_vs_copied": 0.9284659275357671
+        },
+        "moving": {
+          "pairs": 1714,
+          "matched": 0.04236741610394693,
+          "flipped": 1.2838710747188515,
+          "copied": 0.5589367709256621,
+          "target_gap": 1.3132033994555623,
+          "predicted_gap": 1.2388348107787173,
+          "wins": 1714,
+          "ties": 0,
+          "losses": 0,
+          "assignment_accuracy": 1.0,
+          "chance_accuracy": 0.5,
+          "gain_vs_flipped": 0.9670002565380447,
+          "gain_vs_copied": 0.924199984134553
+        },
+        "slow": {
+          "pairs": 334,
+          "matched": 0.04954250473110242,
+          "flipped": 1.7274498642657803,
+          "copied": 0.8636245268158868,
+          "target_gap": 1.7630918516498635,
+          "predicted_gap": 1.6648179113247994,
+          "wins": 334,
+          "ties": 0,
+          "losses": 0,
+          "assignment_accuracy": 1.0,
+          "chance_accuracy": 0.5,
+          "gain_vs_flipped": 0.9713204384359024,
+          "gain_vs_copied": 0.9426342082782646
+        }
+      },
+      "rgb_only": {
+        "all": {
+          "pairs": 2048,
+          "matched": 0.5273612196376226,
+          "flipped": 0.8412898801896922,
+          "copied": 0.3398694539829652,
+          "target_gap": 0.8403822434703596,
+          "predicted_gap": 1.043127409192561,
+          "wins": 1719,
+          "ties": 0,
+          "losses": 329,
+          "assignment_accuracy": 0.83935546875,
+          "chance_accuracy": 0.5,
+          "gain_vs_flipped": 0.37315159488342553,
+          "gain_vs_copied": -0.5516581836273371
+        },
+        "moving": {
+          "pairs": 1714,
+          "matched": 0.5175718110451423,
+          "flipped": 0.7773596436185014,
+          "copied": 0.3107364326769342,
+          "target_gap": 0.780478813859406,
+          "predicted_gap": 0.9704645077008419,
+          "wins": 1398,
+          "ties": 0,
+          "losses": 316,
+          "assignment_accuracy": 0.8156359393232205,
+          "chance_accuracy": 0.5,
+          "gain_vs_flipped": 0.33419258988552936,
+          "gain_vs_copied": -0.66562963533552
+        },
+        "slow": {
+          "pairs": 334,
+          "matched": 0.5775978852888539,
+          "flipped": 1.169363010378377,
+          "copied": 0.4893724435594233,
+          "target_gap": 1.1477908612942354,
+          "predicted_gap": 1.416014274931502,
+          "wins": 321,
+          "ties": 0,
+          "losses": 13,
+          "assignment_accuracy": 0.9610778443113772,
+          "chance_accuracy": 0.5,
+          "gain_vs_flipped": 0.5060576739964116,
+          "gain_vs_copied": -0.18028281504313526
+        }
+      }
+    }
+  ]
+}

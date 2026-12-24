@@ -31,3 +31,16 @@ site/
 .DS_Store
 Thumbs.db
 .claude
+
+# Local simulation data and training outputs
+/data/
+/runs/
+.ruff_cache/
+__pycache__/
+
+# Small, versioned flight checkpoints and experiment reports
+!/aer/assets/tiny-fork.pt
+!/aer/assets/tiny-bc.pt
+!/aer/assets/prompts.pt
+!/aer/assets/probe.json
+!/aer/assets/results.json

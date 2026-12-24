@@ -1,3 +1,25 @@
+# Aer-JEPA · 一帧 RGB，飞到指定的门前
+
+同一间房、相同起点，左边收到「飞到红门」，右边收到「飞到蓝门」。飞机先升高看清门的位置，再绕过柜子，最后在门前悬停。两架飞机各自闭环飞行。点动图可以打开四组完整对照。
+
+[![两条指令下的独立飞行、实时姿态和轨迹](aer/assets/doors.gif)](aer/assets/doors.mp4)
+
+**1,343,866 个在线参数**，包含视觉编码器。20 Hz 直接输出滚转、俯仰、偏航和总推力，附加停止概率。输入为前视单目 RGB、机载状态和缓存指令，无 ToF、GPS、目标坐标、地图或航点规划器。
+
+| Crazyflow 仿真，每个房间飞红、蓝两次 | Tiny JEPA | 同规模 BC |
+|---|---:|---:|
+| 新房间，512 间，发布权重 | 1,024 / 1,024 | 1,023 / 1,024 |
+| 更远、更高遮挡和新措辞，512 间，发布权重 | 994 / 1,024 | 979 / 1,024 |
+| 加难测试，三个训练种子的平均成功率 | 95.41% | 93.82% |
+
+在标准测试中，有 626 条直线路径会碰到柜子，发布的 JEPA 全部从侧面通过。仅把柜子从画面中隐藏，保留物理碰撞体，会撞柜 285 次。普通测试已接近饱和，加难测试中 JEPA 合计碰撞 8 次，BC 4 次。数据来自程序生成的静态双门房间，尚无真机验证。
+
+**[使用与复现实验](aer/README.md)** · [环境安装](aer/SETUP.md) · [四个房间的 MP4](aer/assets/doors.mp4) · [逐项成绩](aer/assets/results.json) · [预训练权重](aer/assets/)
+
+该研究分支保留 Crazyflow 的 `Sim` 和 `Control.attitude` 用法。下方为原版模拟器说明。
+
+---
+
 <p align="center">
   <img src="https://github.com/learnsyslab/crazyflow/raw/main/docs/img/logo.svg" alt="Crazyflow Logo" width="300"><br>
   <picture>

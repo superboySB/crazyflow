@@ -1,0 +1,18 @@
+# Aer-JEPA model, SigLIP text and replay. Install the matching PyTorch CUDA
+# wheels first (see SETUP.md). Crazyflow itself is installed from this checkout.
+torch==2.11.0
+torchvision==0.26.0
+numpy==2.5.5
+scipy==1.18.1
+timm==1.0.15
+einops==0.8.1
+transformers==4.49.0
+huggingface-hub==0.29.3
+tokenizers==0.21.1
+safetensors==0.5.3
+sentencepiece==0.2.0
+protobuf==7.37.0
+av==16.1.0
+Pillow==13.0.0
+matplotlib==3.11.2
+pytest==9.2.0
