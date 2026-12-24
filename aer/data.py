@@ -7,7 +7,27 @@ from pathlib import Path
 import numpy as np
 
 from aer.physics import Flight
-from aer.task import STEPS, arrived, attitude, contact, obstruction, sample, teacher
+from aer.task import STEPS, Cases, arrived, attitude, contact, obstruction, sample, teacher
+
+
+def exit_cases(count: int, split: str, index: int) -> Cases:
+    """Start just past the cabinet with outward momentum, often on the wrong side."""
+    if split not in ("train", "validation"):
+        raise ValueError("Correction data is for training and validation only")
+    room, state, goal, prompt = sample(count, split, 4000 + index, layout="screen")
+    rng = np.random.default_rng([634103, index, int(split == "train")])
+    # Each pair faces the same visual scene. The two instructions require either
+    # returning across the room or approaching the door on this side.
+    r = rng.uniform(size=(count // 2, 8)).repeat(2, axis=0)
+    sign = np.where(r[:, 0] < 0.5, -1, 1)
+    state[:, 0] = room[:, 8] + room[:, 10] + 0.18 + 0.42 * r[:, 1]
+    state[:, 1] = sign * (room[:, 11] + 0.24 + 0.78 * r[:, 2])
+    state[:, 2] = 1.63 + 0.78 * r[:, 3]
+    state[:, 3] = 0.55 + 0.92 * r[:, 4]
+    state[:, 4] = sign * (1.38 * r[:, 5] - 0.35)
+    state[:, 5] = -0.64 * r[:, 6]
+    state[:, 8] = sign * (0.73 * r[:, 7] - 0.36)
+    return room, state, goal, prompt
 
 
 def rollout(
@@ -21,6 +41,8 @@ def rollout(
     peek: bool = False,
     mixed: bool = False,
     survey: bool = False,
+    high: bool = False,
+    loft: bool = False,
 ) -> dict[str, np.ndarray]:
     """Keep collision-free approaches with a stable final hover."""
     rng = np.random.default_rng(seed)
@@ -36,7 +58,7 @@ def rollout(
     blocked = obstruction(scene, initial, goal)
     stable = np.zeros(n, int)
     for _ in range(STEPS):
-        truth = teacher(scene, state, goal, peek=peek, survey=survey)
+        truth = teacher(scene, state, goal, peek=peek, survey=survey, high=high, loft=loft)
         perturb = 0.88 * perturb + 0.475 * rng.standard_normal((n, 4), dtype=np.float32) * scale
         done = arrived(state, goal)
         stable = np.where(done, stable + 1, 0)
@@ -71,7 +93,17 @@ if __name__ == "__main__":
         action="store_true",
         help="Ascend before choosing a side, with a higher sightline than --peek",
     )
+    p.add_argument(
+        "--layout", choices=("center", "mixed", "wide", "screen", "slalom", "parallel", "routes")
+    )
+    p.add_argument(
+        "--high",
+        action="store_true",
+        help="Higher observation altitude and faster cruise for distant rooms",
+    )
+    p.add_argument("--loft", action="store_true", help="Raise the survey altitude to 2.43 m")
     p.add_argument("--mixed", action="store_true")
+    p.add_argument("--exit-recovery", action="store_true", help="Paired post-cabinet approaches")
     a = p.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     if any(a.out.glob("train-*.npz")) or any(a.out.glob("forks-*.npz")):
@@ -81,14 +113,21 @@ if __name__ == "__main__":
         for j in range(-1, a.batches):
             start = time.monotonic()
             split = "validation" if j < 0 else "train"
-            scenes = sample(a.batch, split, max(j, 0), layout="mixed" if a.mixed else "center")
+            if a.exit_recovery:
+                scenes = exit_cases(a.batch, split, max(j, 0))
+            else:
+                scenes = sample(
+                    a.batch, split, max(j, 0), layout=a.layout or ("mixed" if a.mixed else "center")
+                )
             d = rollout(
                 flight,
                 *scenes,
                 123456 + j,
                 noise=j >= 0,
                 peek=a.peek,
-                mixed=a.mixed,
+                mixed=a.mixed or a.layout in ("mixed", "wide", "slalom", "parallel", "routes"),
+                high=a.high or a.exit_recovery,
+                loft=a.loft,
                 survey=a.survey,
             )
             name = "validation" if j < 0 else f"train-{j:03d}"

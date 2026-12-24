@@ -70,13 +70,18 @@ def test_body_rotation_moves_projection() -> None:
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="requires CUDA")
-def test_triton_matches_torch() -> None:
+@pytest.mark.parametrize("dual", [False, True])
+def test_triton_matches_torch(dual: bool) -> None:
     """Odd pixel counts cover the masked tail of the last GPU block."""
     scene, state = _room(8)
     g = torch.Generator().manual_seed(2026)
     scene[:, 13:] = torch.rand((8, 5), generator=g)
     state[:, 6:9] = torch.rand((8, 3), generator=g) * 0.48 - 0.24
     scene[::2, 12] = 1.8
+    if dual:
+        second = torch.tensor([3.65, -0.85, 0.3, 1.1, 1.96]).repeat(8, 1)
+        second[::3, 4] = 0
+        scene = torch.cat((scene, second), dim=1)
     rgb = render(scene.cuda(), state.cuda(), 63, 97).cpu().float()
     ref = render(scene, state, 63, 97).float()
     # Small trig differences can move an edge through a pixel centre.
@@ -98,3 +103,49 @@ def test_cabinet_position_and_height_do_not_affect_empty_room() -> None:
     assert not _red(frames[3]).any()
     assert not _red(frames[4]).any()
     torch.testing.assert_close(_red(frames[5]), _red(frames[0]))
+
+
+def test_single_cabinet_in_either_slot_matches_legacy_scene() -> None:
+    """An empty extra slot has no effect on any pixel, including floor shadows."""
+    room, state = _room(3)
+    room[:, 12] = torch.tensor([0.0, 1.9, 1.42])
+    expected = render(room, state)
+    dual = torch.cat((room, torch.zeros(3, 5)), dim=1)
+    assert torch.equal(render(dual, state), expected)
+    dual[:, 18:23] = room[:, 8:13]
+    dual[:, 12] = 0
+    assert torch.equal(render(dual, state), expected)
+
+
+def test_nearest_cabinet_front_top_and_side() -> None:
+    """Aim at three faces of a nearer cabinet, then exchange the two storage slots."""
+    near, state = _room(3)
+    near[:, 8:13] = torch.tensor([1.9, 0.28, 0.4, 0.4, 1.5])
+    far = near.clone()
+    far[:, 8:13] = torch.tensor([3.65, 0.17, 0.4, 1.2, 2.3])
+    state[1, 2] = 2
+    state[1, 7] = math.atan2(0.5, 1.9)
+    state[2, 1] = -1
+    state[2, 8] = math.atan2(0.88, 1.9)
+    both = render(torch.cat((near, far[:, 8:13]), dim=1), state, 65, 97)
+    swapped = render(torch.cat((far, near[:, 8:13]), dim=1), state, 65, 97)
+    assert torch.equal(both, swapped)
+    center = both[:, :, 32, 48]
+    assert torch.equal(center, render(near, state, 65, 97)[:, :, 32, 48])
+    assert (center != render(far, state, 65, 97)[:, :, 32, 48]).any(dim=1).all()
+
+
+def test_floor_shadow_at_each_cabinet() -> None:
+    """A floor point 15 cm in front of either box darkens independently."""
+    room, state = _room(2)
+    state[:, 1] = torch.tensor([-1.0, 1.0])
+    state[:, 7] = math.atan2(1.175, 2)
+    first = torch.tensor([2.5, -1.0, 0.35, 0.4, 1.8])
+    second = torch.tensor([2.5, 1.0, 0.35, 0.4, 1.8])
+    dual = torch.cat((room, second.repeat(2, 1)), dim=1)
+    dual[:, 8:13] = first
+    clear = render(room, state, 1, 1)
+    shaded = render(dual, state, 1, 1)
+    assert (shaded < clear).all()
+    dual[0, 12] = dual[1, 22] = 0
+    assert torch.equal(render(dual, state, 1, 1), clear)

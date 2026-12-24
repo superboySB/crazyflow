@@ -43,6 +43,8 @@ class Camera(nn.Module):
         widths = [64, 128, 192, 320] if wide else [24, 48, 80, 112]
         if dim == 64:
             widths = [16, 24, 48, 72]
+        if dim == 32:
+            widths = [16, 24, 32, 48]
         layers = []
         previous = 3
         for i, current in enumerate(widths):
@@ -54,7 +56,7 @@ class Camera(nn.Module):
                     nn.SiLU(),
                 ]
             )
-            if i >= 1:
+            if i >= (2 if dim == 32 else 1):
                 layers.append(Residual(current))
             previous = current
         if wide:
@@ -177,7 +179,7 @@ class Model(nn.Module):
     def __init__(self, variant: str = "small", mode: str = "jepa") -> None:
         """Use identical initialized deployment modules in matched JEPA/BC pairs."""
         super().__init__()
-        if variant not in {"tiny", "small", "base"} or mode not in {
+        if variant not in {"micro", "tiny", "small", "base"} or mode not in {
             "jepa",
             "delta",
             "fork",
@@ -188,11 +190,23 @@ class Model(nn.Module):
         self.variant = variant
         self.mode = mode
         wide = variant == "base"
-        self.dim = d = {"base": 256, "small": 128, "tiny": 64}[variant]
+        self.dim = d = {"base": 256, "small": 128, "tiny": 64, "micro": 32}[variant]
         self.telemetry = MLP(14, d, d)
         self.camera = Camera(wide, d)
         self.projector = MLP(d, 4 * d, d)
-        self.tangent = CenteredTangentAlignHead(latent_dim=d, fiber_rank=16 if wide else 8)
+        rank = 16 if wide else (4 if d == 32 else 8)
+        self.tangent = CenteredTangentAlignHead(latent_dim=d, fiber_rank=rank)
+        if variant == "micro":
+            # Retain the upstream bilinear map while narrowing its state-dependent Jacobian.
+            self.tangent.state_frame = nn.Sequential(
+                nn.Linear(d, 96),
+                nn.LayerNorm(96),
+                nn.GELU(),
+                nn.Linear(96, 96),
+                nn.LayerNorm(96),
+                nn.GELU(),
+                nn.Linear(96, d * rank),
+            )
         # A learned text-conditioned projection of coarse RGB patches retains spatial
         # information even when the two possible target objects look very similar.
         self.query = nn.Linear(768, 3, bias=False)

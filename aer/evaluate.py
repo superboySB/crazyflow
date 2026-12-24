@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import time
+from itertools import product
 from pathlib import Path
 
 import numpy as np
@@ -30,6 +31,10 @@ MODES = (
     "noise",
     "swap_query",
     "swap_tangent",
+    "stress",
+    "stack",
+    "hide_front",
+    "hide_back",
 )
 
 
@@ -86,8 +91,17 @@ def run(
     n = len(scene)
     device = vectors.device
     cameras = torch.as_tensor(scene, device=device).clone()
-    if mode == "hide":
+    if mode in ("hide_front", "hide_back") and cameras.shape[1] != 23:
+        raise ValueError("Use the slalom layout to hide one cabinet")
+    if mode in ("hide", "hide_front"):
         cameras[:, 12] = 0
+    if mode in ("hide", "hide_back") and cameras.shape[1] == 23:
+        cameras[:, 22] = 0
+    perturbation = None
+    if mode in ("stress", "stack"):
+        from aer.stress import Perturbation
+
+        perturbation = Perturbation(n, device)
     commands = instruction.copy()
     if mode == "swap":
         commands ^= 1
@@ -119,7 +133,9 @@ def run(
         rgb = render(cameras, torch.as_tensor(state.copy(), device=device))
         if mode == "mono":
             rgb = rgb.float().mean(1, keepdim=True).byte().expand_as(rgb)
-        if mode == "delay":
+        if perturbation is not None:
+            rgb, onboard = perturbation(rgb, onboard)
+        if mode in ("delay", "stack"):
             # One camera frame of latency. The telemetry remains current.
             lagged, rgb = rgb, rgb if lagged is None else lagged
         if mode == "noise":
@@ -177,30 +193,50 @@ def evaluate(a: argparse.Namespace) -> None:
     if pack["commands"] != prompts():
         raise ValueError("Text mismatch")
     vectors = pack["vectors"].to(a.device)
-    init = sample(a.count, a.split[0])[1]
+    layouts = [a.layout] if isinstance(a.layout, str) else a.layout
+    names = [(p.parent.name, p.stem) for p in a.checkpoints]
+    if len(set(names)) != len(names):
+        raise ValueError("Use distinct checkpoint directory/file names to avoid output collisions")
+    index = getattr(a, "index", 0)
+    steps = getattr(a, "steps", STEPS)
+    if steps < HOLD:
+        raise ValueError("Evaluation must permit a complete stopping window")
+    init = sample(a.count, a.split[0], index, layout=layouts[0])[1]
     flight = RemoteFlight(init, a.port) if a.port else Flight(init)
     try:
         for path in a.checkpoints:
             net, step = read_policy(path, a.device)
             sha = hashlib.sha256(path.read_bytes()).hexdigest()
-            for split in a.split:
-                cases = sample(a.count, split, layout=a.layout)
+            for split, layout in product(a.split, layouts):
+                cases = sample(a.count, split, index, layout=layout)
                 for mode in a.modes:
                     key = f"{path.parent.name}-{path.stem}-{split}-{mode}"
-                    if a.layout != "center":
-                        key += "-" + a.layout
+                    if layout != "center":
+                        key += "-" + layout
+                    if index:
+                        key += f"-i{index}"
+                    if steps != STEPS:
+                        key += f"-t{steps}"
+                    if a.summary_only and (a.out / (key + ".npz")).exists():
+                        raise FileExistsError(
+                            f"Use a fresh summary directory to preserve {key}.npz"
+                        )
                     start = time.monotonic()
-                    rec = run(flight, net, vectors, cases, mode)
+                    rec = run(flight, net, vectors, cases, mode, steps=steps)
                     m = metrics(rec)
                     meta = dict(
                         split=split,
-                        layout=a.layout,
+                        layout=layout,
                         mode=mode,
                         step=step,
                         sha256=sha,
                         parameters=sum(p.numel() for p in net.parameters()),
                         **m,
                     )
+                    if index:
+                        meta["index"] = index
+                    if steps != STEPS:
+                        meta["steps"] = steps
                     print(key, round(time.monotonic() - start, 2), meta, flush=True)
                     if not a.summary_only:
                         np.savez_compressed(a.out / (key + ".npz"), **rec)
@@ -215,11 +251,21 @@ if __name__ == "__main__":
     p.add_argument("--text", type=Path, default=Path("/nav/runs/prompts.pt"))
     p.add_argument("--out", type=Path, default=Path("/nav/runs/evaluation"))
     p.add_argument(
-        "--split", nargs="+", choices=["validation", "test", "shift"], default=["validation"]
+        "--split",
+        nargs="+",
+        choices=["validation", "test", "shift", "final", "hard", "confirm", "repeat"],
+        default=["validation"],
     )
     p.add_argument("--modes", nargs="+", choices=MODES, default=["normal"])
-    p.add_argument("--layout", choices=("center", "mixed", "tall", "flank"), default="center")
+    p.add_argument(
+        "--layout",
+        choices=("center", "mixed", "tall", "flank", "wide", "slalom", "parallel", "routes"),
+        nargs="+",
+        default=["center"],
+    )
     p.add_argument("--count", type=int, default=512)
+    p.add_argument("--index", type=int, default=0, help="Independent room draw within each split")
+    p.add_argument("--steps", type=int, default=STEPS, help="Control ticks, default 170 at 20 Hz")
     p.add_argument("--port", type=int)
     p.add_argument("--device", default="cuda")
     p.add_argument("--summary-only", action="store_true")

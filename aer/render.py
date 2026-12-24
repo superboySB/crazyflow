@@ -18,12 +18,28 @@ except ImportError:
 HFOV_DEG = 98.0
 
 
-def _shader(op: ModuleType) -> Callable:
+def _cabinet(op: ModuleType) -> Callable:
+    """Intersect an upright box before the closest known surface on each ray."""
+
+    def intersect(box, x, y, z, ix, iy, iz, limit):  # noqa: ANN001, ANN202
+        bx, by, hx, hy, bh = box
+        ax, ay, az = (bx - x) * ix, (by - y) * iy, (0.5 * bh - z) * iz
+        ex, ey, ez = hx * op.abs(ix), hy * op.abs(iy), 0.5 * bh * op.abs(iz)
+        near = op.maximum(op.maximum(ax - ex, ay - ey), az - ez)
+        far = op.minimum(op.minimum(ax + ex, ay + ey), az + ez)
+        hit = (bh > 0) & (near > 0) & (near <= far) & (near < limit)
+        t = op.where(hit, near, limit)
+        return t, hit, near == (ay - ey), near == (az - ez)
+
+    return intersect
+
+
+def _shader(op: ModuleType, intersect: Callable) -> Callable:
     """Use one set of intersection and appearance equations on CPU and GPU."""
 
     def shade(u, v, scene, pose):  # noqa: ANN001, ANN202
         front, half, ceiling, left, right, width, height, red_left = scene[:8]
-        bx, by, hx, hy, bh, wood, light, paint, offset, tint = scene[8:]
+        bx, by, hx, hy, bh, wood, light, paint, offset, tint = scene[8:18]
         x, y, z, roll, pitch, yaw = pose
         # Rz(yaw) Ry(pitch) Rx(roll) @ [1, u, v]
         sr, cr = op.sin(roll), op.cos(roll)
@@ -40,13 +56,13 @@ def _shader(op: ModuleType) -> Callable:
         tz = (op.where(iz > 0, ceiling, 0.0) - z) * iz
         room_t = op.minimum(op.minimum(tx, ty), tz)
 
-        # Intersect the upright cabinet and reject objects behind a nearer wall.
-        ax, ay, az = (bx - x) * ix, (by - y) * iy, (0.5 * bh - z) * iz
-        ex, ey, ez = hx * op.abs(ix), hy * op.abs(iy), 0.5 * bh * op.abs(iz)
-        near = op.maximum(op.maximum(ax - ex, ay - ey), az - ez)
-        far = op.minimum(op.minimum(ax + ex, ay + ey), az + ez)
-        hit = (bh > 0) & (near > 0) & (near <= far) & (near < room_t)
-        t = op.where(hit, near, room_t)
+        # Resolve depth before evaluating a single drawer texture at each pixel.
+        t, hit, side, top = intersect(scene[8:13], x, y, z, ix, iy, iz, room_t)
+        if len(scene) == 23:
+            t, second, side2, top2 = intersect(scene[18:23], x, y, z, ix, iy, iz, t)
+            hit = hit | second
+            side = op.where(second, side2, side)
+            top = op.where(second, top2, top)
         px, py, pz = x + t * dx, y + t * dy, z + t * dz
 
         # Painted walls, dado rails and baseboard.
@@ -73,6 +89,10 @@ def _shader(op: ModuleType) -> Callable:
         clearance = op.maximum(op.abs(px - bx) - hx, op.abs(py - by) - hy)
         timber *= op.where(edge < 0.16, 0.80, 1.0)
         timber *= op.where((bh > 0) & (clearance < 0.29), 0.62 + clearance, 1.0)
+        if len(scene) == 23:
+            bx2, by2, hx2, hy2, bh2 = scene[18:23]
+            clearance2 = op.maximum(op.abs(px - bx2) - hx2, op.abs(py - by2) - hy2)
+            timber *= op.where((bh2 > 0) & (clearance2 < 0.29), 0.62 + clearance2, 1.0)
         r = op.where(floor, timber, r)
         g = op.where(floor, timber * (0.75 + 0.12 * tint), g)
         b = op.where(floor, timber * (0.54 + 0.19 * tint), b)
@@ -111,8 +131,11 @@ def _shader(op: ModuleType) -> Callable:
         b = op.where(knob, metal, b)
 
         # Storage furniture. Texture and drawer layout are independent of the task.
-        top = near == (az - ez)
-        side = near == (ay - ey)
+        if len(scene) == 23:
+            bx = op.where(second, bx2, bx)
+            by = op.where(second, by2, by)
+            hx = op.where(second, hx2, hx)
+            hy = op.where(second, hy2, hy)
         local = op.where(side, px - bx, py - by)
         extent = op.where(side, hx, hy)
         drawer = pz * 3.1
@@ -134,18 +157,26 @@ def _shader(op: ModuleType) -> Callable:
     return shade
 
 
-_reference = _shader(torch)
+_reference = _shader(torch, _cabinet(torch))
 if triton is not None:
-    _trace = triton.jit(_shader(tl))
+    _trace = triton.jit(_shader(tl, triton.jit(_cabinet(tl))))
 
     @triton.jit
-    def _kernel(scenes, states, out, H: tl.constexpr, W: tl.constexpr, B: tl.constexpr):  # noqa: ANN001, ANN202
+    def _kernel(
+        scenes: tl.tensor,
+        states: tl.tensor,
+        out: tl.tensor,
+        H: tl.constexpr,
+        W: tl.constexpr,
+        B: tl.constexpr,
+        FIELDS: tl.constexpr,
+    ) -> None:
         n = tl.program_id(0)
         p = tl.program_id(1) * B + tl.arange(0, B)
-        s = scenes + n * 18
+        s = scenes + n * FIELDS
         a = states + n * 12
         scene = ()
-        for i in tl.static_range(18):
+        for i in tl.static_range(FIELDS):
             scene += (tl.load(s + i),)
         pose = (
             tl.load(a),
@@ -169,8 +200,8 @@ def render(
     scene: torch.Tensor, state: torch.Tensor, height: int = 64, width: int = 96
 ) -> torch.Tensor:
     """Return uint8 BCHW RGB for the body-mounted pinhole camera with a 98° horizontal FOV."""
-    if scene.ndim != 2 or scene.shape[1] != 18 or state.shape != (scene.shape[0], 12):
-        raise ValueError("Expected one scene [B,18] and one state [B,12] per frame")
+    if scene.ndim != 2 or scene.shape[1] not in (18, 23) or state.shape != (scene.shape[0], 12):
+        raise ValueError("Expected one scene [B,18] or [B,23] and one state [B,12] per frame")
     if scene.device != state.device or scene.dtype != torch.float32 or state.dtype != torch.float32:
         raise ValueError("Scene and state must be float32 tensors on the same device")
     if min(height, width) < 1:
@@ -180,7 +211,7 @@ def render(
         out = scene.new_empty((n, 3, height, width), dtype=torch.uint8)
         with torch.cuda.device(scene.device):
             _kernel[(n, triton.cdiv(height * width, 256))](
-                scene.contiguous(), state.contiguous(), out, height, width, 256
+                scene.contiguous(), state.contiguous(), out, height, width, 256, scene.shape[1]
             )
         return out
     options = {"device": scene.device, "dtype": scene.dtype}

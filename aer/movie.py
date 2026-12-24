@@ -66,8 +66,9 @@ def _text(
 
 def _validate(data: dict[str, np.ndarray], pairs: list[int]) -> None:
     n, steps, _ = data["action"].shape
+    if data["scene"].shape not in ((n, 18), (n, 23)):
+        raise ValueError(f"Expected {n} scenes with 18 or 23 fields")
     for key, shape in {
-        "scene": (n, 18),
         "initial": (n, 12),
         "goal": (n, 3),
         "instruction": (n,),
@@ -110,11 +111,17 @@ def _validate(data: dict[str, np.ndarray], pairs: list[int]) -> None:
                 raise ValueError(f"Invalid samples in row {j}")
 
 
-def _cabinet(scene: np.ndarray) -> str:
-    """Label the actual obstacle in the trace, including shifted and empty rooms."""
-    y, height = scene[9], scene[12]
-    if height <= 0:
+def _cabinets(scene: np.ndarray) -> list[np.ndarray]:
+    """Use the same obstacle order for the map and its height legend."""
+    return [box for box in (scene[8:13], scene[18:23]) if box.size and box[4] > 0]
+
+
+def _legend(boxes: list[np.ndarray]) -> str:
+    if not boxes:
         return "Open room"
+    if len(boxes) == 2:
+        return f"Cabinets   A {boxes[0][4]:.2f} m   B {boxes[1][4]:.2f} m"
+    _, y, _, _, height = boxes[0]
     side = "Center" if abs(y) < 0.65 else ("Left" if y > 0 else "Right")
     return f"{side} cabinet  /  {height:.2f} m tall"
 
@@ -128,7 +135,7 @@ def _plan(scene: np.ndarray) -> tuple[float, float]:
 def _map(d: ImageDraw.ImageDraw, pair: dict[str, np.ndarray], tick: int) -> None:
     scene = pair["scene"][0]
     scale, bottom = _plan(scene)
-    front, half, _, left, right, width, _, red, bx, by, hx, hy, h = scene[:13]
+    front, half, _, left, right, width, _, red = scene[:8]
 
     def pixel(x: float, y: float) -> tuple[int, int]:
         return round(800 - scale * y), round(bottom - scale * x)
@@ -146,12 +153,16 @@ def _map(d: ImageDraw.ImageDraw, pair: dict[str, np.ndarray], tick: int) -> None
         x, _ = pixel(front, y)
         d.line((x - width * scale / 2, y0, x + width * scale / 2, y0), ACCENTS[j], 6)
         d.circle(pixel(*pair["goal"][j, :2]), scale * 0.45, outline=ACCENTS[j], width=2)
-    if h > 0:
+    boxes = _cabinets(scene)
+    for i, (bx, by, hx, hy, _) in enumerate(boxes):
         a, b = pixel(bx + hx, by + hy)
         c, e = pixel(bx - hx, by - hy)
         d.rounded_rectangle((a, b, c, e), 3, "#765532", GOLD, width=2)
-        for y in range(b + 6, e - 3, 7):
-            d.line((a + 4, y, c - 4, y), "#a27a49", 1)
+        if len(boxes) == 2:
+            _text(d, *pixel(bx, by), "AB"[i], max(10, min(15, e - b)), INK, BOLD, "mm")
+        else:
+            for y in range(b + 6, e - 3, 7):
+                d.line((a + 4, y, c - 4, y), "#a27a49", 1)
     for j, color in enumerate(ACCENTS):
         k = min(tick, int(pair["length"][j]))
         positions = [pixel(*state[:2]) for state in pair["state"][j, : k + 1]]
@@ -240,7 +251,8 @@ def _layout(scene: np.ndarray, pair_index: int, ordinal: int, count: int) -> Ima
     _text(d, 800, 185, "Offline overlay", 16, MUTED, "", "mm")
     d.line((668, 577, 932, 577), LINE)
     _text(d, 668, 610, "STOP PROBABILITY", 15, MUTED, BOLD)
-    _text(d, 800, 781, _cabinet(scene), 17, GOLD if scene[12] > 0 else MINT, "", "mm")
+    boxes = _cabinets(scene)
+    _text(d, 800, 781, _legend(boxes), 17, GOLD if boxes else MINT, "", "mm")
     _text(d, 36, 856, "Simulated flight   /   FPV re-rendered from control poses", 16, MUTED)
     return canvas
 

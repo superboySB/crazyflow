@@ -181,8 +181,10 @@ def fork_probe(args: argparse.Namespace) -> dict:
     if args.batch <= 0 or count <= 0:
         raise ValueError("Require a positive batch size and a nonempty fork split")
     indices = np.random.default_rng(args.seed).permutation(total)[:count]
+    if raw["scene"].ndim != 2 or raw["scene"].shape[1] not in (18, 23):
+        raise ValueError("Expected one or two cabinets")
     for key, shape in (
-        ("scene", (18,)),
+        ("scene", (raw["scene"].shape[1],)),
         ("state", (12,)),
         ("previous", (4,)),
         ("action", (2, 4)),

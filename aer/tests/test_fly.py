@@ -12,9 +12,10 @@ from aer.task import HZ, attitude, sample
 
 
 @pytest.mark.parametrize("collision", [False, True])
-def test_fly(collision: bool) -> None:
+@pytest.mark.parametrize("count", [512, 1024])
+def test_fly(collision: bool, count: int) -> None:
     """Distinguish a sustained hover, interrupted stop signal and mid-tick impact."""
-    _, initial, targets, _ = sample(1024, "validation", layout="mixed")
+    _, initial, targets, _ = sample(count, "validation", layout="mixed")
     sim = Mock(state=initial[4:5])
     end = np.zeros((1, 12), np.float32)
     end[0, :3] = targets[5]
@@ -30,7 +31,7 @@ def test_fly(collision: bool) -> None:
         ]
     )
     with patch("aer.fly.Flight", return_value=sim):
-        report = fly(pilot, room=2)
+        report = fly(pilot, room=2, count=count)
     assert report["ticks"] == (1 if collision else HOLD + 2)
     assert report["simulated_s"] == report["ticks"] / HZ
     assert report["collision"] is collision

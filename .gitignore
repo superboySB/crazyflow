@@ -44,3 +44,12 @@ __pycache__/
 !/aer/assets/prompts.pt
 !/aer/assets/probe.json
 !/aer/assets/results.json
+!/aer/assets/slalom-tiny.pt
+!/aer/assets/slalom-tiny-bc.pt
+!/aer/assets/slalom-micro.pt
+!/aer/assets/slalom-micro-bc.pt
+!/aer/assets/challenge.json
+!/aer/assets/slalom-loft.pt
+!/aer/assets/slalom-loft-bc.pt
+!/aer/assets/slalom-exit.pt
+!/aer/assets/slalom-exit-bc.pt

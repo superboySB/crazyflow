@@ -56,13 +56,16 @@ def fly(
     split: str = "validation",
     out: Path | None = None,
     port: int | None = None,
+    layout: str = "mixed",
+    count: int = 1024,
+    draw: int = 0,
 ) -> dict:
     """Run one command without turning any words into target coordinates or labels."""
-    if not 0 <= room < 512:
-        raise ValueError("Use a room index from 0 through 511")
+    if count < 2 or count % 2 or not 0 <= room < count // 2:
+        raise ValueError("Use an even episode count and a room index below count / 2")
     if out is not None and out.suffix.lower() != ".mp4":
         raise ValueError("Choose an .mp4 output path")
-    scenes, initial, goals, _ = sample(1024, split, layout="mixed")
+    scenes, initial, goals, _ = sample(count, split, draw, layout=layout)
     index = 2 * room
     scene = scenes[index : index + 1]
     start = initial[index : index + 1]
@@ -118,9 +121,22 @@ def main() -> None:
     """Load the language representation once, then fly and print terminal measurements."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", type=Path, required=True)
+    parser.add_argument("--index", type=int, default=0, help="Match the room draw of aer.evaluate")
     parser.add_argument("--instruction", required=True)
-    parser.add_argument("--room", type=int, default=2, help="Mixed room index from 0 through 511")
-    parser.add_argument("--split", choices=("validation", "test", "shift"), default="validation")
+    parser.add_argument(
+        "--count", type=int, default=1024, help="Match the batch size of aer.evaluate"
+    )
+    parser.add_argument("--room", type=int, default=2, help="Zero-based room index")
+    parser.add_argument(
+        "--split",
+        choices=("validation", "test", "shift", "final", "hard", "confirm", "repeat"),
+        default="validation",
+    )
+    parser.add_argument(
+        "--layout",
+        choices=("mixed", "wide", "tall", "slalom", "parallel", "routes"),
+        default="mixed",
+    )
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--text", type=Path, help="Text table for unbundled training weights")
     parser.add_argument("--encoder", type=Path, help="Local SigLIP files for uncached commands")
@@ -129,7 +145,9 @@ def main() -> None:
     args = parser.parse_args()
     torch.set_num_threads(1)
     pilot = Pilot(args.checkpoint, args.instruction, args.device, args.text, args.encoder)
-    result = fly(pilot, args.room, args.split, args.out, args.port)
+    result = fly(
+        pilot, args.room, args.split, args.out, args.port, args.layout, args.count, args.index
+    )
     print(json.dumps(result, indent=2, allow_nan=False))
 
 
