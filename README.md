@@ -1,8 +1,8 @@
 # Aer-JEPA · 在 45 个 3DGS 室内场景中按指令飞行
 
-**找一辆玩具摩托车、绕到接待台前，或者靠近一架钢琴。** 同一架 Crazyflow 无人机、同一条英文指令、同一个起点，左侧用 JEPA，右侧用 BC。点击动图看完整对照。
+**找一辆玩具摩托车、绕到接待台前，或者靠近一架钢琴。** 同一架 Crazyflow 无人机、同一条英文指令、同一个起点，左侧用 JEPA，右侧用 BC。点击动图看 **1× 物理原速、1080p、48 fps** 的完整对照。
 
-[![12 个场景的第一人称视角和同尺度轨迹](aer/field/release/interiors.gif)](aer/field/release/interiors.mp4)
+[![寻找玩具摩托车 · 机载视角和姿态指令](aer/field/release/interiors.gif)](aer/field/release/interiors.mp4)
 
 [12 个室内任务](aer/field/release/interiors.mp4) · [8 次绕障](aer/field/release/detours.mp4) · [另 8 个受阻起点](aer/field/release/occlusions.mp4) · [Tiny 对照和碰撞](aer/field/release/direct.mp4) · [离线交互回放](aer/field/release/explorer.html)
 
@@ -12,9 +12,13 @@
 
 ## 1. 先看失败，再查完整分母
 
-[![从床、玩具、垃圾桶、展架、落地灯、宠物笼到接待台和凳子](aer/field/release/detours.gif)](aer/field/release/detours.mp4)
+[![绕床飞行 · 双摇杆和机身响应](aer/field/release/detours.gif)](aer/field/release/detours.mp4)
 
-四部视频合计 **36 组配对、32 个场景、31 种目标标签，时长 3 分 55 秒**。全部使用训练种子 0，按目标多样性与结局选片，包含两边都成功、单边成功、误停、超时和碰撞。画面来自闭环飞行日志与原场景的 3DGS 重渲染。播放器以 2 倍速展示，先结束的一边留在终帧。下方地图仅供复盘。
+**先看[绕床飞行](aer/field/release/detours.mp4)的第 5.52 秒。** 左侧 JEPA 的横滚设定已经变为右倾 14.1°，此刻机身仍向左倾 7.9°。看右摇杆、地平仪和「设定 / 实际」两列，就能看到电机响应后机身如何回正。再看 [Tiny 第 4 组](aer/field/release/direct.mp4)约第 32 秒，左侧碰撞后画面停住，右侧继续飞行。
+
+四部视频合计 **36 组配对、32 个场景、31 种目标标签，时长 6 分 52.5 秒**。全部使用训练种子 0，按目标多样性与结局选片，包含两边都成功、单边成功、误停、超时和碰撞。每组两边结束后停留 1 秒。动图仅预览首组开头。
+
+[仪表读法和复现方法](aer/field/README.md#6-重新生成录像)包含双摇杆、姿态、推力、四桨转速、位置、速度、角速度、航点和四向 ToF。回放用实际下发指令在 Crazyflow 中复算，将虚拟相机固定在机身上，按实际姿态重渲染 3DGS。评测时策略读取稳定视角，地图和目标距离仅供复盘。1× 指仿真飞行时间。部分策略调用超过 250 ms，实机 4 Hz 闭环尚未验证。
 
 | 视频 | 对照重点 |
 |---|---|
@@ -23,7 +27,7 @@
 | [绕障 · 另 8 组](aer/field/release/occlusions.mp4) | 比较不同房间的边桌、沙发、空调、打印机、雕塑、净化器和猫爬架。末组两边都失败 |
 | [Tiny · 8 组](aer/field/release/direct.mp4) | 去掉航点与四向测距的独立实验。可见直接动作策略的提前停车与碰撞 |
 
-下载仓库后双击 [explorer.html](aer/field/release/explorer.html)，无需 Docker、联网或数据集权限。默认展示受阻起点。选择模型组合、房间和种子，再选“仅 JEPA”或“仅 BC”，拖动时间轴或切换叠图。点击“看原版起点”比较同一条指令。页面收录主实验 **2,676 次**飞行的轨迹。筛选胜负只改变浏览列表。轨迹按 4 Hz 保存至厘米，计分和碰撞检测使用原始精度。
+下载仓库后双击 [explorer.html](aer/field/release/explorer.html)，无需 Docker、联网或数据集权限。默认展示受阻起点。选择模型组合、房间和种子，再选“仅 JEPA”或“仅 BC”，选中时间轴按 ← / → 逐拍查看，或切换叠图。点击“看原版起点”比较同一条指令。页面收录主实验 **2,676 次**飞行的轨迹与仪表，默认原速。展开「指令、机体状态与电机明细」逐拍比较模型输出、下发指令与实际运动。筛选胜负只改变浏览列表。页面按 4 Hz 决策时刻和精确终止时刻取样，轨迹保留至厘米，计分和碰撞检测使用原始精度。请使用支持 `DecompressionStream` 的现代浏览器。
 
 ## 2. 任务有多难
 

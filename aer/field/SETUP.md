@@ -44,7 +44,7 @@ git rev-parse HEAD
 
 ## 2. 构建容器并获取外部代码
 
-下面的 `./nav` 来自配套仓库。第一个镜像包含 Crazyflow、JAX、Splax、Shapely、PyAV 和 Pillow。第二个镜像安装 PyTorch 2.11.0、torchvision 0.26.0、Transformers 和 timm，再用[扩展镜像](Dockerfile)补齐 TensorBoard、Matplotlib 和回放字体。已有相同环境时设置上面的两个镜像名并跳过构建块。
+下面的 `./nav` 来自配套仓库。第一个镜像包含 Crazyflow、JAX、Splax、Shapely、PyAV 和 Pillow。第二个镜像安装 PyTorch 2.11.0、torchvision 0.26.0、Transformers 和 timm，再用[扩展镜像](Dockerfile)补齐 TensorBoard、Matplotlib 和回放字体。已有相同环境时设置上面的两个镜像名并跳过构建块。中文仪表需要 `fonts-noto-cjk`。若沿用缺少此字体的旧训练镜像，可只重建扩展镜像，或将 `NotoSansCJK-Regular.ttc` 和 `NotoSansCJK-Bold.ttc` 放入 `$NAV_ROOT/cache/`。
 
 ```bash
 (

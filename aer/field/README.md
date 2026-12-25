@@ -32,7 +32,7 @@ CALIBRATION="$RELEASE/calibration.json"
 ```bash
 "${field[@]}" sim cpu python -m aer.field.cases
 "${field[@]}" sim cpu python -m aer.field.difficulty
-"${field[@]}" sim cpu python -m pytest -q -o addopts='' -p no:cacheprovider "$CODE/test_scores.py"
+"${field[@]}" sim cpu python -m pytest -q -o addopts='' -p no:cacheprovider "$CODE/test_scores.py" "$CODE/test_telemetry.py"
 for item in cases membership difficulty
 do
   "${field[@]}" sim cpu cmp "$RELEASE/$item.json" "$OUT/$item.json"
@@ -152,6 +152,7 @@ done
 if [[ $GEOMETRY != "$OUT/difficulty.json" ]]; then
   "${field[@]}" sim cpu cp "$GEOMETRY" "$OUT/difficulty.json"
 fi
+"${field[@]}" sim 7 python -m aer.field.telemetry --root "$OUT"
 "${field[@]}" sim cpu python -m aer.field.explorer --root "$OUT" --out "$OUT/release/explorer.html"
 ```
 
@@ -176,6 +177,8 @@ done
 
 ## 6. 重新生成录像
 
+先运行第 4 节，得到原始飞行日志。只有制作离线 GUI 才需要提前运行 [telemetry.py](telemetry.py) 汇总所有飞行的仪表。视频只复算清单中的飞行。四份清单依次为[室内导航](interiors.json)、[绕障](detours.json)、[受阻起点](occlusions.json)和 [Tiny](direct.json)。
+
 ```bash
 for film in interiors detours occlusions direct
 do
@@ -189,7 +192,7 @@ do
   fi
   if [[ $film == direct ]]; then model=(--tiny); fi
   if [[ $film == interiors || $film == detours ]]; then
-    preview=(--gif "$OUT/release/$film.gif" --gif-frames 7)
+    preview=(--gif "$OUT/release/$film.gif")
   fi
   pair=(--playlist "$CODE/$film.json" --flights "$OUT/$suite" --work "$OUT/frames/$film")
   "${field[@]}" sim 6 python -m aer.field.movie render "${pair[@]}" "${selection[@]}" "${model[@]}"
@@ -198,4 +201,48 @@ do
 done
 ```
 
-[回放程序](movie.py)按已执行的命令复算 500 Hz 轨迹，检查终点、行程、时刻与评分，再以 768 × 432 重渲染每侧画面。并排输出 H.264、1536 × 864、24 fps。编码时用 SHA-256 核对每侧原始日志，影片不会在较短一侧停止时截断另一侧。原始 RGB、缓存、中间帧和逐步日志均留在数据盘，仓库只保留发布文件。
+### 画面与时间
+
+[回放程序](movie.py)用原始日志的每条 `issued_action3` 在 Crazyflow 复飞。它核对各次决策时的位姿、首次碰撞、行程、结束时间、目标距离和评分，编码时再校验两侧日志的 SHA-256。写完后重新解码，逐帧检查显示时间戳，并核对总时长。每侧从 928 × 522 的 3DGS 画面生成，合成 H.264、1920 × 1080、48 fps。视频保存在宿主机 `${NAV_RUNS:-$NAV_ROOT/runs}/field/release`。
+
+- **1× 原速**。1 秒仿真对应 48 帧，常规帧选最近的 500 Hz 物理子步，采样误差最多 1 ms。接触前只选已完成的子步。碰撞终帧保留首次接触时刻，姿态在相邻四元数间球面插值。较早结束的一侧冻结，另一侧持续到自身结束。每组最后静止 1 秒，便于读数。两个 GIF 以原速每秒取 6 帧，预览各自第一组的开头，最长 8 秒。
+- **相机**。默认 `--camera body`，初始光心和光轴由基准相机标定，随后随机体平移、横滚、俯仰和偏航。要查看评测所用的稳定相机方向，在 `render` 命令后加 `--camera stabilized`。两种模式只影响回放。策略决策时使用 512 × 288 稳定 RGB，无法读取下方地图或目标距离。
+- **离线 GUI**。第 4 节的 [explorer.py](explorer.py) 把 2,676 次飞行的轨迹和仪表打包为单个 HTML。用支持 `DecompressionStream` 的浏览器打开，拖动时间轴、选中时间轴后按 ← / → 逐拍查看，或调至 ¼×，展开「指令、机体状态与电机明细」。页面对齐 4 Hz 决策时刻和终止时刻。观察两个决策之间的快速姿态变化请看 48 fps 影片。
+
+### 怎么读双摇杆与状态
+
+固定高度任务的模型每 250 ms 下发一次前移、右移和顺时针转角。Crazyflow 的 100 Hz 状态环生成姿态与总推力设定，500 Hz 动力学积分得到机体响应。[仪表](hud.py)用仿真重新计算的控制量和状态绘制，摇杆是对控制量的映射。读数以标注单位为准，超出量程只限制摇杆图形。
+
+| 显示 | 物理含义 |
+|---|---|
+| 左杆横向 | 顺时针转角除以 0.25 s，向右为正，满量程 ±59.6°/s。机身实际角速度另见 p、q、r |
+| 左杆纵向 | 总推力设定相对悬停值 0.425754 N 的偏差，向上增加，满量程 ±25%。定高控制自动补偿，策略没有升降动作 |
+| 右杆 | Mellinger 控制器的横滚和俯仰设定，向右为右倾、向上为前倾，满量程 ±30° |
+| 地平仪与姿态表 | 地平仪按 5 像素/度示意机身姿态，正俯仰为低头。表格逐项比较横滚、俯仰、绝对偏航角和总推力的设定与实际值。绝对偏航逆时针为正。实际推力由四桨转速和 CF21B 的推力曲线求和 |
+| 运动状态 | XYZ 是 Crazyflow 世界系位置和速度，Z 相对场景地面。p、q、r 为机体系角速度，M1–M4 为各桨 RPM |
+| 导航 | 速度为三维速率，已飞为水平路程，距目标采用任务评分口径。航点为机体前方、右方的米数，ToF 是前、右、后、左四个方向各自的最小距离。Tiny 直接输出动作，无航点和 ToF |
+| STOP 与耗时 | 控制切换帧显示新指令与该时刻机体状态。终帧显示末次执行的指令和最终 STOP 决策。策略调用耗时来自原飞行日志，包含本地服务开销，受并发影响，不决定影片速度 |
+
+**看清两个时钟。** 仿真器在策略计算期间等候结果，然后推进 0.25 秒的物理过程。绕床第 5.52 秒，左侧策略调用耗时 1,374.6 ms，超过一拍的 250 ms。录像保留物理时间，未将等待时间计入飞行，也未模拟推理期间继续飞行的延迟风险。验证实机 4 Hz 还需在目标设备上测时，并用带延迟的闭环实验检查安全性。
+
+### 如何核对底层动力学
+
+本次固定的 [scale-nav 39ca5980](https://github.com/superboySB/crazyflow/tree/39ca5980cbe8a19fe6b389bbcc1dbff0d5911886) 和 [dani 7285978](https://github.com/superboySB/crazyflow/tree/7285978c51ff9bb16c3796e8ea6fb4beef07c5ea) 使用相同 CF21B 参数、第一性原理动力学、Euler 积分和 Mellinger 控制器。将两版 Crazyflow 分别放到相同的 ScaleNav 飞行接口下，CPU 上用 5 组初始条件、240 条指令对照。30,000 个子步的位置和偏航，以及 240 个动作结束时的四元数、速度、角速度与转速逐项一致。此对照只检验同输入下的飞行器响应。原 dani 任务直接用 50 Hz 姿态控制，本任务用 4 Hz 位移指令。第 1 节的[回归测试](test_telemetry.py)另行检查复算与原始 Flight 的一致性、子步碰撞、原速时间轴和相机安装位置。
+
+可选的[跨版本检查](check_dynamics.py)使用相同的 ScaleNav 飞行接口，在两个独立的 CPU 进程里分别加载对应版本的 Crazyflow。下面命令从仓库根目录运行，无需切换分支或下载场景。成功时两行最大绝对差均为 0。
+
+```bash
+dani=7285978c51ff9bb16c3796e8ea6fb4beef07c5ea
+if ! git cat-file -e "$dani^{commit}" 2>/dev/null; then
+  git fetch --no-tags --depth=1 origin "$dani"
+fi
+git archive "$dani" crazyflow config assets pyproject.toml |
+  "${field[@]}" sim cpu bash -ec '
+    ref=$(mktemp -d)
+    trap "rm -rf -- $ref" EXIT
+    tar -xf - -C "$ref"
+    python -m aer.field.check_dynamics "$ref"
+  '
+```
+
+视频生成完成后，`$OUT/frames` 下的中间帧可按需清理。原始 RGB、缓存、逐步日志和仪表中间数据均留在数据盘，仓库只保留发布文件。

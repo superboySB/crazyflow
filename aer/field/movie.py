@@ -10,23 +10,21 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from functools import cache
 from itertools import groupby
 from pathlib import Path
 from typing import Any
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
-FPS = 24
-SIZE = (1536, 864)
-VIEW = (736, 414)
-MAP = (520, 246)
-INK, CARD, TEXT, MUTED = "#09121C", "#142330", "#F4F8F9", "#AEC1CF"
-GOLD = "#FFD27F"
+from aer.field.hud import END, GOLD, INK, MUTED, TEXT, panel
+from aer.field.hud import label as _text
+
+FPS = 48
+SIZE = (1920, 1080)
+MAP = (326, 222)
 POLICIES = {"jepa0": ("JEPA", "#54E2CA"), "bc0": ("BC", "#FF9A77")}
 TINY = {"tinyj0": ("Tiny · JEPA", "#54E2CA"), "tinyb0": ("Tiny · BC", "#FF9A77")}
-END = {"model_stop": "Off-target stop", "collision": "Collision", "max_steps": "Time limit"}
 
 
 def _playlist(path: Path) -> list[dict]:
@@ -60,6 +58,7 @@ def _pair(args: argparse.Namespace, key: str, task: dict, digest: str) -> dict:
             or row["cases_sha256"] != digest
             or not row["binding"]["ok"]
             or row["binding"]["seed"] != 0
+            or not row["commands"]
             or len(row["commands"]) + 1 != len(row["poses"])
         ):
             raise ValueError(f"Mismatched flight: {src}")
@@ -76,7 +75,7 @@ def _pair(args: argparse.Namespace, key: str, task: dict, digest: str) -> dict:
     return pair
 
 
-def _trace(row: dict, mesh: Any, flight: Any, speed: int) -> tuple[np.ndarray, ...]:
+def _trace(row: dict, mesh: Any, flight: Any) -> tuple[np.ndarray, ...]:
     """Check all control boundaries and keep the exact fractional collision endpoint."""
     from scale_nav.flight import PHYSICS_HZ, TICKS
     from scale_nav.rollout import first_contact, xz
@@ -101,20 +100,56 @@ def _trace(row: dict, mesh: Any, flight: Any, speed: int) -> tuple[np.ndarray, .
     if (row["termination"] == "collision") != collision:
         raise ValueError("Collision mismatch")
     np.testing.assert_allclose(seconds, row["elapsed_s"], atol=2e-3, rtol=0)
+    seconds = row["elapsed_s"]
     path = np.asarray(trace)
     length = np.r_[0, np.linalg.norm(np.diff(path[:, :2], axis=0), axis=1).cumsum()]
     np.testing.assert_allclose(length[-1], row["path_length_m"], atol=2e-3)
     # Sample whole physics ticks. The last frame is the actual terminal pose,
     # even if first contact fell between two ticks or between two video frames.
-    n = int(np.ceil(seconds * FPS / speed))
-    ticks = np.r_[np.rint(np.arange(n) * speed * PHYSICS_HZ / FPS).astype(int), len(path) - 1]
-    times = ticks / PHYSICS_HZ
-    times[-1] = seconds
+    ticks, times = _frame_clock(seconds, len(path) - 1, PHYSICS_HZ)
     return path[ticks], times, length[ticks]
 
 
+def _frame_clock(seconds: float, end: int, hz: int) -> tuple[np.ndarray, np.ndarray]:
+    n = int(np.ceil(seconds * FPS))
+    # A collision can cut the last tick short. Never round a pre-contact
+    # frame onto that partial tick, which would put its clock past impact.
+    before = np.minimum(np.rint(np.arange(n) * hz / FPS).astype(int), end - 1)
+    return np.r_[before, end], np.r_[before / hz, seconds]
+
+
+def _rigid_camera(task: dict, poses: np.ndarray, samples: list, floor: float) -> tuple:
+    """Attach the initial benchmark camera rigidly to the measured CF21B body.
+
+    Only the replay uses this optical transform. Positions and optical axes
+    are both rotated about the vehicle, then converted to Habitat coordinates.
+    """
+    from scale_nav.geometry import H_TO_CF, benchmark_camera
+    from scipy.spatial.transform import Rotation
+
+    initial = poses[0].copy()
+    initial[2] += floor
+    origin, axes = benchmark_camera(
+        initial, task["cam_pitch_deg"], task["cam_forward_m"], task["start_quat_wxyz"]
+    )
+    xyz = poses[:, :3].copy()
+    xyz[:, 2] += floor
+    centers = xyz @ H_TO_CF
+    angles = np.c_[np.deg2rad(np.asarray(samples)[:, 4:6]), poses[:, 3]]
+    body = Rotation.from_euler("xyz", angles)
+    delta = H_TO_CF.T @ (body * body[0].inv()).as_matrix() @ H_TO_CF
+    return centers + delta @ (origin - centers[0]), delta @ axes
+
+
 def _render_side(
-    folder: Path, task: dict, row: dict, camera: Any, mesh: Any, flight: Any, speed: int
+    folder: Path,
+    task: dict,
+    row: dict,
+    camera: Any,
+    mesh: Any,
+    flight: Any,
+    replay: Any,
+    rigid: bool,
 ) -> dict:
     from awm.habitat_extensions.semantic_goal import evaluate_semantic_goal
     from scale_nav.geometry import benchmark_camera, habitat_poses, to_habitat
@@ -123,7 +158,11 @@ def _render_side(
     initial = habitat_poses(task["start_xyz"], task["start_quat_wxyz"])
     initial[2] -= mesh.floor_y
     np.testing.assert_allclose(initial, row["poses"][0], atol=1e-5)
-    poses, times, travel = _trace(row, mesh, flight, speed)
+    poses, times, travel = _trace(row, mesh, flight)
+    samples = replay.read([row], [times])[0]
+    np.testing.assert_allclose(np.asarray(samples)[:, 8:11], poses[:, :3], atol=4e-4, rtol=0)
+    if rigid:
+        origins, cameras = _rigid_camera(task, poses, samples, mesh.floor_y)
     outcome = score(task, row, mesh)
     if outcome["success"] != row["metrics"]["success"]:
         raise ValueError("Scored outcome differs from flight log")
@@ -132,11 +171,15 @@ def _render_side(
     for i, pose in enumerate(poses):
         world = pose.copy()
         world[2] += mesh.floor_y
-        optical = benchmark_camera(
-            world,
-            task["cam_pitch_deg"],
-            task["cam_forward_m"],
-            task["start_quat_wxyz"] if i == 0 else None,
+        optical = (
+            (origins[i], cameras[i])
+            if rigid
+            else benchmark_camera(
+                world,
+                task["cam_pitch_deg"],
+                task["cam_forward_m"],
+                task["start_quat_wxyz"] if i == 0 else None,
+            )
         )
         frame = camera.rgb(*optical, task["hfov_deg"])
         Image.fromarray(frame).save(
@@ -161,6 +204,10 @@ def _render_side(
         success=outcome["success"],
         termination=row["termination"],
         source_sha256=row["sha256"],
+        instruments=samples,
+        actions=row["commands"],
+        stop=row["stop_probabilities"],
+        timing=row["timing_ms"]["render_policy_execute"],
     )
 
 
@@ -172,6 +219,8 @@ def render(args: argparse.Namespace) -> None:
     from scale_nav.flight import Flight
     from scale_nav.navmesh import NavMesh
     from scale_nav.render import Camera
+
+    from aer.field.telemetry import Replay
 
     bench = load_benchmark(args.nav / "refs/ScaleNav")
     refs = {(r["scene_id"], r["episode_id"]): r for r in bench["episodes"]}
@@ -195,6 +244,7 @@ def render(args: argparse.Namespace) -> None:
     chosen = sorted((tasks[p["id"]]["scene_id"], p["id"]) for p in _playlist(args.playlist))
     root = args.nav / "data/interior"
     flight = Flight()
+    replay = Replay(batch=1)
     for scene, group in groupby(chosen, key=lambda x: x[0]):
         ply = root / "scenes" / (scene + ".gs.ply")
         labels = root / "labels" / (scene + ".json")
@@ -219,13 +269,17 @@ def render(args: argparse.Namespace) -> None:
             meta = folder / "clip.json"
             meta.unlink(missing_ok=True)
             sides = {
-                name: _render_side(folder, task, row, camera, mesh, flight, args.speed)
+                name: _render_side(
+                    folder, task, row, camera, mesh, flight, replay, args.camera == "body"
+                )
                 for name, row in pair.items()
             }
             clip = dict(
                 id=key,
                 scene=scene,
-                speed=args.speed,
+                speed=1,
+                camera=args.camera,
+                hover=replay.hover,
                 instruction=task["instruction"],
                 target=target,
                 door=door,
@@ -235,33 +289,6 @@ def render(args: argparse.Namespace) -> None:
             )
             meta.write_text(json.dumps(clip, allow_nan=False, separators=(",", ":")))
         del camera
-
-
-@cache
-def _font(size: int, bold: bool) -> ImageFont.FreeTypeFont:
-    name = "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"
-    try:
-        return ImageFont.truetype(name, size)
-    except OSError:
-        from matplotlib import get_data_path
-
-        return ImageFont.truetype(str(Path(get_data_path()) / "fonts/ttf" / name), size)
-
-
-def _text(
-    d: ImageDraw.ImageDraw,
-    x: int,
-    y: int,
-    text: str,
-    size: int,
-    color: str = TEXT,
-    bold: bool = False,
-    anchor: str = "lm",
-    width: int = 1536,
-) -> None:
-    while size > 12 and _font(size, bold).getlength(text) > width:
-        size -= 1
-    d.text((x, y), text, fill=color, font=_font(size, bold), anchor=anchor)
 
 
 def _dot(d: ImageDraw.ImageDraw, p: Any, radius: float, color: str, edge: str) -> None:
@@ -317,7 +344,7 @@ class _Plan:
         for x in (22, 22 + scale):
             d.line((x, y - 7, x, y + 7), TEXT, 4)
         _text(d, round(scale) + 36, y, "1 m", 28, TEXT, True)
-        _text(d, w - 22, y, "Map for replay only", 28, TEXT, True, "rm")
+        _text(d, w - 22, y, "仅供复盘", 29, TEXT, True, "rm")
 
     def draw(self, name: str, index: int, yaw: float, end: bool, color: str) -> Image.Image:
         canvas = self.bg.copy()
@@ -344,54 +371,72 @@ class _Plan:
 
 
 def _frames(folder: Path, clip: dict, title: str, number: int, count: int, policies: dict) -> Any:
+    if clip.get("speed") != 1 or clip.get("camera") not in ("body", "stabilized"):
+        raise ValueError("Re-render at physical speed to get the instrument data")
     plan = _Plan(clip)
     base = Image.new("RGB", SIZE, INK)
     d = ImageDraw.Draw(base)
-    _text(d, 24, 38, f"{number:02d} / {count:02d}", 22, MUTED, True, width=110)
-    _text(d, 150, 36, title, 34, TEXT, True, width=925)
-    _text(d, 1512, 36, "ScaleNav   /   Crazyflow   +   3DGS", 21, TEXT, True, "rm")
-    _text(d, 24, 82, clip["instruction"], 23, MUTED, width=1155)
-    _text(d, 1512, 82, f"{clip['scene']}    ·    {clip['speed']}× replay", 19, MUTED, False, "rm")
-    for j, (name, (label, color)) in enumerate(policies.items()):
-        x = 24 + 752 * j
-        d.rectangle((x, 110, x + 735, 165), CARD)
-        d.rectangle((x, 110, x + 5, 165), color)
-        _text(d, x + 20, 138, label, 26, color, True)
-        d.rectangle((x + 520, 594, x + 735, 839), CARD)
-        _text(d, x + 541, 620, "FLOWN", 16, MUTED, True)
-        _text(d, x + 541, 706, "TO TARGET", 16, GOLD, True)
-        d.line((x + 541, 772, x + 714, 772), "#354954", 2)
-        tag = "Door geodesic" if clip["door"] else "Footprint gap"
-        _text(d, x + 541, 795, tag, 17, MUTED)
-        _text(d, x + 541, 821, "Stop " + ("<" if clip["door"] else "≤") + " 1.25 m", 17, TEXT, True)
+    _text(d, 28, 34, f"{number:02d} / {count:02d}", 22, GOLD, True)
+    _text(d, 176, 34, title, 32, TEXT, True, width=820)
+    view = "机体随动回放   /   策略使用稳定视角" if clip["camera"] == "body" else "稳定视角回放"
+    _text(
+        d,
+        1892,
+        34,
+        f"Crazyflow   /   CF21B      {view}      1× 原速   ·   48 fps",
+        23,
+        TEXT,
+        True,
+        "rm",
+    )
+    _text(d, 28, 81, clip["instruction"], 24, MUTED, width=1340)
+    _text(d, 1892, 81, f"ScaleNav    /    3DGS    /    {clip['scene']}", 19, MUTED, False, "rm")
+    _text(d, 28, 1067, "策略 4 Hz     /     状态环 100 Hz     /     动力学 500 Hz", 17, MUTED)
+    _text(
+        d,
+        1892,
+        1067,
+        "左杆    右转率 ±59.6°/s  ·  推力 ±25% 悬停值        右杆    横滚 / 俯仰 ±30°",
+        17,
+        MUTED,
+        False,
+        "rm",
+    )
     n = max(len(side["time"]) for side in clip["sides"].values())
+    frozen = {}
     for i in range(n):
         frame = base.copy()
-        d = ImageDraw.Draw(frame)
-        for j, (name, (_, color)) in enumerate(policies.items()):
+        for j, (name, (tag, color)) in enumerate(policies.items()):
             side = clip["sides"][name]
-            x = 24 + 752 * j
             last = len(side["time"]) - 1
-            k = min(i, last)
-            with Image.open(folder / f"{name}-{k:04d}.jpg") as photo:
-                frame.paste(photo.resize(VIEW, Image.Resampling.LANCZOS), (x, 166))
-            end = k == last
-            status, shade = "Flying", MUTED
-            if end:
-                status, shade = (
-                    ("Success", "#82EDB3")
-                    if side["success"]
-                    else (END[side["termination"]], "#FF9B89")
-                )
-            _text(d, x + 536, 138, status, 21, shade, True, "rm")
-            d.line((x + 560, 124, x + 560, 152), "#435365", 2)
-            _text(d, x + 712, 138, f"{side['time'][k]:.2f} s", 22, TEXT, True, "rm")
-            if k:
-                d.rectangle((x, 580, x + round(735 * k / (n - 1)), 583), color)
-            frame.paste(plan.draw(name, k, side["poses"][k][3], end, color), (x, 594))
-            for key, y, tint in (("travel", 657, TEXT), ("distance", 743, GOLD)):
-                _text(d, x + 540, y, f"{side[key][k]:.2f} m", 30, tint, True, width=185)
+            if i <= last:
+                trail = plan.draw(name, i, side["poses"][i][3], i == last, color)
+                with Image.open(folder / f"{name}-{i:04d}.jpg") as photo:
+                    frozen[name] = panel(photo, trail, side, i, tag, color, clip["hover"])
+            frame.paste(frozen[name], (28 + 944 * j, 108))
         yield frame
+
+
+def _verify_movie(path: Path, expected: int) -> None:
+    """Decode once and check every presentation timestamp, including end holds."""
+    import av
+
+    with av.open(str(path)) as movie:
+        video = movie.streams.video[0]
+        if (
+            video.codec_context.name != "h264"
+            or (video.width, video.height) != SIZE
+            or video.average_rate != FPS
+        ):
+            raise ValueError(f"Unexpected video format in {path}")
+        count = 0
+        for frame in movie.decode(video):
+            if frame.pts is None or frame.pts * frame.time_base * FPS != count:
+                raise ValueError(f"Changed video clock at frame {count} in {path}")
+            count += 1
+        if count != expected or video.duration * video.time_base * FPS != expected:
+            raise ValueError(f"Expected {expected} frames at {FPS} fps in {path}, got {count}")
+    print(f"{path.name}: verified {count} frames at {FPS} fps ({count / FPS:.3f} s)")
 
 
 def encode(args: argparse.Namespace) -> None:
@@ -401,12 +446,13 @@ def encode(args: argparse.Namespace) -> None:
     policies = TINY if args.tiny else POLICIES
     items = _playlist(args.playlist)
     args.output.parent.mkdir(parents=True, exist_ok=True)
+    expected = 0
     thumbs, delays = [], []
     with av.open(str(args.output), "w", options={"movflags": "+faststart"}) as out:
         stream = out.add_stream("libx264", rate=FPS)
         stream.width, stream.height = SIZE
         stream.pix_fmt = "yuv420p"
-        stream.options = {"crf": "17", "preset": "fast", "threads": "4"}
+        stream.options = {"crf": "22", "preset": "medium", "threads": "6"}
         for j, item in enumerate(items, 1):
             folder = args.work / item["id"]
             clip = json.loads((folder / "clip.json").read_bytes())
@@ -420,21 +466,23 @@ def encode(args: argparse.Namespace) -> None:
                     if hashlib.sha256(source.read_bytes()).hexdigest() != side["source_sha256"]:
                         raise ValueError(f"Changed log: {source}")
             n = max(len(side["time"]) for side in clip["sides"].values())
-            samples = set(np.linspace(n - 1, 0, min(n, args.gif_frames)).round().astype(int))
+            expected += n - 1 + FPS
+            # Preview the start of the first pair at six frames per physical second.
             for k, frame in enumerate(
                 _frames(folder, clip, item["title"], j, len(items), policies)
             ):
-                if args.gif and k in samples:
-                    small = frame.resize((864, 486), Image.Resampling.LANCZOS)
+                if args.gif and j == 1 and k < 8 * FPS and k % (FPS // 6) == 0:
+                    small = frame.resize((960, 540), Image.Resampling.LANCZOS)
                     thumbs.append(small.quantize(256, method=Image.Quantize.FASTOCTREE))
-                    delays.append(850 if k == n - 1 else 400 if not k else 180)
-                hold = FPS if k == n - 1 else FPS // 3 if k == 0 else 1
+                    delays.append((170, 160, 170)[len(delays) % 3])
+                hold = FPS if k == n - 1 else 1
                 for _ in range(hold):
                     for packet in stream.encode(av.VideoFrame.from_image(frame)):
                         out.mux(packet)
             print(f"{j}/{len(items)}  {item['id']}  {n} frames", flush=True)
         for packet in stream.encode():
             out.mux(packet)
+    _verify_movie(args.output, expected)
     if args.gif:
         args.gif.parent.mkdir(parents=True, exist_ok=True)
         thumbs[0].save(
@@ -462,16 +510,11 @@ def main() -> None:
     p.add_argument(
         "--flights", type=Path, help="Required for render, optional log check for encode"
     )
-    p.add_argument("--speed", type=int, choices=(1, 2), default=2)
-    p.add_argument("--width", type=int, choices=(512, 768), default=768)
+    p.add_argument("--camera", choices=("body", "stabilized"), default="body")
+    p.add_argument("--width", type=int, choices=(512, 768, 928), default=928)
     p.add_argument("--output", type=Path, help="MP4 destination")
     p.add_argument("--gif", type=Path, help="Optional README preview")
-    p.add_argument(
-        "--gif-frames", type=int, default=10, help="Maximum GIF samples per pair (default 10)"
-    )
     args = p.parse_args()
-    if args.gif_frames < 1:
-        p.error("--gif-frames must be positive")
     if args.stage == "render":
         if not args.flights or not (args.standard or args.cases):
             p.error("render requires --flights and either --cases or --standard")
