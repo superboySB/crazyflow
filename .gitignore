@@ -53,3 +53,8 @@ __pycache__/
 !/aer/assets/slalom-loft-bc.pt
 !/aer/assets/slalom-exit.pt
 !/aer/assets/slalom-exit-bc.pt
+!/aer/assets/generalization.json
+!/aer/assets/slalom-exit-s1.pt
+!/aer/assets/slalom-exit-s2.pt
+!/aer/assets/slalom-exit-bc-s1.pt
+!/aer/assets/slalom-exit-bc-s2.pt

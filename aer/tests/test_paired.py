@@ -74,3 +74,22 @@ def test_single_file_cli(tmp_path: Path) -> None:
     )
     assert json.loads(stdout) == json.loads(out.read_text())
     assert json.loads(stdout)["only_a_success"] == 2
+
+
+def test_paired_three_obstacles(tmp_path: Path) -> None:
+    """A fixed holdout with a third obstacle can be compared without truncating its geometry."""
+    from aer.holdout import sample as held_out
+
+    scene, initial, goal, ids = held_out(8, "switchback")
+    p = tmp_path / "three.npz"
+    np.savez(
+        p,
+        scene=scene,
+        initial=initial,
+        goal=goal,
+        instruction=ids,
+        command=ids,
+        blocked=obstruction(scene, initial, goal),
+        outcome=list("SSCCFFTT"),
+    )
+    assert compare([p], [p])["success"]["delta_pp"] == 0

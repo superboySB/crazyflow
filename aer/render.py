@@ -36,6 +36,7 @@ def _cabinet(op: ModuleType) -> Callable:
 
 def _shader(op: ModuleType, intersect: Callable) -> Callable:
     """Use one set of intersection and appearance equations on CPU and GPU."""
+    slots = range if op is torch else op.static_range
 
     def shade(u, v, scene, pose):  # noqa: ANN001, ANN202
         front, half, ceiling, left, right, width, height, red_left = scene[:8]
@@ -58,11 +59,17 @@ def _shader(op: ModuleType, intersect: Callable) -> Callable:
 
         # Resolve depth before evaluating a single drawer texture at each pixel.
         t, hit, side, top = intersect(scene[8:13], x, y, z, ix, iy, iz, room_t)
-        if len(scene) == 23:
-            t, second, side2, top2 = intersect(scene[18:23], x, y, z, ix, iy, iz, t)
-            hit = hit | second
-            side = op.where(second, side2, side)
-            top = op.where(second, top2, top)
+        cab_x, cab_y, cab_hx, cab_hy = bx, by, hx, hy
+        for j in slots(18, len(scene), 5):
+            box = scene[j : j + 5]
+            t, nearer, next_side, next_top = intersect(box, x, y, z, ix, iy, iz, t)
+            hit = hit | nearer
+            side = op.where(nearer, next_side, side)
+            top = op.where(nearer, next_top, top)
+            cab_x = op.where(nearer, box[0], cab_x)
+            cab_y = op.where(nearer, box[1], cab_y)
+            cab_hx = op.where(nearer, box[2], cab_hx)
+            cab_hy = op.where(nearer, box[3], cab_hy)
         px, py, pz = x + t * dx, y + t * dy, z + t * dz
 
         # Painted walls, dado rails and baseboard.
@@ -89,8 +96,8 @@ def _shader(op: ModuleType, intersect: Callable) -> Callable:
         clearance = op.maximum(op.abs(px - bx) - hx, op.abs(py - by) - hy)
         timber *= op.where(edge < 0.16, 0.80, 1.0)
         timber *= op.where((bh > 0) & (clearance < 0.29), 0.62 + clearance, 1.0)
-        if len(scene) == 23:
-            bx2, by2, hx2, hy2, bh2 = scene[18:23]
+        for j in slots(18, len(scene), 5):
+            bx2, by2, hx2, hy2, bh2 = scene[j : j + 5]
             clearance2 = op.maximum(op.abs(px - bx2) - hx2, op.abs(py - by2) - hy2)
             timber *= op.where((bh2 > 0) & (clearance2 < 0.29), 0.62 + clearance2, 1.0)
         r = op.where(floor, timber, r)
@@ -131,13 +138,8 @@ def _shader(op: ModuleType, intersect: Callable) -> Callable:
         b = op.where(knob, metal, b)
 
         # Storage furniture. Texture and drawer layout are independent of the task.
-        if len(scene) == 23:
-            bx = op.where(second, bx2, bx)
-            by = op.where(second, by2, by)
-            hx = op.where(second, hx2, hx)
-            hy = op.where(second, hy2, hy)
-        local = op.where(side, px - bx, py - by)
-        extent = op.where(side, hx, hy)
+        local = op.where(side, px - cab_x, py - cab_y)
+        extent = op.where(side, cab_hx, cab_hy)
         drawer = pz * 3.1
         line = drawer - op.floor(drawer)
         grain = op.sin(91.0 * local + op.sin(5.0 * pz) + 6.0 * offset)
@@ -200,8 +202,13 @@ def render(
     scene: torch.Tensor, state: torch.Tensor, height: int = 64, width: int = 96
 ) -> torch.Tensor:
     """Return uint8 BCHW RGB for the body-mounted pinhole camera with a 98° horizontal FOV."""
-    if scene.ndim != 2 or scene.shape[1] not in (18, 23) or state.shape != (scene.shape[0], 12):
-        raise ValueError("Expected one scene [B,18] or [B,23] and one state [B,12] per frame")
+    if (
+        scene.ndim != 2
+        or scene.shape[1] < 18
+        or (scene.shape[1] - 18) % 5
+        or state.shape != (scene.shape[0], 12)
+    ):
+        raise ValueError("Expected one scene [B,18+5*k] and one state [B,12] per frame")
     if scene.device != state.device or scene.dtype != torch.float32 or state.dtype != torch.float32:
         raise ValueError("Scene and state must be float32 tensors on the same device")
     if min(height, width) < 1:

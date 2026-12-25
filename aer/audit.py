@@ -27,9 +27,7 @@ class _Passages:
 
     def __init__(self, room: np.ndarray) -> None:
         self.room = room
-        self.boxes = [room[:, 8:13]]
-        if room.shape[1] == 23:
-            self.boxes.append(room[:, 18:23])
+        self.boxes = [room[:, j : j + 5] for j in (8, *range(18, room.shape[1], 5))]
         shape = len(self.boxes), len(room)
         self.walls = np.full(len(room), np.inf)
         self.cabinets = np.full(shape, np.inf)
@@ -77,7 +75,11 @@ class _Passages:
         complete = self.started_before & self.ended_after & (self.first < self.last)
         lateral = (self.left | self.right) & complete & success
         eligible = success & np.isfinite(self.cabinets).all(0)
-        ordered = lateral.all(0) & (self.last[:-1] < self.first[1:]).all(0)
+        ordered = lateral.all(0)
+        for j, box in enumerate(self.boxes):
+            for k in range(j):
+                # Opposite sides of a gate share a crossing plane.
+                ordered &= (box[:, 0] == self.boxes[k][:, 0]) | (self.last[k] < self.first[j])
         return dict(
             success_side_pass_eligible=int(eligible.sum()),
             success_side_pass_by_cabinet=lateral.sum(axis=1).tolist(),
@@ -100,8 +102,9 @@ def _impact(room: np.ndarray, xyz: np.ndarray, goal: np.ndarray) -> dict:
     face = (x < -1 + RADIUS) | (x > room[:, 0] - RADIUS)
     vertical = (z < RADIUS) | (z > room[:, 2] - RADIUS)
     last = room[:, 8] + room[:, 10]
-    if room.shape[1] == 23:
-        last = np.where(room[:, 22] > 0, np.maximum(last, room[:, 18] + room[:, 20]), last)
+    for j in range(18, room.shape[1], 5):
+        rear = room[:, j] + room[:, j + 2]
+        last = np.where(room[:, j + 4] > 0, np.maximum(last, rear), last)
     past = side & (room[:, 12] > 0) & (x > last + RADIUS)
     return dict(
         side_wall=int(side.sum()),
@@ -119,9 +122,14 @@ def audit(path: Path, data: Path | None = None) -> dict:
     n = meta["n"]
     with np.load(path, allow_pickle=False) as src:
         log = dict(src)
-    room, reset, target, words = sample(
-        n, meta["split"], meta.get("index", 0), layout=meta["layout"]
-    )
+    if meta["split"] == "holdout":
+        from aer.holdout import sample as held_out
+
+        room, reset, target, words = held_out(n, meta["layout"])
+    else:
+        room, reset, target, words = sample(
+            n, meta["split"], meta.get("index", 0), layout=meta["layout"]
+        )
     for key, values in zip(
         ("scene", "initial", "goal", "instruction"), (room, reset, target, words), strict=True
     ):

@@ -36,7 +36,7 @@ def _load(path: Path) -> dict[str, np.ndarray]:
     if (
         n < 2
         or n % 2
-        or data["scene"].shape not in ((n, 18), (n, 23))
+        or data["scene"].shape not in ((n, 18), (n, 23), (n, 28))
         or data["initial"].shape != (n, 12)
         or data["goal"].shape != (n, 3)
         or any(data[key].shape != (n,) for key in ("instruction", "command", "blocked", "outcome"))

@@ -145,25 +145,24 @@ def attitude(a: np.ndarray) -> np.ndarray:
 
 
 def contact(scene: np.ndarray, path: np.ndarray) -> np.ndarray:
-    """Check sphere centres against the room and cabinet at 500 Hz, including reset."""
+    """Check a sphere against all walls and all complete five-field cabinet slots."""
+    if scene.ndim != 2 or scene.shape[1] < 18 or (scene.shape[1] - 18) % 5:
+        raise ValueError("Expected scenes of shape [B,18+5*k]")
     x, y, z = path.transpose(2, 0, 1)
-    wall = (
+    hit = (
         (x < -1 + RADIUS)
         | (x > scene[:, 0] - RADIUS)
         | (np.abs(y) > scene[:, 1] - RADIUS)
         | (z < RADIUS)
         | (z > scene[:, 2] - RADIUS)
     )
-    dx = np.maximum(np.abs(x - scene[:, 8]) - scene[:, 10], 0)
-    dy = np.maximum(np.abs(y - scene[:, 9]) - scene[:, 11], 0)
-    dz = np.maximum(z - scene[:, 12], 0)
-    box = (scene[:, 12] > 0) & (dx * dx + dy * dy + dz * dz <= RADIUS**2)
-    if scene.shape[1] == 23:
-        dx = np.maximum(np.abs(x - scene[:, 18]) - scene[:, 20], 0)
-        dy = np.maximum(np.abs(y - scene[:, 19]) - scene[:, 21], 0)
-        dz = np.maximum(z - scene[:, 22], 0)
-        box |= (scene[:, 22] > 0) & (dx * dx + dy * dy + dz * dz <= RADIUS**2)
-    return wall | box
+    for j in (8, *range(18, scene.shape[1], 5)):
+        bx, by, hx, hy, height = scene[:, j : j + 5].T
+        dx = np.maximum(np.abs(x - bx) - hx, 0)
+        dy = np.maximum(np.abs(y - by) - hy, 0)
+        dz = np.maximum(z - height, 0)
+        hit |= (height > 0) & (dx * dx + dy * dy + dz * dz <= RADIUS**2)
+    return hit
 
 
 def obstruction(scene: np.ndarray, start: np.ndarray, goal: np.ndarray) -> np.ndarray:

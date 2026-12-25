@@ -70,18 +70,21 @@ def test_body_rotation_moves_projection() -> None:
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="requires CUDA")
-@pytest.mark.parametrize("dual", [False, True])
-def test_triton_matches_torch(dual: bool) -> None:
+@pytest.mark.parametrize("cabinets", [1, 2, 3])
+def test_triton_matches_torch(cabinets: int) -> None:
     """Odd pixel counts cover the masked tail of the last GPU block."""
     scene, state = _room(8)
     g = torch.Generator().manual_seed(2026)
     scene[:, 13:] = torch.rand((8, 5), generator=g)
     state[:, 6:9] = torch.rand((8, 3), generator=g) * 0.48 - 0.24
     scene[::2, 12] = 1.8
-    if dual:
+    if cabinets >= 2:
         second = torch.tensor([3.65, -0.85, 0.3, 1.1, 1.96]).repeat(8, 1)
         second[::3, 4] = 0
         scene = torch.cat((scene, second), dim=1)
+    if cabinets >= 3:
+        third = torch.tensor([1.15, 0.55, 0.20, 0.5, 1.4]).repeat(8, 1)
+        scene = torch.cat((scene, third), dim=1)
     rgb = render(scene.cuda(), state.cuda(), 63, 97).cpu().float()
     ref = render(scene, state, 63, 97).float()
     # Small trig differences can move an edge through a pixel centre.
@@ -149,3 +152,31 @@ def test_floor_shadow_at_each_cabinet() -> None:
     assert (shaded < clear).all()
     dual[0, 12] = dual[1, 22] = 0
     assert torch.equal(render(dual, state, 1, 1), clear)
+
+
+def test_third_cabinet_is_visible_and_solid() -> None:
+    """Compare a close third cabinet against its first-slot rendering and contact geometry."""
+    from aer.task import contact
+
+    room, state = _room(2)
+    room[1, 12] = 2.1
+    triple = torch.cat((room, torch.zeros(2, 10)), dim=1)
+    triple[1, 23:] = room[1, 8:13]
+    triple[1, 12] = 0
+    assert torch.equal(render(room, state), render(triple, state))
+    centre = torch.tensor([[[2.2, 0.54, 1.2], [2.2, 0.54, 1.2]]])
+    assert contact(triple.numpy(), centre.numpy()).tolist() == [[False, True]]
+    # The third cabinet is nearest, regardless of storage order.
+    state[:, 8] = math.atan2(0.54, 2.2)
+    triple[:, 8:13] = torch.tensor([4.1, 0.65, 0.20, 1.0, 2.25])
+    triple[:, 18:23] = torch.tensor([3.2, 0.7, 0.22, 0.9, 1.6])
+    padded = torch.cat((triple, torch.zeros(2, 5)), dim=1)
+    padded[:, 28:] = triple[:, 8:13]
+    padded[:, 8:13] = triple[:, 23:]
+    padded[:, 23:28] = 0
+    assert torch.equal(render(triple, state), render(padded, state))
+    assert torch.equal(render(triple, state, 1, 1)[1], render(room, state, 1, 1)[1])
+    with pytest.raises(ValueError, match="scene"):
+        render(triple[:, :-1], state)
+    with pytest.raises(ValueError, match="scene"):
+        contact(triple[:, :-1].numpy(), centre.numpy())

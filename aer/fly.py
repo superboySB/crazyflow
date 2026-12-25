@@ -23,6 +23,8 @@ import torch
 
 from aer.bridge import RemoteFlight
 from aer.evaluate import HOLD
+from aer.holdout import CONTROLS, LAYOUTS
+from aer.holdout import sample as held_out
 from aer.language import COLORS
 from aer.physics import Flight
 from aer.pilot import Pilot
@@ -65,7 +67,12 @@ def fly(
         raise ValueError("Use an even episode count and a room index below count / 2")
     if out is not None and out.suffix.lower() != ".mp4":
         raise ValueError("Choose an .mp4 output path")
-    scenes, initial, goals, _ = sample(count, split, draw, layout=layout)
+    if split == "holdout":
+        if draw or count != 1024:
+            raise ValueError("The fixed holdout uses --index 0 and --count 1024")
+        scenes, initial, goals, _ = held_out(count, layout)
+    else:
+        scenes, initial, goals, _ = sample(count, split, draw, layout=layout)
     index = 2 * room
     scene = scenes[index : index + 1]
     start = initial[index : index + 1]
@@ -78,7 +85,7 @@ def fly(
     simulation = RemoteFlight(start, port, hz=HZ) if port else Flight(start, hz=HZ)
     with closing(simulation) as flight:
         state = flight.state
-        for _ in range(STEPS):
+        for _ in range(240 if split == "holdout" else STEPS):
             rgb = render(camera, torch.from_numpy(state.copy()))[0].numpy()
             if out is not None:
                 frames.append(rgb)
@@ -129,12 +136,12 @@ def main() -> None:
     parser.add_argument("--room", type=int, default=2, help="Zero-based room index")
     parser.add_argument(
         "--split",
-        choices=("validation", "test", "shift", "final", "hard", "confirm", "repeat"),
+        choices=("validation", "test", "shift", "final", "hard", "confirm", "repeat", "holdout"),
         default="validation",
     )
     parser.add_argument(
         "--layout",
-        choices=("mixed", "wide", "tall", "slalom", "parallel", "routes"),
+        choices=("mixed", "wide", "tall", "slalom", "parallel", "routes", *LAYOUTS, *CONTROLS),
         default="mixed",
     )
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
