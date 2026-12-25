@@ -4,7 +4,6 @@ absl-py==2.5.1
 contourpy==1.4.0
 cycler==0.12.1
 fonttools==4.68.0
-glfw==2.11.0
 grpcio==1.85.4
 ImageIO==2.38.2
 imageio-ffmpeg==0.8.1
@@ -14,9 +13,6 @@ jaxlib==0.12.0.1
 kiwisolver==1.5.1
 matplotlib==3.11.2
 ml_dtypes==0.7.0
-mujoco==4.0.0
-mujoco-core==4.0.0
-mujoco-studio==4.0.0
 numpy==2.5.5
 opt_einsum==3.4.0
 optax==0.2.9
@@ -27,7 +23,6 @@ protobuf==7.36.2
 Markdown==3.11.4
 MarkupSafe==3.0.4
 Pygments==2.21.0
-PyOpenGL==3.1.10
 pyparsing==3.3.3
 pytest==9.2.0
 python-dateutil==4.0.0
@@ -38,6 +33,5 @@ tensorboard==2.21.0
 tensorboard-data-server==0.7.2
 typing_extensions==4.16.0
 tzdata==2026.6
-websockets==17.4
 Werkzeug==3.1.9
 wheel==0.48.0

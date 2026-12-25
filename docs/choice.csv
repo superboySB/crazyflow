@@ -1,3 +1,0 @@
-experiment,camera,actor,height,domain,heading_jitter_deg,min_roll_deg,max_roll_deg,control,blind,seed,episodes,batch,success,rate,steep_episodes,steep_success,collision,passed,grounded,nonfinite,median_margin_mm,short_mae_mm,tilt_mae_deg,vx_mps,sha256
-rf6-choice,mujoco,jax,0.055,1.0,0.0,60.0,70.0,rate10,False,3948087,2048,32,1375,0.67138671875,2048,1375,670,2048,13,0,1.6942750215530396,2.733649253845215,0.9418814182281494,2.590820789337158,1953a9f43c2d7e8d7a54695cbb00cef590e7224710ab4d29175a674eca649cc4
-af-choice,mujoco,jax,0.055,1.0,0.0,60.0,70.0,attitude80,False,3948087,2048,32,1390,0.6787109375,2048,1390,654,2048,9,0,1.7160707712173462,2.758665084838867,0.8946152329444885,2.6253561973571777,3ed655ee6c3e9794eab3dc69053bb5f43df102bdb4ce84529d6d1e36b883dbc1

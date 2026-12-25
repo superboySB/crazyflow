@@ -1,93 +1,118 @@
-# cf21B_500 参数辨识
+# 为装机后的 Crazyflie 辨识动力学
 
-[返回钻缝说明](../README.md) · [原生参数表](../config/dynamics/first_principles/params.toml) · [控制和混控](../zuanfeng/physics.py)
+[回到训练与评测](../README.md) · [标称参数表](../config/dynamics/first_principles/params.toml) · [拟合代码](../crazyflow/identify_physics.py) · [动力学方程](../crazyflow/dynamics/first_principles/dynamics.py) · [角速度控制与混控](../cinema/physics.py)
 
-本分支的预训练模型使用标称 43.4 g 的 Crazyflie。更换相机、桨、电池或支架后，可以从离线测量估计新的物理参数，再用同一策略对比两种机体。**没有实测数据时请保留标称值。** 辨识工具只读日志，飞行策略仍只需要 RGB 和 roll、pitch。
+复现随仓库发布的结果时使用标称 **43.4 g 的 cf21B_500**。更换镜头、电池、桨或支架后，可以另外生成与原生表格式相同的候选文件。全过程离线运行，只需主文档中的 Docker 环境。没有硬件日志也可以先做第一步。
 
-## 先用合成数据跑一遍
+## 1. 用合成记录跑通流程
 
-在本仓库的完整 Git 克隆根目录执行。已有镜像可跳过第一条。
-
-```bash
-./gap build
-./gap identify check
-```
-
-[启动脚本](../scripts/identify.sh) 用 `git archive` 从本地提交 `dcaa066f25f66d4fa97801e1c0b132db5556afab` 读取与 `dani-crazyrl` 相同的 `identify_physics.py`、参数和测试。容器使用 CPU，关闭网络，退出时丢弃旧源码。宿主无需 Python。浅克隆或只同步了源码的目录可能没有该提交，在包含它的本地克隆里执行即可。
-
-正常会看到 `8 passed` 和 `SYNTHETIC`。每次在 `outputs/measurements/check-*` 新建一份示例，终端的 `/data` 对应该目录。可直接对照 CSV 表头、两份样本和以下文件。
-
-| 文件 | 检查内容 |
-|---|---|
-| `physical.toml` | 飞行日志拟合的推力和偏航反扭矩曲线，旋翼日志拟合的升降速系数 |
-| `physical.json` | `synthetic` 标记、逐项参数来源 `provenance`、拟合及留出集误差 `diagnostics` |
-| `static-check.toml`、`static-check.json` | 台架单电机曲线及其留出集误差 |
-
-合成日志从已知方程生成，改变激励做验证，误差应接近数值精度。它能检查软件流程，无法证明实机预测精度。
-
-## 准备实机测量
+在仓库根目录执行
 
 ```bash
-./gap identify init
+./cine python -m crazyflow.identify_physics check
 ```
 
-默认在 `outputs/measurements` 建立 `measurements.toml` 和三对空 CSV，保留已有文件。多架飞机可为每条命令加同一个 `--directory outputs/my-drone`。每对 `*_train.csv` 用于拟合，`*_valid.csv` 放另一次独立记录。复制同一段数据无法检验泛化。保存原始时间戳、固件版本、装机配置和电压，先核实轴向、偏置、单位与多路时间同步。
+每次在 `outputs/measurements/check-*` 新建一组 CSV、一份测量表和两对 TOML、JSON。看到 `SYNTHETIC check passed` 表示以已知参数生成了两组不同激励，完成了拟合和留出验证，并从导出的表中恢复了原参数。合成数据没有硬件噪声，误差应接近浮点精度。这个检查只能验证软件链路。
 
-### 1. 填写装机质量、质心惯量和力臂
+| 文件 | 核对内容 |
+| --- | --- |
+| `physical.toml` | `[cf21B_500]` 下的机体、推力、偏航反扭矩、转速响应和阻力 |
+| `physical.json` | `synthetic` 标记、逐项来源 `provenance`、诊断 `diagnostics` |
+| `static-check.toml` 和 `static-check.json` | 独立台架曲线与验证误差，单独保存 |
 
-按最终装机称量，在 `[measurements]` 填入 `mass`（kg）、质心处机体系对称正定矩阵 `J`（3 × 3，kg·m²）和 `L`（m）。本分支的 X 构型用 **电机到机体轴的垂直距离**，例如标称对角臂长 50 mm 除以 √2 得 35.355 mm。确认这三项测量后，将表头的 `confirmed_measurements` 改为 `true`。其余未测量项留空，导出时继承固定版本的原生表，并标明来源。
-
-双线摆可辅助测量单轴惯量。以下数据只演示单位，`--spacing` 为两线全间距，`--length` 为单线长度，`--period` 为多周期平均周期，按 kg、m、s 输入。
+## 2. 建立实测模板
 
 ```bash
-./gap identify inertia --suspended-mass 0.0434 --spacing 0.08 --length 0.4 --period 1.0
+./cine python -m crazyflow.identify_physics init
 ```
 
-示例输出约 4.314 × 10⁻⁵ kg·m²。悬挂质量包含夹具，使用 `--fixture-inertia` 扣除夹具惯量，偏心时配合 `--offset` 与 `--drone-mass`。三个轴需分别测量。非对称载荷还应核实惯性积。
+默认在 `outputs/measurements/` 创建缺失的模板，已有文件原样保留。多架飞机可给 `init` 和后续拟合命令都加 `--directory outputs/my-drone`。只填所用路线的日志。各组 `*_train.csv` 用于拟合，`*_valid.csv` 放**另一次独立记录**，建议改变激励时序和幅值，覆盖预计拍摄时的工况。脚本会拒绝完全相同的两份数据。不要把同一段飞行的相邻采样点打散分成两份。
 
-### 2. 选择有测量依据的拟合方式
+在 `measurements.toml` 的 `[measurements]` 栏填写最终装机数据。确认后，将文件开头的 `confirmed_measurements` 改为 `true`。
 
-**飞行日志**使用 `flight_train.csv`、`flight_valid.csv`。时间单位为秒，严格递增。四路 `rpm1…rpm4` 与混控矩阵的四列同序，填实际机械转速（转/分）。PWM、归一化指令、电气 eRPM、无效值 65535 都不能直接填入。机体系为前、左、上。角速度和角加速度分别用 rad/s、rad/s²。将 IMU 比力修正到质心，水平静止时 `specific_force_z` 约为 +9.81 m/s²。若 r 从质心指向 IMU，修正公式为
+| 字段 | 单位和测法 |
+| --- | --- |
+| `mass` | 装好相机、桨和电池再称量，单位 kg |
+| `J` | 质心处、机体系表达的对称正定 3 × 3 惯量矩阵，单位 kg·m² |
+| `L` | X 构型下电机到机体轴的垂直距离，单位 m。标称对角臂长 50 mm 对应 0.05 / √2 |
+| 可选 `prop_inertia` | 一只桨和随动转子绕轴的总惯量，四路共用，单位 kg·m² |
+| 可选 `thrust_min` 和 `thrust_max` | 单电机可用推力范围，单位 N。检查单电机悬停推力 `mass × 9.81 / 4` 落在范围内并有余量 |
+| 可选 `drag_matrix` | 机体系对称负半定阻力矩阵，单位 N/(m/s)。已有独立测量时可写入，否则可用第 4 步的 `--drag` |
 
-`f_COM = f_IMU − α × r − ω × (ω × r)`。
-
-选取包含总推力变化和正反偏航激励的记录。只有确认片段中阻力、其他外力和额外偏航力矩可以忽略时，才使用以下命令。
+可用双线摆辅助估计绕单轴的惯量。下例以 kg、m、s 输入含夹具总重、两线**全间距**、线长和多周期测得的平均小角度周期，示例结果约 4.314 × 10⁻⁵ kg·m²。
 
 ```bash
-./gap identify flight --negligible-drag
+./cine python -m crazyflow.identify_physics inertia \
+  --suspended-mass 0.0434 --spacing 0.08 --length 0.4 --period 1.0
 ```
 
-它按四个旋翼共用一条二次曲线拟合推力和反扭矩。偏航拟合使用测得的 J 和表中的 `prop_inertia`，平衡旋向下公共常数项不可观测，固定为零。
+用 `--fixture-inertia` 扣掉同轴夹具惯量。悬挂轴偏离质心时，加入偏距 `--offset` 和去掉夹具的 `--drone-mass`。三个轴需分别测量，偏心安装还要核对惯性积。
 
-**旋翼响应**另需 `rotor_train.csv`、`rotor_valid.csv`。按电机编号 1–4 记录时间、实际执行的目标机械 RPM 和实测 RPM。先标定驱动与目标 RPM 的映射，按执行时刻对齐。每个采样区间采用左端目标值，升速和降速各需至少 10 个偏差超过 50 RPM 的有效区间。下列命令会同时重读飞行日志和旋翼日志，重新写入 `physical.toml` 和 `physical.json`，无需先跑 `flight`。
+## 3. 统一时序和坐标
+
+- 按模板列名写逗号分隔的数值。时间单位为秒，按采样时刻严格递增，单电机记录分路检查。校正时间偏移、IMU 零偏和量程，保留原始日志、机型配置、固件版本与电压记录。
+- 机体系 FLU 为前、左、上。`rpm1…rpm4` 按参数表 `mixing_matrix` 的四列排列，均填机械转速（转/分）。电气转速须先按实际极对数换算。PWM、DShot、归一化油门和无效值 65535 不能作为机械 RPM。只有姿态与角速度时无法辨识整套曲线。
+- `omega_x/y/z` 和 `alpha_x/y/z` 是机体系角速度和角加速度，单位 rad/s 和 rad/s²。对角速度求导前先处理噪声，并核对滤波延迟。
+- `specific_force_x/y/z` 为质心处机体系比力，单位 m/s²。水平静止时 z 分量约为 +9.81。若向量 `r` 从质心指向 IMU，按 `f_COM = f_IMU − α × r − ω × (ω × r)` 修正。
+
+## 4. 按日志选择拟合路线
+
+### 用飞行日志拟合推力和偏航反扭矩
+
+准备 `flight_train.csv` 和 `flight_valid.csv`，包括四路转速、质心比力 z 分量、三轴角速度和角加速度。总转速和正反偏航差动都要有变化。仅当选用的片段可忽略平移阻力、额外外力和外加偏航力矩时，才能确认 `--negligible-drag`。
 
 ```bash
-./gap identify rotor --negligible-drag
+./cine python -m crazyflow.identify_physics flight --negligible-drag
 ```
 
-**可选台架交叉检查**使用 `static_train.csv`、`static_valid.csv`，每行对应单电机稳态机械 RPM、推力（N）、反扭矩大小（N·m）。没有测扭矩就删除 `torque_nm` 整列。此命令独立写入 `static-check.*`，保留飞行拟合结果。
+四个旋翼共用一条二次推力曲线和一条二次反扭矩曲线，系数按常数、一次、二次排列。总推力用 `mass × specific_force_z` 估计。偏航力矩由刚体转动方程扣除旋翼角动量变化得到。平衡旋向下公共力矩常数项不可观测，飞行拟合将它固定为零。
+
+### 同时辨识旋翼升降速
+
+再准备 `rotor_train.csv` 和 `rotor_valid.csv`。每行记录时间、编号 1–4、实际执行的目标机械转速 `target_rpm` 和实测转速 `actual_rpm`，先独立标定驱动指令到目标转速的映射。每个区间使用左端目标转速。两份日志都要有至少 10 个升速和 10 个降速区间，目标与实测转速差的绝对值需超过 50 RPM。
 
 ```bash
-./gap identify static
+./cine python -m crazyflow.identify_physics rotor --negligible-drag
 ```
 
-## 检查结果并临时换表
+该命令重新读取飞行和旋翼记录，一次写出 `physical.toml` 和 `physical.json`，无需先运行 `flight`。转速变化率为 `a × (目标 − 实测) + b × (目标² − 实测²)`。表中的四个系数依次为升速 a、b 和降速 a、b。
 
-先检查 JSON 的 `synthetic` 为 `false`，逐项核对 `provenance` 中的实测、拟合和继承项。查看转速覆盖范围、条件数、留出总推力误差（N）、偏航扭矩误差（N·m）和旋翼单步转速误差（RPM）。若误差随电压、转速或电机编号系统性变化，先检查数据同步和共享曲线假设。
+### 加入平移阻力
 
-只有姿态和角速度时，无法据此恢复四路机械 RPM 曲线。原生 `drag_matrix` 也需要另外测量。离线可利用参考速度和加速度，按 `m Rᵀ(a − g) − [0, 0, ΣF] = D Rᵀ v_air` 在多个方向和速度下验证，其中 R 将机体系旋转到世界系，`v_air` 为相对空气的世界系速度，D 应为负半定矩阵。旧分支的 `so_rpy_rotor_drag` 将闭环控制和时滞合在一起，不能直接把其结果写入原生 RPM 模型。
-
-下列两次评估使用相同种子和批量。第二次只在容器内把候选表只读挂载到参数路径，退出即恢复。将 `--domain 0` 改为 `--domain 1` 可进一步比较标准扰动下的表现。
+额外准备 `drag_train.csv` 和 `drag_valid.csv`，包含四路转速、三轴质心比力和三轴机体系空速 `air_vx/vy/vz`。空速是飞机相对空气的速度。若有世界系速度和风速，先相减再旋转到机体系。各轴需要覆盖多个速度和方向。
 
 ```bash
-./gap evaluate --camera mujoco --domain 0 --episodes 4 --batch 4 --seed 71
-f=outputs/measurements/physical.toml
-docker run --rm --init --network=none --user "$(id -u):$(id -g)" \
-  -e HOME=/tmp -e JAX_PLATFORMS=cpu -e PYTHONDONTWRITEBYTECODE=1 \
-  -w /work -v "$PWD:/work:ro" \
-  --mount "type=bind,src=$PWD/$f,dst=/work/config/dynamics/first_principles/params.toml,readonly" \
-  "${GAP_IMAGE:-crazyflow:dani-zuanfeng}" python -m zuanfeng.evaluate \
-  --camera mujoco --domain 0 --episodes 4 --batch 4 --seed 71
+./cine python -m crazyflow.identify_physics rotor --negligible-drag --drag
 ```
 
-需要长期替换时，在单独工作副本中将验证过的 `[cf21B_500]` 参数写入 [原生参数表](../config/dynamics/first_principles/params.toml)，保留全局重力配置，重新启动训练和评估。当前混控用标量 `L`、共享曲线和可逆分配矩阵。拟合不会自动调整 [控制器](../zuanfeng/physics.py) 的推力上限或增益、[轨迹参考](../zuanfeng/reference.py) 的标称参数、碰撞盒和相机标定。质量变化时核对悬停油门 `physics.HOVER` 和独立 [NumPy 推理](../zuanfeng/deploy.py) 的 `_NEUTRAL`，再验证动作一致性。已有权重的原始成绩只适用于原始配置。
+也可给 `flight` 添加 `--drag`。低阻力飞行片段先用于拟合推力，然后在单独的有空速记录上按 `mass × f_COM − [0, 0, Σ推力] = D × v_air` 估计 D 的三个对角元。该步骤假设三个轴解耦。若拟合出正阻尼系数，先核实速度方向、推力曲线和时间同步。不要同时在测量表内填写 `drag_matrix`。
+
+### 用台架独立交叉检查
+
+`static_train.csv` 和 `static_valid.csv` 每行记录电机编号、稳态机械 RPM、单电机推力 N 和反扭矩大小 N·m。没有测扭矩时，从两份表都删掉 `torque_nm` 整列。
+
+```bash
+./cine python -m crazyflow.identify_physics static
+```
+
+本命令只写 `static-check.*`。比较两组曲线时限定在共同覆盖的 RPM 区间内。若误差随电压或电机编号系统性改变，需要重新检查四路共用曲线的假设。
+
+## 5. 检查留出误差，临时换表
+
+`flight` 和 `rotor` 每次从标称参数表和当前输入重新生成同名 `physical.*`。保留所需的原始记录与配置。检查 JSON 中 `synthetic` 为 `false`，逐项核对 `measured`、`fit from …` 与 `inherited`。留意转速覆盖范围和条件数，并检查以下留出误差。
+
+| 字段 | 单位和解释 |
+| --- | --- |
+| `validation_thrust_rmse_n` | N，飞行记录为总推力，台架为单电机推力 |
+| `validation_torque_rmse_nm` | N·m，飞行为扣除旋翼角动量项的偏航反扭矩，台架为单电机反扭矩大小 |
+| `validation_one_step_rmse_rpm` | RPM，旋翼响应的单步预测误差 |
+| `validation_force_rmse_n_xyz` | N，机体系 x、y、z 三轴的阻力预测误差 |
+
+检查候选表实际加载的质量、单电机推力上下限和悬停转速。
+
+```bash
+CINE_PARAMS=outputs/measurements/physical.toml ./cine python -c \
+ 'from cinema import physics as p; print(p.MASS, p.MIN_N, p.MAX_N, float(p.rpm(p.MASS*9.81/4)))'
+```
+
+复用主文档中的训练或评测命令，在 `./cine` 前加同样的 `CINE_PARAMS=outputs/measurements/physical.toml`。保持权重、场景和种子固定，分别用标称表和候选表评测。去掉环境变量即可恢复标称参数。改表会同时影响仿真动力学和依赖参数的混控换算。控制增益、执行器固件映射、传感器延迟及相机标定需要另外验证。单步拟合通过后，还需用未参与拟合的完整飞行记录检验多步预测和闭环表现。

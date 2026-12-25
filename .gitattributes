@@ -2,9 +2,10 @@
 *.toml text eol=lf
 *.md text eol=lf
 *.pdf binary
-*.stl binary
 *.npz binary
 *.png binary
 *.mp4 binary
 *.gif binary
 events.out.tfevents.* binary
+*.csv text eol=lf
+*.jsonl text eol=lf

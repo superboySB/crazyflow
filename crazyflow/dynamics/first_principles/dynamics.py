@@ -1,4 +1,4 @@
-"""Crazyflow first-principles dynamics for the JAX narrow-gap simulator.
+"""Crazyflow first-principles dynamics for the JAX cinematography simulator.
 
 Adapted from learnsyslab/crazyflow, Copyright © 2025 Martin Schuck, MIT license.
 The native rotor model, drag, gyroscopic terms and array conventions are retained.
@@ -6,7 +6,7 @@ The native rotor model, drag, gyroscopic terms and array conventions are retaine
 
 import jax.numpy as jnp
 from jax import Array
-from scipy.spatial.transform import Rotation as R
+from jax.scipy.spatial.transform import Rotation as R
 
 
 def _quat_dot(quat: Array, ang_vel: Array) -> Array:

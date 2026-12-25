@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# Linux Docker launcher. The image holds dependencies and the host checkout holds the code.
+set -euo pipefail
+
+root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+cd "$root"
+
+usage() {
+    cat <<'HELP'
+./cine setup cpu                  Build the CPU image
+./cine setup gpu                  Build the CUDA 12 image
+./cine python -m cinema.train --help
+GPU=0 ./cine python -c 'import jax; print(jax.devices())'
+./cine tensorboard --logdir assets/models
+Optional CINE_PARAMS=outputs/measurements/physical.toml, CINE_PORT=6006
+HELP
+}
+
+action="${1:-help}"
+if (( $# )); then shift; fi
+case "$action" in
+    help|-h|--help) usage; exit 0 ;;
+    setup)
+        if [[ $# != 1 || ! "${1:-}" =~ ^(cpu|gpu)$ ]]; then
+            usage >&2
+            exit 2
+        fi
+        export DOCKER_BUILDKIT=1
+        exec docker build --build-arg "DEVICE=$1" -t "crazyflow:cine-$1" \
+            -f docker/crazyflow.Dockerfile .
+        ;;
+    python|tensorboard) ;;
+    *) usage >&2; exit 2 ;;
+esac
+
+run=(docker run --rm --init --user "$(id -u):$(id -g)" -w /work
+     -v "$root:/work" -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1)
+device=cpu
+if [[ "$action" == python && "${GPU:-cpu}" != cpu ]]; then
+    if [[ ! "$GPU" =~ ^[0-9]+$ ]]; then
+        echo 'Select one host device with GPU=0 or use GPU=cpu.' >&2
+        exit 2
+    fi
+    device=gpu
+    run+=(--gpus "device=$GPU" -e JAX_PLATFORMS=cuda)
+else
+    run+=(-e JAX_PLATFORMS=cpu)
+fi
+image="crazyflow:cine-$device"
+if ! docker image inspect "$image" >/dev/null 2>&1; then
+    # A CUDA build also includes the full CPU lock.
+    if [[ "$device" == cpu ]] && docker image inspect crazyflow:cine-gpu >/dev/null 2>&1; then
+        image=crazyflow:cine-gpu
+    else
+        echo "Cannot find $image. Run ./cine setup $device and check the Docker daemon." >&2
+        exit 1
+    fi
+fi
+
+if [[ "$action" == tensorboard ]]; then
+    port="${CINE_PORT:-6006}"
+    if [[ ! "$port" =~ ^[1-9][0-9]{0,4}$ ]] || (( port > 65535 )); then
+        echo 'CINE_PORT must be an integer in 1..65535.' >&2
+        exit 2
+    fi
+    echo "Open http://127.0.0.1:$port/ in your browser."
+    exec "${run[@]}" -p "127.0.0.1:$port:6006" "$image" \
+        python -m tensorboard.main --host 0.0.0.0 --port 6006 "$@"
+fi
+
+if [[ -n "${CINE_PARAMS:-}" ]]; then
+    if [[ ! -f "$CINE_PARAMS" ]]; then
+        echo "Missing airframe parameters: $CINE_PARAMS" >&2
+        exit 2
+    fi
+    params="$(realpath -- "$CINE_PARAMS")"
+    if [[ "$params" == "$root/"* ]]; then
+        run+=(-e "CINE_PARAMS=/work/${params#"$root/"}")
+    else
+        run+=(-v "$params:/opt/cine/airframe.toml:ro" -e CINE_PARAMS=/opt/cine/airframe.toml)
+    fi
+fi
+if [[ -t 0 && -t 1 ]]; then run+=(-t); fi
+exec "${run[@]}" -i --network none "$image" python "$@"

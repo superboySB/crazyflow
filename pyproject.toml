@@ -1,11 +1,11 @@
 [build-system]
-requires = ["setuptools>=61", "wheel"]
+requires = ["setuptools==84.2.1", "wheel==0.48.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "crazyflow"
 dynamic = ["version"]
-description = "RGB narrow-gap flight with Crazyflow dynamics, JAX and MuJoCo."
+description = "Agile aerial cinematography with Crazyflow rotor dynamics and JAX."
 authors = [{ name = "Martin Schuck" }, { name = "Marcel Rath" }]
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -15,10 +15,7 @@ dependencies = [
     "scipy==1.18.1",
     "jax==0.12.0.1",
     "optax==0.2.9",
-    "mujoco==4.0.0",
-    "glfw==2.11.0",
     "pillow==13.0.0",
-    # The viewer uses Matplotlib's DejaVu fonts even in headless recordings.
     "matplotlib==3.11.2",
     "imageio==2.38.2",
     "imageio-ffmpeg==0.8.1",
@@ -31,80 +28,36 @@ gpu = ["jax[cuda12]==0.12.0.1"]
 test = ["pytest==9.2.0", "ruff==0.17.6"]
 
 [project.urls]
-Repository = "https://github.com/superboySB/crazyflow/tree/dani-zuanfeng"
+Repository = "https://github.com/superboySB/crazyflow/tree/dani_aerial_cinematography"
 Upstream = "https://github.com/learnsyslab/crazyflow"
 
 [tool.setuptools.packages]
-find = { include = ["crazyflow*", "zuanfeng*"] }
+find = { include = ["crazyflow*", "cinema*"] }
 
 [tool.setuptools.dynamic]
 version = { attr = "crazyflow.__version__" }
 
+[tool.setuptools.package-data]
+cinema = ["viewer.html"]
+
 [tool.setuptools.data-files]
-"share/crazyflow/assets" = [
-    "assets/policy.npz", "assets/comparison.npz",
-    "assets/refined-rate.npz", "assets/refined-attitude.npz",
-]
-"share/crazyflow/assets/drones" = ["assets/drones/cf21B_500.xml"]
-"share/crazyflow/assets/drones/assets/cf21B" = ["assets/drones/assets/cf21B/*.stl"]
-"share/crazyflow/config" = ["config/camera.json", "config/training.toml"]
+"share/crazyflow/assets/priors" = ["assets/priors/*.npz", "assets/priors/LICENSE"]
+"share/crazyflow/assets/models" = ["assets/models/*.npz"]
 "share/crazyflow/config/dynamics" = ["config/dynamics/params.toml"]
 "share/crazyflow/config/dynamics/first_principles" = ["config/dynamics/first_principles/params.toml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["render: MuJoCo rendering and GUI tests"]
-addopts = "-m 'not render'"
 
 [tool.ruff]
-# Exclude a variety of commonly ignored directories.
-exclude = [
-    ".git",
-    ".git-rewrite",
-    ".ipynb_checkpoints",
-    ".pyenv",
-    ".pytest_cache",
-    ".pytype",
-    ".ruff_cache",
-    ".venv",
-    ".vscode",
-    "__pypackages__",
-    "_build",
-    "build",
-    "dist",
-    "site-packages",
-    "venv",
-]
-
 line-length = 100
-indent-width = 4
 target-version = "py312"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "D", "TCH", "ANN"]
-ignore = ["ANN401"]
-fixable = ["ALL"]
-unfixable = []
-
-[tool.ruff.lint.isort]  # Prevent ruff from reporting conflicting settings with isort
-split-on-trailing-comma = false
-
-[tool.ruff.lint.per-file-ignores]
-"tests/*" = ["D100", "D103", "D104"]
-# TODO: Remove once everything is stable and document
-"crazyflow/*" = ["D100", "D101", "D102", "D104", "D107"]
-
-[tool.ruff.lint.pydocstyle]
-convention = "google"
-
-[tool.ruff.lint.flake8-annotations]
-suppress-dummy-args = true
-suppress-none-returning = true
+select = ["E4", "E7", "E9", "F", "I"]
 
 [tool.ruff.format]
-quote-style = "double"
-indent-style = "space"
 skip-magic-trailing-comma = true
-line-ending = "auto"
-docstring-code-format = true
-docstring-code-line-length = "dynamic"
+
+[tool.ruff.lint.isort]
+split-on-trailing-comma = false

@@ -1,25 +1,4 @@
-# Limit the build context to runtime sources, resources and tests.
-*
+# Only the dependency locks go into the image. The checkout is mounted at runtime.
+**
 !requirements-cpu.lock
 !requirements-gpu.lock
-!pyproject.toml
-!README.md
-!LICENSE
-!docker
-!crazyflow
-!zuanfeng
-!config
-!tests
-!assets
-assets/*
-!assets/drones
-!assets/policy.npz
-!assets/comparison.npz
-!assets/refined-rate.npz
-!assets/refined-attitude.npz
-!assets/tensorboard
-
-**/__pycache__
-**/*.py[cod]
-**/.pytest_cache
-**/.ruff_cache

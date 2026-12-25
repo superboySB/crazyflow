@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Crazyflow · 航拍回放</title>
+<style>
+:root{color-scheme:dark;--sky:#79e6e7;--sun:#ffbd67;--red:#ff8277;--muted:#99adbd;
+  --line:#2a3c4b;--plane:#101f2c;--ink:#f2f7fa}
+*{box-sizing:border-box}
+body{margin:0;background:#09131d;color:var(--ink);font:14px/1.5 system-ui,"Noto Sans CJK SC",sans-serif;
+  font-variant-numeric:tabular-nums}
+main{max-width:1410px;margin:auto;padding:20px clamp(12px,2.3vw,36px)}
+header,.row,nav,.group,.legend,.player,.charts,.stats{display:flex;align-items:center;gap:10px}
+header,.row,.charts{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:21px;letter-spacing:1px}h2{font-size:15px}
+.logo{color:var(--sky);font-weight:750;margin-right:13px;letter-spacing:0}
+small,footer,.legend{font-size:12px;color:var(--muted)}
+button,select,input{color:var(--ink);font:inherit;cursor:pointer;min-width:0}
+button,select{background:#152736;border:1px solid var(--line);border-radius:7px;height:34px;padding:0 11px;white-space:nowrap}
+button:hover,select:hover{background:#203747}
+button[aria-pressed=true]{color:var(--sky);border-color:#36787e;background:#133439}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+#pick{max-width:min(440px,50vw);text-overflow:ellipsis}
+.group{gap:6px}
+nav{margin:15px 0 12px;flex-wrap:wrap;gap:7px}
+nav button{background:transparent;color:#bfced9;height:37px;padding:0 15px;font-weight:600}
+nav span{font:12px ui-monospace,monospace;margin-left:9px;opacity:.8}
+nav small{margin-left:auto;letter-spacing:.2px}
+#clearance{height:30px;font-size:12px;font-weight:500;padding:0 10px}
+.layout{display:grid;grid-template-columns:1.62fr 1fr;gap:12px}
+section{background:var(--plane);border:1px solid var(--line);border-radius:13px;min-width:0;overflow:hidden}
+.scene{display:flex;flex-direction:column}
+.scene .row{padding:10px 15px;min-height:54px}
+.scene button{font-size:12px;padding:0 9px;height:30px}
+#world{width:100%;height:0;flex:auto;min-height:325px;cursor:grab;touch-action:none}
+#world:active{cursor:grabbing}
+.legend{padding:11px 15px;flex-wrap:wrap;gap:6px 18px}
+.legend span:before{display:inline-block;content:"";width:18px;border-top:2px solid;vertical-align:middle;margin-right:7px}
+.legend span:nth-child(1){color:var(--sky)}
+.legend span:nth-child(2){color:var(--sun)}
+.legend span:nth-child(3){color:#c2b0fc}
+.legend span:nth-child(3):before{border-top-style:dashed}
+.legend small{margin-left:auto}
+canvas{display:block;width:100%}
+#camera{aspect-ratio:1.525}
+#status{border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.good{color:var(--sky);background:#163c41}
+.bad{color:var(--red);background:#422b2e}
+.stats{justify-content:space-around;gap:8px;padding:14px 8px}
+.stats b{display:block;font:600 20px/1.5 ui-monospace,monospace}
+.stats small{white-space:nowrap}
+.player{margin:12px 0;padding:12px 15px;gap:12px}
+#play{width:78px;background:var(--sky);color:#0a2931;border:none;font-weight:700}
+#seek{flex:1;accent-color:var(--sky);margin:0;height:24px}
+#time{font:13px ui-monospace,monospace;white-space:nowrap}
+#speed,#mode{font-size:13px}
+.telemetry{padding:13px 17px}
+#traces{cursor:crosshair;touch-action:none;height:151px}
+.charts{gap:6px;flex-wrap:wrap;margin-bottom:9px}
+.charts div{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+#summary{font-size:13px}
+footer{margin:12px 3px;line-height:1.9}
+@media(max-width:1040px){
+  nav small{width:100%}.legend small{margin-left:0}
+  .layout{grid-template-columns:1.38fr 1fr}
+  .stats b{font-size:18px}.stats small{font-size:11px}.player{gap:7px}
+}
+@media(max-width:820px){
+  main{padding:12px}header{flex-wrap:wrap;gap:12px}header .group{flex:1;min-width:min(340px,100%)}
+  #pick{max-width:none;flex:1}nav{margin:11px 0}
+  .layout{grid-template-columns:1fr}#world{min-height:340px}
+  .legend small{margin-left:auto}.player{flex-wrap:wrap}
+  #seek{order:-1;flex-basis:100%}#time{margin-left:auto}
+  .player button,.player select{padding:0 8px}.stats b{font-size:20px}
+}
+@media(max-width:540px){
+  main{padding:10px 8px}.legend small{margin-left:0}
+  h1{font-size:18px}.scene .row{padding:9px 11px}
+  nav button{padding:0 9px;height:31px;font-size:13px}nav span{margin-left:6px}
+  #world{min-height:280px}.telemetry,.player{padding:10px}
+  .group,.player{gap:5px}.group button{padding-inline:6px}#time{font-size:12px}#mode{margin-left:auto}
+  #play{width:69px}.charts div{gap:4px 10px}#summary{font-size:12px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1><span class="logo">Crazyflow</span>航拍回放</h1>
+  <div class="group">
+    <button id="prev" aria-label="上一条飞行">‹</button>
+    <select id="pick" aria-label="选择飞行"></select>
+    <button id="next" aria-label="下一条飞行">›</button>
+  </div>
+</header>
+<nav id="styles" aria-label="飞行风格"><small id="meta"></small>
+  <button id="clearance" hidden title="跳至最小净空所在的控制帧"></button>
+</nav>
+<div class="layout">
+  <section class="scene">
+    <div class="row">
+      <h2>三维航迹</h2>
+      <div class="group">
+        <button id="overview">全景</button><button id="top">俯视</button>
+        <button id="follow" aria-pressed="false">跟随</button>
+        <button id="guide" aria-pressed="true">参考线</button>
+      </div>
+    </div>
+    <canvas id="world" aria-label="旋转缩放查看飞行轨迹和机身姿态"></canvas>
+    <div class="legend"><span>飞行</span><span>主体</span><span>参考</span><small>拖动旋转 · 滚轮缩放 · 双击复位</small></div>
+  </section>
+  <section class="scene">
+    <div class="row"><h2>机载视角 <small id="fov"></small></h2><span id="status"></span></div>
+    <canvas id="camera" aria-label="机载针孔相机投影"></canvas>
+    <div class="stats">
+      <div><small>高度 m</small><b id="alt"></b></div>
+      <div><small>速度 m/s</small><b id="vel"></b></div>
+      <div><small>主体距离 m</small><b id="dist"></b></div>
+      <div><small>构图角 °</small><b id="angle"></b></div>
+    </div>
+  </section>
+</div>
+<section class="player" aria-label="播放控制">
+  <div class="group">
+    <button id="play">▶ 播放</button>
+    <button id="reset" aria-label="回到起点">↺</button>
+    <button id="back" aria-label="上一帧">−1</button>
+    <button id="forward" aria-label="下一帧">+1</button>
+  </div>
+  <input id="seek" type="range" min="0" step="1" aria-label="时间轴">
+  <span id="time"></span>
+  <select id="speed" aria-label="播放速度">
+    <option value="0.1">0.1×</option><option value="0.25">0.25×</option>
+    <option value="0.5">0.5×</option><option value="1" selected>1×</option>
+    <option value="2">2×</option><option value="4">4×</option>
+  </select>
+  <select id="mode" aria-label="播放模式">
+    <option value="all">顺序连播</option><option value="loop">单条循环</option><option value="once">播完停止</option>
+  </select>
+</section>
+<section class="telemetry">
+  <div class="charts">
+    <h2>CTBR 指令 <small>推力 / 质量 · 机体系角速度</small></h2>
+    <div id="summary"></div>
+  </div>
+  <canvas id="traces" aria-label="推力、横滚、俯仰、偏航四条指令曲线，拖动选帧"></canvas>
+</section>
+<footer>
+  空格播放或暂停，← → 逐帧，拖动指令曲线跳转。淡线表示后续轨迹。机身和主体标记为便于辨认放大显示，姿态取自仿真记录的四元数。<br>
+  机载画面用刚性安装相机投影示意，十字对准机体前方，按主体中心判断出画和遮挡。曲线上方红条标出出画，橙条标出遮挡。统计仅覆盖当前飞行有效帧。
+</footer>
+</main>
+<script>
+"use strict";
+const {flights,hfov,vfov,height} = /*__REPLAY__*/;
+const $ = id => document.getElementById(id);
+const pi=Math.PI, tau=pi*2, cyan="#79e6e7", gold="#ffbd67", lavender="#c2b0fc", red="#ff8277";
+const names={track:"跟拍",orbit:"环绕",approach:"接近",powerloop:"垂直回环",corkscrew:"螺旋翻滚"};
+const styles=new Map();
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const offset=(p,v,s)=>[p[0]+v[0]*s,p[1]+v[1]*s,p[2]+v[2]*s];
+const motion=(r,at)=>r.subarray(at,at+3);
+function basis(r) {
+  // Body axes in world coordinates. The stored quaternion is xyzw.
+  const x=r[3],y=r[4],z=r[5],w=r[6],k=2/(x*x+y*y+z*z+w*w);
+  return [[1-k*(y*y+z*z),k*(x*y+w*z),k*(x*z-w*y)],
+          [k*(x*y-w*z),1-k*(x*x+z*z),k*(y*z+w*x)],
+          [k*(x*z+w*y),k*(y*z-w*x),1-k*(x*x+y*y)]];
+}
+const ratio=Math.tan(hfov*pi/360)/Math.tan(vfov*pi/360);
+$("camera").style.aspectRatio=ratio;
+$("fov").textContent=hfov+"° × "+vfov+"°";
+function surface(id){
+  const el=$(id),ctx=el.getContext("2d"),dpr=Math.min(devicePixelRatio,2);
+  const {width:w,height:h}=el.getBoundingClientRect(),W=Math.round(w*dpr),H=Math.round(h*dpr);
+  if(el.width!==W||el.height!==H){el.width=W;el.height=H}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  ctx.lineJoin="round";ctx.lineCap="round";
+  return [ctx,w,h];
+}
+function shape(c,pts,stroke,width=1,fill=null){
+  if(pts.length===0)return;
+  c.beginPath();c.moveTo(pts[0][0],pts[0][1]);
+  for(let j=1;j<pts.length;j++)c.lineTo(pts[j][0],pts[j][1]);
+  if(fill){c.closePath();c.fillStyle=fill;c.fill()}
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}
+}
+function disc(c,p,r,fill,stroke=null,width=1){
+  c.beginPath();c.arc(p[0],p[1],r,0,tau);
+  if(fill){c.fillStyle=fill;c.fill()}
+  if(stroke){c.lineWidth=width;c.strokeStyle=stroke;c.stroke()}
+}
+function text(c,value,p,color,size=12,align="left"){
+  c.font=size+"px ui-monospace,monospace";c.fillStyle=color;
+  c.textAlign=align;c.textBaseline="middle";c.fillText(value,p[0],p[1]);
+}
+let flight,frames,index=0,last=0,frame=0,playing=false,epoch=0;
+let azimuth=-.92,elevation=.57,zoom=1,follow=false,reference=true;
+let center,peaks,rotors;
+function world(r,axes){
+  const [c,w,h]=surface("world");
+  const eye=[Math.cos(azimuth)*Math.cos(elevation),Math.sin(azimuth)*Math.cos(elevation),Math.sin(elevation)];
+  const right=[-Math.sin(azimuth),Math.cos(azimuth),0];
+  const up=[-eye[2]*Math.cos(azimuth),-eye[2]*Math.sin(azimuth),Math.cos(elevation)];
+  const origin=follow?r:center;
+  let scale=zoom*Math.min(w,h)/4.5;
+  if(!follow){
+    const u=dot(origin,right),v=dot(origin,up);
+    let horizontal=1,vertical=1;
+    for(const row of frames)for(const start of [0,21,24]){
+      const p=motion(row,start);
+      horizontal=Math.max(horizontal,2*Math.abs(dot(p,right)-u));
+      vertical=Math.max(vertical,2*Math.abs(dot(p,up)-v));
+    }
+    scale=zoom*Math.min((w-70)/horizontal,(h-80)/vertical);
+  }
+  const point=p=>[w/2+scale*(dot(p,right)-dot(origin,right)),h/2-scale*(dot(p,up)-dot(origin,up))];
+  const grad=c.createRadialGradient(w*.5,h*.53,0,w*.5,h*.53,w*.72);
+  grad.addColorStop(0,"#152d3d");grad.addColorStop(1,"#08131e");
+  c.fillStyle=grad;c.fillRect(0,0,w,h);
+  const tick=scale<14?5:scale<26?2:scale>170 ? .5 : 1;
+  const L=Math.min(80,Math.ceil(1.2*Math.hypot(w,h)/scale/tick));
+  for(let i=-L;i<=L;i++)for(let k=0;k<2;k++){
+    const v=(Math.round(origin[k]/tick)+i)*tick;
+    const a=[v,v,0],b=[v,v,0];a[1-k]=origin[1-k]-L*tick;b[1-k]=origin[1-k]+L*tick;
+    shape(c,[point(a),point(b)],v===0?"#365367":"#223c4d",.8);
+  }
+  for(const [x,y,radius] of flight.obstacles){
+    const xy=point([x,y,0]),top=point([x,y,height]);
+    const rad=radius*scale,ry=rad*Math.abs(eye[2]);
+    c.beginPath();c.ellipse(...xy,rad,ry,0,0,pi);c.ellipse(...top,rad,ry,0,pi,tau);
+    c.closePath();c.fillStyle="#a4b6cc20";c.fill();c.strokeStyle="#829aaf7a";c.stroke();
+    c.beginPath();c.ellipse(...top,rad,ry,0,0,tau);c.fill();c.stroke();
+  }
+  function line(at,color,thickness){
+    c.beginPath();
+    for(let i=0;i<frames.length;i++){
+      const q=point(motion(frames[i],at));c.lineTo(...q);
+      if(i===frame){
+        c.lineWidth=thickness;c.strokeStyle=color;c.stroke();
+        c.beginPath();c.moveTo(...q);
+      }
+    }
+    c.lineWidth=thickness*.82;c.strokeStyle=color+"57";c.stroke();
+  }
+  if(reference){c.setLineDash([6,5]);line(24,lavender,1.7);c.setLineDash([])}
+  line(21,gold,1.8);line(0,cyan,2.5);
+  const target=motion(r,21),p=point(r),q=point(target),visible=r[27]&&!r[28];
+  for(const pos of [r,target]){
+    const base=point([pos[0],pos[1],0]);
+    shape(c,[base,point(pos)],"#8eabc37a");disc(c,base,3,"#0a1b28","#7d9eb8");
+  }
+  c.setLineDash([3,5]);shape(c,[p,q],visible?"#ffca839c":"#ff8277b0",1.3);c.setLineDash([]);
+  disc(c,q,10,"#ffbe671f",gold);disc(c,q,4.5,gold);
+  // Project the body triad and all four rotor disks with a minimum legible size.
+  const size=clamp(.07*scale,16,32)/scale;
+  const body=(x,y,z)=>point(offset(offset(offset(r,axes[0],x*size),axes[1],y*size),axes[2],z*size));
+  shape(c,[p,body(0,0,1.28)],lavender,2);
+  shape(c,[body(.4,0,0),body(2.15,0,0)],cyan,2);
+  const corners=[[1,-1],[-1,-1],[-1,1],[1,1]];
+  for(const [a,b] of corners)shape(c,[p,body(.68*a,.68*b,0)],"#c3d6e5",3.5);
+  const core=[[.68,0],[-.46,.43],[-.26,0],[-.46,-.43]].map(([x,y])=>body(x,y,.14));
+  shape(c,core,"#edfaff",1,"#1c8797");
+  corners.forEach(([a,b],k)=>{
+    const cx=.68*a,cy=.68*b;
+    const rim=t=>body(cx+.43*Math.cos(t),cy+.43*Math.sin(t),.12);
+    shape(c,Array.from({length:19},(_,i)=>rim(i*tau/18)),a>0?cyan:"#b1c5d8",1.3,"#0d1d2dcf");
+    const t=rotors[frame][k];shape(c,[rim(t),rim(t+pi)],"#d7f4ff",1.1);
+  });
+  // Fixed-pixel XYZ compass and metric ruler.
+  const anchor=[41,h-39];
+  ["X","Y","Z"].forEach((label,k)=>{
+    const end=[anchor[0]+25*right[k],anchor[1]-25*up[k]];
+    const color=[red,cyan,lavender][k];
+    shape(c,[anchor,end],color,1.6);text(c,label,[end[0]+5,end[1]-5],color,11,"center");
+  });
+  const m=[.02,.05,.1,.2,.5,1,2,5,10,20,50].filter(m=>m*scale<Math.min(115,w/3)).pop()||.01;
+  const left=w-18-m*scale;
+  shape(c,[[left,h-22],[left,h-17],[w-18,h-17],[w-18,h-22]],"#bdd6e5",1.3);
+  text(c,m+" m",[(left+w-18)/2,h-32],"#bdd6e5",12,"center");
+  text(c,"#"+String(frame).padStart(4,"0"),[16,21],"#a9bfce");
+}
+// Cast pinhole rays against the ground plane and capped cylinders. Independent of WebGL.
+const image=document.createElement("canvas"),raster=image.getContext("2d");
+function fpv(r,[front,left,up]){
+  const [c,w,h]=surface("camera");
+  const tx=Math.tan(hfov*pi/360),ty=Math.tan(vfov*pi/360);
+  const W=Math.min(Math.round(w),flight.obstacles.length>8?352:520),H=Math.round(W/ratio);
+  if(image.width!==W||image.height!==H){image.width=W;image.height=H}
+  const out=raster.createImageData(W,H),pixels=out.data;
+  const ox=r[0],oy=r[1],oz=r[2];
+  const obstacles=[];
+  for(const [x,y,radius] of flight.obstacles){
+    const a=x-ox,b=y-oy;
+    if(front[0]*a+front[1]*b+front[2]*(height/2-oz)>-Math.hypot(radius,height/2)){
+      obstacles.push([a,b,a*a+b*b-radius*radius,1/radius]);
+    }
+  }
+  let pos=0;
+  for(let j=0;j<H;j++){
+    const row=ty*(1-(2*j+1)/H);
+    const bx=front[0]+row*up[0],by=front[1]+row*up[1],bz=front[2]+row*up[2];
+    for(let i=0;i<W;i++){
+      const col=tx*(1-(2*i+1)/W);
+      const x=bx+col*left[0],y=by+col*left[1],z=bz+col*left[2];
+      const a=x*x+y*y,inv=1/Math.max(1e-12,a);
+      let t=z<0&&oz>0?-oz/z:Infinity,hit=null,cap=0;
+      const ceiling=oz>height&&z<0?(height-oz)/z:Infinity;
+      for(let k=0;k<obstacles.length;k++){
+        const o=obstacles[k],b=o[0]*x+o[1]*y,det=b*b-a*o[2];
+        if(det<0)continue;
+        const root=Math.sqrt(det);
+        let s=(b-root)*inv;
+        const top=s<ceiling&&ceiling<(b+root)*inv;
+        if(top)s=ceiling;
+        if(s<=0||s>=t)continue;
+        const alt=oz+s*z;
+        if(!top&&(alt<0||alt>height))continue;
+        t=s;hit=o;cap=top;
+      }
+      let R,G,B;
+      if(hit){
+        const shade=cap ? .94 :.55+.38*(.6*(t*x-hit[0])+.8*(t*y-hit[1]))*hit[3];
+        const band=(oz+t*z)/height;
+        const stripe=!cap&&(Math.abs(band-.87)<.025||Math.abs(band-.09)<.02);
+        R=shade*(stripe?244:106);G=shade*(stripe?168:139);B=shade*(stripe?102:167);
+      }else if(t<Infinity){
+        const u=ox+t*x,v=oy+t*y;
+        const width=.008+t*tx/W;
+        const edge=Math.min(Math.abs(u-Math.round(u)),Math.abs(v-Math.round(v)));
+        const grid=Math.max(0,1-edge/width)*42/(1+.006*t*t);
+        const tile=((Math.floor(u)+Math.floor(v))&1)*6;
+        R=29+tile+grid;G=57+tile+grid;B=69+tile+grid;
+      }else{
+        const f=Math.min(1,Math.max(0,z/Math.sqrt(a+z*z)))**.6;
+        R=173-147*f;G=203-132*f;B=213-107*f;
+      }
+      if(t<Infinity){
+        const fog=t/(t+16);
+        R+=(173-R)*fog;G+=(203-G)*fog;B+=(213-B)*fog;
+      }
+      pixels[pos++]=R;pixels[pos++]=G;pixels[pos++]=B;pixels[pos++]=255;
+    }
+  }
+  raster.putImageData(out,0,0);c.drawImage(image,0,0,w,h);
+  for(const f of [1/3,2/3]){
+    shape(c,[[0,h*f],[w,h*f]],"#efffff38");
+    shape(c,[[w*f,0],[w*f,h]],"#efffff38");
+  }
+  const d=sub(motion(r,21),r),depth=dot(d,front),dist=Math.hypot(...d);
+  if(r[27]&&!r[28]){
+    const x=w*.5*(1-dot(d,left)/depth/tx),y=h*.5*(1-dot(d,up)/depth/ty);
+    const p=[x,y],radius=clamp(.06*w/(2*tx*depth),5,20);
+    disc(c,p,radius,gold,"#452916",1.5);
+    disc(c,p,radius+4,null,"#fff4ca",1.5);
+  }
+  for(let j=0;j<4;j++){
+    const point=k=>[w/2+Math.cos(pi*j/2)*k,h/2+Math.sin(pi*j/2)*k];
+    shape(c,[point(6),point(15)],"#12232d9e",3);
+    shape(c,[point(6),point(15)],"#e5fdff",1.5);
+  }
+  const state=$("status");
+  state.textContent=r[27]?(r[28]?"遮挡":"可见"):(r[28]?"出画 · 遮挡":"出画");
+  state.className=r[27]&&!r[28]?"good":"bad";
+  $("dist").textContent=dist.toFixed(2);
+  $("angle").textContent=dist?(Math.acos(clamp(depth/dist,-1,1))*180/pi).toFixed(1):"—";
+}
+function chart(r){
+  const [c,w,h]=surface("traces"),a=w<480?108:155,b=w-5;
+  const t=i=>a+(b-a)*i/Math.max(last,1);
+  const row=(h-11)/4;
+  c.fillStyle="#0c1924";c.fillRect(a,0,b-a,h);
+  for(let i=0;i<=last;i++){
+    const width=Math.max(1,t(i+1)-t(i));
+    if(!frames[i][27]){c.fillStyle=red;c.fillRect(t(i),0,width,4)}
+    if(frames[i][28]){c.fillStyle=gold;c.fillRect(t(i),5,width,4)}
+  }
+  const colors=[cyan,gold,lavender,"#80afff"];
+  for(let k=0;k<4;k++){
+    const mid=11+row*(k+.5),color=colors[k];
+    const y=i=>mid-row*.42*frames[i][17+k]/peaks[k];
+    shape(c,[[a,mid],[b,mid]],"#314858");
+    const axis=["推力","横滚","俯仰","偏航"][k];
+    text(c,axis,[0,mid],color,12);
+    const value=r[17+k].toFixed(2);
+    text(c,value,[86,mid],"#ecf6ff",13,"right");
+    if(w>=480)text(c,k?"rad/s":"m/s²",[99,mid],"#90a9bc",11);
+    c.beginPath();c.strokeStyle=color;c.lineWidth=1.4;
+    for(let i=0;i<=last;i++)c.lineTo(t(i),y(i));
+    c.stroke();disc(c,[t(frame),y(frame)],3,color);
+  }
+  shape(c,[[t(frame),0],[t(frame),h]],"#ffffffba");
+}
+function draw(){
+  const r=frames[frame],axes=basis(r);
+  world(r,axes);fpv(r,axes);chart(r);
+  $("seek").value=frame;
+  $("time").textContent=(frame*flight.dt).toFixed(2)+" / "+(last*flight.dt).toFixed(2)+" s";
+  $("alt").textContent=r[2].toFixed(2);
+  $("vel").textContent=Math.hypot(r[7],r[8],r[9]).toFixed(2);
+}
+function refreshView(){world(frames[frame],basis(frames[frame]))}
+function mode(){
+  $("follow").setAttribute("aria-pressed",follow);
+  $("guide").setAttribute("aria-pressed",reference);
+  $("play").textContent=playing?"Ⅱ 暂停":"▶ 播放";
+}
+function fit(){
+  azimuth=-.92;elevation=flight.style==="orbit" ? .86 : .57;zoom=1;follow=false;
+  if(flight.style==="powerloop"||flight.style==="corkscrew"){
+    const front=basis(frames[0])[0],pitch=flight.style==="powerloop";
+    azimuth=Math.atan2(front[1],front[0])-pi/2+(pitch ? .26 : .88);
+    elevation=pitch ? .24 : .35;
+  }
+  mode();
+}
+function select(i){
+  index=(i+flights.length)%flights.length;
+  flight=flights[index];frame=0;
+  const bytes=Uint8Array.from(atob(flight.frames),s=>s.charCodeAt(0));
+  const data=new Float32Array(bytes.buffer);
+  // Each frame contains x[17], u[4], target[3], ref[3], in_view and blocked.
+  frames=Array.from({length:data.length/29},(_,k)=>data.subarray(k*29,k*29+29));
+  last=frames.length-1;
+  const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+  let lost=0,hidden=0,error=0;
+  peaks=[.001,.001,.001,.001];rotors=[];
+  const phases=[0,0,0,0];
+  frames.forEach((r,i)=>{
+    for(const start of [0,21,24])for(let j=0;j<3;j++){
+      lo[j]=Math.min(lo[j],r[start+j]);hi[j]=Math.max(hi[j],r[start+j]);
+    }
+    for(let j=0;j<4;j++){
+      peaks[j]=Math.max(peaks[j],Math.abs(r[17+j]));
+      if(i)phases[j]+=(j%2?1:-1)*r[13+j]*flight.dt*tau/60;
+    }
+    rotors.push([...phases]);
+    lost+=1-r[27];hidden+=r[28];
+    error+=Math.hypot(...sub(r,motion(r,24)))**2;
+  });
+  center=lo.map((v,k)=>(v+hi[k])/2);
+  $("pick").selectedIndex=index;$("seek").max=last;
+  for(const [key,button] of styles)button.setAttribute("aria-pressed",key===flight.style);
+  $("meta").textContent=[flight.obstacles.length+" 根柱",Math.round(1/flight.dt)+" Hz",frames.length+" 帧",
+    flight.trimmed?"已截去末尾无效帧":""].filter(Boolean).join("　·　");
+  const gap=flight.clearance;
+  $("clearance").hidden=!gap;
+  if(gap){
+    $("clearance").textContent="跳至"+(gap.meters<=0?"接触":"最小净空")+" "+(gap.meters*1000).toFixed(1)+" mm";
+    $("clearance").className=gap.meters<=0?"bad":"good";
+    $("clearance").onclick=()=>seek(gap.step);
+  }
+  const fields=["出画 "+(100*lost/frames.length).toFixed(2)+"%","遮挡 "+(100*hidden/frames.length).toFixed(2)+"%",
+    "位置 RMSE "+Math.sqrt(error/frames.length).toFixed(3)+" m"];
+  $("summary").replaceChildren(...fields.map(s=>{const el=document.createElement("span");el.textContent=s;return el}));
+  fit();sync();draw();
+}
+function sync(){epoch=performance.now()-frame*flight.dt*1000/Number($("speed").value)}
+function tick(now){
+  if(!playing)return;
+  const next=Math.max(0,Math.floor((now-epoch)*Number($("speed").value)/(flight.dt*1000)));
+  if(next>last){
+    const what=$("mode").value;
+    if(what==="once"){seek(last);return}
+    if(what==="all"&&flights.length>1)select(index+1);
+    else{frame=0;sync();draw()}
+  }else if(next!==frame){frame=next;draw()}
+  requestAnimationFrame(tick);
+}
+function seek(i){playing=false;frame=clamp(i,0,last);mode();draw()}
+$("play").onclick=()=>{
+  if(!playing&&frame===last)frame=0;
+  playing=!playing;mode();
+  if(playing){sync();draw();requestAnimationFrame(tick)}
+};
+$("seek").oninput=e=>seek(Number(e.target.value));
+$("speed").onchange=sync;
+$("reset").onclick=()=>seek(0);$("back").onclick=()=>seek(frame-1);$("forward").onclick=()=>seek(frame+1);
+$("pick").onchange=e=>select(e.target.selectedIndex);
+$("prev").onclick=()=>select(index-1);$("next").onclick=()=>select(index+1);
+$("overview").onclick=()=>{fit();refreshView()};
+$("top").onclick=()=>{fit();azimuth=-pi/2;elevation=pi/2;refreshView()};
+$("follow").onclick=()=>{follow=!follow;zoom=1;mode();refreshView()};
+$("guide").onclick=()=>{reference=!reference;mode();refreshView()};
+const map=$("world"),traces=$("traces");
+let drag=null;
+map.ondblclick=$("overview").onclick;
+map.onpointerdown=e=>{map.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,azimuth,elevation]};
+map.onpointermove=e=>{
+  if(!drag||!map.hasPointerCapture(e.pointerId))return;
+  azimuth=drag[2]-(e.clientX-drag[0])*.009;elevation=clamp(drag[3]+(e.clientY-drag[1])*.008,.03,pi/2);
+  refreshView();
+};
+map.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.0015),.2,12);refreshView()};
+function scrub(e){
+  const rect=traces.getBoundingClientRect(),a=rect.width<480?108:155;
+  seek(Math.round(last*(e.clientX-rect.left-a)/(rect.width-5-a)));
+}
+traces.onpointerdown=e=>{traces.setPointerCapture(e.pointerId);scrub(e)};
+traces.onpointermove=e=>{if(traces.hasPointerCapture(e.pointerId))scrub(e)};
+window.addEventListener("keydown",e=>{
+  if(e.target.tagName==="SELECT"||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.code==="Space"&&e.target.tagName!=="BUTTON")$("play").click();
+  else if(e.key==="ArrowLeft")seek(frame-1);
+  else if(e.key==="ArrowRight")seek(frame+1);
+  else return;
+  e.preventDefault();
+});
+window.addEventListener("resize",draw);
+flights.forEach((f,i)=>{
+  const title=names[f.style]||f.style;
+  $("pick").add(new Option([String(i+1).padStart(2,"0"),title,f.label,f.control?"无学习项":"","种子 "+f.seed,"回合 "+f.episode].filter(Boolean).join("  ·  "),i));
+  if(styles.has(f.style))return;
+  const button=document.createElement("button"),n=document.createElement("span");
+  button.textContent=title;
+  n.textContent=flights.filter(a=>a.style===f.style).length;button.append(n);
+  button.onclick=()=>select(i);styles.set(f.style,button);
+  $("styles").insertBefore(button,$("meta"));
+});
+select(0);
+</script>
+</body>
+</html>
