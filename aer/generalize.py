@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 
@@ -15,6 +14,7 @@ from aer.evaluate import metrics, read_policy, run
 from aer.holdout import CONTROLS, COUNT, LAYOUTS, sample
 from aer.language import prompts
 from aer.novelty import digest
+from aer.package import verify
 from aer.physics import Flight
 
 ASSETS = Path(__file__).parent / "assets"
@@ -25,10 +25,10 @@ def evaluate(a: argparse.Namespace) -> None:
     import numpy as np
 
     torch.backends.cuda.matmul.allow_tf32 = True
-    old = json.loads((ASSETS / "challenge.json").read_text())["policies"]
-    plan = json.loads(a.audit.read_text())
-    plan = plan.get("audit", plan)
-    pack = torch.load(ASSETS / "prompts.pt", map_location="cpu", weights_only=True)
+    manifest = verify(a.assets)
+    audit = a.audit if a.memory else a.assets / "audit.json"
+    plan = json.loads(audit.read_text())
+    pack = torch.load(a.assets / "prompts.pt", map_location="cpu", weights_only=True)
     if pack["commands"] != prompts():
         raise ValueError("Prompt table mismatch")
     vectors = pack["vectors"].to(a.device)
@@ -50,16 +50,8 @@ def evaluate(a: argparse.Namespace) -> None:
             out = a.out / f"seed{seed}"
             out.mkdir(parents=True, exist_ok=True)
             for tag in a.policy:
-                model = "exit" if tag == "jepa" else "exit-bc"
-                suffix = f"-s{seed}" if seed else ""
-                path = (
-                    a.trained / (model + suffix) / "final.pt"
-                    if a.trained
-                    else ASSETS / ("slalom-" + model + suffix + ".pt")
-                )
-                sha = hashlib.sha256(path.read_bytes()).hexdigest()
-                if sha != old[model + suffix + ":final"]["sha256"]:
-                    raise ValueError(f"Wrong training checkpoint for {model} seed {seed}")
+                path = a.assets / f"{tag}-s{seed}.pt"
+                sha = manifest["weights"][tag][seed]
                 net, step = read_policy(path, a.device)
                 for mode in a.modes:
                     for layout, case in cases.items():
@@ -76,6 +68,7 @@ def evaluate(a: argparse.Namespace) -> None:
                             layout=layout,
                             mode=mode,
                             sha256=sha,
+                            prompts_sha256=manifest["prompts"],
                             rooms_sha256=digest(*case),
                             curve=curve,
                             **m,
@@ -93,13 +86,9 @@ def evaluate(a: argparse.Namespace) -> None:
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--audit", type=Path, default=ASSETS / "generalization.json")
+    p.add_argument("--assets", type=Path, default=ASSETS)
+    p.add_argument("--audit", type=Path, help="Memory diagnostic membership.json")
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument(
-        "--trained",
-        type=Path,
-        help="Optional original full checkpoint tree instead of archived weights",
-    )
     p.add_argument("--seeds", type=int, choices=(0, 1, 2), nargs="+", default=[0])
     p.add_argument("--policy", nargs="+", choices=("jepa", "bc"), default=["jepa", "bc"])
     p.add_argument("--modes", nargs="+", choices=("normal", "stack"), default=["normal", "stack"])
@@ -109,4 +98,7 @@ if __name__ == "__main__":
         "--memory", action="store_true", help="Compare seen versus fresh draws separately"
     )
     p.add_argument("--port", type=int)
-    evaluate(p.parse_args())
+    args = p.parse_args()
+    if args.memory != (args.audit is not None):
+        p.error("Supply --audit with --memory only")
+    evaluate(args)

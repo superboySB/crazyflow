@@ -61,9 +61,19 @@ def collect(data: Path) -> tuple[dict, dict]:
             if name == "paired/loft" and split == "validation":
                 continue
             scenes = []
+            count = np.zeros(16, dtype=np.int64)
+            content = hashlib.sha256()
             for path in paths:
                 with np.load(path, allow_pickle=False) as f:
                     room = f["scene"]
+                    instructions = f["instruction"]
+                    if (
+                        instructions.shape != (len(room),)
+                        or not np.isin(instructions, np.arange(12)).all()
+                    ):
+                        raise ValueError(f"Invalid or reserved instruction: {path}")
+                    count += np.bincount(instructions, minlength=16)
+                    content.update(digest(room, instructions, f["trajectory"]).encode())
                 if (
                     room.dtype != np.float32
                     or room.shape[1] not in (18, 23)
@@ -76,11 +86,17 @@ def collect(data: Path) -> tuple[dict, dict]:
             unique = np.unique(raw, axis=0)
             sets[split][name] = unique
             record = dict(
-                archives=len(paths), examples=len(raw), unique=len(unique), sha256=digest(raw)
+                archives=len(paths),
+                examples=len(raw),
+                unique=len(unique),
+                sha256=digest(raw),
+                instructions=count.tolist(),
+                demonstrations_sha256=content.hexdigest(),
             )
             if name in ("reach", "double", "routes"):
                 with np.load(folder / f"forks-{split}.npz", allow_pickle=False) as f:
                     forks = f["scene"]
+                    record["transitions_sha256"] = digest(*(f[k] for k in sorted(f.files)))
                 if not len(forks) or set(map(bytes, forks)) - set(map(bytes, unique)):
                     raise ValueError(f"Unaccounted action-fork rooms in {name} {split}")
                 record.update(forks=len(forks), fork_sha256=digest(forks))
@@ -109,6 +125,10 @@ def audit(data: Path) -> dict:
         unique_train=len(keys["train"]),
         unique_validation=len(keys["validation"]),
         overlap_train_validation=0,
+        shared_double_routes={
+            split: len(set(map(bytes, banks["double"])) & set(map(bytes, banks["routes"])))
+            for split, banks in groups.items()
+        },
         layouts={},
     )
     all_rooms = set()

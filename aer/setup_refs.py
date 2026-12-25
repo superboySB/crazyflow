@@ -99,11 +99,13 @@ def _install(dest: Path, repo: str, revision: str, checksums: dict[str, str], ve
     print(f"Verified {repo}@{revision} ({len(checksums)} files) in {dest}", flush=True)
 
 
-def _smoke(refs: Path, model_dir: Path | None) -> None:
+def _smoke(refs: Path, model_dir: Path | None, device: str) -> None:
     sys.path[:0] = [str(refs), str(refs / "open_solved_jepa/src"), str(refs / "SADL/src/model")]
     import torch
 
     from aer.model import Model
+    from aer.render import render
+    from aer.task import sample
 
     for module, file in (
         ("centered_osj.src.models", "centered_osj/src/models.py"),
@@ -114,6 +116,10 @@ def _smoke(refs: Path, model_dir: Path | None) -> None:
     ):
         if not (refs / file).samefile(sys.modules[module].__file__):
             raise ImportError(f"{module} did not come from {refs / file}")
+    if device == "cuda" and (
+        not torch.cuda.is_available() or not torch.cuda.is_bf16_supported(including_emulation=False)
+    ):
+        raise RuntimeError("The training check requires a visible GPU with native BF16 support")
     torch.manual_seed(231)
     if model_dir is not None:
         from aer.language import encode
@@ -121,16 +127,18 @@ def _smoke(refs: Path, model_dir: Path | None) -> None:
         text = encode(["fly to the red door", "fly to the blue door"], model_dir, "cpu")
     else:
         text = torch.randn(2, 768)
-    net = Model("small", "jepa").deploy()
+    net = Model("tiny", "fork").deploy().to(device)
+    scene, state, _, _ = sample(2, "train", layout="mixed")
     with torch.inference_mode():
-        controls, stop, _ = net(
-            torch.zeros(2, 1, 3, 64, 96, dtype=torch.uint8), torch.zeros(2, 1, 14), text
-        )
+        rgb = render(torch.from_numpy(scene).to(device), torch.from_numpy(state).to(device))
+        obs = torch.zeros(2, 1, 14, device=device)
+        with torch.autocast(device, dtype=torch.bfloat16, enabled=device == "cuda"):
+            controls, stop, _ = net(rgb[:, None], obs, text.to(device))
     if controls.shape != (2, 1, 4) or stop.shape != (2, 1):
         raise RuntimeError("Unexpected deployment shapes")
     if not all(torch.isfinite(t).all() for t in (text, controls, stop)):
         raise RuntimeError("Non-finite output")
-    print("CPU smoke test passed for two frames, four controls and a stop logit per frame")
+    print(f"{device} smoke test passed for two RGB frames, four controls and a stop logit each")
 
 
 def main() -> None:
@@ -139,7 +147,8 @@ def main() -> None:
     parser.add_argument("--root", type=Path, default=Path("/nav"), help="Absolute data root")
     parser.add_argument("--verify", action="store_true", help="Read existing files only")
     parser.add_argument("--siglip", action="store_true", help="Include SigLIP for text encoding")
-    parser.add_argument("--smoke", action="store_true", help="Also run CPU inference")
+    parser.add_argument("--smoke", action="store_true", help="Check rendering and inference")
+    parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu", help="Smoke device")
     args = parser.parse_args()
     if not args.root.is_absolute():
         parser.error("--root must be absolute")
@@ -157,7 +166,7 @@ def main() -> None:
     if args.siglip:
         _install(model_dir, SIGLIP, REVISION, TEXT_FILES, args.verify)
     if args.smoke:
-        _smoke(refs, model_dir if args.siglip else None)
+        _smoke(refs, model_dir if args.siglip else None, args.device)
 
 
 if __name__ == "__main__":

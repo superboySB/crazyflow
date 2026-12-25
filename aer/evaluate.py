@@ -87,6 +87,8 @@ def run(
     steps: int = STEPS,
 ) -> dict[str, np.ndarray]:
     """Run a closed-loop batch, keeping obstacle geometry fixed in all ablations."""
+    if mode not in MODES:
+        raise ValueError(f"Unknown observation mode: {mode}")
     scene, initial, goal, instruction = cases
     n = len(scene)
     device = vectors.device
@@ -95,8 +97,8 @@ def run(
         raise ValueError("Use the slalom layout to hide one cabinet")
     if mode in ("hide", "hide_front"):
         cameras[:, 12] = 0
-    if mode in ("hide", "hide_back") and cameras.shape[1] == 23:
-        cameras[:, 22] = 0
+    if mode in ("hide", "hide_back"):
+        cameras[:, 22::5] = 0
     perturbation = None
     if mode in ("stress", "stack"):
         from aer.stress import Perturbation

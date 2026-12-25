@@ -38,23 +38,13 @@ Thumbs.db
 .ruff_cache/
 __pycache__/
 
-# Small, versioned flight checkpoints and experiment reports
-!/aer/assets/tiny-fork.pt
-!/aer/assets/tiny-bc.pt
+# Only reproducible release artifacts, never a working directory.
 !/aer/assets/prompts.pt
-!/aer/assets/probe.json
-!/aer/assets/results.json
-!/aer/assets/slalom-tiny.pt
-!/aer/assets/slalom-tiny-bc.pt
-!/aer/assets/slalom-micro.pt
-!/aer/assets/slalom-micro-bc.pt
-!/aer/assets/challenge.json
-!/aer/assets/slalom-loft.pt
-!/aer/assets/slalom-loft-bc.pt
-!/aer/assets/slalom-exit.pt
-!/aer/assets/slalom-exit-bc.pt
+!/aer/assets/jepa-s[012].pt
+!/aer/assets/bc-s[012].pt
+!/aer/assets/manifest.json
+!/aer/assets/audit.json
 !/aer/assets/generalization.json
-!/aer/assets/slalom-exit-s1.pt
-!/aer/assets/slalom-exit-s2.pt
-!/aer/assets/slalom-exit-bc-s1.pt
-!/aer/assets/slalom-exit-bc-s2.pt
+!/aer/assets/boundary.json
+events.out.tfevents.*
+!/aer/assets/tensorboard/*/events.out.tfevents.aer

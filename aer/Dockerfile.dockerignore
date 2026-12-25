@@ -1,0 +1,13 @@
+# Only the simulator, the Aer-JEPA source and build metadata may enter BuildKit.
+**
+!LICENSE
+!README.md
+!pyproject.toml
+!crazyflow/**/*.py
+!crazyflow/**/*.toml
+!crazyflow/**/*.xml
+!crazyflow/**/*.stl
+!aer/*.py
+!aer/*.sh
+!aer/requirements.txt
+!aer/tests/*.py

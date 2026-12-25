@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 
 LAYOUTS = ("pillar", "islands", "gate", "funnel", "switchback", "splitter")
 CONTROLS = ("single", "double")
-SEED = 71839031
+SEED = 71839032  # Fresh room draw, fixed before evaluating the clean retraining run.
 COUNT = 1024
 
 

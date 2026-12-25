@@ -1,177 +1,224 @@
-# Aer-JEPA · 新房间里还能绕障找门吗？
+# Aer-JEPA · 看一帧 RGB，绕过障碍，停在指定颜色的门前
 
-[![六类未见布局的飞行片段](aer/assets/generalization.gif)](aer/assets/generalization.mp4)
+[![同房红蓝指令对照，六种新布局](aer/assets/generalization.gif)](aer/assets/generalization.mp4)
 
-**[12 间房的完整视频](aer/assets/generalization.mp4)** · [六组失败回放](aer/assets/failures.mp4) · [离线交互对比](reports/generalization.html) · [留出验证手册](aer/GENERALIZATION.md) · [逐项统计](aer/assets/generalization.json)
+[12 间房完整回放](aer/assets/generalization.mp4) · [失败回放](aer/assets/failures.mp4) · [离线 GUI](reports/flight.html) · [六份模型与训练曲线](aer/assets/) · [评测计数](aer/assets/generalization.json) · [指令干预](aer/assets/boundary.json)
 
-固定上一版纠偏 JEPA 和 BC 的全部六份权重。每种新布局抽取 512 间房，核对了 30,718 个训练房间和 1,792 个验证房间，没有发现重复。即使消去门色和纹理，允许镜像与重排柜子，新布局仍通过 20 厘米平面几何查重。
+把同一架飞机放回同一个起点，只把 `red` 换成 `blue`。飞机能否走另一条路，停在另一扇门前？再把两扇门的颜色交换，原指令还能不能生效？本分支提供可重复的 Crazyflow 闭环实验，用同一套在线网络比较 **动作条件转移建模（JEPA）** 和 **行为克隆（BC）**。
 
-| 8.5 秒内成功的比例，三个训练种子 | JEPA | 同规模 BC |
-|---|---:|---:|
-| 训练时出现过的单柜和交错双柜 | 99.86% | 99.93% |
-| 同一类布局重新抽房间 | 99.80% | 99.93% |
-| 六类训练中没有的障碍布局 | **88.05%** | 82.93% |
+**8.5 秒内，六类新布局成功率从 BC 的 82.54% 提高到 JEPA 的 87.58%。** 差距主要出现在直飞会撞上障碍物的任务。两种方法的总体碰撞率接近。三道折返中，JEPA 更常成功，也更常撞墙。若任务有严格的碰撞约束，请先看第 5 节的分场景结果。
 
-单换房间，JEPA 成功率变化很小。换成新障碍布局，成功率下降约 11.74 个百分点。三道折返最难，JEPA 的成功率为 69.03%，碰撞率为 21.81%。两种方法在新布局上的整体碰撞差异仍不明确。主视频固定展示每类前两间房的红、蓝指令，失败视频另选每类之后第一间出现失败的房间。
+## 1. 配置 Docker
 
-## 绕过两道高柜，飞到指定的门前
+需要 Linux x86-64、Bash、Docker BuildKit。训练和全量评测使用支持 BF16 的 NVIDIA GPU 与 NVIDIA Container Toolkit。单卡即可顺序运行，CPU 负责 500 Hz 物理仿真。配置细节、纯 CPU 安装及外部代码版本见[安装手册](aer/SETUP.md)。
 
-第一道柜子让飞机向一侧绕行，第二道要求它换到另一侧。越过两柜后，红、蓝两条指令把同一架飞机带向不同的门。点动图看四组真实仿真回放，或下载仓库，在浏览器里打开 [交互回放](reports/flight.html) 逐帧比较三种策略。
+在同一终端执行。把 `AER` 改成数据盘的空目录，`GPU` 改成一张空闲的宿主机卡。**先确认 Docker 数据和构建缓存也在数据盘**，绑定目录只控制运行时文件的位置。
 
-[![交错双柜，同一起点分别飞到红门和蓝门](aer/assets/slalom.gif)](aer/assets/slalom.mp4)
-
-**[运行和训练手册](aer/CHALLENGE.md)** · [环境安装](aer/SETUP.md) · [四组回放 MP4](aer/assets/slalom.mp4) · [成绩和审计](aer/assets/challenge.json) · [预训练权重](aer/assets/)
-
-单帧前视 RGB、机载状态、上次控制量和缓存语言特征，20 Hz 直接输出姿态和总推力。Tiny 在线 **1,343,866** 个参数，Micro **303,386** 个，均包含视觉编码器。训练使用动作条件下的潜在状态预测。飞行时无需 ToF、目标坐标、地图或航点规划器。
-
-| 新房间，每间分别执行红、蓝指令，种子 0 | 原版单柜 JEPA | Tiny JEPA | Tiny BC | Micro JEPA |
-|---|---:|---:|---:|---:|
-| 交错双柜，正常 | 24 / 1024 | 1024 / 1024 | 1024 / 1024 | 1024 / 1024 |
-| 交错双柜，含 50 ms 相机延迟和传感误差 | 38 / 1024 | 1024 / 1024 | 1024 / 1024 | 1023 / 1024 |
-| 镜像第二个柜子，含相同扰动 | 387 / 1024 | 1024 / 1024 | 1023 / 1024 | 1019 / 1024 |
-
-在交错双柜正常测试中，Tiny JEPA 的 1,024 次成功都按顺序从侧面通过，500 Hz 重积分得到最小机身净距 21.3 cm。仅从相机画面抹掉后柜、保留物理碰撞体，会撞 820 次。
-
-### 给飞机多一点时间，结果会改变吗？
-
-![正面高柜的截止时间、成功率和碰撞数](aer/assets/deadline.svg)
-
-这项复测在另一批正面高柜房间进行，使用[纠偏 JEPA](aer/assets/slalom-exit.pt) 与[纠偏 BC](aer/assets/slalom-exit-bc.pt) 对应的训练方案。每个时限统计相同的 512 间房、红蓝指令、正常和扰动条件、三个训练种子，共 6,144 次。
-
-| 截止时刻 | JEPA 成功率 | BC 成功率 | JEPA 碰撞 | BC 碰撞 |
-|---|---:|---:|---:|---:|
-| 8.5 秒，原时限 | 92.32% | **96.84%** | 61 | 0 |
-| 10 秒 | **98.29%** | 96.94% | 61 | 0 |
-| 12 秒 | **98.54%** | 96.94% | 62 | 0 |
-
-在 9 秒时，JEPA 成功率为 96.24%，BC 为 96.91%。到 9.5 秒时，JEPA 达到 97.87%，BC 为 96.92%。JEPA 较少停错门，但需要更长的纠偏时间。原时限下 BC 更快完成任务，且碰撞更少。双柜上两者都接近满分。[查看全部条件、训练种子和首次碰撞分析](aer/CHALLENGE.md)。实验限于程序化静态房间和两种门色，尚无实机验证。
-
-## 第一版单柜实验
-
-[单柜使用手册](aer/README.md) · [四个房间的 MP4](aer/assets/doors.mp4) · [逐项结果](aer/assets/results.json)
-
-原版 Tiny JEPA 在标准单柜上达到 1,024 / 1,024，在距离和遮挡增加的测试中达到 994 / 1,024。这套权重继续作为双柜迁移的起点对照。
-
-该研究分支保留 Crazyflow 的 `Sim` 和 `Control.attitude` 用法。下方为原版模拟器说明。
-
----
-
-<p align="center">
-  <img src="https://github.com/learnsyslab/crazyflow/raw/main/docs/img/logo.svg" alt="Crazyflow Logo" width="300"><br>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/learnsyslab/crazyflow/raw/main/docs/img/logo_text_white.svg">
-    <img src="https://github.com/learnsyslab/crazyflow/raw/main/docs/img/logo_text_black.svg" alt="Crazyflow" width="500">
-  </picture>
-</p>
-<div align="center">
-
---------------------------------------------------------------------------------
-
-  **Fast, parallelizable simulations of quadrotor drones with JAX.**
-
-  [![Python](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org)
-  [![arXiv](https://img.shields.io/badge/arXiv-2606.01478-b31b1b.svg)](https://arxiv.org/abs/2606.01478)
-  [![Tests](https://github.com/learnsyslab/crazyflow/actions/workflows/testing.yml/badge.svg)](https://github.com/learnsyslab/crazyflow/actions/workflows/testing.yml)
-  [![Fuzzing](https://github.com/learnsyslab/crazyflow/actions/workflows/fuzzing.yml/badge.svg)](https://github.com/learnsyslab/crazyflow/actions/workflows/fuzzing.yml)
-  [![Ruff](https://github.com/learnsyslab/crazyflow/actions/workflows/ruff.yml/badge.svg)](https://github.com/learnsyslab/crazyflow/actions/workflows/ruff.yml)
-  [![Docs](https://github.com/learnsyslab/crazyflow/actions/workflows/docs.yml/badge.svg)](https://learnsyslab.github.io/crazyflow)
-
-</div>
-
-Crazyflow is a research simulator for quadrotors. It runs batched, differentiable simulations on CPU and GPU via JAX, with analytical and abstracted dynamics.
-
-```python
-import numpy as np
-from crazyflow.sim import Sim
-from crazyflow.control import Control
-from scipy.spatial.transform import Rotation as R
-
-sim = Sim(n_worlds=4096, n_drones=1, control=Control.state)
-cmd = np.zeros((4096, 1, 16))
-cmd[..., 9:13] = R.from_euler("z", 0.0).as_quat()
-cmd[..., 2] = 0.5  # hover at 0.5 m across all worlds
-
-for _ in range(100):
-    sim.state_control(cmd)
-    sim.step(sim.freq // sim.control_freq)
-    sim.render()
+```bash
+export AER=/diff/dzp_is_sb/aer-jepa-lab GPU=4 IMAGE=aer-jepa:clean
+mkdir -p "$AER"/{runs,cache,tmp}
+git clone --single-branch --branch aer-jepa https://github.com/superboySB/crazyflow.git "$AER/src"
+cd "$AER/src"
+git rev-parse HEAD
+docker info --format '{{.DockerRootDir}}'
+DOCKER_BUILDKIT=1 docker build -f aer/Dockerfile -t "$IMAGE" .
 ```
 
-## Documentation
+[Dockerfile](aer/Dockerfile) 固定 Python 3.12 基础镜像，安装 [PyTorch、JAX、MuJoCo 与 TensorBoard](aer/requirements.txt)，下载并核对 [10 个源码及许可文件和 5 个 SigLIP 文件](aer/setup_refs.py)。[构建清单](aer/Dockerfile.dockerignore)排除所有导航权重、录像、事件文件和工作目录。
 
-[learnsyslab.github.io/crazyflow](https://learnsyslab.github.io/crazyflow) — installation, user guide, examples, and API reference.
+```bash
+base=(docker run --rm --read-only --pull=never --log-driver=none
+  --user "$(id -u):$(id -g)" --shm-size=8g
+  -v "$AER/src:/nav/src:ro" -v "$AER/runs:/nav/runs"
+  -v "$AER/cache:/nav/cache" -v "$AER/tmp:/nav/tmp" -v "$AER/tmp:/tmp")
+cpu=("${base[@]}" --network none "$IMAGE")
+gpu=("${base[@]}" --network none --gpus "device=$GPU" "$IMAGE")
+"${cpu[@]}" python -m pip check
+"${gpu[@]}" python -m aer.setup_refs --root /nav --siglip --verify --smoke --device cuda
+"${cpu[@]}" python -m aer.inspect_model --variant tiny --mode fork --check
+```
 
-## Features
+看到 `cuda smoke test passed` 后可继续。以下 `$RUN` 指容器内输出目录，默认 `/nav/runs`，对应宿主机 `$AER/runs`。用 `env RUN=...` 可以在同一挂载目录里隔离多个实验。构建完成后训练、推理、回放都可断网。
 
-- **n\_worlds x n\_drones** — batched over independent environments and multi-drone swarms simultaneously
-- **GPU-accelerated** — up to 914 M steps/s on an RTX 4090 (first-principles dynamics, 262 K worlds)
-- **Differentiable** — `jax.grad` works through the full dynamics and control pipeline
-- **First-principles dynamics** — dynamics using first-principles equations and parameters identified from real-world measurements
-- **Abstracted dynamics** — simplified dynamics in three flavors fitted from real flight data
-- **Modular pipelines** — step and reset are tuples of plain JAX functions; insert anything, anywhere
-- **MuJoCo integration** — onscreen and offscreen rendering, raycasting, and contact detection via MJX
+## 2. 选一条运行路径
 
-## Supported drones
+### 用发布权重立即飞一次
 
-Crazyflow supports a variety of drones:
+```bash
+"${cpu[@]}" env RUN=/nav/runs/demo bash aer/reproduce.sh demo aer/assets
+```
 
-| Drone | Platform |
+脚本先校验六份权重与指令表的 SHA-256，导出移除动力学分支的 `demo/pilot.pt` 并校验输出一致性。随后在三道折返第 0 间执行 `please fly up to the blue door`。查看终端的到达、停止和碰撞状态，打开 `$AER/runs/demo/onboard.mp4` 观看前视输入。单次飞行不能代表总体成绩。
+
+### 用同一批权重重算主表
+
+```bash
+"${gpu[@]}" env RUN=/nav/runs/replay bash aer/reproduce.sh replay aer/assets
+```
+
+从固定种子生成六类新布局和两组对照，运行两种方法、三个种子与两种观测条件。打开 `$AER/runs/replay/flight.html`，在 `replay/generalization.json` 里核对 `170 → pooled → novel`。这条路径不需要示教。要复核训练房间身份和指令干预，请运行下面的完整流程。
+
+### 从空目录训练并复现全部实验
+
+```bash
+"${gpu[@]}" env RUN=/nav/runs/full bash aer/reproduce.sh all
+```
+
+`full` 必须为空或尚不存在。脚本会重新计算指令向量、仿真所有示教、从随机参数训练六个模型、导出曲线、飞行评测和回放。训练与评分只加载本次运行的产物。若希望逐步检查，可改用下列命令，避免在同一个目录重复运行 `all`。
+
+```bash
+lab=(env RUN=/nav/runs/stepwise bash aer/reproduce.sh)
+"${cpu[@]}" "${lab[@]}" data
+"${gpu[@]}" "${lab[@]}" train
+"${cpu[@]}" "${lab[@]}" pack
+"${gpu[@]}" "${lab[@]}" evaluate
+"${gpu[@]}" "${lab[@]}" boundary
+"${cpu[@]}" "${lab[@]}" report
+"${cpu[@]}" "${lab[@]}" demo
+"${gpu[@]}" "${lab[@]}" video
+```
+
+| 阶段 | 输出及验收要点 |
 |---|---|
-| `cf2x_L250` | Crazyflie 2.x |
-| `cf2x_P250` | Crazyflie 2.x, plus propellers |
-| `cf2x_T350` | Crazyflie 2.x, thrust upgrade kit |
-| `cf21B_500` | Crazyflie 2.1 Brushless (default) |
-| `hb_x500` | Holybro X500 V2 |
+| `data` | `prompts.pt`、五组数据、`bench/audit.json`、房间成员表、特权可行性对照。训练与验证房间交集应为 0 |
+| `train` | 每个种子分别跑三阶段，记录监督误差与损失。可用 `train 0 jepa` 单独跑一条训练链，发布评测需要两种方法各三个种子 |
+| `pack` | `package/` 下六个完整最终模型、指令表、审计和[训练清单](aer/assets/manifest.json)。`tensorboard/` 下六条训练曲线 |
+| `evaluate` | `bench/seed*/` 下逐次飞行的动作、位姿、停止概率和终止原因。`bench/memory/` 独立记录训练房与同类新房 |
+| `boundary` | 对已冻结模型重新飞行，交换门色、消除指令差异、禁用停止 |
+| `report` | `generalization.json`、`bench/boundary.json`、`flight.html`。对 JEPA 种子 0 正常观测的六组轨迹做物理重积分 |
+| `demo`、`video` | 导出单机模型、机载画面、十二间固定回放、失败回放和 GIF |
 
-New platforms can be added as described in the [docs](https://learnsyslab.github.io/crazyflow/user-guide/adding-drones/).
+## 3. 训练数据与配比
 
-## Installation
+[数据手册](aer/DATA.md)给出每批来源、随机种子、去重、过滤规则和采样实现。[本轮审计](aer/assets/audit.json)可核对原始计数和指纹。
+
+- 在程序化房间内，每间从相同初态分别执行红门和蓝门指令。特权教师使用真实几何与目标坐标生成姿态和推力示教。执行时加入相关噪声，丢弃碰撞或结尾未连续到达 5 帧的轨迹。训练按状态即时渲染 RGB。
+- 五组训练文件分别保留 **20,348** 条宽房间示教、**16,306** 条交错双柜、**16,308** 条混合双柜、**10,143** 条抬高视点和 **6,117** 条绕障后纠偏示教。共 69,222 条记录，去重为 **30,718 间**。两种双柜组共享 4,096 间。按轨迹均匀抽样，有放回。
+- JEPA 额外使用 **425,982 对**仿真动作分支。每步从当前两组基础示教对应的分支池中抽 64 对。BC 与 JEPA 共用每步 192 条三帧窗口的抽样索引。辅助数据、计算量和像素扰动序列存在差异，不能单独归因于某一项损失。
+
+| 阶段 | 轨迹数 | 期望抽样配比 | 步数 | 峰值学习率 | 进入下一步的检查点 |
+|---|---:|---|---:|---:|---|
+| initial | 36,654 | 宽房间 55.51% · 交错双柜 44.49% | 24,000 | 3.5e−4 | 验证最优 |
+| tuned | 36,656 | 宽房间 55.51% · 混合双柜 44.49% | 12,000 | 1.2e−4 | 验证最优 |
+| exit | 52,916 | 宽房间 38.45% · 混合双柜 30.82% · 抬高视点 19.17% · 纠偏 11.56% | 6,000 | 8e−5 | 固定最后一步 |
+
+使用 AdamW、BF16 和 CUDA Graph。每阶段重新初始化优化器。验证分数为四个归一化控制通道的平均绝对误差之和，加 0.15 倍停止二元交叉熵。使用 8 批固定验证窗口。两种方法均用种子 0、1、2，从头训练合计 252,000 次更新。**不按测试成绩选择检查点或种子。**
+
+## 4. 模型结构、输入与输出
+
+[结构与损失详解](aer/MODEL.md) · [网络源码](aer/model.py) · [单帧推理接口](aer/pilot.py)
+
+前视 RGB 进入卷积和空间关键点编码器，与机载状态融合为 64 维潜在状态。借鉴 [Open Solved JEPA](https://github.com/vanwayplus/open_solved_jepa) 的居中切向量头将指令和当前状态映射为预期变化，动作头输出姿态和推力，停止头判断是否结束。训练时从同一状态分别施加两组控制量，各保持 4 拍（0.20 秒），让预测器学习两个未来潜在状态及其差值。飞行时移除预测器。在线只用当前帧和上次控制，没有航点规划器或历史图像队列。
+
+| 每 50 ms 的接口 | 含义 |
+|---|---|
+| RGB | `uint8 [3,64,96]`，水平视场 98° |
+| 机载观测 | 高度、航向系速度、姿态和机体系角速度共 10 维，加上一拍的 4 维归一化动作。首拍动作填 0 |
+| 指令 | 768 维归一化 SigLIP 文本向量，每次飞行只查一次。16 条 FP32 向量共 48 KiB |
+| 输出 | 横滚与俯仰各 ±0.28 rad，绝对偏航 ±0.80 rad，悬停推力上下各 0.15 N，另有停止概率 |
+
+| 部件 | JEPA Tiny | 匹配 BC Tiny |
+|---|---:|---:|
+| 视觉和机载编码、投影 | 556,017 | 556,017 |
+| 居中切向量头、颜色查询与融合 | 649,152 | 649,152 |
+| 动作与停止头 | 138,697 | 138,697 |
+| 仅训练的转移预测 | 121,748 | 0 |
+| **训练可调参数** | **1,465,614** | **1,343,866** |
+| **在线参数** | **1,343,866** | **1,343,866** |
+
+冻结的 Google SigLIP 文本塔另有 **110,271,744** 个参数。重建指令表或使用表外句子时需要它。查表飞行无需加载文本塔。策略不读地图、目标坐标、水平位置、深度或 ToF。此分支采用 Crazyflow 的 `cf21B_500` 与 `so_rpy` 动力学和程序化 RGB，未验证 3DGS、实机或长程记忆导航。
+
+## 5. 什么时候 JEPA 好于 BC
+
+**主指标是指定门前成功停稳。** 飞机从空中出发。水平误差 < 0.45 m、高度误差 < 0.28 m、速度 < 0.35 m/s，且停止概率 ≥ 0.5，需连续满足 10 拍。连续请求停止却没停稳记为误停。仿真每 2 ms 检查半径 10.5 cm 的球形机体是否接触障碍，碰撞优先。8.5 秒为主时限，12 秒为同一轨迹的延时诊断。
+
+每种方法飞行 **36,864 次**，由 6 类 × 512 间 × 2 条指令 × 3 个训练种子 × 2 种观测条件构成。独立房间共 3,072 间。`normal` 使用原始观测，`stack` 叠加 50 ms 相机延迟、曝光和颜色变化、像素噪声、机载测量偏置与噪声。每个房间两种指令的扰动配对。下表差值均为 JEPA 减 BC，单位为百分点，直接按原始计数计算。
+
+| 8.5 秒任务分组 | 每方法次数 | JEPA 成功 | BC 成功 | 差值和 95% 区间 |
+|---|---:|---:|---:|---:|
+| 六类新布局合计 | 36,864 | 87.58% | 82.54% | +5.04 [4.56, 5.52] |
+| 起点到悬停点的直线被挡 | 23,304 | 87.24% | 79.55% | +7.69 [7.06, 8.33] |
+| 直线可通行 | 13,560 | 88.16% | 87.68% | +0.48 [−0.18, 1.16] |
+| 正常观测 | 18,432 | 90.87% | 86.04% | +4.83 [4.30, 5.37] |
+| 组合扰动 | 18,432 | 84.28% | 79.04% | +5.25 [4.60, 5.90] |
+| 延长到 12 秒，六类合计 | 36,864 | 89.84% | 84.17% | +5.67 [5.22, 6.13] |
+
+直线分组用起飞前的几何判定，沿线取 181 点检查机体碰撞。两类的优势差为 +7.21 个百分点 [6.32, 8.11]。这项分组分析反映障碍物与任务难度的关联，布局和飞行距离也会变化。按训练种子 0、1、2 分开看，整体成功率差为 **+6.53、+8.79、−0.21** 个百分点。直线被挡时分别为 **+10.35、+12.19、+0.53**。种子敏感性明显。
+
+| 新布局，每行 6,144 次 | JEPA / BC 成功 | 成功差值和 95% 区间 | JEPA / BC 碰撞 |
+|---|---:|---:|---:|
+| 居中窄柱 `pillar` | 78.97% / 77.46% | +1.51 [0.41, 2.64] | 20.88% / 22.31% |
+| 错位孤岛 `islands` | 95.43% / 86.26% | +9.16 [7.89, 10.47] | 4.20% / 7.54% |
+| 偏置门隙 `gate` | 92.87% / 86.38% | +6.49 [5.21, 7.76] | 2.38% / 7.78% |
+| 双侧收窄 `funnel` | 90.01% / 85.16% | +4.85 [3.58, 6.14] | 8.33% / 8.79% |
+| 三道折返 `switchback` | 72.17% / 63.15% | +9.02 [7.63, 10.40] | 19.37% / 12.04% |
+| 门后分流 `splitter` | 96.01% / 96.83% | −0.81 [−1.64, 0.02] | 2.99% / 0.75% |
+
+**收益主要来自减少误停。** JEPA 成功 32,284 次，BC 成功 30,427 次。JEPA 少 2,035 次误停、少 65 次碰撞，同时多 243 次超时。总体碰撞率为 9.69% / 9.87%，差 −0.18 个百分点 [−0.60, 0.23]。错位孤岛、偏置门隙的成功率与碰撞率都有改善。门后分流的 BC 碰撞率更低。折返中 JEPA 误停从 21.39% 降至 2.08%，碰撞却明显增加。对 JEPA 种子 0 正常观测重新积分，折返的 192 次碰撞中，190 次发生在越过末柜后、与目标相反一侧的墙面。
+
+[统计程序](aer/holdout_stats.py)在每个布局内按房间有放回抽样 10,000 次，同一房的指令、方法、观测和种子成组保留。区间衡量固定三个训练种子与固定扰动下的房间抽样不确定性，未覆盖重新选种子、其他渲染器或真实传感器。分组为描述性分析，未做多重比较校正。
+
+## 6. 泛化证据与多任务边界
+
+**房间确实隔离，任务仍限于两种目标选择。** 用新种子 71839032 生成六类测试房。和 30,718 间训练房、1,792 间验证房的精确交集均为零。忽略外观与障碍高度，并允许镜像和柜子重排后，同柜数结构也没有全部边坐标差 ≤ 20 cm 的近邻。训练未出现三柜。具备几何真值的[参考控制器](aer/reference.py)在相同物理条件下 6,144 / 6,144 次成功，说明任务可飞。它不参与训练数据筛选或在线控制。
+
+| 记忆诊断，8.5 秒 | 每方法次数 | JEPA | BC |
+|---|---:|---:|---:|
+| 训练档案中的单柜与双柜 | 12,288 | 99.90% | 99.92% |
+| 同样生成规则下的新房 | 12,288 | 99.88% | 99.80% |
+| 六类新结构 | 36,864 | 87.58% | 82.54% |
+
+同类新房没有显示出明显的逐房记忆优势，换布局后的下降则很大。额外的高难单柜对照里 BC 以 96.31% 高于 JEPA 的 93.28%。生成规则、门色、相机和动力学仍然共享，不能据此排除对模拟器的过拟合。训练房间仅用于单独的记忆诊断。具体选取方式见[数据手册](aer/DATA.md)。
+
+### 同一个模型能否随指令换目标
+
+下面是[独立干预实验](aer/boundary.py)。只用正常观测、8.5 秒时限，覆盖原六类的全部房间和三个训练种子。按指令统计时每方法分母 18,432，按房间与种子统计时为 9,216。
+
+| 检查 | JEPA | BC |
+|---|---:|---:|
+| 同房原始门色，红、蓝两条都成功 | 83.96% | 75.30% |
+| 交换两扇门的颜色，指令不变，按新门色计分 | 90.85% | 85.83% |
+| 同一指令在换色前后都成功 | 84.05% | 75.55% |
+| 同一房间两种配色 × 两种指令，四次全成功 | **79.84%** | **68.20%** |
+| 用训练文本均值替代指令，按单条计分 | 42.36% | 44.48% |
+| 禁用停止，碰撞前曾在正确门前连续停稳 10 拍 | 91.03% | 86.24% |
+| 禁用停止，先在错误门前连续停稳 10 拍 | 0.60% | 6.06% |
+
+消除指令差异时，每间房每拍计算一次动作，将同一条物理轨迹对两个目标分别评分。这样能避免 GPU 重复计算的微小数值差异经闭环放大。两个目标互斥，单条成功率上限为 50%，双成功必为零。换色后的四次全成功更能检验模型是否跟随目标。
+
+禁停实验只改变终止条件，原始终点前逐帧核对动作、状态和停止概率，最大差异均为 0。利用真值离线判断到达，不计入主成绩。**禁停后 JEPA 仍更常到达正确门，BC 更常先到错误门。** 仅改停止阈值难以解释成功率差距。
+
+实验检验了一个条件策略在两种目标、两种颜色分配、多种几何下的选门、绕行和悬停。尚无证据支持开放词汇、不同动作任务、跨楼层记忆或通用多任务能力。
+
+## 7. 查看 TensorBoard、GUI 和视频
+
+在仓库根目录打开 [reports/flight.html](reports/flight.html)，无需联网。选择布局、房间和指令，按空格播放或暂停，用方向键逐帧查看 JEPA 与 BC 的轨迹。页面每类显示第 0 间、第一间出现失败的房间和第一间四次都成功的房间，重复则合并。页面统计覆盖该类所有 512 间，使用种子 0、正常观测和 12 秒时限。
+
+[主视频](aer/assets/generalization.mp4)对每类固定取第 0、1 间，红蓝指令并排回放。[失败集](aer/assets/failures.mp4)从每类第 2 间开始取第一间至少一条指令失败的房间。各类失败房间编号依次为 2、111、22、11、2、39。两段合计 18 间、36 次飞行，失败集不用于估计失败概率。高清视角由控制位姿重渲染，俯视地图仅供回看。`demo/onboard.mp4` 展示实际输入的放大画面。
 
 ```bash
-pip install crazyflow           # CPU
-pip install "crazyflow[gpu]"    # GPU (Linux x86-64, CUDA 12)
+"${base[@]}" -p 127.0.0.1:6006:6006 "$IMAGE" \
+  tensorboard --host 0.0.0.0 --port 6006 --logdir /nav/src/aer/assets/tensorboard
 ```
 
-Developer install with editable install ([pixi](https://pixi.sh/) recommended):
+打开 [localhost:6006](http://localhost:6006)。查看自己重训的结果时改成 `--logdir /nav/runs/full/tensorboard`。[六条曲线](aer/assets/tensorboard/)由[导出器](aer/curves.py)读取训练日志生成，横轴连续累加到 42,000。每阶段记录第 1、50 步及每 1,000 步，每条曲线共 48 个实测点，无插值。`schedule/selected` 标记实际承接的权重，切换阶段时会回到上阶段验证最优点。比较两种方法请看 `validation/score`、各动作 MAE 和停止 BCE。JEPA 总损失还含辅助项，数值不宜直接与 BC 总损失排名。
+
+## 8. 复现检查与限制
 
 ```bash
-git clone https://github.com/learnsyslab/crazyflow.git
-cd crazyflow
-pixi shell
+"${cpu[@]}" python -m aer.package --verify aer/assets
+"${gpu[@]}" python -m pytest -q -p no:cacheprovider aer/tests
 ```
 
-Or with [uv](https://docs.astral.sh/uv/):
+- 发布保留两种方法各三份完整最终权重，JEPA 文件包含训练专用预测器。无需额外的阶段快照即可重算主表。`manifest.json` 记录每阶段样本数、承接检查点、验证分数和 SHA-256。`pack` 会校验训练配方、权重、指令表和记录步数。权重用于推理和评测，未附优化器状态。
+- 两个独立空目录生成了内容指纹相同的指令表、五组示教、动作分支和房间审计。第二次从头训练种子 0 的 JEPA、BC，三个阶段承接的模型张量和全部 48 个记录点的训练、验证数值分别逐项相同。序列化路径和运行时间会变化，跨设备复现应比较数据指纹、权重张量和指标。
+- 另用发布权重重算主表，96 组轨迹 NPZ 和计分 JSON 均逐字节一致，离线 GUI 也一致。GPU 环境运行 `aer/tests` 共 94 项通过。单机 CPU 示例使用单线程、batch 1、预热 50 次、测量 500 次，推理中位 1.90 ms、P95 1.97 ms，仅包含已有 RGB 和机载状态到姿态、推力和停止概率的计算。三道折返第 0 间的蓝门示例用时 7.85 s，停止时距目标点 0.0525 m。
+- 本轮全量计算使用已有 CUDA 12.8 容器，重新生成导航数据、模型和评测。另在干净 Python 3.12 环境验证了依赖安装、上游下载、CPU 前向、少量示教和测试。CUDA 依赖完成解析，**未在全新构建的 CUDA 镜像内复跑全量训练**。GPU 与驱动变化可能影响浮点计算。若训练报已有目录，请另设空的 `RUN`。若检查点校验失败，请核对同一目录下的指令表、六份模型和清单。
 
-```bash
-git clone https://github.com/learnsyslab/crazyflow.git
-cd crazyflow
-uv sync          # core + dev tooling (tests, docs, ruff)
-```
+### 后续改进
 
-## Performance
+1. 优先处理折返出口的目标重定位和侧向刹车，单独比较碰撞、误停和到达耗时。调参后重新留出独立场景。
+2. 训练预算相同时补做去分支预测和去全部辅助损失的对照，增加训练种子，测量转移建模本身的贡献。
+3. 对表外指令比较蒸馏小型文本编码器与固定词表缓存。评估缩小切向量头、视觉融合层后，绕障与选门能力是否保持。
 
-First-principles dynamics, one drone. CPU: AMD Ryzen 9 7950X. GPU: NVIDIA RTX 4090.
-
-| n\_worlds | CPU steps/s | GPU steps/s |
-|---|---|---|
-| 64 | 3.3 M | 1.2 M |
-| 1 024 | 9.2 M | 18.7 M |
-| 16 384 | 11.9 M | 257 M |
-| 65 536 | 15.6 M | 678 M |
-| 262 144 | 12.6 M | 914 M |
-
-Full benchmarks including multi-drone scaling are in the [documentation](https://learnsyslab.github.io/crazyflow).
-
-## Citation
-
-```bibtex
-@misc{schuck2026crazyflow,
-      title={Crazyflow: An Accurate, GPU-Accelerated, Differentiable Drone Simulator in JAX}, 
-      author={Martin Schuck and Marcel P. Rath and Yufei Hua and Abhishek Goudar and SiQi Zhou and Angela P. Schoellig},
-      year={2026},
-      eprint={2606.01478},
-      archivePrefix={arXiv},
-      primaryClass={cs.RO},
-      url={https://arxiv.org/abs/2606.01478}, 
-}
-```
+本项目基于 [Crazyflow](https://github.com/learnsyslab/crazyflow) 和 [Open Solved JEPA](https://github.com/vanwayplus/open_solved_jepa)，外部模块及权重遵循各自许可。参见 [LICENSE](LICENSE)、[引用信息](CITATION.cff) 和[上游版本记录](aer/SETUP.md)。

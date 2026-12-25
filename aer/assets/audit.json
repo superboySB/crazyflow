@@ -1,0 +1,386 @@
+{
+  "seed": 71839032,
+  "episodes_per_layout": 1024,
+  "sources": {
+    "train/reach": {
+      "archives": 20,
+      "examples": 20348,
+      "unique": 10239,
+      "sha256": "ae791a26d342d7b80ec5672369da9b30bbede88e3a8a954d67c5b939f9aca7e2",
+      "instructions": [
+        1735,
+        1733,
+        1699,
+        1696,
+        1663,
+        1670,
+        1684,
+        1680,
+        1718,
+        1718,
+        1676,
+        1676,
+        0,
+        0,
+        0,
+        0
+      ],
+      "demonstrations_sha256": "1b381b968bb113fc112261ba6be0c2cd92e95fc4acbd0336ac30540bb8feaa14",
+      "transitions_sha256": "1f627f548f9fe99a6bdb3abb5a9bf3d8fed2cc96aa4f06b611eec05086470d97",
+      "forks": 163839,
+      "fork_sha256": "cbf18b3ff7312b753e93b616f16c79d4a45f50a9f2acfa8102ffa08489e25fc4"
+    },
+    "validation/reach": {
+      "archives": 1,
+      "examples": 1024,
+      "unique": 512,
+      "sha256": "84b90884d7fc37de04b7433e9127a2af490d360fe5103c63f14afb98ca0f1cd3",
+      "instructions": [
+        512,
+        512,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "demonstrations_sha256": "0258001a11e289254b503952ef58e7d05e0164275738912f8723bb27fc72bf52",
+      "transitions_sha256": "350c59e2e7bfdd7e0ba1d2282df773d57d9942df047e9f4f5f2d19b431ed112b",
+      "forks": 2048,
+      "fork_sha256": "7bd046058347ea40b106683301fd4ae8409ee628fa0ecbeb58a2427fcff7f7dd"
+    },
+    "train/double": {
+      "archives": 16,
+      "examples": 16306,
+      "unique": 8192,
+      "sha256": "3724d9f244b628561cbe04e75e6d33e89075b2df5e51c89301f458d37959c449",
+      "instructions": [
+        1346,
+        1349,
+        1319,
+        1314,
+        1398,
+        1394,
+        1428,
+        1429,
+        1335,
+        1333,
+        1332,
+        1329,
+        0,
+        0,
+        0,
+        0
+      ],
+      "demonstrations_sha256": "09ec87bca98f2943c007d0d9e9c30ecc959b592e8032f812769b060e0a5c06d3",
+      "transitions_sha256": "9647dc00bc264269bd9dbf4ddd47c11bf18985644e81450784186ef011a928ac",
+      "forks": 131071,
+      "fork_sha256": "8d31d44afca4bf85c85b12843cb6e1699efba59a5f7a3b045fa8e1b86a7b0ce0"
+    },
+    "validation/double": {
+      "archives": 1,
+      "examples": 1024,
+      "unique": 512,
+      "sha256": "a8c6fec25d46aa953b58ca3a2ec65eac5f3b1259100a1d438e92bcb0121488f2",
+      "instructions": [
+        512,
+        512,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "demonstrations_sha256": "871cace5f8070711f863eda178b69482f4b21ed6030a37767e5239be17a80b94",
+      "transitions_sha256": "8d02c45cb3d35dd84b0102f42be678b42518106c284e2ad473c30aa69a14a4a0",
+      "forks": 2048,
+      "fork_sha256": "e590885a5696788fad1aa889bd847b7b93455d9e9fbb4e4bac815961b1ee45cc"
+    },
+    "train/routes": {
+      "archives": 16,
+      "examples": 16308,
+      "unique": 8192,
+      "sha256": "1fee1cdaaa8bf6becd336d108a7871c532fee4b9fd3d36a208fc6c1bcdc72946",
+      "instructions": [
+        1346,
+        1349,
+        1319,
+        1315,
+        1398,
+        1395,
+        1429,
+        1429,
+        1335,
+        1333,
+        1331,
+        1329,
+        0,
+        0,
+        0,
+        0
+      ],
+      "demonstrations_sha256": "4e77e75e99f24f428e1ff6588c11e797a502966a9422ab300587bdd2127936de",
+      "transitions_sha256": "d6d2041e3500401d7664b275cbd8a22343cd7e8ae53b8eebe38f5dd8150441b9",
+      "forks": 131072,
+      "fork_sha256": "3dc03c162e4e1dd4e457e7ce951f98e77ce23574f67fa4ab03331b96bd27f83b"
+    },
+    "validation/routes": {
+      "archives": 1,
+      "examples": 1024,
+      "unique": 512,
+      "sha256": "6f7347b9b4b03568999ce641cae6e550eb3b1e1e45a5ad4b2248ff5c910440d9",
+      "instructions": [
+        512,
+        512,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "demonstrations_sha256": "71e821fd5652edc57cbbaf7707e37b4002b054e7c5ad519d08f555bb02dbf060",
+      "transitions_sha256": "c13429b1aa757704989ece2ed286b81fc2467ac1c09bca7d5d1e20b62da4a61d",
+      "forks": 2048,
+      "fork_sha256": "db72555e8561d9454faa172660b64da08df4d0fa37eb2740517f2fd083991208"
+    },
+    "train/paired/loft": {
+      "archives": 10,
+      "examples": 10143,
+      "unique": 5119,
+      "sha256": "e5ae349485eeabd1a420bc93312affa9303e485d7403da5c3f71cf77e2c8bf1c",
+      "instructions": [
+        828,
+        828,
+        894,
+        895,
+        881,
+        875,
+        854,
+        858,
+        788,
+        784,
+        829,
+        829,
+        0,
+        0,
+        0,
+        0
+      ],
+      "demonstrations_sha256": "9174bcb1b23f9a5d8f5aeecb9767141dd14c91ae33aceb695d3f4dd6dd981968"
+    },
+    "train/exitbank": {
+      "archives": 6,
+      "examples": 6117,
+      "unique": 3072,
+      "sha256": "07234c924e2bca9b7c913acbfb6dbdb72a6a3adacfb2dbef0305b19a3822f115",
+      "instructions": [
+        476,
+        476,
+        499,
+        499,
+        508,
+        509,
+        528,
+        526,
+        527,
+        530,
+        521,
+        518,
+        0,
+        0,
+        0,
+        0
+      ],
+      "demonstrations_sha256": "5e5348c3bed362e9a2f03f4a33087fcce71684051021debf96ba02ec71907fc9"
+    },
+    "validation/exitbank": {
+      "archives": 1,
+      "examples": 1024,
+      "unique": 512,
+      "sha256": "23fff228811e76862627874bd8facf8139e15573dbeafce296c32046c0631358",
+      "instructions": [
+        512,
+        512,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "demonstrations_sha256": "ad04fc953bb3c07cfed7bc2d0cf1f8004333e60dbe1e88f3ef15c32e85e28f3c"
+    }
+  },
+  "unique_train": 30718,
+  "unique_validation": 1792,
+  "overlap_train_validation": 0,
+  "shared_double_routes": {
+    "train": 4096,
+    "validation": 256
+  },
+  "layouts": {
+    "pillar": {
+      "rooms": 512,
+      "sha256": "e1a971970fa51340d7157c56143b0a5315a7d794c46a00ae89c6fc0b2b3fd2e0",
+      "obstacles": 1,
+      "blocked_paths": 172,
+      "train": {
+        "overlap": 0,
+        "within_20cm": 0,
+        "nearest_edges_m": 0.4040623977780342
+      },
+      "validation": {
+        "overlap": 0,
+        "within_20cm": 0,
+        "nearest_edges_m": 0.4076824188232422
+      }
+    },
+    "islands": {
+      "rooms": 512,
+      "sha256": "99390bb929fd9813a14e2d9c82a68a90a712f053517f680b20ed882162cacdcb",
+      "obstacles": 2,
+      "blocked_paths": 1024,
+      "train": {
+        "overlap": 0,
+        "within_20cm": 0,
+        "nearest_edges_m": 1.2048487663269043
+      },
+      "validation": {
+        "overlap": 0,
+        "within_20cm": 0,
+        "nearest_edges_m": 1.2067086696624756
+      }
+    },
+    "gate": {
+      "rooms": 512,
+      "sha256": "2b484a93461d424bc3febc974d3bb483ae4766e3e5833a448d83dfe4c8abb871",
+      "obstacles": 2,
+      "blocked_paths": 512,
+      "train": {
+        "overlap": 0,
+        "within_20cm": 0,
+        "nearest_edges_m": 1.435168206691742
+      },
+      "validation": {
+        "overlap": 0,
+        "within_20cm": 0,
+        "nearest_edges_m": 1.4354618191719055
+      }
+    },
+    "funnel": {
+      "rooms": 512,
+      "sha256": "67d75f2f91218c68e192053e206d91d0fcc3f3029c3e507adad467873b65d000",
+      "obstacles": 2,
+      "blocked_paths": 675,
+      "train": {
+        "overlap": 0,
+        "within_20cm": 0,
+        "nearest_edges_m": 0.5649121999740601
+      },
+      "validation": {
+        "overlap": 0,
+        "within_20cm": 0,
+        "nearest_edges_m": 0.5682588815689087
+      }
+    },
+    "switchback": {
+      "rooms": 512,
+      "sha256": "127597afbec080271e4968c5de7f85cc12bb6f28d87652b9527fda7b4467aab4",
+      "obstacles": 3,
+      "blocked_paths": 1024,
+      "train": {
+        "overlap": 0,
+        "within_20cm": 0,
+        "nearest_edges_m": null
+      },
+      "validation": {
+        "overlap": 0,
+        "within_20cm": 0,
+        "nearest_edges_m": null
+      }
+    },
+    "splitter": {
+      "rooms": 512,
+      "sha256": "a8fd72f55545bd679cd2fe40f6dff5aeaf2e19e1847214b93c67e391c66c76ac",
+      "obstacles": 3,
+      "blocked_paths": 477,
+      "train": {
+        "overlap": 0,
+        "within_20cm": 0,
+        "nearest_edges_m": null
+      },
+      "validation": {
+        "overlap": 0,
+        "within_20cm": 0,
+        "nearest_edges_m": null
+      }
+    },
+    "single": {
+      "rooms": 512,
+      "sha256": "9ea980e0c266a9672181bf145625a3a394880d092de63762b15d515231addf81",
+      "obstacles": 1,
+      "blocked_paths": 906,
+      "train": {
+        "overlap": 0,
+        "within_20cm": 512,
+        "nearest_edges_m": 0.004540160298347473
+      },
+      "validation": {
+        "overlap": 0,
+        "within_20cm": 512,
+        "nearest_edges_m": 0.007602602243423462
+      }
+    },
+    "double": {
+      "rooms": 512,
+      "sha256": "6e9365c24679d5aee1513179f4516e2d0de3c55054bc1432150a25cf1451c93b",
+      "obstacles": 2,
+      "blocked_paths": 1024,
+      "train": {
+        "overlap": 0,
+        "within_20cm": 512,
+        "nearest_edges_m": 0.022599026560783386
+      },
+      "validation": {
+        "overlap": 0,
+        "within_20cm": 512,
+        "nearest_edges_m": 0.03038705885410309
+      }
+    }
+  }
+}

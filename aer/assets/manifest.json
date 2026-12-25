@@ -1,0 +1,258 @@
+{
+  "prompts": "a91660840017c74ebfae7873de935f694e93bb75856e1a3ec69e6f5f304ed106",
+  "audit": "7b8f32dd0ad7a3b401f8e508ca34dd73bcfa47527ccf57e92608aa9d038ce637",
+  "weights": {
+    "jepa": [
+      "f0c242bf8537c04105856a9c7282d28adfad55b75f773f473af90409176ee253",
+      "4ac15df71a9f9f5668a897416eca5e19e2316126e5cb7b583a3f341c831f43a2",
+      "3895e58d0e10990ceee0a51e175abccae39722916bb97fe750931706308094d4"
+    ],
+    "bc": [
+      "3215e08af808f4c2582c68f6f38a98ed6cea8ee9634e2a5faeadcbac1b3e52af",
+      "d5f106302174e72d9deebc21cc13bfffdc2731f3326fa06ddf95a5ac180d694b",
+      "b4a1082d02b4d81d9a4cbc0617573b3cbb9a4e9ca7dbf7cf5181f373f11028fe"
+    ]
+  },
+  "chains": {
+    "jepa-s0": [
+      {
+        "checkpoint": "initial/best.pt",
+        "sha256": "1dfd90810aeb4bdbb594f0ccb1ef0ce43b808d14d55c7bb9c8739fe995d0da34",
+        "step": 24000,
+        "validation": 0.044329540734179315,
+        "trajectories": 36654,
+        "inputs": [
+          "reach",
+          "double"
+        ],
+        "init": null
+      },
+      {
+        "checkpoint": "tuned/best.pt",
+        "sha256": "a5ea1fc6ff99f1ba9c35bd42c9f3d6ec78eee062716bdfb37bd164ae2544090d",
+        "step": 12000,
+        "validation": 0.04298302698880434,
+        "trajectories": 36656,
+        "inputs": [
+          "reach",
+          "routes"
+        ],
+        "init": "1dfd90810aeb4bdbb594f0ccb1ef0ce43b808d14d55c7bb9c8739fe995d0da34"
+      },
+      {
+        "checkpoint": "exit/final.pt",
+        "sha256": "f0c242bf8537c04105856a9c7282d28adfad55b75f773f473af90409176ee253",
+        "step": 6000,
+        "validation": 0.04402027348987758,
+        "trajectories": 52916,
+        "inputs": [
+          "reach",
+          "routes",
+          "paired/loft",
+          "exitbank"
+        ],
+        "init": "a5ea1fc6ff99f1ba9c35bd42c9f3d6ec78eee062716bdfb37bd164ae2544090d"
+      }
+    ],
+    "jepa-s1": [
+      {
+        "checkpoint": "initial-s1/best.pt",
+        "sha256": "e1607b3fdfec377d61388da8c8ec468cd139d4e925291bb8e8255682b034ceba",
+        "step": 23000,
+        "validation": 0.04803543374873698,
+        "trajectories": 36654,
+        "inputs": [
+          "reach",
+          "double"
+        ],
+        "init": null
+      },
+      {
+        "checkpoint": "tuned-s1/best.pt",
+        "sha256": "c70eaa36c4559a449b7030bd19ebca1d41880cc82c542afe0d766a4c2e590b43",
+        "step": 11000,
+        "validation": 0.04792767632752657,
+        "trajectories": 36656,
+        "inputs": [
+          "reach",
+          "routes"
+        ],
+        "init": "e1607b3fdfec377d61388da8c8ec468cd139d4e925291bb8e8255682b034ceba"
+      },
+      {
+        "checkpoint": "exit-s1/final.pt",
+        "sha256": "4ac15df71a9f9f5668a897416eca5e19e2316126e5cb7b583a3f341c831f43a2",
+        "step": 6000,
+        "validation": 0.046675000712275504,
+        "trajectories": 52916,
+        "inputs": [
+          "reach",
+          "routes",
+          "paired/loft",
+          "exitbank"
+        ],
+        "init": "c70eaa36c4559a449b7030bd19ebca1d41880cc82c542afe0d766a4c2e590b43"
+      }
+    ],
+    "jepa-s2": [
+      {
+        "checkpoint": "initial-s2/best.pt",
+        "sha256": "60512b0f00c3107d89ee40030e6ee0ac993181ca8a28229a9ac4932c25f92407",
+        "step": 24000,
+        "validation": 0.046093175350688395,
+        "trajectories": 36654,
+        "inputs": [
+          "reach",
+          "double"
+        ],
+        "init": null
+      },
+      {
+        "checkpoint": "tuned-s2/best.pt",
+        "sha256": "f8a87c57cad1e6a7af34f10f519b9aaef9cdcb0c66a07371e98c2b08070d08da",
+        "step": 11000,
+        "validation": 0.04717372432351112,
+        "trajectories": 36656,
+        "inputs": [
+          "reach",
+          "routes"
+        ],
+        "init": "60512b0f00c3107d89ee40030e6ee0ac993181ca8a28229a9ac4932c25f92407"
+      },
+      {
+        "checkpoint": "exit-s2/final.pt",
+        "sha256": "3895e58d0e10990ceee0a51e175abccae39722916bb97fe750931706308094d4",
+        "step": 6000,
+        "validation": 0.04619327476248145,
+        "trajectories": 52916,
+        "inputs": [
+          "reach",
+          "routes",
+          "paired/loft",
+          "exitbank"
+        ],
+        "init": "f8a87c57cad1e6a7af34f10f519b9aaef9cdcb0c66a07371e98c2b08070d08da"
+      }
+    ],
+    "bc-s0": [
+      {
+        "checkpoint": "initial-bc/best.pt",
+        "sha256": "e0b0eeae0d8218fb4160523ca86c4c8fc57d1ed2ae73eb33596e31e5b28e3e60",
+        "step": 22000,
+        "validation": 0.04412136069731787,
+        "trajectories": 36654,
+        "inputs": [
+          "reach",
+          "double"
+        ],
+        "init": null
+      },
+      {
+        "checkpoint": "tuned-bc/best.pt",
+        "sha256": "9813c729f4c4f0883faa1e46f67e9d147b8c313db3f7fd30e2831f209f2d4ab0",
+        "step": 11000,
+        "validation": 0.043099947227165106,
+        "trajectories": 36656,
+        "inputs": [
+          "reach",
+          "routes"
+        ],
+        "init": "e0b0eeae0d8218fb4160523ca86c4c8fc57d1ed2ae73eb33596e31e5b28e3e60"
+      },
+      {
+        "checkpoint": "exit-bc/final.pt",
+        "sha256": "3215e08af808f4c2582c68f6f38a98ed6cea8ee9634e2a5faeadcbac1b3e52af",
+        "step": 6000,
+        "validation": 0.04455581572838128,
+        "trajectories": 52916,
+        "inputs": [
+          "reach",
+          "routes",
+          "paired/loft",
+          "exitbank"
+        ],
+        "init": "9813c729f4c4f0883faa1e46f67e9d147b8c313db3f7fd30e2831f209f2d4ab0"
+      }
+    ],
+    "bc-s1": [
+      {
+        "checkpoint": "initial-bc-s1/best.pt",
+        "sha256": "9860282da4acb89c7e544bc3585b38eb2750d268ed699199ca5610049cac7119",
+        "step": 24000,
+        "validation": 0.04847648929571733,
+        "trajectories": 36654,
+        "inputs": [
+          "reach",
+          "double"
+        ],
+        "init": null
+      },
+      {
+        "checkpoint": "tuned-bc-s1/best.pt",
+        "sha256": "b0ba516c342ba0a216dc60d06ff6eef24d2e07535447ee60e6c71e54b8b3a8a9",
+        "step": 11000,
+        "validation": 0.04860075302422047,
+        "trajectories": 36656,
+        "inputs": [
+          "reach",
+          "routes"
+        ],
+        "init": "9860282da4acb89c7e544bc3585b38eb2750d268ed699199ca5610049cac7119"
+      },
+      {
+        "checkpoint": "exit-bc-s1/final.pt",
+        "sha256": "d5f106302174e72d9deebc21cc13bfffdc2731f3326fa06ddf95a5ac180d694b",
+        "step": 6000,
+        "validation": 0.047261875309050086,
+        "trajectories": 52916,
+        "inputs": [
+          "reach",
+          "routes",
+          "paired/loft",
+          "exitbank"
+        ],
+        "init": "b0ba516c342ba0a216dc60d06ff6eef24d2e07535447ee60e6c71e54b8b3a8a9"
+      }
+    ],
+    "bc-s2": [
+      {
+        "checkpoint": "initial-bc-s2/best.pt",
+        "sha256": "d08da024e3cd9a42f9ab69cb3e9f18a3ff750d92625f287370a427c777550e7b",
+        "step": 24000,
+        "validation": 0.04699262175709009,
+        "trajectories": 36654,
+        "inputs": [
+          "reach",
+          "double"
+        ],
+        "init": null
+      },
+      {
+        "checkpoint": "tuned-bc-s2/best.pt",
+        "sha256": "8e8c54faeaf8af31b28496c8f63e0cc6ea3ef0dd610e884a721cc304e00ba4ca",
+        "step": 12000,
+        "validation": 0.04689385294914246,
+        "trajectories": 36656,
+        "inputs": [
+          "reach",
+          "routes"
+        ],
+        "init": "d08da024e3cd9a42f9ab69cb3e9f18a3ff750d92625f287370a427c777550e7b"
+      },
+      {
+        "checkpoint": "exit-bc-s2/final.pt",
+        "sha256": "b4a1082d02b4d81d9a4cbc0617573b3cbb9a4e9ca7dbf7cf5181f373f11028fe",
+        "step": 6000,
+        "validation": 0.04640871286392212,
+        "trajectories": 52916,
+        "inputs": [
+          "reach",
+          "routes",
+          "paired/loft",
+          "exitbank"
+        ],
+        "init": "8e8c54faeaf8af31b28496c8f63e0cc6ea3ef0dd610e884a721cc304e00ba4ca"
+      }
+    ]
+  }
+}
