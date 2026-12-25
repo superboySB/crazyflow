@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="736" height="1280" viewBox="0 0 736 1280"
+     role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">实景 3DGS 短程导航的两种实验协议</title>
+  <desc id="desc">两条路线都在 HabitatGS-LN 中读取前视画面和冻结的 SigLIP 文本特征。
+    本分支 Tiny 从头训练视觉网络，直接预测运动和停止，不用 ToF。scale-nav 用双视觉
+    编码器跟踪航点，JEPA 和 BC 都用模拟四向 ToF 清距和相同的神经避障网络。两者都以 4 Hz 决策，由 Crazyflow 以
+    500 Hz 仿真飞行。每种协议单独比较 JEPA 和 BC。</desc>
+  <defs>
+    <linearGradient id="back" x2="0" y2="1">
+      <stop stop-color="#0b1f30"/><stop offset="1" stop-color="#07121e"/>
+    </linearGradient>
+    <linearGradient id="core" x2="1" y2=".3">
+      <stop stop-color="#0e333a"/><stop offset="1" stop-color="#122941"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#38576b" opacity=".35"/>
+    </pattern>
+    <marker id="go" markerWidth="12" markerHeight="12" refX="10" refY="6"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 12 6 0 12Z" fill="#66e6c7"/>
+    </marker>
+    <marker id="return" markerWidth="12" markerHeight="12" refX="10" refY="6"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 12 6 0 12Z" fill="#8ac5ff"/>
+    </marker>
+    <style>
+      text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+           fill:#f0f7ff;font-size:24px;text-anchor:middle}
+      .heading{font-weight:700;font-size:34px;text-anchor:start}
+      .label{font-weight:700;font-size:26px}
+      .sub{fill:#bfd2e1;font-size:23px}
+      .mint{fill:#72edd0}.sky{fill:#95ccff}.gold{fill:#ffcb86}
+      .box{fill:#122739;stroke:#325066;stroke-width:1.6}
+      .icon,.go,.feedback{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+      .icon,.go{stroke:#66e6c7}.go{marker-end:url(#go)}
+      .feedback{stroke:#8ac5ff;marker-end:url(#return)}
+      .guide{fill:none;stroke:#425b6b;stroke-width:1.6}
+    </style>
+  </defs>
+  <rect width="736" height="1280" rx="24" fill="url(#back)"/>
+  <rect width="736" height="1280" rx="24" fill="url(#grid)"/>
+
+  <g transform="translate(53 52)" class="icon">
+    <path d="M-25-9 0-23 25-9 0 5ZM-25 1 0 15 25 1M-25 11 0 25 25 11"/>
+    <circle cx="0" cy="-9" r="4" fill="#66e6c7"/>
+  </g>
+  <text x="96" y="64" class="heading">实景 3DGS · 短程指令导航</text>
+  <text x="704" y="62" class="mint" style="text-anchor:end">HabitatGS-LN</text>
+  <text x="368" y="110">前视 RGB 512 × 288　＋　冻结的 SigLIP 文本特征</text>
+
+  <!-- Both baselines in a column use the same inputs and online architecture. -->
+  <path d="M190 125V148" class="go"/>
+  <path d="M546 125V148" class="feedback"/>
+  <rect x="24" y="154" width="332" height="202" rx="18" fill="#103537" stroke="#318d83" stroke-width="2"/>
+  <rect x="380" y="154" width="332" height="202" rx="18" fill="#122e48" stroke="#4681ab" stroke-width="2"/>
+  <text x="190" y="197" class="label mint">Aer-JEPA Tiny</text>
+  <text x="546" y="197" class="label sky">scale-nav</text>
+  <path d="M46 216H334M402 216H690" class="guide"/>
+  <text x="190" y="253">本分支 · 直接预测动作</text>
+  <text x="190" y="292" class="sub">缩放至 256×144 → 96×64</text>
+  <text x="190" y="330" class="sub">CNN 从随机权重开始训练</text>
+  <text x="546" y="253">分层控制 · 先预测航点</text>
+  <text x="546" y="292" class="sub">冻结两个视觉编码器</text>
+  <text x="546" y="330" class="sub">SigLIP ＋ DINOv2</text>
+
+  <!-- The auxiliary losses do not add sensors or recurrent state in flight. -->
+  <rect x="24" y="380" width="688" height="296" rx="18" fill="#28282a" stroke="#7c6043" stroke-width="1.6"/>
+  <text x="368" y="425" class="label gold">训练时 · 四帧示教窗口</text>
+  <path d="M48 445H688M368 465V656" class="guide"/>
+  <text x="190" y="485">动作与停止监督</text>
+  <text x="190" y="522" class="sub">JEPA 根据动作预测</text>
+  <text x="190" y="559" class="sub">下一帧的潜状态</text>
+  <text x="190" y="595" class="sub">三对相邻帧分别预测</text>
+  <text x="546" y="485">航点与停止监督</text>
+  <text x="546" y="522" class="sub">JEPA 和 BC 都约束</text>
+  <text x="546" y="559" class="sub">跨视角目标的几何一致性</text>
+  <text x="546" y="595" class="sub">JEPA 还做三步递推预测</text>
+
+  <!-- Three independent predictions at left, one three-step rollout at right. -->
+  <g transform="translate(190 632)" fill="#28282a" stroke="#72edd0" stroke-width="2.5">
+    <circle cx="-128" r="10"/><circle cx="-60" r="10"/>
+    <circle cx="-34" r="10"/><circle cx="34" r="10"/>
+    <circle cx="60" r="10"/><circle cx="128" r="10"/>
+    <path d="M-112 0H-77" class="go"/><path d="M-18 0H17" class="go"/><path d="M76 0H111" class="go"/>
+  </g>
+  <g transform="translate(546 632)" fill="#28282a" stroke="#95ccff" stroke-width="2.5">
+    <circle cx="-126" r="10"/><circle cx="-42" r="10"/><circle cx="42" r="10"/><circle cx="126" r="10"/>
+    <path d="M-110 0H-59" class="feedback"/><path d="M-26 0H25" class="feedback"/><path d="M58 0H109" class="feedback"/>
+  </g>
+
+  <g transform="translate(0 56)">
+    <path d="M24 662H238M498 662H712" class="guide"/>
+    <text x="368" y="672" class="label">飞行时 · 每 250 ms</text>
+    <rect x="24" y="700" width="332" height="248" rx="18" class="box"/>
+    <rect x="380" y="700" width="332" height="248" rx="18" class="box"/>
+    <text x="190" y="743" class="label mint">单帧图像 ＋ 文本</text>
+    <text x="190" y="782" class="sub">上一拍的实际运动指令</text>
+    <text x="190" y="815" class="sub">只送入动作与停止头</text>
+    <path d="M190 833V858" class="go"/>
+    <text x="190" y="892">直接输出 · 不用 ToF</text>
+    <text x="190" y="927" class="sub">无需中间航点</text>
+    <text x="546" y="743" class="label sky">融合相邻两拍视觉特征</text>
+    <text x="546" y="782" class="sub">里程计 ＋ bearingfree 跟踪</text>
+    <text x="546" y="815" class="sub">航点方向更新快，距离慢</text>
+    <path d="M546 833V858" class="feedback"/>
+    <text x="546" y="892">模拟 ToF · 四面各 8×8</text>
+    <text x="546" y="927" class="sub">清距送入同一神经避障网络</text>
+
+    <path d="M190 948V976" class="go"/>
+    <path d="M546 948V976" class="feedback"/>
+    <rect x="24" y="982" width="688" height="152" rx="18" fill="url(#core)" stroke="#397c82" stroke-width="1.8"/>
+    <text x="368" y="1025" class="label mint">4 Hz · 两条路线的控制接口</text>
+    <text x="368" y="1067">机体前向和右向位移、顺时针偏航增量、停止</text>
+    <text x="368" y="1110" class="sub">Crazyflow 以 500 Hz 模拟飞行，按新位姿渲染下一帧</text>
+    <text x="368" y="1188" class="gold">协议不同，只在各自组内配对比较 JEPA 与 BC</text>
+  </g>
+</svg>

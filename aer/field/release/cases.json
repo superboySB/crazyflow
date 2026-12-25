@@ -1,0 +1,1784 @@
+[
+  {
+    "id": "0022_840117-object_dense_v4__v03_gpu0__seg_00004-field",
+    "scene": "0022_840117",
+    "episode": "object_dense_v4__v03_gpu0__seg_00004",
+    "category": "stool",
+    "mode": "object",
+    "start_xyz": [
+      3.290962254871359,
+      0.20000000298023224,
+      0.279348959839546
+    ],
+    "start_quat_wxyz": [
+      0.6824051687676775,
+      -0.006348328801642,
+      0.730914940110859,
+      -0.006799609056648142
+    ],
+    "geometry": {
+      "direct_m": 4.02961,
+      "blocked_m": 0.65995,
+      "entry_m": 0.81719,
+      "exit_m": 1.47714,
+      "depth_m": 0.29349,
+      "shortest_m": 4.10955,
+      "detour_m": 0.36033
+    }
+  },
+  {
+    "id": "0022_840117-object_scale_v3__v04_gpu0__seg_00001-field",
+    "scene": "0022_840117",
+    "episode": "object_scale_v3__v04_gpu0__seg_00001",
+    "category": "ornament",
+    "mode": "object",
+    "start_xyz": [
+      6.710755416819486,
+      0.20000000298023224,
+      1.933801856021672
+    ],
+    "start_quat_wxyz": [
+      -0.3014287230129351,
+      0.002804153209156967,
+      -0.9534433328629942,
+      0.008869762492681723
+    ],
+    "geometry": {
+      "direct_m": 4.45451,
+      "blocked_m": 2.29354,
+      "entry_m": 1.57313,
+      "exit_m": 3.86667,
+      "depth_m": 0.71346,
+      "shortest_m": 5.13333,
+      "detour_m": 1.20085
+    }
+  },
+  {
+    "id": "0022_840117-object_scale_v3__v04_gpu0__seg_00003-field",
+    "scene": "0022_840117",
+    "episode": "object_scale_v3__v04_gpu0__seg_00003",
+    "category": "beverage machine",
+    "mode": "object",
+    "start_xyz": [
+      8.67506611385094,
+      0.20000000298023224,
+      4.597790564202018
+    ],
+    "start_quat_wxyz": [
+      0.8651860303693888,
+      -0.008048715992715757,
+      -0.501364734391802,
+      0.004664132584480249
+    ],
+    "geometry": {
+      "direct_m": 4.5932,
+      "blocked_m": 2.44883,
+      "entry_m": 0.83382,
+      "exit_m": 3.28265,
+      "depth_m": 0.35048,
+      "shortest_m": 4.64987,
+      "detour_m": 0.35539
+    }
+  },
+  {
+    "id": "0025_840019-object_scale_v3__v04_gpu0__seg_00002-field",
+    "scene": "0025_840019",
+    "episode": "object_scale_v3__v04_gpu0__seg_00002",
+    "category": "printer",
+    "mode": "object",
+    "start_xyz": [
+      -3.662266426163339,
+      0.20000000298023224,
+      -1.3559654030873953
+    ],
+    "start_quat_wxyz": [
+      -0.5689414416455263,
+      0.005292790127848006,
+      -0.8223254222121636,
+      0.007649989186891931
+    ],
+    "geometry": {
+      "direct_m": 5.16293,
+      "blocked_m": 1.92065,
+      "entry_m": 2.50619,
+      "exit_m": 4.42684,
+      "depth_m": 0.54129,
+      "shortest_m": 5.33916,
+      "detour_m": 0.63713
+    }
+  },
+  {
+    "id": "0058_839911-base_mixed_v4__seg_00003-field",
+    "scene": "0058_839911",
+    "episode": "base_mixed_v4__seg_00003",
+    "category": "climbing frame",
+    "mode": "object",
+    "start_xyz": [
+      3.961535041163769,
+      0.20000000298023224,
+      2.4706619698095302
+    ],
+    "start_quat_wxyz": [
+      0.28270708096746733,
+      -0.0026299881458619417,
+      -0.9591611806203152,
+      0.008922954905726827
+    ],
+    "geometry": {
+      "direct_m": 2.72574,
+      "blocked_m": 0.75089,
+      "entry_m": 1.07925,
+      "exit_m": 1.83014,
+      "depth_m": 0.34042,
+      "shortest_m": 3.2746,
+      "detour_m": 0.68507
+    }
+  },
+  {
+    "id": "0058_839911-object_scale_v3__v02_gpu0__seg_00000-field",
+    "scene": "0058_839911",
+    "episode": "object_scale_v3__v02_gpu0__seg_00000",
+    "category": "display stand",
+    "mode": "object",
+    "start_xyz": [
+      1.3448135157662717,
+      0.20000000298023224,
+      0.1235892673569321
+    ],
+    "start_quat_wxyz": [
+      -0.225272847999581,
+      0.0020956847553869206,
+      -0.9742513063846826,
+      0.009063336433292523
+    ],
+    "geometry": {
+      "direct_m": 5.16078,
+      "blocked_m": 1.38831,
+      "entry_m": 0.66193,
+      "exit_m": 2.05024,
+      "depth_m": 0.49902,
+      "shortest_m": 5.38554,
+      "detour_m": 0.69334
+    }
+  },
+  {
+    "id": "0075_839936-base_mixed_v4__seg_00001-field",
+    "scene": "0075_839936",
+    "episode": "base_mixed_v4__seg_00001",
+    "category": "multi person sofa",
+    "mode": "object",
+    "start_xyz": [
+      2.3595611899959597,
+      0.5,
+      6.621824015845085
+    ],
+    "start_quat_wxyz": [
+      0.4055171494432018,
+      -0.0037724746487763955,
+      -0.9140401006222665,
+      0.008503199216844693
+    ],
+    "geometry": {
+      "direct_m": 3.16123,
+      "blocked_m": 1.01904,
+      "entry_m": 0.99008,
+      "exit_m": 2.00912,
+      "depth_m": 0.33812,
+      "shortest_m": 3.24828,
+      "detour_m": 0.37009
+    }
+  },
+  {
+    "id": "0075_839936-base_mixed_v4__seg_00002-field",
+    "scene": "0075_839936",
+    "episode": "base_mixed_v4__seg_00002",
+    "category": "trash_can",
+    "mode": "object",
+    "start_xyz": [
+      2.2708460608498573,
+      0.5,
+      7.069162316690716
+    ],
+    "start_quat_wxyz": [
+      0.5762569204318723,
+      -0.005360845099883207,
+      -0.8172156543364045,
+      0.007602453663921076
+    ],
+    "geometry": {
+      "direct_m": 4.78074,
+      "blocked_m": 1.2968,
+      "entry_m": 0.71202,
+      "exit_m": 2.00882,
+      "depth_m": 0.44864,
+      "shortest_m": 4.9308,
+      "detour_m": 0.54262
+    }
+  },
+  {
+    "id": "0075_839936-object_scale_v3__v02_gpu0__seg_00000-field",
+    "scene": "0075_839936",
+    "episode": "object_scale_v3__v02_gpu0__seg_00000",
+    "category": "multi person sofa",
+    "mode": "object",
+    "start_xyz": [
+      2.2902905285973447,
+      0.5,
+      5.7098391497434795
+    ],
+    "start_quat_wxyz": [
+      -0.024857691232991645,
+      0.00023124795124529428,
+      -0.9996477175608757,
+      0.009299596027895709
+    ],
+    "geometry": {
+      "direct_m": 4.66941,
+      "blocked_m": 1.03011,
+      "entry_m": 1.95464,
+      "exit_m": 2.98475,
+      "depth_m": 0.43032,
+      "shortest_m": 4.78347,
+      "detour_m": 0.51753
+    }
+  },
+  {
+    "id": "0088_839961-object_dense_v4__v04_gpu1__seg_00003-field",
+    "scene": "0088_839961",
+    "episode": "object_dense_v4__v04_gpu1__seg_00003",
+    "category": "stool",
+    "mode": "object",
+    "start_xyz": [
+      -15.80206033332335,
+      0.20000000298023224,
+      -3.922012430633032
+    ],
+    "start_quat_wxyz": [
+      0.9693169671100523,
+      -0.009017432900365338,
+      0.24563811046063866,
+      -0.0022851402111068726
+    ],
+    "geometry": {
+      "direct_m": 4.14509,
+      "blocked_m": 1.22717,
+      "entry_m": 1.86512,
+      "exit_m": 3.50756,
+      "depth_m": 0.249,
+      "shortest_m": 4.30822,
+      "detour_m": 0.57045
+    }
+  },
+  {
+    "id": "0097_839963-base_mixed_v4__seg_00003-field",
+    "scene": "0097_839963",
+    "episode": "base_mixed_v4__seg_00003",
+    "category": "functional bed",
+    "mode": "near",
+    "start_xyz": [
+      1.1935967278301662,
+      0.20000000298023224,
+      0.33486680621034726
+    ],
+    "start_quat_wxyz": [
+      0.8313536647343268,
+      -0.007733977782897378,
+      0.5556658601811953,
+      -0.005169289075942508
+    ],
+    "geometry": {
+      "direct_m": 4.01407,
+      "blocked_m": 2.11524,
+      "entry_m": 0.70713,
+      "exit_m": 2.82237,
+      "depth_m": 0.72472,
+      "shortest_m": 4.42434,
+      "detour_m": 0.88484
+    }
+  },
+  {
+    "id": "0118_840009-near_dense_v3__v04_gpu1__seg_00002-field",
+    "scene": "0118_840009",
+    "episode": "near_dense_v3__v04_gpu1__seg_00002",
+    "category": "bed combination",
+    "mode": "near",
+    "start_xyz": [
+      -2.3672543022555717,
+      0.20000000298023224,
+      -2.910931483115733
+    ],
+    "start_quat_wxyz": [
+      0.15975917007889737,
+      -0.0014862193124500923,
+      -0.9871121879572783,
+      0.00918297958466146
+    ],
+    "geometry": {
+      "direct_m": 3.96082,
+      "blocked_m": 1.13796,
+      "entry_m": 2.21116,
+      "exit_m": 3.34912,
+      "depth_m": 0.42113,
+      "shortest_m": 4.08607,
+      "detour_m": 0.47978
+    }
+  },
+  {
+    "id": "0118_840009-object_dense_v4__v04_gpu0__seg_00000-field",
+    "scene": "0118_840009",
+    "episode": "object_dense_v4__v04_gpu0__seg_00000",
+    "category": "bedside table",
+    "mode": "object",
+    "start_xyz": [
+      -2.2527712565083604,
+      0.20000000298023224,
+      -1.5674625536458588
+    ],
+    "start_quat_wxyz": [
+      0.283053523018817,
+      -0.002633211052359931,
+      -0.959059000867381,
+      0.008922004340434851
+    ],
+    "geometry": {
+      "direct_m": 5.05415,
+      "blocked_m": 1.16861,
+      "entry_m": 0.84346,
+      "exit_m": 2.01207,
+      "depth_m": 0.51529,
+      "shortest_m": 5.25195,
+      "detour_m": 0.61126
+    }
+  },
+  {
+    "id": "0118_840009-object_dense_v4__v04_gpu0__seg_00002-field",
+    "scene": "0118_840009",
+    "episode": "object_dense_v4__v04_gpu0__seg_00002",
+    "category": "plant",
+    "mode": "object",
+    "start_xyz": [
+      -8.737542938226303,
+      0.20000000298023224,
+      3.281776123721276
+    ],
+    "start_quat_wxyz": [
+      0.9386369873518852,
+      -0.008732020936847704,
+      0.3447811915013346,
+      -0.0032074557293066647
+    ],
+    "geometry": {
+      "direct_m": 4.13676,
+      "blocked_m": 1.03468,
+      "entry_m": 1.65268,
+      "exit_m": 2.68735,
+      "depth_m": 0.36002,
+      "shortest_m": 4.23197,
+      "detour_m": 0.44399
+    }
+  },
+  {
+    "id": "0153_840064-base_mixed_v4__seg_00002-field",
+    "scene": "0153_840064",
+    "episode": "base_mixed_v4__seg_00002",
+    "category": "refrigerator",
+    "mode": "object",
+    "start_xyz": [
+      -0.6329292828059088,
+      0.20000000298023224,
+      3.0268413626622523
+    ],
+    "start_quat_wxyz": [
+      0.9853108283007822,
+      -0.009166221764069185,
+      -0.17051696593397817,
+      0.001586297723919811
+    ],
+    "geometry": {
+      "direct_m": 3.97862,
+      "blocked_m": 1.72667,
+      "entry_m": 0.8324,
+      "exit_m": 2.55907,
+      "depth_m": 0.47265,
+      "shortest_m": 4.64884,
+      "detour_m": 1.14712
+    }
+  },
+  {
+    "id": "0153_840064-near_dense_v3__v01_gpu0__seg_00002-field",
+    "scene": "0153_840064",
+    "episode": "near_dense_v3__v01_gpu0__seg_00002",
+    "category": "vertical air conditioning",
+    "mode": "near",
+    "start_xyz": [
+      1.3867380714867767,
+      0.20000000298023224,
+      1.7679602954929838
+    ],
+    "start_quat_wxyz": [
+      0.834558401634345,
+      -0.0077637910441316245,
+      0.5508409373854037,
+      -0.0051244034306512564
+    ],
+    "geometry": {
+      "direct_m": 4.60003,
+      "blocked_m": 1.08605,
+      "entry_m": 0.69929,
+      "exit_m": 1.78534,
+      "depth_m": 0.47298,
+      "shortest_m": 5.1484,
+      "detour_m": 1.07317
+    }
+  },
+  {
+    "id": "0153_840064-object_dense_v5__v02_gpu1__seg_00000-field",
+    "scene": "0153_840064",
+    "episode": "object_dense_v5__v02_gpu1__seg_00000",
+    "category": "table",
+    "mode": "object",
+    "start_xyz": [
+      3.703940097191543,
+      0.20000000298023224,
+      4.070809993161882
+    ],
+    "start_quat_wxyz": [
+      -0.6890135503078699,
+      0.006409805737608945,
+      -0.7246887549356947,
+      0.006741687645028078
+    ],
+    "geometry": {
+      "direct_m": 5.06155,
+      "blocked_m": 1.47335,
+      "entry_m": 1.56482,
+      "exit_m": 3.77134,
+      "depth_m": 0.44517,
+      "shortest_m": 5.1827,
+      "detour_m": 0.52357
+    }
+  },
+  {
+    "id": "0159_840083-base_mixed_v4__seg_00000-field",
+    "scene": "0159_840083",
+    "episode": "base_mixed_v4__seg_00000",
+    "category": "toy",
+    "mode": "object",
+    "start_xyz": [
+      -0.9213590863140118,
+      0.20000000298023224,
+      12.791728155122744
+    ],
+    "start_quat_wxyz": [
+      0.9905779174897825,
+      -0.009215220827279288,
+      0.13663401267513414,
+      -0.0012710889038485208
+    ],
+    "geometry": {
+      "direct_m": 4.13331,
+      "blocked_m": 0.8297,
+      "entry_m": 1.3037,
+      "exit_m": 2.1334,
+      "depth_m": 0.23863,
+      "shortest_m": 4.32342,
+      "detour_m": 0.61646
+    }
+  },
+  {
+    "id": "0159_840083-object_dense_v4__v04_gpu0__seg_00002-field",
+    "scene": "0159_840083",
+    "episode": "object_dense_v4__v04_gpu0__seg_00002",
+    "category": "storage rack",
+    "mode": "object",
+    "start_xyz": [
+      -3.017075466198094,
+      0.20000000298023224,
+      9.761922908150552
+    ],
+    "start_quat_wxyz": [
+      0.43031268527209376,
+      -0.004003144376174505,
+      -0.9026319609519835,
+      0.008397070739282314
+    ],
+    "geometry": {
+      "direct_m": 4.96122,
+      "blocked_m": 0.93955,
+      "entry_m": 1.56977,
+      "exit_m": 2.50932,
+      "depth_m": 0.30044,
+      "shortest_m": 5.02306,
+      "detour_m": 0.38838
+    }
+  },
+  {
+    "id": "0166_840088-base_mixed_v4__seg_00001-field",
+    "scene": "0166_840088",
+    "episode": "base_mixed_v4__seg_00001",
+    "category": "floor lamp",
+    "mode": "object",
+    "start_xyz": [
+      0.08438020187732498,
+      0.20000000298023224,
+      -0.13586584102554244
+    ],
+    "start_quat_wxyz": [
+      0.9629956770742326,
+      -0.008958626740279542,
+      0.26935625104022226,
+      -0.002505787067042434
+    ],
+    "geometry": {
+      "direct_m": 3.11486,
+      "blocked_m": 1.60938,
+      "entry_m": 0.65482,
+      "exit_m": 2.2642,
+      "depth_m": 0.59963,
+      "shortest_m": 3.54889,
+      "detour_m": 0.8348
+    }
+  },
+  {
+    "id": "0171_840092-object_dense_v4__v03_gpu1__seg_00007-field",
+    "scene": "0171_840092",
+    "episode": "object_dense_v4__v03_gpu1__seg_00007",
+    "category": "reception",
+    "mode": "object",
+    "start_xyz": [
+      -4.931792705619268,
+      0.20000000298023224,
+      2.2450178385856185
+    ],
+    "start_quat_wxyz": [
+      0.8494915121067538,
+      -0.007902711878335283,
+      -0.5275202696548105,
+      0.004907454214256837
+    ],
+    "geometry": {
+      "direct_m": 4.95682,
+      "blocked_m": 1.5246,
+      "entry_m": 0.98932,
+      "exit_m": 2.51392,
+      "depth_m": 0.47885,
+      "shortest_m": 5.09884,
+      "detour_m": 0.59021
+    }
+  },
+  {
+    "id": "0172_840091-base_mixed_v4__seg_00000-field",
+    "scene": "0172_840091",
+    "episode": "base_mixed_v4__seg_00000",
+    "category": "pet cage",
+    "mode": "object",
+    "start_xyz": [
+      -5.368052263720015,
+      0.20000000298023224,
+      -1.8502649709438699
+    ],
+    "start_quat_wxyz": [
+      0.2830680444327666,
+      -0.002633346143233559,
+      -0.9590547149454574,
+      0.008921964469046362
+    ],
+    "geometry": {
+      "direct_m": 2.96085,
+      "blocked_m": 1.65212,
+      "entry_m": 0.73216,
+      "exit_m": 2.38428,
+      "depth_m": 0.73346,
+      "shortest_m": 3.52855,
+      "detour_m": 0.93733
+    }
+  },
+  {
+    "id": "0184_840116-near_dense_v3__v02_gpu0__seg_00000-field",
+    "scene": "0184_840116",
+    "episode": "near_dense_v3__v02_gpu0__seg_00000",
+    "category": "reception",
+    "mode": "near",
+    "start_xyz": [
+      -2.7851768037547378,
+      0.20000000298023224,
+      -0.0401676884793547
+    ],
+    "start_quat_wxyz": [
+      -0.4735549358142479,
+      0.004405421552738557,
+      -0.880715156451884,
+      0.008193181484605072
+    ],
+    "geometry": {
+      "direct_m": 5.06653,
+      "blocked_m": 1.2715,
+      "entry_m": 0.99823,
+      "exit_m": 2.26973,
+      "depth_m": 0.52815,
+      "shortest_m": 5.55883,
+      "detour_m": 1.06341
+    }
+  },
+  {
+    "id": "0184_840116-object_scale_v3__v02_gpu0__seg_00001-field",
+    "scene": "0184_840116",
+    "episode": "object_scale_v3__v02_gpu0__seg_00001",
+    "category": "sand table combination",
+    "mode": "object",
+    "start_xyz": [
+      1.2054411635572992,
+      0.20000000298023224,
+      -6.570819621664572
+    ],
+    "start_quat_wxyz": [
+      -0.0006984966766939645,
+      6.49802606055165e-06,
+      -0.9999564871235627,
+      0.009302468472006024
+    ],
+    "geometry": {
+      "direct_m": 3.11227,
+      "blocked_m": 0.71463,
+      "entry_m": 1.77905,
+      "exit_m": 2.49368,
+      "depth_m": 0.31233,
+      "shortest_m": 4.14268,
+      "detour_m": 1.19447
+    }
+  },
+  {
+    "id": "0202_840156-base_mixed_v4__seg_00001-field",
+    "scene": "0202_840156",
+    "episode": "base_mixed_v4__seg_00001",
+    "category": "storage cabinet",
+    "mode": "object",
+    "start_xyz": [
+      -0.13014171749830794,
+      0.20000000298023224,
+      4.661273184217732
+    ],
+    "start_quat_wxyz": [
+      0.5697867795280155,
+      -0.005300654199036412,
+      -0.8217399162223992,
+      0.0076445422988722115
+    ],
+    "geometry": {
+      "direct_m": 4.62332,
+      "blocked_m": 1.37847,
+      "entry_m": 2.84705,
+      "exit_m": 4.22552,
+      "depth_m": 0.48382,
+      "shortest_m": 4.80867,
+      "detour_m": 0.55086
+    }
+  },
+  {
+    "id": "0202_840156-near_dense_v3__v01_gpu0__seg_00001-field",
+    "scene": "0202_840156",
+    "episode": "near_dense_v3__v01_gpu0__seg_00001",
+    "category": "water dispenser",
+    "mode": "near",
+    "start_xyz": [
+      1.3553707183362116,
+      0.20000000298023224,
+      7.785495083138752
+    ],
+    "start_quat_wxyz": [
+      0.46804150009299583,
+      -0.004354130758959206,
+      -0.8836575231552104,
+      0.008220553949150514
+    ],
+    "geometry": {
+      "direct_m": 3.25244,
+      "blocked_m": 1.46297,
+      "entry_m": 1.15354,
+      "exit_m": 2.6165,
+      "depth_m": 0.5468,
+      "shortest_m": 3.53387,
+      "detour_m": 0.64769
+    }
+  },
+  {
+    "id": "0202_840156-object_scale_v3__v02_gpu0__seg_00001-field",
+    "scene": "0202_840156",
+    "episode": "object_scale_v3__v02_gpu0__seg_00001",
+    "category": "chair",
+    "mode": "object",
+    "start_xyz": [
+      -1.6702864690909505,
+      0.20000000298023224,
+      7.097657071522981
+    ],
+    "start_quat_wxyz": [
+      0.17195672585638086,
+      -0.0015996916280125136,
+      -0.9850605811171497,
+      0.009163893746234483
+    ],
+    "geometry": {
+      "direct_m": 3.51758,
+      "blocked_m": 2.00012,
+      "entry_m": 0.66194,
+      "exit_m": 3.12695,
+      "depth_m": 0.47847,
+      "shortest_m": 4.09217,
+      "detour_m": 0.80255
+    }
+  },
+  {
+    "id": "0203_840160-base_mixed_v4__seg_00000-field",
+    "scene": "0203_840160",
+    "episode": "base_mixed_v4__seg_00000",
+    "category": "balance",
+    "mode": "object",
+    "start_xyz": [
+      -2.7810445543051503,
+      0.20000000298023224,
+      -0.03376868145545364
+    ],
+    "start_quat_wxyz": [
+      -0.25028721475218585,
+      0.0023283902391351835,
+      -0.9681269411444433,
+      0.009006362239623098
+    ],
+    "geometry": {
+      "direct_m": 5.04214,
+      "blocked_m": 1.37817,
+      "entry_m": 1.2676,
+      "exit_m": 2.64577,
+      "depth_m": 0.49759,
+      "shortest_m": 5.5288,
+      "detour_m": 1.1195
+    }
+  },
+  {
+    "id": "0208_840166-near_dense_v3__v03_gpu0__seg_00000-field",
+    "scene": "0208_840166",
+    "episode": "near_dense_v3__v03_gpu0__seg_00000",
+    "category": "reception",
+    "mode": "near",
+    "start_xyz": [
+      -10.985318698089591,
+      0.20000000298023224,
+      2.399556334089551
+    ],
+    "start_quat_wxyz": [
+      0.05689716640516377,
+      -0.0005293071283061877,
+      -0.998336704971407,
+      0.009287399843924727
+    ],
+    "geometry": {
+      "direct_m": 4.89175,
+      "blocked_m": 2.3484,
+      "entry_m": 1.56684,
+      "exit_m": 4.2401,
+      "depth_m": 0.35463,
+      "shortest_m": 4.94897,
+      "detour_m": 0.36769
+    }
+  },
+  {
+    "id": "0208_840166-object_dense_v4__v01_gpu1__seg_00000-field",
+    "scene": "0208_840166",
+    "episode": "object_dense_v4__v01_gpu1__seg_00000",
+    "category": "kart",
+    "mode": "object",
+    "start_xyz": [
+      -5.870208813374455,
+      0.20000000298023224,
+      3.31575816874567
+    ],
+    "start_quat_wxyz": [
+      0.05861501937101169,
+      -0.0005452880967384348,
+      -0.9982373182476394,
+      0.009286475261829116
+    ],
+    "geometry": {
+      "direct_m": 3.40782,
+      "blocked_m": 0.77951,
+      "entry_m": 1.51017,
+      "exit_m": 2.28968,
+      "depth_m": 0.38624,
+      "shortest_m": 3.81248,
+      "detour_m": 0.83121
+    }
+  },
+  {
+    "id": "0221_840242-base_mixed_v4__seg_00002-field",
+    "scene": "0221_840242",
+    "episode": "base_mixed_v4__seg_00002",
+    "category": "air purifier",
+    "mode": "object",
+    "start_xyz": [
+      1.5249220868260513,
+      0.20000000298023224,
+      1.5773878906858485
+    ],
+    "start_quat_wxyz": [
+      0.8555355961086074,
+      -0.007958939225818307,
+      0.5176604174835014,
+      -0.004815729259077954
+    ],
+    "geometry": {
+      "direct_m": 3.55329,
+      "blocked_m": 0.74793,
+      "entry_m": 1.10837,
+      "exit_m": 1.8563,
+      "depth_m": 0.32035,
+      "shortest_m": 3.66615,
+      "detour_m": 0.44888
+    }
+  },
+  {
+    "id": "0273_840788-base_mixed_v4__seg_00002-field",
+    "scene": "0273_840788",
+    "episode": "base_mixed_v4__seg_00002",
+    "category": "stool",
+    "mode": "object",
+    "start_xyz": [
+      2.8297566466075157,
+      0.20000000298023224,
+      4.268711012691416
+    ],
+    "start_quat_wxyz": [
+      0.977769997340412,
+      -0.009096070369318645,
+      0.20947385597977086,
+      -0.0019487087348837424
+    ],
+    "geometry": {
+      "direct_m": 5.16691,
+      "blocked_m": 1.46366,
+      "entry_m": 0.70919,
+      "exit_m": 2.17285,
+      "depth_m": 0.51665,
+      "shortest_m": 5.36712,
+      "detour_m": 0.67195
+    }
+  },
+  {
+    "id": "0273_840788-object_scale_v3__v02_gpu0__seg_00001-field",
+    "scene": "0273_840788",
+    "episode": "object_scale_v3__v02_gpu0__seg_00001",
+    "category": "electric kettle",
+    "mode": "object",
+    "start_xyz": [
+      3.51763901171002,
+      0.20000000298023224,
+      4.29812930632642
+    ],
+    "start_quat_wxyz": [
+      0.8258566782028192,
+      -0.007682840013845561,
+      0.5638033443550226,
+      -0.005244991059922058
+    ],
+    "geometry": {
+      "direct_m": 3.89645,
+      "blocked_m": 1.97209,
+      "entry_m": 0.88098,
+      "exit_m": 2.85307,
+      "depth_m": 0.51324,
+      "shortest_m": 4.29218,
+      "detour_m": 0.89007
+    }
+  },
+  {
+    "id": "0365_840302-base_mixed_v4__seg_00002-field",
+    "scene": "0365_840302",
+    "episode": "base_mixed_v4__seg_00002",
+    "category": "tv cabinet",
+    "mode": "near",
+    "start_xyz": [
+      3.699691408681886,
+      0.20000000298023224,
+      -1.1150396640772553
+    ],
+    "start_quat_wxyz": [
+      -0.4660911418005143,
+      0.0043359868229394345,
+      -0.884687804580348,
+      0.008230138526677689
+    ],
+    "geometry": {
+      "direct_m": 5.14151,
+      "blocked_m": 2.23406,
+      "entry_m": 0.88026,
+      "exit_m": 4.3989,
+      "depth_m": 0.33404,
+      "shortest_m": 5.44624,
+      "detour_m": 0.79933
+    }
+  },
+  {
+    "id": "0369_840232-base_mixed_v4__seg_00002-field",
+    "scene": "0369_840232",
+    "episode": "base_mixed_v4__seg_00002",
+    "category": "side table",
+    "mode": "object",
+    "start_xyz": [
+      -0.3750560209099648,
+      0.20000000298023224,
+      -4.058973984243725
+    ],
+    "start_quat_wxyz": [
+      -0.06606828999708342,
+      0.0006146249287958016,
+      -0.9977717399761151,
+      0.00928214404617336
+    ],
+    "geometry": {
+      "direct_m": 4.92174,
+      "blocked_m": 2.27041,
+      "entry_m": 0.97382,
+      "exit_m": 3.24424,
+      "depth_m": 0.41403,
+      "shortest_m": 5.00266,
+      "detour_m": 0.43433
+    }
+  },
+  {
+    "id": "0383_840202-base_mixed_v4__seg_00002-field",
+    "scene": "0383_840202",
+    "episode": "base_mixed_v4__seg_00002",
+    "category": "side table",
+    "mode": "object",
+    "start_xyz": [
+      -0.014009480607031222,
+      0.20000000298023224,
+      1.653837349136885
+    ],
+    "start_quat_wxyz": [
+      0.835553115153095,
+      -0.00777304473793331,
+      -0.5493309164757265,
+      0.005110355897498339
+    ],
+    "geometry": {
+      "direct_m": 5.15561,
+      "blocked_m": 2.20932,
+      "entry_m": 0.68278,
+      "exit_m": 3.98453,
+      "depth_m": 0.32393,
+      "shortest_m": 5.22022,
+      "detour_m": 0.39688
+    }
+  },
+  {
+    "id": "0383_840202-object_scale_v3__v02_gpu0__seg_00002-field",
+    "scene": "0383_840202",
+    "episode": "object_scale_v3__v02_gpu0__seg_00002",
+    "category": "chair combination",
+    "mode": "object",
+    "start_xyz": [
+      0.40745805378925626,
+      0.20000000298023224,
+      3.714697036695103
+    ],
+    "start_quat_wxyz": [
+      0.9613615704840139,
+      -0.008943424853766325,
+      -0.27513159548589367,
+      0.0025595143644925227
+    ],
+    "geometry": {
+      "direct_m": 4.56843,
+      "blocked_m": 2.24247,
+      "entry_m": 0.7191,
+      "exit_m": 3.7458,
+      "depth_m": 0.42999,
+      "shortest_m": 4.84261,
+      "detour_m": 0.79976
+    }
+  },
+  {
+    "id": "0402_840115-object_dense_v5__v02_gpu1__seg_00004-field",
+    "scene": "0402_840115",
+    "episode": "object_dense_v5__v02_gpu1__seg_00004",
+    "category": "sofa combination",
+    "mode": "object",
+    "start_xyz": [
+      11.936303829990761,
+      0.20000000298023224,
+      8.957095368812997
+    ],
+    "start_quat_wxyz": [
+      0.6484781288897415,
+      -0.006032709849340536,
+      -0.7611764449782736,
+      0.0070811280012917765
+    ],
+    "geometry": {
+      "direct_m": 5.10624,
+      "blocked_m": 2.2583,
+      "entry_m": 0.76498,
+      "exit_m": 3.90819,
+      "depth_m": 0.46408,
+      "shortest_m": 5.26296,
+      "detour_m": 0.4869
+    }
+  },
+  {
+    "id": "0520_839896-base_mixed_v4__seg_00000-field",
+    "scene": "0520_839896",
+    "episode": "base_mixed_v4__seg_00000",
+    "category": "road signs",
+    "mode": "object",
+    "start_xyz": [
+      -14.313184316690766,
+      0.20000000298023224,
+      -10.926774967210346
+    ],
+    "start_quat_wxyz": [
+      0.03212529843542183,
+      -0.000298857580002247,
+      -0.999440558131667,
+      0.009297668849979762
+    ],
+    "geometry": {
+      "direct_m": 4.49976,
+      "blocked_m": 1.0638,
+      "entry_m": 2.12534,
+      "exit_m": 3.18913,
+      "depth_m": 0.34807,
+      "shortest_m": 4.59073,
+      "detour_m": 0.45311
+    }
+  },
+  {
+    "id": "0520_839896-object_dense_v4__v01_gpu1__seg_00001-field",
+    "scene": "0520_839896",
+    "episode": "object_dense_v4__v01_gpu1__seg_00001",
+    "category": "road signs",
+    "mode": "object",
+    "start_xyz": [
+      -1.7544732293416316,
+      0.20000000298023224,
+      -7.036002766728721
+    ],
+    "start_quat_wxyz": [
+      0.9983410815854177,
+      -0.009287440559010207,
+      0.05682032081008954,
+      -0.0005285922434741018
+    ],
+    "geometry": {
+      "direct_m": 5.03926,
+      "blocked_m": 1.39383,
+      "entry_m": 1.32384,
+      "exit_m": 2.71766,
+      "depth_m": 0.34278,
+      "shortest_m": 5.10958,
+      "detour_m": 0.42238
+    }
+  },
+  {
+    "id": "0590_841150-base_mixed_v4__seg_00000-field",
+    "scene": "0590_841150",
+    "episode": "base_mixed_v4__seg_00000",
+    "category": "toy_motorcycle",
+    "mode": "object",
+    "start_xyz": [
+      -0.23761953191363405,
+      0.20000000298023224,
+      -5.099734296767249
+    ],
+    "start_quat_wxyz": [
+      0.9997363977524801,
+      -0.009300421008479479,
+      0.0209904513290641,
+      -0.000195271508526818
+    ],
+    "geometry": {
+      "direct_m": 4.77348,
+      "blocked_m": 0.92294,
+      "entry_m": 0.73787,
+      "exit_m": 1.66081,
+      "depth_m": 0.40003,
+      "shortest_m": 5.55109,
+      "detour_m": 1.11699
+    }
+  },
+  {
+    "id": "0590_841150-base_mixed_v4__seg_10000-field",
+    "scene": "0590_841150",
+    "episode": "base_mixed_v4__seg_10000",
+    "category": "cleaner",
+    "mode": "object",
+    "start_xyz": [
+      0.41740468328620883,
+      0.20000000298023224,
+      -5.041285306879438
+    ],
+    "start_quat_wxyz": [
+      0.8594398798346263,
+      -0.007995260282519016,
+      0.5111521857411411,
+      -0.004755184003987935
+    ],
+    "geometry": {
+      "direct_m": 4.96658,
+      "blocked_m": 1.88681,
+      "entry_m": 0.93313,
+      "exit_m": 3.4374,
+      "depth_m": 0.34401,
+      "shortest_m": 5.41609,
+      "detour_m": 0.84752
+    }
+  },
+  {
+    "id": "0590_841150-near_dense_v3__v04_gpu1__seg_00001-field",
+    "scene": "0590_841150",
+    "episode": "near_dense_v3__v04_gpu1__seg_00001",
+    "category": "dishwasher",
+    "mode": "near",
+    "start_xyz": [
+      1.7394787956459665,
+      0.20000000298023224,
+      0.42121507496180577
+    ],
+    "start_quat_wxyz": [
+      0.22088863203714312,
+      -0.002054898949914163,
+      -0.9752546725214203,
+      0.009072670621302775
+    ],
+    "geometry": {
+      "direct_m": 4.52302,
+      "blocked_m": 2.38505,
+      "entry_m": 0.82691,
+      "exit_m": 3.63587,
+      "depth_m": 0.59313,
+      "shortest_m": 5.24006,
+      "detour_m": 1.28558
+    }
+  },
+  {
+    "id": "0590_841150-object_dense_v5__v02_gpu0__seg_00000-field",
+    "scene": "0590_841150",
+    "episode": "object_dense_v5__v02_gpu0__seg_00000",
+    "category": "pet",
+    "mode": "object",
+    "start_xyz": [
+      -2.560381625270254,
+      0.20000000298023224,
+      -1.5626625354839376
+    ],
+    "start_quat_wxyz": [
+      0.42831937679850346,
+      -0.003984600880063094,
+      -0.9035795346825009,
+      0.008405885897608248
+    ],
+    "geometry": {
+      "direct_m": 4.6138,
+      "blocked_m": 2.20572,
+      "entry_m": 0.74081,
+      "exit_m": 2.96277,
+      "depth_m": 0.46505,
+      "shortest_m": 5.1246,
+      "detour_m": 1.0842
+    }
+  },
+  {
+    "id": "0590_841150-object_dense_v5__v02_gpu0__seg_00002-field",
+    "scene": "0590_841150",
+    "episode": "object_dense_v5__v02_gpu0__seg_00002",
+    "category": "washing machine",
+    "mode": "object",
+    "start_xyz": [
+      -0.049160751185922225,
+      0.20000000298023224,
+      -7.40770863795336
+    ],
+    "start_quat_wxyz": [
+      -0.0016502774771588948,
+      1.5352322225032265e-05,
+      -0.9999553693152268,
+      0.00930245807317674
+    ],
+    "geometry": {
+      "direct_m": 2.9256,
+      "blocked_m": 0.99228,
+      "entry_m": 0.75902,
+      "exit_m": 1.75131,
+      "depth_m": 0.44562,
+      "shortest_m": 3.95049,
+      "detour_m": 1.24644
+    }
+  },
+  {
+    "id": "0591_841148-base_mixed_v4__seg_00000-field",
+    "scene": "0591_841148",
+    "episode": "base_mixed_v4__seg_00000",
+    "category": "pet nest",
+    "mode": "object",
+    "start_xyz": [
+      -1.7106262838963464,
+      0.20000000298023224,
+      0.476812967062449
+    ],
+    "start_quat_wxyz": [
+      0.18266558869256286,
+      -0.0016993148218088557,
+      -0.9831310933673609,
+      0.00914594396622839
+    ],
+    "geometry": {
+      "direct_m": 4.4753,
+      "blocked_m": 2.45572,
+      "entry_m": 0.71054,
+      "exit_m": 3.70952,
+      "depth_m": 0.57841,
+      "shortest_m": 5.03159,
+      "detour_m": 0.89329
+    }
+  },
+  {
+    "id": "0591_841148-base_mixed_v4__seg_00001-field",
+    "scene": "0591_841148",
+    "episode": "base_mixed_v4__seg_00001",
+    "category": "chair",
+    "mode": "object",
+    "start_xyz": [
+      -2.1280126913078172,
+      0.20000000298023224,
+      -0.22468024363904027
+    ],
+    "start_quat_wxyz": [
+      0.23662513155152884,
+      -0.0022012936105592538,
+      -0.971556488916792,
+      0.009038266887911631
+    ],
+    "geometry": {
+      "direct_m": 4.53169,
+      "blocked_m": 2.08249,
+      "entry_m": 1.61678,
+      "exit_m": 4.12079,
+      "depth_m": 0.50339,
+      "shortest_m": 4.89637,
+      "detour_m": 0.51696
+    }
+  },
+  {
+    "id": "0606_841171-object_dense_v5__v02_gpu0__seg_00002-field",
+    "scene": "0606_841171",
+    "episode": "object_dense_v5__v02_gpu0__seg_00002",
+    "category": "chair",
+    "mode": "object",
+    "start_xyz": [
+      -1.9933439945327973,
+      0.20000000298023224,
+      0.7934665019917087
+    ],
+    "start_quat_wxyz": [
+      0.8981792010442544,
+      -0.008355647278173306,
+      -0.43953109884240016,
+      0.004088902109339839
+    ],
+    "geometry": {
+      "direct_m": 3.82859,
+      "blocked_m": 2.01792,
+      "entry_m": 0.71379,
+      "exit_m": 2.7317,
+      "depth_m": 0.72738,
+      "shortest_m": 4.2665,
+      "detour_m": 0.90844
+    }
+  },
+  {
+    "id": "0620_841197-near_dense_v3__v03_gpu1__seg_00000-field",
+    "scene": "0620_841197",
+    "episode": "near_dense_v3__v03_gpu1__seg_00000",
+    "category": "vertical air conditioning",
+    "mode": "near",
+    "start_xyz": [
+      0.9532248580619987,
+      0.20000000298023224,
+      3.0183935083788667
+    ],
+    "start_quat_wxyz": [
+      0.9884222372814773,
+      -0.009195166807497716,
+      -0.15144287664192804,
+      0.0014088538885566042
+    ],
+    "geometry": {
+      "direct_m": 4.73751,
+      "blocked_m": 1.38923,
+      "entry_m": 0.77539,
+      "exit_m": 2.42637,
+      "depth_m": 0.35295,
+      "shortest_m": 5.56857,
+      "detour_m": 0.89023
+    }
+  },
+  {
+    "id": "0620_841197-object_dense_v5__v07_gpu0__seg_00000-field",
+    "scene": "0620_841197",
+    "episode": "object_dense_v5__v07_gpu0__seg_00000",
+    "category": "massage chair",
+    "mode": "object",
+    "start_xyz": [
+      2.228896670226675,
+      0.20000000298023224,
+      1.498956644492452
+    ],
+    "start_quat_wxyz": [
+      0.9994803155304524,
+      -0.009298038708022078,
+      0.030863617825046756,
+      -0.00028712032518077285
+    ],
+    "geometry": {
+      "direct_m": 4.06594,
+      "blocked_m": 2.4594,
+      "entry_m": 0.75027,
+      "exit_m": 3.25973,
+      "depth_m": 0.69882,
+      "shortest_m": 4.43836,
+      "detour_m": 0.73911
+    }
+  },
+  {
+    "id": "0641_841451-base_mixed_v4__seg_00001-field",
+    "scene": "0641_841451",
+    "episode": "base_mixed_v4__seg_00001",
+    "category": "sculpture",
+    "mode": "object",
+    "start_xyz": [
+      -3.7536397274104765,
+      0.20000000298023224,
+      -1.0568544960907191
+    ],
+    "start_quat_wxyz": [
+      0.3265162072535604,
+      -0.0030375388956298695,
+      -0.9451458249597535,
+      0.00879257182822776
+    ],
+    "geometry": {
+      "direct_m": 3.89171,
+      "blocked_m": 2.11038,
+      "entry_m": 0.7195,
+      "exit_m": 2.82987,
+      "depth_m": 0.76284,
+      "shortest_m": 4.35624,
+      "detour_m": 0.89982
+    }
+  },
+  {
+    "id": "0641_841451-object_dense_v4__v04_gpu1__seg_00002-field",
+    "scene": "0641_841451",
+    "episode": "object_dense_v4__v04_gpu1__seg_00002",
+    "category": "teatable",
+    "mode": "object",
+    "start_xyz": [
+      -2.439533405867774,
+      0.20000000298023224,
+      2.3083989554445203
+    ],
+    "start_quat_wxyz": [
+      -0.2700462182947847,
+      0.0025122057449698575,
+      -0.9628024221109898,
+      0.008956828913848316
+    ],
+    "geometry": {
+      "direct_m": 3.32157,
+      "blocked_m": 1.39182,
+      "entry_m": 1.1246,
+      "exit_m": 2.51642,
+      "depth_m": 0.51937,
+      "shortest_m": 3.83302,
+      "detour_m": 0.84469
+    }
+  },
+  {
+    "id": "0676_841500-object_dense_v4__v03_gpu1__seg_00000-field",
+    "scene": "0676_841500",
+    "episode": "object_dense_v4__v03_gpu1__seg_00000",
+    "category": "table lamp",
+    "mode": "object",
+    "start_xyz": [
+      3.741378925002411,
+      0.20000000298023224,
+      -2.5257094783561143
+    ],
+    "start_quat_wxyz": [
+      -0.3037864455736275,
+      0.0028260868033373183,
+      -0.9526947357489935,
+      0.008862798388602296
+    ],
+    "geometry": {
+      "direct_m": 4.67299,
+      "blocked_m": 1.3939,
+      "entry_m": 0.84275,
+      "exit_m": 2.23665,
+      "depth_m": 0.5779,
+      "shortest_m": 4.99693,
+      "detour_m": 0.81988
+    }
+  },
+  {
+    "id": "0682_841506-base_mixed_v4__seg_00002-field",
+    "scene": "0682_841506",
+    "episode": "base_mixed_v4__seg_00002",
+    "category": "flowers",
+    "mode": "object",
+    "start_xyz": [
+      1.7238075912734883,
+      0.20000000298023224,
+      -0.14988155532056524
+    ],
+    "start_quat_wxyz": [
+      -0.5971630351938504,
+      0.005555332036014669,
+      -0.8020659408279168,
+      0.007461517799123574
+    ],
+    "geometry": {
+      "direct_m": 4.15679,
+      "blocked_m": 2.31261,
+      "entry_m": 0.69646,
+      "exit_m": 3.39632,
+      "depth_m": 0.43733,
+      "shortest_m": 4.32025,
+      "detour_m": 0.56798
+    }
+  },
+  {
+    "id": "0682_841506-near_dense_v3__v03_gpu0__seg_00000-field",
+    "scene": "0682_841506",
+    "episode": "near_dense_v3__v03_gpu0__seg_00000",
+    "category": "piano",
+    "mode": "near",
+    "start_xyz": [
+      5.6142086033179766,
+      0.20000000298023224,
+      1.5939180886862283
+    ],
+    "start_quat_wxyz": [
+      0.8296730293901395,
+      -0.0077183430452827315,
+      0.5581721314618743,
+      -0.005192604600038836
+    ],
+    "geometry": {
+      "direct_m": 4.27927,
+      "blocked_m": 2.17736,
+      "entry_m": 0.75526,
+      "exit_m": 3.6633,
+      "depth_m": 0.33968,
+      "shortest_m": 4.43397,
+      "detour_m": 0.39733
+    }
+  },
+  {
+    "id": "0682_841506-object_scale_v3__v04_gpu0__seg_00000-field",
+    "scene": "0682_841506",
+    "episode": "object_scale_v3__v04_gpu0__seg_00000",
+    "category": "plant",
+    "mode": "object",
+    "start_xyz": [
+      -0.4395923695202075,
+      0.20000000298023224,
+      2.078241240748357
+    ],
+    "start_quat_wxyz": [
+      0.9059344093854019,
+      -0.008427792998528486,
+      0.42331585126194604,
+      -0.003938053716109398
+    ],
+    "geometry": {
+      "direct_m": 4.58656,
+      "blocked_m": 1.8951,
+      "entry_m": 1.46017,
+      "exit_m": 3.35527,
+      "depth_m": 0.51295,
+      "shortest_m": 4.71975,
+      "detour_m": 0.53826
+    }
+  },
+  {
+    "id": "0710_841546-object_dense_v4__v01_gpu0__seg_00001-field",
+    "scene": "0710_841546",
+    "episode": "object_dense_v4__v01_gpu0__seg_00001",
+    "category": "armchair",
+    "mode": "object",
+    "start_xyz": [
+      -2.249439350787045,
+      0.20000000298023224,
+      2.7111106020003968
+    ],
+    "start_quat_wxyz": [
+      -0.3761561643768238,
+      0.003499333125716031,
+      -0.926509581191376,
+      0.008619201214281709
+    ],
+    "geometry": {
+      "direct_m": 5.14607,
+      "blocked_m": 0.99659,
+      "entry_m": 1.02334,
+      "exit_m": 2.01993,
+      "depth_m": 0.29093,
+      "shortest_m": 5.21207,
+      "detour_m": 0.39904
+    }
+  },
+  {
+    "id": "0788_841245-near_dense_v3__v03_gpu0__seg_00000-field",
+    "scene": "0788_841245",
+    "episode": "near_dense_v3__v03_gpu0__seg_00000",
+    "category": "shoe cabinet",
+    "mode": "near",
+    "start_xyz": [
+      2.915973295940567,
+      0.20000000298023224,
+      -0.2818013842249174
+    ],
+    "start_quat_wxyz": [
+      -0.29440945031133603,
+      0.0027388538047890157,
+      -0.9556341034127445,
+      0.008890142953462644
+    ],
+    "geometry": {
+      "direct_m": 4.73103,
+      "blocked_m": 1.8597,
+      "entry_m": 0.98483,
+      "exit_m": 3.06034,
+      "depth_m": 0.49286,
+      "shortest_m": 4.88604,
+      "detour_m": 0.53725
+    }
+  },
+  {
+    "id": "0788_841245-near_dense_v3__v03_gpu0__seg_00002-field",
+    "scene": "0788_841245",
+    "episode": "near_dense_v3__v03_gpu0__seg_00002",
+    "category": "basin cabinet",
+    "mode": "near",
+    "start_xyz": [
+      -1.131594466682539,
+      0.20000000298023224,
+      2.6569378224461513
+    ],
+    "start_quat_wxyz": [
+      0.9791671874308686,
+      -0.009109068251659762,
+      -0.20284250811115817,
+      0.0018870181460741004
+    ],
+    "geometry": {
+      "direct_m": 4.51402,
+      "blocked_m": 1.46716,
+      "entry_m": 0.85556,
+      "exit_m": 2.93695,
+      "depth_m": 0.36631,
+      "shortest_m": 4.62519,
+      "detour_m": 0.49919
+    }
+  },
+  {
+    "id": "0788_841245-near_dense_v3__v03_gpu0__seg_00003-field",
+    "scene": "0788_841245",
+    "episode": "near_dense_v3__v03_gpu0__seg_00003",
+    "category": "massage chair",
+    "mode": "near",
+    "start_xyz": [
+      -2.486592030889151,
+      0.20000000298023224,
+      -2.7104412698954574
+    ],
+    "start_quat_wxyz": [
+      0.4947918050498004,
+      -0.004602985455820102,
+      -0.8689617561743804,
+      0.008083841091369708
+    ],
+    "geometry": {
+      "direct_m": 4.64994,
+      "blocked_m": 1.42341,
+      "entry_m": 0.66307,
+      "exit_m": 2.08647,
+      "depth_m": 0.51961,
+      "shortest_m": 4.95189,
+      "detour_m": 0.74688
+    }
+  },
+  {
+    "id": "0800_839940-base_mixed_v4__seg_00004-field",
+    "scene": "0800_839940",
+    "episode": "base_mixed_v4__seg_00004",
+    "category": "wedding dress",
+    "mode": "object",
+    "start_xyz": [
+      -1.5194970853835814,
+      0.20000000298023224,
+      6.390687042555082
+    ],
+    "start_quat_wxyz": [
+      0.6770269263248092,
+      -0.006298295693797974,
+      -0.7358994530975577,
+      0.006845979349260023
+    ],
+    "geometry": {
+      "direct_m": 4.38374,
+      "blocked_m": 2.14859,
+      "entry_m": 0.65796,
+      "exit_m": 3.90529,
+      "depth_m": 0.36773,
+      "shortest_m": 4.47457,
+      "detour_m": 0.36857
+    }
+  },
+  {
+    "id": "0800_839940-object_scale_v3__v02_gpu0__seg_00000-field",
+    "scene": "0800_839940",
+    "episode": "object_scale_v3__v02_gpu0__seg_00000",
+    "category": "high chair",
+    "mode": "object",
+    "start_xyz": [
+      -2.2101834581863176,
+      0.20000000298023224,
+      5.779215112000954
+    ],
+    "start_quat_wxyz": [
+      0.5695206209487891,
+      -0.005298178159505002,
+      -0.8219244042807154,
+      0.007646258567897962
+    ],
+    "geometry": {
+      "direct_m": 3.04474,
+      "blocked_m": 1.14869,
+      "entry_m": 1.44786,
+      "exit_m": 2.59655,
+      "depth_m": 0.52026,
+      "shortest_m": 3.4454,
+      "detour_m": 0.72249
+    }
+  },
+  {
+    "id": "0800_839940-object_scale_v3__v02_gpu0__seg_00003-field",
+    "scene": "0800_839940",
+    "episode": "object_scale_v3__v02_gpu0__seg_00003",
+    "category": "wedding dress",
+    "mode": "object",
+    "start_xyz": [
+      2.94142122644735,
+      0.20000000298023224,
+      5.315087507094065
+    ],
+    "start_quat_wxyz": [
+      -0.6342148572633319,
+      0.005900020441030374,
+      -0.77310088530835,
+      0.007192059558459769
+    ],
+    "geometry": {
+      "direct_m": 5.10761,
+      "blocked_m": 2.3754,
+      "entry_m": 0.89614,
+      "exit_m": 4.36163,
+      "depth_m": 0.53549,
+      "shortest_m": 5.32052,
+      "detour_m": 0.71097
+    }
+  },
+  {
+    "id": "0837_841153-object_scale_v3__v02_gpu0__seg_00000-field",
+    "scene": "0837_841153",
+    "episode": "object_scale_v3__v02_gpu0__seg_00000",
+    "category": "cat tower",
+    "mode": "object",
+    "start_xyz": [
+      -1.6253704022324205,
+      0.20000000298023224,
+      1.786028023581049
+    ],
+    "start_quat_wxyz": [
+      0.5145941360371913,
+      -0.00478720403138265,
+      -0.8573834260085973,
+      0.007976129353196481
+    ],
+    "geometry": {
+      "direct_m": 4.44913,
+      "blocked_m": 2.43658,
+      "entry_m": 1.04667,
+      "exit_m": 3.5626,
+      "depth_m": 0.40543,
+      "shortest_m": 4.55937,
+      "detour_m": 0.48432
+    }
+  },
+  {
+    "id": "0877_841804-object_dense_v5__v04_gpu1__seg_00000-field",
+    "scene": "0877_841804",
+    "episode": "object_dense_v5__v04_gpu1__seg_00000",
+    "category": "wardrobe",
+    "mode": "object",
+    "start_xyz": [
+      3.7716487471865214,
+      0.20000000298023224,
+      2.362158738772953
+    ],
+    "start_quat_wxyz": [
+      0.6274060280133243,
+      -0.005836678765422403,
+      0.7786367189200922,
+      -0.007243558716975794
+    ],
+    "geometry": {
+      "direct_m": 5.19689,
+      "blocked_m": 1.16907,
+      "entry_m": 0.74392,
+      "exit_m": 1.91299,
+      "depth_m": 0.23795,
+      "shortest_m": 5.42072,
+      "detour_m": 0.5547
+    }
+  },
+  {
+    "id": "0909_841639-object_dense_v5__v04_gpu1__seg_00000-field",
+    "scene": "0909_841639",
+    "episode": "object_dense_v5__v04_gpu1__seg_00000",
+    "category": "fan",
+    "mode": "object",
+    "start_xyz": [
+      -2.785017241307241,
+      0.20000000298023224,
+      -1.0744848084624588
+    ],
+    "start_quat_wxyz": [
+      0.4079402163164683,
+      -0.0037950161328153295,
+      -0.9129612499716382,
+      0.008493162805968114
+    ],
+    "geometry": {
+      "direct_m": 3.1718,
+      "blocked_m": 1.29648,
+      "entry_m": 0.65308,
+      "exit_m": 1.94955,
+      "depth_m": 0.47184,
+      "shortest_m": 3.50161,
+      "detour_m": 0.72118
+    }
+  }
+]

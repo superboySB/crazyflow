@@ -1,0 +1,344 @@
+{
+  "split": "val",
+  "episodes": 140,
+  "threshold": 0.25,
+  "totals": {
+    "0.25": {
+      "near": 330,
+      "early": 149,
+      "missing": 361
+    },
+    "0.35": {
+      "near": 325,
+      "early": 142,
+      "missing": 373
+    },
+    "0.5": {
+      "near": 319,
+      "early": 137,
+      "missing": 384
+    },
+    "0.6": {
+      "near": 320,
+      "early": 126,
+      "missing": 394
+    },
+    "0.7": {
+      "near": 313,
+      "early": 118,
+      "missing": 409
+    },
+    "0.8": {
+      "near": 306,
+      "early": 107,
+      "missing": 427
+    },
+    "0.9": {
+      "near": 277,
+      "early": 79,
+      "missing": 484
+    },
+    "0.95": {
+      "near": 116,
+      "early": 27,
+      "missing": 697
+    },
+    "0.98": {
+      "near": 0,
+      "early": 0,
+      "missing": 840
+    }
+  },
+  "per_policy": {
+    "tinyj0": {
+      "0.25": {
+        "near": 54,
+        "early": 19,
+        "missing": 67
+      },
+      "0.35": {
+        "near": 52,
+        "early": 18,
+        "missing": 70
+      },
+      "0.5": {
+        "near": 50,
+        "early": 18,
+        "missing": 72
+      },
+      "0.6": {
+        "near": 49,
+        "early": 17,
+        "missing": 74
+      },
+      "0.7": {
+        "near": 47,
+        "early": 17,
+        "missing": 76
+      },
+      "0.8": {
+        "near": 45,
+        "early": 15,
+        "missing": 80
+      },
+      "0.9": {
+        "near": 44,
+        "early": 8,
+        "missing": 88
+      },
+      "0.95": {
+        "near": 22,
+        "early": 4,
+        "missing": 114
+      },
+      "0.98": {
+        "near": 0,
+        "early": 0,
+        "missing": 140
+      }
+    },
+    "tinyj1": {
+      "0.25": {
+        "near": 37,
+        "early": 19,
+        "missing": 84
+      },
+      "0.35": {
+        "near": 35,
+        "early": 18,
+        "missing": 87
+      },
+      "0.5": {
+        "near": 36,
+        "early": 17,
+        "missing": 87
+      },
+      "0.6": {
+        "near": 34,
+        "early": 16,
+        "missing": 90
+      },
+      "0.7": {
+        "near": 32,
+        "early": 12,
+        "missing": 96
+      },
+      "0.8": {
+        "near": 29,
+        "early": 11,
+        "missing": 100
+      },
+      "0.9": {
+        "near": 23,
+        "early": 11,
+        "missing": 106
+      },
+      "0.95": {
+        "near": 16,
+        "early": 3,
+        "missing": 121
+      },
+      "0.98": {
+        "near": 0,
+        "early": 0,
+        "missing": 140
+      }
+    },
+    "tinyj2": {
+      "0.25": {
+        "near": 30,
+        "early": 20,
+        "missing": 90
+      },
+      "0.35": {
+        "near": 30,
+        "early": 19,
+        "missing": 91
+      },
+      "0.5": {
+        "near": 30,
+        "early": 18,
+        "missing": 92
+      },
+      "0.6": {
+        "near": 31,
+        "early": 17,
+        "missing": 92
+      },
+      "0.7": {
+        "near": 30,
+        "early": 16,
+        "missing": 94
+      },
+      "0.8": {
+        "near": 30,
+        "early": 15,
+        "missing": 95
+      },
+      "0.9": {
+        "near": 26,
+        "early": 11,
+        "missing": 103
+      },
+      "0.95": {
+        "near": 11,
+        "early": 2,
+        "missing": 127
+      },
+      "0.98": {
+        "near": 0,
+        "early": 0,
+        "missing": 140
+      }
+    },
+    "tinyb0": {
+      "0.25": {
+        "near": 63,
+        "early": 26,
+        "missing": 51
+      },
+      "0.35": {
+        "near": 63,
+        "early": 25,
+        "missing": 52
+      },
+      "0.5": {
+        "near": 63,
+        "early": 23,
+        "missing": 54
+      },
+      "0.6": {
+        "near": 63,
+        "early": 22,
+        "missing": 55
+      },
+      "0.7": {
+        "near": 62,
+        "early": 20,
+        "missing": 58
+      },
+      "0.8": {
+        "near": 59,
+        "early": 19,
+        "missing": 62
+      },
+      "0.9": {
+        "near": 53,
+        "early": 14,
+        "missing": 73
+      },
+      "0.95": {
+        "near": 11,
+        "early": 0,
+        "missing": 129
+      },
+      "0.98": {
+        "near": 0,
+        "early": 0,
+        "missing": 140
+      }
+    },
+    "tinyb1": {
+      "0.25": {
+        "near": 71,
+        "early": 38,
+        "missing": 31
+      },
+      "0.35": {
+        "near": 72,
+        "early": 36,
+        "missing": 32
+      },
+      "0.5": {
+        "near": 70,
+        "early": 36,
+        "missing": 34
+      },
+      "0.6": {
+        "near": 73,
+        "early": 32,
+        "missing": 35
+      },
+      "0.7": {
+        "near": 74,
+        "early": 31,
+        "missing": 35
+      },
+      "0.8": {
+        "near": 72,
+        "early": 30,
+        "missing": 38
+      },
+      "0.9": {
+        "near": 68,
+        "early": 24,
+        "missing": 48
+      },
+      "0.95": {
+        "near": 44,
+        "early": 15,
+        "missing": 81
+      },
+      "0.98": {
+        "near": 0,
+        "early": 0,
+        "missing": 140
+      }
+    },
+    "tinyb2": {
+      "0.25": {
+        "near": 75,
+        "early": 27,
+        "missing": 38
+      },
+      "0.35": {
+        "near": 73,
+        "early": 26,
+        "missing": 41
+      },
+      "0.5": {
+        "near": 70,
+        "early": 25,
+        "missing": 45
+      },
+      "0.6": {
+        "near": 70,
+        "early": 22,
+        "missing": 48
+      },
+      "0.7": {
+        "near": 68,
+        "early": 22,
+        "missing": 50
+      },
+      "0.8": {
+        "near": 71,
+        "early": 17,
+        "missing": 52
+      },
+      "0.9": {
+        "near": 63,
+        "early": 11,
+        "missing": 66
+      },
+      "0.95": {
+        "near": 12,
+        "early": 3,
+        "missing": 125
+      },
+      "0.98": {
+        "near": 0,
+        "early": 0,
+        "missing": 140
+      }
+    }
+  },
+  "sha256": {
+    "tinyj0": "e9cd278a6efae898cb0b5761a62fde3f49316f19a573dc4de261555a15aa5d10",
+    "tinyj1": "3ab488e40d0a01077d848c581ef8e6218621c25d1dc7011a9458fe6fbf8bdbc8",
+    "tinyj2": "992553f6a4189c5e19bf1add33fcef75f2986e2304d9528249b397e11e79b0ea",
+    "tinyb0": "2d44740131eac17766f374840a33ed55b85f80d774ced41df8956f0c5a1ce257",
+    "tinyb1": "bb2a83a07d147a3c304c4e1e7737d20a61f97b1de1a856ab50a42ace87319c73",
+    "tinyb2": "70b47417498199132d368874ae9937ba409c7ab7510f9e1cbfe7952a8f05c583"
+  }
+}

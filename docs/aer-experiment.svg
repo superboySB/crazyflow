@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="736" height="1120" viewBox="0 0 736 1120"
+     role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">Aer-JEPA 实验流程与数据隔离</title>
+  <desc id="desc">教师示教用于训练，验证集用于选型。JEPA 和匹配 BC 分别运行三个训练种子。
+    模型冻结后，在独立场景上比较多个目标，并进行扰动与干预实验。以 500 赫兹判碰，
+    统计成对任务的结果，保留 GUI 交互回放和录像。</desc>
+  <defs>
+    <linearGradient id="back" x2="0" y2="1">
+      <stop stop-color="#0b1f30"/><stop offset="1" stop-color="#07121e"/>
+    </linearGradient>
+    <linearGradient id="core" x2="1" y2=".3">
+      <stop stop-color="#0e333a"/><stop offset="1" stop-color="#122941"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#38576b" opacity=".35"/>
+    </pattern>
+    <marker id="go" markerWidth="12" markerHeight="12" refX="10" refY="6"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 12 6 0 12Z" fill="#66e6c7"/>
+    </marker>
+    <style>
+      text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+           fill:#f0f7ff;font-size:24px;text-anchor:middle}
+      .heading{font-weight:700;font-size:33px;text-anchor:start}
+      .label{font-weight:700;font-size:26px}
+      .sub{fill:#bfd2e1;font-size:23px}
+      .mint{fill:#72edd0}.sky{fill:#95ccff}.gold{fill:#ffcb86}
+      .box{fill:#122739;stroke:#325066;stroke-width:1.6}
+      .icon,.go{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+      .icon,.go{stroke:#66e6c7}.go{marker-end:url(#go)}
+    </style>
+  </defs>
+  <rect width="736" height="1120" rx="24" fill="url(#back)"/>
+  <rect width="736" height="1120" rx="24" fill="url(#grid)"/>
+
+
+  <g class="icon" transform="translate(55 51)">
+    <circle r="24"/><circle r="12"/><circle r="3" fill="#66e6c7"/>
+    <path d="M0 0 22-21M0-30V-22M-30 0H-22M0 22V30M22 0H30"/>
+  </g>
+  <text x="99" y="63" class="heading">跨场景验证与飞行评测</text>
+  <text x="696" y="61" class="mint label" style="text-anchor:end">Aer-JEPA</text>
+  <text x="368" y="107" class="sub">先按场景隔离数据，检查重复与相似布局</text>
+
+  <!-- Development and held-out evaluation stay in separate lanes. -->
+  <rect x="32" y="138" width="210" height="122" rx="16" class="box"/>
+  <rect x="260" y="138" width="210" height="122" rx="16" class="box"/>
+  <g class="icon" transform="translate(137 169)">
+    <path d="M-23-6 0-17 23-6 0 5Z M-23 3 0 14 23 3M-23 12 0 23 23 12"/>
+  </g>
+  <g class="icon" transform="translate(365 172)">
+    <rect x="-19" y="-16" width="38" height="35" rx="5"/>
+    <path d="M-9 1-2 8 11-6"/>
+  </g>
+  <text x="137" y="219" class="label">训练集示教</text>
+  <text x="137" y="248" class="sub">用于更新权重</text>
+  <text x="365" y="219" class="label">验证集选型</text>
+  <text x="365" y="248" class="sub">比较候选模型</text>
+  <path d="M137 261V291" class="go"/>
+  <path d="M365 261V291" class="go"/>
+  <rect x="32" y="294" width="438" height="147" rx="16" fill="url(#core)"
+        stroke="#438684" stroke-width="1.8"/>
+  <text x="148" y="335" class="label mint">JEPA</text>
+  <text x="251" y="333" class="sub">对比</text>
+  <text x="355" y="335" class="label sky">BC</text>
+  <text x="251" y="380">相同示教与相同的在线网络结构</text>
+  <text x="251" y="417" class="sub">各用 3 个训练种子 · 0、1、2</text>
+
+  <rect x="491" y="138" width="213" height="303" rx="16" fill="#211f22"
+        stroke="#916c46" stroke-width="1.8"/>
+  <text x="597" y="183" class="label gold">独立测试集</text>
+  <text x="597" y="217" class="sub">未见的障碍布局</text>
+  <g transform="translate(597 308)">
+    <rect x="-76" y="-64" width="152" height="128" rx="7" fill="#101b25"
+          stroke="#6b5a42" stroke-width="2"/>
+    <path d="M-38-63V63M0-63V63M38-63V63M-75-32H75M-75 0H75M-75 32H75"
+          stroke="#283745" stroke-width="1.3"/>
+    <g stroke="#ffc479" stroke-linecap="round" stroke-width="8">
+      <path d="M-71 18H-16M12-17H71"/>
+    </g>
+    <g class="icon">
+      <path d="M5 49C42 11 15-1-9-6S-41-29-36-43" stroke-dasharray="5 7"/>
+      <circle cx="-36" cy="-43" r="9"/>
+      <path d="M15 37 12 56 6 50-4 47Z" fill="#66e6c7"/>
+    </g>
+  </g>
+  <text x="597" y="417" class="gold">不参与选型</text>
+
+  <path d="M251 442V473" class="go"/>
+  <path d="M597 442V473" class="go"/>
+  <rect x="32" y="476" width="672" height="76" rx="16" fill="#19403f" stroke="#4da992"/>
+  <g class="icon" transform="translate(90 512)">
+    <rect x="-15" y="-3" width="30" height="23" rx="4"/>
+    <path d="M-10-3V-9A10 10 0 0 1 10-9V-3M0 6V12"/>
+  </g>
+  <text x="403" y="524" class="label mint">冻结全部模型，进入独立闭环测试</text>
+  <path d="M368 553V583" class="go"/>
+
+  <!-- Every policy starts from the same simulated state for each paired instruction. -->
+  <rect x="32" y="586" width="672" height="243" rx="16" class="box"/>
+  <text x="368" y="629" class="label">多场景、多目标 · 同一初态配对飞行</text>
+  <path d="M58 653H678" stroke="#355269" stroke-width="1.5"/>
+  <g transform="translate(75 688)" class="icon">
+    <path d="M-15-10H15M-15 0H15M-15 10H15"/>
+    <g fill="#122739"><circle cx="6" cy="-10" r="4"/><circle cx="-6" r="4"/>
+      <circle cx="1" cy="10" r="4"/></g>
+  </g>
+  <text x="158" y="696" class="mint">观测对照</text>
+  <text x="239" y="696" style="text-anchor:start">标准观测与图像、机载状态联合扰动</text>
+  <path d="M58 720H678" stroke="#355269" stroke-width="1.5"/>
+  <g transform="translate(75 773)" fill="none" stroke="#95ccff" stroke-width="3"
+     stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-16-7H16L9-14M16 7H-16L-9 14"/>
+  </g>
+  <text x="158" y="782" class="sky">独立干预</text>
+  <text x="239" y="763" style="text-anchor:start">交换目标颜色、消除指令差异</text>
+  <text x="239" y="802" class="sub" style="text-anchor:start">禁用停止信号，另测能否持续停稳</text>
+  <path d="M368 830V860" class="go"/>
+
+  <rect x="32" y="863" width="672" height="100" rx="16" fill="url(#core)"
+        stroke="#438684" stroke-width="1.8"/>
+  <text x="368" y="904" class="label mint">500 Hz 判碰 · 20 Hz 控制与停止确认</text>
+  <text x="368" y="942">按时限统计成功、碰撞、误停和超时</text>
+  <path d="M191 964V993" class="go"/>
+  <path d="M545 964V993" class="go"/>
+  <rect x="32" y="996" width="320" height="98" rx="16" class="box"/>
+  <rect x="384" y="996" width="320" height="98" rx="16" class="box"/>
+  <text x="192" y="1036" class="label">分组统计</text>
+  <text x="192" y="1074" class="sub">布局内按场景配对重采样</text>
+  <text x="544" y="1036" class="label">GUI 回放与录像</text>
+  <text x="544" y="1074" class="sub">逐帧复核轨迹与失败</text>
+</svg>

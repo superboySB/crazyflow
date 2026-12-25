@@ -1,0 +1,63 @@
+{
+  "chosen": "reference",
+  "means": {
+    "reference": 0.8363068093856176,
+    "longer": 0.839894421895345
+  },
+  "validation_minima": {
+    "reference": {
+      "jepa0": 0.8397550046443939,
+      "jepa1": 0.8079509437084198,
+      "jepa2": 0.8445841014385224,
+      "bc0": 0.8593746542930603,
+      "bc1": 0.8317050576210022,
+      "bc2": 0.8344710946083069
+    },
+    "longer": {
+      "jepa0": 0.8371948957443237,
+      "jepa1": 0.8009041607379913,
+      "jepa2": 0.8385878682136535,
+      "bc0": 0.8784229815006256,
+      "bc1": 0.8381790816783905,
+      "bc2": 0.8460775434970856
+    }
+  },
+  "checkpoints": {
+    "jepa0": {
+      "path": "jepa/wp-0/best.pt",
+      "epoch": 5,
+      "parameters": 5305204,
+      "sha256": "7584aa3e616c443ba381c733db63b88e0985f69cb9c7ed58b740cd6ae273d078"
+    },
+    "jepa1": {
+      "path": "jepa/wp-1/best.pt",
+      "epoch": 5,
+      "parameters": 5305204,
+      "sha256": "fc8bb88cc500512810d6a3aaf10de1f0e3c7894f42961497e0705a27e9798111"
+    },
+    "jepa2": {
+      "path": "jepa/wp-2/best.pt",
+      "epoch": 8,
+      "parameters": 5305204,
+      "sha256": "e2d5eb8001bf3e78c3c1f579d13360f444fe519cca345055165de7cef4c40daa"
+    },
+    "bc0": {
+      "path": "bc/wp-0/best.pt",
+      "epoch": 8,
+      "parameters": 5305204,
+      "sha256": "4f887ff72e57632ee17301908f051e2e0936e0a4a35c5e9d90ba7f4a5d85973b"
+    },
+    "bc1": {
+      "path": "bc/wp-1/best.pt",
+      "epoch": 5,
+      "parameters": 5305204,
+      "sha256": "5a606d3bfe04b917bc55a7613115c0c96e5558e029933b8ec35cee6516d60039"
+    },
+    "bc2": {
+      "path": "bc/wp-2/best.pt",
+      "epoch": 2,
+      "parameters": 5305204,
+      "sha256": "e22938e500c67bdd2d14dc699e2b9ee35f3b7b622e35b5fd8b55c865c9c4453a"
+    }
+  }
+}

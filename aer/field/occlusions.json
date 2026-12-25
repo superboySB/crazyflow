@@ -1,0 +1,34 @@
+[
+  {
+    "id": "0369_840232-base_mixed_v4__seg_00002-field",
+    "title": "Side table"
+  },
+  {
+    "id": "0402_840115-object_dense_v5__v02_gpu1__seg_00004-field",
+    "title": "The sofa set"
+  },
+  {
+    "id": "0153_840064-near_dense_v3__v01_gpu0__seg_00002-field",
+    "title": "Floor-standing air conditioner"
+  },
+  {
+    "id": "0025_840019-object_scale_v3__v04_gpu0__seg_00002-field",
+    "title": "Printer"
+  },
+  {
+    "id": "0383_840202-base_mixed_v4__seg_00002-field",
+    "title": "A second side table"
+  },
+  {
+    "id": "0641_841451-base_mixed_v4__seg_00001-field",
+    "title": "Sculpture"
+  },
+  {
+    "id": "0221_840242-base_mixed_v4__seg_00002-field",
+    "title": "Air purifier"
+  },
+  {
+    "id": "0837_841153-object_scale_v3__v02_gpu0__seg_00000-field",
+    "title": "Cat tower"
+  }
+]

@@ -1,6 +1,6 @@
 # 训练数据从哪里来
 
-[返回用户手册](../README.md) · [生成入口](reproduce.sh) · [本轮数据审计](assets/audit.json) · [标签和动力学损失](MODEL.md)
+[20 Hz 门飞行手册](DOORS.md) · [生成入口](reproduce.sh) · [本轮数据审计](assets/audit.json) · [标签和动力学损失](MODEL.md)
 
 运行 `bash aer/reproduce.sh data` 会在空的 `$RUN` 中生成下列文件。初始输入只有本分支的仿真与渲染代码、固定版本的上游模块和 Google SigLIP 原始权重。训练无需下载导航录像、示教轨迹、地图、3DGS 场景或旧策略。SigLIP 仅提供指令向量。机载图像由[针孔相机渲染器](render.py)在需要时根据房间和位姿生成。
 

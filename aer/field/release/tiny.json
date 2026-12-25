@@ -1,0 +1,63 @@
+{
+  "chosen": "reference",
+  "means": {
+    "reference": 0.06937477240959804,
+    "longer": 0.11474456265568733
+  },
+  "validation_minima": {
+    "reference": {
+      "tinyj0": 0.07048898935317993,
+      "tinyj1": 0.06429123878479004,
+      "tinyj2": 0.06169966608285904,
+      "tinyb0": 0.07597234845161438,
+      "tinyb1": 0.07200346142053604,
+      "tinyb2": 0.07179293036460876
+    },
+    "longer": {
+      "tinyj0": 0.10135645419359207,
+      "tinyj1": 0.10577967017889023,
+      "tinyj2": 0.11360078305006027,
+      "tinyb0": 0.13023239374160767,
+      "tinyb1": 0.12076258659362793,
+      "tinyb2": 0.11673548817634583
+    }
+  },
+  "checkpoints": {
+    "tinyj0": {
+      "path": "tiny/tinyj0.pt",
+      "epoch": 7,
+      "parameters": 1343866,
+      "sha256": "e9cd278a6efae898cb0b5761a62fde3f49316f19a573dc4de261555a15aa5d10"
+    },
+    "tinyj1": {
+      "path": "tiny/tinyj1.pt",
+      "epoch": 6,
+      "parameters": 1343866,
+      "sha256": "3ab488e40d0a01077d848c581ef8e6218621c25d1dc7011a9458fe6fbf8bdbc8"
+    },
+    "tinyj2": {
+      "path": "tiny/tinyj2.pt",
+      "epoch": 7,
+      "parameters": 1343866,
+      "sha256": "992553f6a4189c5e19bf1add33fcef75f2986e2304d9528249b397e11e79b0ea"
+    },
+    "tinyb0": {
+      "path": "tiny/tinyb0.pt",
+      "epoch": 3,
+      "parameters": 1343866,
+      "sha256": "2d44740131eac17766f374840a33ed55b85f80d774ced41df8956f0c5a1ce257"
+    },
+    "tinyb1": {
+      "path": "tiny/tinyb1.pt",
+      "epoch": 5,
+      "parameters": 1343866,
+      "sha256": "bb2a83a07d147a3c304c4e1e7737d20a61f97b1de1a856ab50a42ace87319c73"
+    },
+    "tinyb2": {
+      "path": "tiny/tinyb2.pt",
+      "epoch": 3,
+      "parameters": 1343866,
+      "sha256": "70b47417498199132d368874ae9937ba409c7ab7510f9e1cbfe7952a8f05c583"
+    }
+  }
+}

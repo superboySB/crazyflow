@@ -1,0 +1,34 @@
+[
+  {
+    "id": "0494_840902-base_mixed_v4__seg_00003",
+    "title": "Decorative objects"
+  },
+  {
+    "id": "0584_840987-base_mixed_v4__seg_00001",
+    "title": "Dining table"
+  },
+  {
+    "id": "0584_840987-base_mixed_v4__seg_00002",
+    "title": "Musical instrument"
+  },
+  {
+    "id": "0591_841148-base_mixed_v4__seg_00001",
+    "title": "Chair"
+  },
+  {
+    "id": "0641_841451-object_dense_v4__v04_gpu1__seg_00002",
+    "title": "Tea table"
+  },
+  {
+    "id": "0676_841500-object_dense_v4__v03_gpu1__seg_00000",
+    "title": "Table lamp"
+  },
+  {
+    "id": "0979_841920-near_dense_v3__v01_gpu0__seg_00000",
+    "title": "Another tea table"
+  },
+  {
+    "id": "0979_841920-object_dense_v4__v03_gpu0__seg_00000",
+    "title": "Clothes hanger"
+  }
+]

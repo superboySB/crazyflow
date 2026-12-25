@@ -48,3 +48,15 @@ __pycache__/
 !/aer/assets/boundary.json
 events.out.tfevents.*
 !/aer/assets/tensorboard/*/events.out.tfevents.aer
+
+# Curated paired ScaleNav films, frozen evaluation lists and verified release only.
+!/aer/field/interiors.json
+!/aer/field/detours.json
+!/aer/field/occlusions.json
+!/aer/field/direct.json
+!/aer/field/release/*.json
+!/aer/field/release/calibrated/*.json
+!/aer/field/release/jepa/wp-[012]/best.pt
+!/aer/field/release/bc/wp-[012]/best.pt
+!/aer/field/release/tiny/tiny[jb][012].pt
+!/aer/field/release/tensorboard/*/events.out.tfevents.field

@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="736" height="1048" viewBox="0 0 736 1048"
+     role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">Aer-JEPA Tiny 单帧姿态控制实验</title>
+  <desc id="desc">Tiny 的 JEPA 与匹配 BC 使用相同的在线结构。每 50 毫秒根据当前 RGB、
+    机载状态、缓存指令和上一拍动作预测姿态、推力与停止概率。只有 JEPA 在训练时
+    从同一状态施加两种控制，预测两种未来及其差。训练后移除动力学预测器。</desc>
+  <defs>
+    <linearGradient id="back" x2="0" y2="1">
+      <stop stop-color="#0b1f30"/><stop offset="1" stop-color="#07121e"/>
+    </linearGradient>
+    <linearGradient id="core" x2="1" y2=".3">
+      <stop stop-color="#0e333a"/><stop offset="1" stop-color="#122941"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#38576b" opacity=".35"/>
+    </pattern>
+    <marker id="go" markerWidth="12" markerHeight="12" refX="10" refY="6"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 12 6 0 12Z" fill="#66e6c7"/>
+    </marker>
+    <marker id="return" markerWidth="12" markerHeight="12" refX="10" refY="6"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 12 6 0 12Z" fill="#8ac5ff"/>
+    </marker>
+    <marker id="learn" markerWidth="12" markerHeight="12" refX="10" refY="6"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 12 6 0 12Z" fill="#ffc479"/>
+    </marker>
+    <style>
+      text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+           fill:#f0f7ff;font-size:24px;text-anchor:middle}
+      .heading{font-weight:700;font-size:34px;text-anchor:start}
+      .label{font-weight:700;font-size:26px}
+      .sub{fill:#bfd2e1;font-size:23px}
+      .mint{fill:#72edd0}.sky{fill:#95ccff}.gold{fill:#ffcb86}
+      .box{fill:#122739;stroke:#325066;stroke-width:1.6}
+      .icon,.go,.feedback,.fork{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+      .icon,.go{stroke:#66e6c7}.go{marker-end:url(#go)}
+      .feedback{stroke:#8ac5ff;marker-end:url(#return)}
+      .fork{stroke:#ffc479;marker-end:url(#learn)}
+    </style>
+  </defs>
+  <rect width="736" height="1048" rx="24" fill="url(#back)"/>
+  <rect width="736" height="1048" rx="24" fill="url(#grid)"/>
+
+  <!-- The dashed blue return carries the previous action to the control branch only. -->
+  <g transform="translate(53 53)" class="icon">
+    <path d="M-15-15 15 15M-15 15 15-15"/>
+    <circle cx="-15" cy="-15" r="9"/><circle cx="15" cy="-15" r="9"/>
+    <circle cx="-15" cy="15" r="9"/><circle cx="15" cy="15" r="9"/>
+    <path d="M0-10 9 9 0 5-9 9Z" fill="#66e6c7" stroke="#0b1f30" stroke-width="2"/>
+  </g>
+  <text x="96" y="65" class="heading">Aer-JEPA Tiny · 单帧姿态控制</text>
+  <text x="690" y="63" class="label mint" style="text-anchor:end">20 Hz</text>
+  <text x="368" y="106" class="sub">JEPA 和 BC 使用相同的飞行网络，各有 1,343,866 个参数</text>
+
+  <path d="M48 644H36Q20 644 20 628V142Q20 127 36 127H353Q368 127 368 143V149"
+        class="feedback"/>
+  <path d="M148 127V149" class="feedback"/>
+  <g class="box">
+    <rect x="48" y="152" width="200" height="116" rx="16"/>
+    <rect x="268" y="152" width="200" height="116" rx="16"/>
+    <rect x="488" y="152" width="200" height="116" rx="16"/>
+  </g>
+  <g class="icon" transform="translate(148 180)">
+    <rect x="-23" y="-12" width="33" height="24" rx="5"/>
+    <path d="M10-6 23-13V13L10 6Z"/>
+  </g>
+  <path d="M342 181H355L361 168 370 194 378 174 383 181H394" class="icon"/>
+  <g class="icon" transform="translate(588 180)">
+    <path d="M-19-13H19Q23-13 23-9V7Q23 11 19 11H-6L-16 17V11H-19Q-23 11-23 7V-9Q-23-13-19-13Z"/>
+    <path d="M-12-5H12M-12 3H4"/>
+  </g>
+  <text x="148" y="222" class="label">当前帧 RGB</text>
+  <text x="148" y="253" class="sub">96 × 64 像素</text>
+  <text x="368" y="222" class="label">机载状态</text>
+  <text x="368" y="253" class="sub">10 维测量</text>
+  <text x="588" y="222" class="label">文本指令缓存</text>
+  <text x="588" y="253" class="sub">SigLIP · 768 维</text>
+
+  <path d="M148 269V302" class="go"/><path d="M588 269V302" class="go"/>
+  <path d="M368 269V274Q368 285 357 285H275Q264 285 264 296V302" class="go"/>
+  <rect x="48" y="305" width="640" height="143" rx="18" fill="url(#core)"
+        stroke="#438684" stroke-width="1.8"/>
+  <text x="203" y="346" class="mint label">图像与状态编码</text>
+  <text x="203" y="380" class="sub">64 维潜在状态</text>
+  <path d="M330 359H401" class="go"/>
+  <text x="529" y="346" class="mint label">指令融合</text>
+  <text x="529" y="380" class="sub">切向量与颜色查询</text>
+  <path d="M72 399H664" stroke="#3a5567" stroke-width="1.6"/>
+  <text x="368" y="432" class="sky">上一拍的 4 维动作反馈给动作头与停止头</text>
+  <path d="M220 449V480" class="go"/><path d="M556 449V480" class="go"/>
+
+  <rect x="48" y="483" width="348" height="86" rx="15" class="box"/>
+  <rect x="426" y="483" width="262" height="86" rx="15" class="box"/>
+  <text x="222" y="518" class="label">姿态与总推力设定值</text>
+  <text x="222" y="552" class="sub">横滚、俯仰、绝对偏航、推力</text>
+  <text x="557" y="518" class="label">停止头</text>
+  <text x="557" y="552" class="sub">停止概率</text>
+  <path d="M395 522H399Q411 522 411 510V450"
+        class="feedback" stroke-dasharray="7 6"/>
+  <path d="M220 570V600" class="go"/><path d="M556 570V600" class="go"/>
+  <rect x="48" y="603" width="348" height="86" rx="15" class="box"/>
+  <rect x="426" y="603" width="262" height="86" rx="15" class="box"/>
+  <text x="222" y="638" class="label sky">Crazyflow · 500 Hz</text>
+  <text x="222" y="672" class="sub">每 25 个子步更新一次观测</text>
+  <path d="M397 646H423" class="go"/>
+  <text x="557" y="638" class="label">终止判定</text>
+  <text x="557" y="672" class="sub" style="font-size:22px">成功、误停、碰撞、超时</text>
+
+  <!-- The branch labels are controls applied at the same simulated state. -->
+  <rect x="25" y="720" width="686" height="303" rx="18" fill="#211f22"
+        stroke="#916c46" stroke-width="1.8"/>
+  <text x="51" y="765" class="label gold" style="text-anchor:start">JEPA · fork 训练专用</text>
+  <text x="681" y="764" class="sub" style="text-anchor:end">部署移除转移预测器</text>
+  <rect x="51" y="808" width="152" height="68" rx="14" fill="#40322a" stroke="#986d40"/>
+  <text x="127" y="851" class="label">同一初态</text>
+  <path d="M204 842H224Q238 842 238 828V824Q238 810 252 810H265" class="fork"/>
+  <path d="M204 842H224Q238 842 238 856V860Q238 874 252 874H265" class="fork"/>
+  <text x="358" y="819">动作 A × 4 拍</text>
+  <text x="358" y="883">动作 B × 4 拍</text>
+  <path d="M453 810H485" class="fork"/><path d="M453 874H485" class="fork"/>
+  <g fill="#40322a" stroke="#986d40">
+    <rect x="490" y="784" width="191" height="51" rx="12"/>
+    <rect x="490" y="848" width="191" height="51" rx="12"/>
+  </g>
+  <text x="585" y="818" class="gold">预测终点 A</text>
+  <text x="585" y="882" class="gold">预测终点 B</text>
+  <text x="368" y="938">学习 0.20 秒后的两个潜在状态及其差值</text>
+  <path d="M51 960H681" stroke="#614e3c" stroke-width="1.5"/>
+  <text x="368" y="998" class="sub">匹配 BC · fork_bc 只学习示教动作和停止标签</text>
+</svg>

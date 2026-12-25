@@ -1,0 +1,50 @@
+[
+  {
+    "id": "0590_841150-base_mixed_v4__seg_00000",
+    "title": "Toy motorcycle"
+  },
+  {
+    "id": "0141_840177-object_scale_v3__v03_gpu1__seg_00002",
+    "title": "Shopping cart"
+  },
+  {
+    "id": "0085_839946-base_mixed_v4__seg_10000",
+    "title": "Microphone"
+  },
+  {
+    "id": "0184_840116-object_scale_v3__v02_gpu0__seg_00001",
+    "title": "Scale model"
+  },
+  {
+    "id": "0584_840987-base_mixed_v4__seg_00002",
+    "title": "Musical instrument"
+  },
+  {
+    "id": "0420_840007-object_straight__seg_00000",
+    "title": "Toy"
+  },
+  {
+    "id": "0909_841639-base_mixed_v4__seg_10000",
+    "title": "Television"
+  },
+  {
+    "id": "0682_841506-near_dense_v3__v03_gpu0__seg_00000",
+    "title": "Piano"
+  },
+  {
+    "id": "0606_841171-near_dense_v3__v01_gpu0__seg_00000",
+    "title": "Refrigerator"
+  },
+  {
+    "id": "0273_840788-base_mixed_v4__seg_00002",
+    "title": "Stool"
+  },
+  {
+    "id": "0620_841197-base_mixed_v4__seg_00003",
+    "title": "Washing machine"
+  },
+  {
+    "id": "0788_841245-base_mixed_v4__seg_00000",
+    "title": "Bar counter"
+  }
+]

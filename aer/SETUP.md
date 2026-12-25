@@ -1,6 +1,6 @@
 # 从空目录运行 Aer-JEPA
 
-[训练与评测](reproduce.sh) · [镜像](Dockerfile) · [Python 依赖](requirements.txt) · [上游版本和 SHA-256](setup_refs.py)
+[20 Hz 门飞行手册](DOORS.md) · [训练与评测](reproduce.sh) · [镜像](Dockerfile) · [Python 依赖](requirements.txt) · [上游版本和 SHA-256](setup_refs.py)
 
 同一个镜像负责生成示教、训练、闭环评测和导出视频。构建时下载原始 SigLIP 和上游代码。运行时可以断网，数据目录起初为空，所有导航权重从头训练。以下命令使用 Linux x86-64、Bash 和 Docker BuildKit，按顺序在同一终端运行。
 
@@ -42,7 +42,7 @@ DOCKER_BUILDKIT=1 docker build -f aer/Dockerfile -t "$IMAGE" .
 ## 3. 验证 CPU 和 GPU
 
 ```bash
-export GPU=4
+export GPU=6
 aer_run=(docker run --rm --pull=never --read-only --log-driver=none
   --user "$(id -u):$(id -g)" --shm-size=8g
   -v "$AER/src:/nav/src:ro" -v "$AER/runs:/nav/runs"
