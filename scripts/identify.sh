@@ -204,7 +204,7 @@ case "$mode" in
       if [[ -e "$host_dir/$name" || -L "$host_dir/$name" ]]; then
         printf '保留已有文件：%s\n' "$host_dir/$name"
       else
-        cp -n -- "$stage/$source_name" "$host_dir/$name"
+        (set -C; cat -- "$stage/$source_name" > "$host_dir/$name")
         printf '已生成：%s\n' "$host_dir/$name"
       fi
     done
@@ -219,7 +219,7 @@ case "$mode" in
       if [[ -e "$host_dir/$name" || -L "$host_dir/$name" ]]; then
         printf '保留已有文件：%s\n' "$host_dir/$name"
       else
-        cp -n -- "$stage/closed_loop.csv" "$host_dir/$name"
+        (set -C; cat -- "$stage/closed_loop.csv" > "$host_dir/$name")
         printf '已生成空列名模板：%s\n' "$host_dir/$name"
       fi
     done

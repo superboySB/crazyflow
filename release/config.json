@@ -1,0 +1,11 @@
+{
+  "command": "train",
+  "iterations": 6000,
+  "validate": 50,
+  "batch": 1024,
+  "seed": 424,
+  "lr": 0.0015,
+  "output": "outputs/long2",
+  "model_params": "config/vehicle.toml",
+  "controller_params": "config/controller.toml"
+}

@@ -1,0 +1,249 @@
+{
+  "checkpoint": "c19671eb7e81f4b76f135a100f902d6b80708e1222069726d893721f286eb9fe",
+  "seed": 91917,
+  "episodes": 256,
+  "backend": "gpu",
+  "cases": {
+    "central": {
+      "episodes": 256,
+      "serve_crossed": 256,
+      "return_crossed": 256,
+      "both_crossed": 256,
+      "mean_hits": 11.0,
+      "mean_seconds": 15.0,
+      "near_wins": 0,
+      "far_wins": 0,
+      "near_serves": 139,
+      "draws": 256,
+      "termination": {
+        "timeout": 256,
+        "hit_fault": 0,
+        "net": 0,
+        "landing": 0,
+        "drone": 0
+      },
+      "hit_histogram": {
+        "11": 256
+      },
+      "clip": {
+        "episode": 0,
+        "ticks": 1500,
+        "hits": 11,
+        "result": 0,
+        "tactics": [
+          1,
+          1
+        ]
+      }
+    },
+    "diagonal": {
+      "episodes": 256,
+      "serve_crossed": 256,
+      "return_crossed": 256,
+      "both_crossed": 256,
+      "mean_hits": 12.0,
+      "mean_seconds": 15.0,
+      "near_wins": 0,
+      "far_wins": 0,
+      "near_serves": 139,
+      "draws": 256,
+      "termination": {
+        "timeout": 256,
+        "hit_fault": 0,
+        "net": 0,
+        "landing": 0,
+        "drone": 0
+      },
+      "hit_histogram": {
+        "12": 256
+      },
+      "clip": {
+        "episode": 0,
+        "ticks": 1500,
+        "hits": 12,
+        "result": 0,
+        "tactics": [
+          1,
+          1
+        ]
+      }
+    },
+    "duel": {
+      "episodes": 256,
+      "serve_crossed": 256,
+      "return_crossed": 256,
+      "both_crossed": 125,
+      "mean_hits": 7.984375,
+      "mean_seconds": 10.1074609375,
+      "near_wins": 59,
+      "far_wins": 80,
+      "near_serves": 139,
+      "draws": 117,
+      "termination": {
+        "timeout": 117,
+        "hit_fault": 0,
+        "net": 0,
+        "landing": 139,
+        "drone": 0
+      },
+      "hit_histogram": {
+        "4": 131,
+        "7": 8,
+        "12": 57,
+        "13": 60
+      },
+      "clip": {
+        "episode": 0,
+        "ticks": 576,
+        "hits": 4,
+        "result": -1,
+        "tactics": [
+          3,
+          1
+        ]
+      }
+    },
+    "gust": {
+      "episodes": 256,
+      "serve_crossed": 256,
+      "return_crossed": 256,
+      "both_crossed": 256,
+      "mean_hits": 11.53125,
+      "mean_seconds": 15.0,
+      "near_wins": 0,
+      "far_wins": 0,
+      "near_serves": 139,
+      "draws": 256,
+      "termination": {
+        "timeout": 256,
+        "hit_fault": 0,
+        "net": 0,
+        "landing": 0,
+        "drone": 0
+      },
+      "hit_histogram": {
+        "11": 120,
+        "12": 136
+      },
+      "clip": {
+        "episode": 0,
+        "ticks": 1500,
+        "hits": 12,
+        "result": 0,
+        "tactics": [
+          1,
+          1
+        ]
+      }
+    }
+  },
+  "no_residual": {
+    "central": {
+      "episodes": 256,
+      "serve_crossed": 47,
+      "return_crossed": 7,
+      "both_crossed": 7,
+      "mean_hits": 1.24609375,
+      "mean_seconds": 1.9092578125,
+      "near_wins": 119,
+      "far_wins": 137,
+      "near_serves": 139,
+      "draws": 0,
+      "termination": {
+        "timeout": 0,
+        "hit_fault": 0,
+        "net": 228,
+        "landing": 7,
+        "drone": 21
+      },
+      "hit_histogram": {
+        "1": 228,
+        "2": 21,
+        "7": 7
+      }
+    },
+    "diagonal": {
+      "episodes": 256,
+      "serve_crossed": 47,
+      "return_crossed": 7,
+      "both_crossed": 2,
+      "mean_hits": 1.24609375,
+      "mean_seconds": 1.9078125000000001,
+      "near_wins": 118,
+      "far_wins": 136,
+      "near_serves": 139,
+      "draws": 2,
+      "termination": {
+        "timeout": 2,
+        "hit_fault": 0,
+        "net": 229,
+        "landing": 5,
+        "drone": 20
+      },
+      "hit_histogram": {
+        "1": 229,
+        "2": 20,
+        "4": 4,
+        "6": 1,
+        "14": 2
+      }
+    },
+    "duel": {
+      "episodes": 256,
+      "serve_crossed": 51,
+      "return_crossed": 6,
+      "both_crossed": 2,
+      "mean_hits": 1.23046875,
+      "mean_seconds": 1.9160546875,
+      "near_wins": 117,
+      "far_wins": 138,
+      "near_serves": 139,
+      "draws": 1,
+      "termination": {
+        "timeout": 1,
+        "hit_fault": 0,
+        "net": 230,
+        "landing": 10,
+        "drone": 15
+      },
+      "hit_histogram": {
+        "1": 230,
+        "2": 15,
+        "3": 5,
+        "4": 4,
+        "10": 1,
+        "14": 1
+      }
+    },
+    "gust": {
+      "episodes": 256,
+      "serve_crossed": 64,
+      "return_crossed": 21,
+      "both_crossed": 17,
+      "mean_hits": 1.83984375,
+      "mean_seconds": 2.5700390625000002,
+      "near_wins": 112,
+      "far_wins": 133,
+      "near_serves": 139,
+      "draws": 11,
+      "termination": {
+        "timeout": 11,
+        "hit_fault": 1,
+        "net": 217,
+        "landing": 9,
+        "drone": 18
+      },
+      "hit_histogram": {
+        "1": 216,
+        "2": 18,
+        "3": 1,
+        "4": 2,
+        "6": 1,
+        "7": 4,
+        "9": 3,
+        "13": 7,
+        "14": 4
+      }
+    }
+  }
+}

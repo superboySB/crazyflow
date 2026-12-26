@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "crazyflow"
 dynamic = ["version"]
-description = "Bounding-box balloon contact with pure BPTT and Crazyflow dynamics."
+description = "Crazyflow cf21B_500 flight dynamics and hcsp experiments."
 authors = [{ name = "Martin Schuck" }, { name = "Marcel Rath" }]
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -19,6 +19,7 @@ dependencies = [
     # The official simulator uses Gymnasium's MuJoCo rendering helper.
     "gymnasium[mujoco]==1.4.0",
     "imageio",
+    "tensorboard==2.21.0",
     "imageio-ffmpeg",
     "einops",
     "flax==0.12.12",
@@ -41,7 +42,7 @@ Homepage = "https://github.com/learnsyslab/crazyflow"
 Repository = "https://github.com/learnsyslab/crazyflow"
 
 [tool.setuptools.packages]
-find = { include = ["crazyflow*"] }
+find = { include = ["crazyflow*", "hcsp*"] }
 
 [tool.setuptools.dynamic]
 version = { attr = "crazyflow.__version__" }
@@ -52,7 +53,7 @@ version = { attr = "crazyflow.__version__" }
 "share/crazyflow/assets/drones/assets/cf2x" = ["assets/drones/assets/cf2x/*.stl"]
 "share/crazyflow/assets/drones/assets/cf21B" = ["assets/drones/assets/cf21B/*.stl"]
 "share/crazyflow/assets/drones/assets/hb_x500" = ["assets/drones/assets/hb_x500/*.stl"]
-"share/crazyflow/config" = ["config/*.yaml", "config/*.json", "config/*.toml", "config/README.md"]
+"share/crazyflow/config" = ["config/*.toml", "config/README.md"]
 "share/crazyflow/config/dynamics" = ["config/dynamics/params.toml"]
 "share/crazyflow/config/dynamics/first_principles" = ["config/dynamics/first_principles/params.toml"]
 "share/crazyflow/config/dynamics/so_rpy" = ["config/dynamics/so_rpy/params.toml"]
@@ -62,7 +63,6 @@ version = { attr = "crazyflow.__version__" }
 "share/crazyflow/docs" = ["docs/*.md", "docs/*.pdf"]
 "share/crazyflow/docs/crazyflow_experiments_sysid" = ["docs/crazyflow_experiments_sysid/README.md", "docs/crazyflow_experiments_sysid/LICENSE", "docs/crazyflow_experiments_sysid/provenance.json"]
 "share/crazyflow/examples/identification" = ["examples/identification/*.md", "examples/identification/*.csv", "examples/identification/*.json"]
-"share/crazyflow/examples/balloon" = ["examples/balloon/*.md", "examples/balloon/*.npz", "examples/balloon/*.json", "examples/balloon/*.jsonl", "examples/balloon/*.png", "examples/balloon/*.gif"]
 
 [tool.pytest.ini_options]
 markers = ["unit", "integration", "render"]

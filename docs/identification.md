@@ -1,24 +1,18 @@
-# cf21B_500：从测量到 BPTT 与实机控制的一份手册
+# cf21B_500 机体测量和参数辨识
 
-默认仿真直接运行 `./dani train`，不需要实飞日志或先做辨识。增加 RGB 载荷、更换电机/桨后，才按最终装机状态逐项更新。本手册区分**飞机物理、机载控制器、相机/时序和实机执行接口**；一个拟合文件不能同时校准全部环节。
+## 1. 先选择流程
 
-## 1. 先明确推理时到底需要什么
+在仓库根目录执行 `./dani setup`。复现[任务手册](../README.md)里的仿真结果可直接使用默认表。以下步骤都通过 Docker 在 CPU 上执行。
 
-`crazyflow.balloon.policy.Controller` 按 50 Hz 调用，开始新飞行先 `reset()`：
+- 没有硬件时，先到第 6 节跑两套合成数据检查。
+- 更换电池、电机、桨或安装附件后，按第 4 节记录装机质量、惯量和机械 RPM。飞行日志必须排除击球、碰撞等外部冲量。
+- 需要闭环姿态和阻力诊断时，按第 5 节另采位置、姿态和指令。闭环模型与第一性原理动力学的参数含义不同。
 
-- 输入 `bbox_xyxy=[left,top,right,bottom]`，单位是校正后图像的像素；失去跟踪传 `None`。图像尺寸、裁剪和 K 必须与策略一致。
-- 输入 `quaternion_xyzw`，表示机体 FLU（前/左/上）到世界 ENU 的姿态，以及 `angular_velocity_body=[wx,wy,wz]`，单位 rad/s。姿态包含 yaw；不需要位置、线速度、目标三维位置或 RPM。
-- 输出 `[roll_des,pitch_des,yaw_des,T_N]`：前三项是 rad，最后是整机总推力 N。**yaw 是角度，不是 yaw-rate。** 默认姿态限幅来自 `task.max_tilt/max_yaw`。
+## 2. 机体物理与控制器
 
-适配器负责传感器坐标转换、采集/执行时间对齐，以及 N→真实固件驱动/目标 RPM 的校准。飞控需匹配绝对 yaw 角模式与实际姿态环频率（仿真为 500 Hz）。姿态和输出 yaw 必须共用航向参考；若使用起飞局部航向，需同时转换输入姿态和输出 yaw。`reset()` 只清历史，不校正航向；六轴 IMU 不能长期校正 yaw 漂移。
+V 为 [vehicle.toml](../config/vehicle.toml) 的 `[cf21B_500]` 表，包含 12 项物理字段。C 为 [controller.toml](../config/controller.toml)，包含姿态和分配两张表。排球任务使用自定义倾角与总推力控制，电机分配读取 C 的 `[force_torque]`。更改 `[attitude]` 不会调节这套倾角反馈。
 
-策略内部由姿态、gyro、最近 bbox/动作构造因果历史特征。BPTT 的位置、速度、四路 RPM 和控制器积分/上一拍 gyro 状态由仿真推进；它们不是策略额外输入。下文的“训练日志”指**系统辨识的估计数据**，不是 BPTT 要读取的真实数据集。
-
-## 2. 全部参数放在哪里、默认从哪里来
-
-日常编辑四份配置：V = [vehicle.toml](../config/vehicle.toml)，C = [controller.toml](../config/controller.toml)，K = [camera.json](../config/camera.json)，Y = [training.yaml](../config/training.yaml)。V 的 `[cf21B_500]` 有 **12 项物理字段**；C 的 `[attitude]` / `[force_torque]` 有 **11 + 6 项生效控制参数**。
-
-V 来自当前官方 `Dynamics.first_principles / Drone.cf21B_500` 加全局重力，基准表在 `config/dynamics/first_principles/params.toml` 和 `config/dynamics/params.toml`；`J_inv` 由 J 计算。C 来自当前 `attitude2force_torque / force_torque2rotor_vel` 的官方参数加载器，基准在 `config/control/mellinger/params.toml`。位置环的其它参数不参与当前姿态指令路径。默认来源可由[当前加载与控制代码](../crazyflow/balloon/model.py)核对。
+物理参数沿用 `Dynamics.first_principles / Drone.cf21B_500` 和全局重力。基准表在 `config/dynamics/first_principles/params.toml` 和 `config/dynamics/params.toml`，由惯量 J 计算逆矩阵。控制器默认值来自 `config/control/mellinger/params.toml`。见[参数校验](../crazyflow/calibration.py)及[底层控制](../crazyflow/control/mellinger/control.py)。
 
 下表逐项覆盖当前配置。控制器增益沿用官方固件数值尺度，不能把 `kR/kw/ki_m/kd_omega` 当作未经换算的 SI 力矩增益；相同字段在 V/C 中也分别保存，修改物理表不会自动改控制器。
 
@@ -53,42 +47,12 @@ V 来自当前官方 `Dynamics.first_principles / Drone.cf21B_500` 加全局重�
 | `force_torque.mixing_matrix` | `[[-1.0,-1.0,1.0,1.0],[-1.0,1.0,1.0,-1.0],[-1.0,1.0,-1.0,1.0]]` | 核对固件电机编号、旋向和坐标符号。 | C 的 `[force_torque]` |
 | `force_torque.thrust_min` | `0.02136263065537499` | 核对分配器停转/最小单电机推力阈值，N。 | C 的 `[force_torque]` |
 | `force_torque.thrust_max` | `0.2` | 核对单电机推力与 PWM 换算/饱和上限，N。 | C 的 `[force_torque]` |
-| `camera.image_width` | `640` | tracker 实际处理的去畸变/裁剪/缩放后图像宽，px。 | K |
-| `camera.image_height` | `480` | 同一图像的高，px。 | K |
-| `camera.hfov_deg` | `120.0` | 水平视场角，度；仅未提供 K 时使用，120° 是当前假设。 | K |
-| `camera.camera_intrinsics` | `null` | 实测校正图像的 `[fx,fy,cx,cy]`，px；非 null 时优先于 HFOV。 | K |
-| `camera.camera_offset` | `[0.03,0.0,0.0]` | 光心相对新质心的 `[前,左,上]`，m；装载后重测。 | K |
-| `camera.camera_rpy` | `[0.0,0.0,0.0]` | 光轴安装 `[roll,pitch,yaw]`，rad，Rz·Ry·Rx；零角朝机体前方。 | K |
-| `task.dt / substeps / steps` | `[0.02,10,150]` | 测策略与飞控实际时序；默认 50 Hz 策略、500 Hz 物理/控制、3 s 展开。 | Y 的对应节 |
-| `task.max_impact_speed / min_altitude / max_range / max_unseen_seconds` | `[2.5,0.12,12.0,0.5]` | 分别为撞击速度偏好 m/s（不作为接触成功门槛）、最低高度 m、活动范围 m、连续失视终止时长 s。 | Y 的 `task` |
-| `task.history / hidden` | `[5,64]` | 历史长度/网络宽度是设计量，不是机体辨识结果。 | Y 的对应节 |
-| `task.max_tilt / max_yaw` | `[0.5,0.8]` | 目标姿态限幅，rad；核对实机可执行姿态范围与 yaw 模式。 | Y 的对应节 |
-| `task.drone_radius / collision_offset` | `[0.086,[0,0,0.02]]` | 量包含新增载荷的接触包络；默认是官方碰撞球半径/机体系球心，m。 | Y 的对应节 |
-| `task.radius_min/max / distance_min/max` | `[0.13,0.18,1.5,3.0]` | 气球尺寸和初始前距，m；按真实任务选择，不由飞行动力学拟合。 | Y 的对应节 |
-| `noise.bbox_noise_std / dropout_prob` | `[0.006,0.015]` | tracker 与参考框残差、视觉漏检统计；漏检产生无效框。 | Y 的对应节 |
-| `noise.gyro_noise_std / gyro_bias_std` | `[0.015,0.005]` | 静态/重复日志估计 gyro 白噪声和偏置，rad/s。 | Y 的对应节 |
-| `noise.attitude_noise_std` | `0.005` | 姿态估计与独立参考的小旋转误差，rad。 | Y 的对应节 |
-| `noise.max_delay_steps / action_delay_steps` | `[2,1]` | 旧整数 FIFO 的最大视觉/动作等待拍数；仅 `hardware.enabled=false` 时使用。 | Y 的对应节 |
-| `noise.mass_fraction / thrust_fraction / response_fraction` | `[0.05,0.08,0.1]` | 不同装载/电压/重复测量的相对变化；当前 ±5%/±8%/±10% 是假设。 | Y 的对应节 |
-| `noise.wind_std` | `0.12` | 未建模外扰加速度幅度，m/s²；按独立响应统计，不能当作已测风速。 | Y 的对应节 |
-| `noise.hardware` | 开启新时序；gyro乘性std为 `0.1`，其余新增未知幅度为 `0` | 视觉逐包等待、IMU/动作独立等待与保持、相关噪声和物理不确定性；作为可直接训练的先验，不冒充实测。 | Y 的 `noise.hardware` |
-| `training.* / objective.*` | 见 Y 的完整默认值 | 优化次数、批量、学习率和损失权重是训练设计，完整默认值见 Y；无需伪造测量。 | Y 的对应节 |
-
-120° 是**校正针孔图像**的水平 FOV 假设，不是未经校正广角原图的模型。应先测镜头畸变并校正，在校正图上跟踪 bbox，再提供对应 K；不能把原始广角/DoubleSphere 图像直接当作针孔输入。镜头型号或 OV5647 传感器名称不能替代标定。噪声表中的默认值也不是本机实测置信区间。
 
 ### 2.1 测量噪声与链路时序
 
-编辑 Y 的 `noise.hardware`；[完整字段与单位](../config/README.md#硬件链路与额外扰动)按实际实现说明。新 YAML 开启该管线，视觉等待 `[0,40]` ms、指令等待 `[0,20]` ms 沿用本项目既有先验；gyro乘性标准差按用户选择设为 `0.1`，直接采用 CrazyRL 的训练范围。**这些是可直接训练的开发先验，无需等待辨识，也不是 cf21B 实测结论**；其余新增未知幅度仍为 0。旧的兼容 BPTT checkpoint 若没有本节，则继续使用旧整数 FIFO；已有该节的策略也保持其冻结值，不会读取本地新 YAML 改变评测，要使用新设置需重新训练。
+在同一时钟下记录采样、收包、指令发送与实际执行时间，保留包序号和丢失记录。用静止和重复运动日志分别估计陀螺仪白噪声、回合零偏和慢漂移。姿态误差可将估计值与独立参考比较，用小旋转向量表示。测量时的采样频率和滤波设置需与部署一致。
 
-先记录同一时钟下的图像捕获、检测完成、收包、指令发送与实际执行时间，保留包序号和丢失记录。视觉逐包采等待，50 Hz 接收端只采用已经到达的最新捕获包；传输丢包保持旧包，年龄从捕获时刻算，超过 `camera_stale_ms` 后失效。视觉漏检则传入无效框，两者分别统计。`camera_stale_ms` 至少覆盖最大链路等待。
-
-gyro 与姿态在 500 Hz 分别采样，各自的等待在每回合采一次并取最近 2 ms，丢包保持原测量；噪声在捕获时加入，不对同一旧包反复重采。用静止和重复运动日志估计 gyro 白噪声、回合零偏及慢漂移；姿态误差与独立参考比较，并以 SO(3) 小旋转向量表示。标准差应对应实际采样率和滤波。`gyro_scale_std: 0.1` 使每个 500 Hz 样本、每轴独立乘 `N(1,0.1²)`；0.1是无量纲标准差，不是 ±10% 硬截断，原有加性白噪声和回合零偏保持不变。该设置来自 CrazyRL 的输入噪声定义，作为用户选定先验使用，本机尚未标定；以后若校准比例误差，需多档非零角速度参考，不能只靠静止日志。
-
-对相关 gyro 漂移、姿态偏置、链路抖动和阵风，从相关性估计时间常数，从长期波动估计稳态标准差；它们使用 OU 过程，std 不是谱密度。RPY 各轴和总推力的有效等待分别采样，指令抖动每 50 Hz 更新、500 Hz 执行；按实际同包/分通道执行方式核对这些假设。链路等待与官方控制器、电机升降速造成的动态响应分别处理，不能把同一硬件滞后重复计入二者。
-
-新增 J/阻力和逐电机倍率描述围绕可信物理表的不确定性，不替代质量、惯量和曲线测量：J 整体缩放并同步求逆，阻力乘正倍率保持耗散符号，逐电机曲线与升降速倍率按重复试验差异填写。`gust_std` 是加速度 m/s²，叠加回合固定外扰并按实际质量换算外力；它不是直接测得的风速。物理基准和控制器仍来自 V/C。
-
-相同硬件管线用于 Crazyflow BPTT 与 native MuJoCo 评测。队列、保持值和物理状态都参与 BPTT；延迟取整、到达选择和随机丢包等离散采样事件本身不求导。时间戳、延迟值和真值状态仅供仿真诊断，actor 仍只有实收 bbox、姿态、gyro 和已发动作历史；开启噪声不会引入位置或线速度输入。
+估算延迟时分开统计通信等待、控制器响应和电机升降速，避免把同一滞后计入两次。仿真中的随机扰动范围见任务手册。还没有装机实测时，请把它们作为测试条件。
 
 ## 3. 一份日志够不够，为什么有 train/valid
 
@@ -96,13 +60,13 @@ gyro 与姿态在 500 Hz 分别采样，各自的等待在每回合采一次并�
 
 `./dani identify flight/rotor/static/drag` 要求两份文件，是本项目为保留独立检验而采用的**入口工程选择，不是官方算法强制**。推荐另一次飞行作为 valid；复制 train 或换个文件名没有验证意义。程序检查路径和数据格式，不能自动证明采集独立。如果目前只有一段，也可通过低层接口先拟合，明确记录“没有独立验证”，之后再补采。
 
-下面始终区分两套数据：物理曲线日志是机械 RPM/IMU/台架量；闭环诊断日志是位置/姿态/指令。二者的 train/valid 都是辨识用文件，默认 BPTT 不读取它们。
+下面始终区分两套数据：物理曲线日志是机械 RPM/IMU/台架量；闭环诊断日志是位置/姿态/指令。二者的 train/valid 都是辨识用文件，策略训练不读取它们。
 
 ## 4. 按顺序测量并导出第一性原理物理表
 
 在项目根目录、完成 `./dani setup` 后执行。所有辨识在容器 CPU 运行，不连接飞机或自动采集数据；默认目录 `outputs/measurements`，可用 `--directory outputs/另一目录` 指定，文件必须位于项目 outputs 内。
 
-### 4.1 建模板，测装机与 IMU/相机
+### 4.1 建模板，测装机与 IMU
 
 ```bash
 ./dani identify init
@@ -125,7 +89,7 @@ gyro 与姿态在 500 Hz 分别采样，各自的等待在每回合采一次并�
 
 `f_COM = f_IMU - alpha×r - omega×(omega×r)`。
 
-omega/alpha 是机体 gyro 与滤波求导后的角加速度，分别为 rad/s、rad/s²；欧拉角导数不能替代 gyro。比力单位 m/s²，若原日志用 g 先乘 9.81，水平静止时向上约 +9.81。增加偏心载荷后不能默认为 r=0。另按上表测相机 K/安装姿态、图像尺寸与新质心到光心位置，填 K。
+omega/alpha 是机体 gyro 与滤波求导后的角加速度，分别为 rad/s、rad/s²；欧拉角导数不能替代 gyro。比力单位 m/s²，若原日志用 g 先乘 9.81，水平静止时向上约 +9.81。增加偏心载荷后不能默认为 r=0。
 
 ### 4.2 无推力台：采实际 RPM 与质心 IMU
 
@@ -198,7 +162,8 @@ motor,rpm,thrust_n,torque_nm
   --controller-params outputs/measurements/controller.toml
 ```
 
-两条是替代选择，无需先后各训练一次。也可将已验证物理值填入 V、控制值填入 C，相机值填入 K，时序/噪声填入 Y，再运行 `./dani train`。启动器把四份配置复制到新训练目录 `config/`，完整生效值冻结进 checkpoint；修改本地文件不会改变旧策略。
+
+两种命令择一使用。归档训练时用到的两份 TOML 和辨识报告，便于复核实测、拟合和继承的字段。应重新训练并复评修改后的机体。
 
 ## 5. 闭环阻力/姿态诊断：另一套日志和另一种输出
 
@@ -232,14 +197,13 @@ time,pos_x,pos_y,pos_z,quat_x,quat_y,quat_z,quat_w,cmd_roll,cmd_pitch,cmd_yaw,cm
 
 该闭环 TOML **不能传给 `--model-params`，也不能只抄其同名 `drag_matrix` 到 V**。它把控制、延迟与气动合并在简化参数中，直接用于显式含这些环节的第一性原理模型可能重复补偿。它保留为离线诊断/对照，V 的阻力仍需 4.4 的物理验证。
 
-只用一份日志先估计时，可跳过工程包装器，使用同一 Docker 中的低层可选验证接口；以下质量仍需替换为实测值：
+只用一份日志先估计时，使用同一 Docker 中的低层接口，以下质量仍需替换为实测值。
 
 ```bash
-docker run --rm --init --user "$(id -u):$(id -g)" -e JAX_PLATFORMS=cpu \
-  -v "$PWD/outputs:/outputs" crazyflow:dani \
-  python -m crazyflow.identify fit --dynamics so_rpy_rotor_drag --mass 0.0434 \
-  --data /outputs/measurements/closed_loop_train.csv \
-  --output /outputs/measurements/closed-loop-one-log.toml
+CF_DEVICE=cpu ./dani python -m crazyflow.identify fit \
+  --dynamics so_rpy_rotor_drag --mass 0.0434 \
+  --data outputs/measurements/closed_loop_train.csv \
+  --output outputs/measurements/closed-loop-one-log.toml
 ```
 
 这是单日志拟合，不能报告独立验证成绩。低层进程退出 0 不保证优化日志中的 `Training success=True`；`./dani identify drag` 会拒绝未收敛结果。平移求解采用三轴残差展平，平方和目标与逐样本残差范数相同，避免零范数处的 Jacobian 数值问题；没有修改默认物理参数或优化容差。
@@ -253,7 +217,7 @@ docker run --rm --init --user "$(id -u):$(id -g)" -e JAX_PLATFORMS=cpu \
 
 两者各自在 `outputs/measurements/` 创建唯一子目录，不覆盖实测文件。`check` 生成机械 RPM/IMU、旋翼瞬态与可选台架合成表，检查第一性原理曲线/升降速导出；`drag-check` 用官方 `so_rpy_rotor_drag` 前向模型的已知非零阻力/滞后，生成 15 s、100 Hz、seed 0/1 的两份位姿/指令日志，再拟合与验证。
 
-这两套中的 train/valid 都是**合成估计/验证数据，不是真实实飞，更不是 BPTT 的数据集**。seed 1 改变激励相位，用来检查 seed 0 得到的参数在另一激励下的预测；仍是同一已知模型与参数，不能称为跨物理或硬件迁移验证。CSV 来源在同名 JSON 的 `synthetic`、`known_parameters` 等字段中，NPZ 还内嵌标记；物理清单保留未确认实测的标记，仅合成路径允许导出。
+这两套中的 train/valid 都是**合成估计/验证数据，不是真实实飞，也不用于训练控制策略**。seed 1 改变激励相位，用来检查 seed 0 得到的参数在另一激励下的预测；仍是同一已知模型与参数，不能称为跨物理或硬件迁移验证。CSV 来源在同名 JSON 的 `synthetic`、`known_parameters` 等字段中，NPZ 还内嵌标记；物理清单保留未确认实测的标记，仅合成路径允许导出。
 
 [示例目录](../examples/identification/README.md)保留两份闭环 CSV 和来源 JSON，可直接查看列名、单位与真值。默认的低层 `identify synthetic` 仍是无阻力/滞后的 `so_rpy` 数据，不能冒充这份匹配例子。没有任何真实测量时，应保留官方默认来源，不能把合成例子的质量、J 或曲线称为实测。
 
@@ -262,6 +226,3 @@ docker run --rm --init --user "$(id -u):$(id -g)" -e JAX_PLATFORMS=cpu \
 ## 本地技术资料
 
 - [Crazyflie/Crazyflow：BPTT 关键问题与辨识方案](Crazyflie与Crazyflow_BPTT关键问题与辨识方案.pdf)
-- [视觉可微分仿真与实机控制](苏黎世穿缝_可微分仿真与实机控制.pdf)
-
-资料保留原文，当前的文件路径、相机假设和启动方式以本手册及 `config/` 为准。

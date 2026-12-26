@@ -1,5 +1,5 @@
 {
-  "name": "Crazyflow dani",
+  "name": "Crazyflow 3v3 volleyball",
   "build": {
     "dockerfile": "Dockerfile",
     "context": ".."

@@ -1,153 +1,118 @@
-# Dani：cf21B_500 气球接触，纯 BPTT
+# 六架 Crazyflie 打排球
 
-按下面四步完成 Docker 配置、实物辨识、训练和评测。策略使用 bbox、姿态、机体角速度和历史信息，yaw 参与控制，不读取位置或线速度。训练通过 Crazyflow 的可微物理做 BPTT，使用官方 `cf21B_500` 完整动力学和姿态控制器。
+在 12 × 6 m 球场，蓝橙两队各用一架飞机接发、一架二传、一架进攻。每局从端线高处放球开始，最长 15 秒。使用发布权重，三个配合场景各 256 局都完成了双方三触回击。加快扣球、允许提前选边防守后，256 局中有 139 局分出胜负。
 
-在项目根目录运行 `./dani`；无需激活 Python 环境或设置终端变量。先跑默认仿真时，只需 `setup → train → evaluate → play`；所有结果保存到 `outputs/`。
+![对角进攻，来自逐帧 MuJoCo 回放](docs/media/preview.gif)
 
-## 先看配置放在哪里
+| 完整视频 | 看哪里 | 发球过网 | 接发队完成三触回击 | 双方完成三触回击 | 场均合法触球次数 |
+|---|---|---:|---:|---:|---:|
+| [中路相持](docs/media/central.mp4) | 发球过网，观察两侧的一传、二传和扣球 | 256 | 256 | 256 | 11.00 |
+| [对角回击](docs/media/diagonal.mp4) | 攻手把球送向边角，一传从中路移向边线 | 256 | 256 | 256 | 12.00 |
+| [反向阵风](docs/media/gust.mp4) | 每两秒风向翻转，质量、旋翼响应和球弹性也有变化 | 256 | 256 | 256 | 11.53 |
+| [战术对抗](docs/media/duel.mp4) | 橙队扣球落在蓝队空当，5.76 秒得分 | 256 | 256 | 125 | 7.98 |
 
-| 要调整什么 | 编辑文件 | 默认内容 |
-| --- | --- | --- |
-| 训练次数、并行数、学习率、随机种子 | [config/training.yaml](config/training.yaml) 的 `training` | 1500 次；GPU 1024 / CPU 32 个并行世界 |
-| 轨迹时长、历史长度、气球尺寸/距离、控制与终止界限 | 同文件的 `task` | 50 Hz 策略、500 Hz 物理/控制器，yaw 不锁定 |
-| 接触、视野、安全、速度与动作平滑等优化权重 | 同文件的 `objective` | 可微目标；实际成功仍以接触判定 |
-| 质量/推力/电机响应随机化，bbox/IMU 噪声、丢帧和延迟 | 同文件的 `noise` | 默认开启，属于训练假设，可按实测调整 |
-| 质量、惯量、力臂、推力/反扭矩曲线、旋翼动态和阻力 | [config/vehicle.toml](config/vehicle.toml) | 官方 `cf21B_500` 完整物理参数 |
-| 姿态控制器增益、混控、分配端推力映射 | [config/controller.toml](config/controller.toml) | 官方姿态与力矩分配参数 |
-| 图像分辨率、水平视场、相机内参与安装外参 | [config/camera.json](config/camera.json) | 640×480、水平 120°、向前偏置 3 cm |
-| 无人机外观、网格与基础场景 | [assets/](assets/) | 官方机体 XML、网格与场景；相机标定仍由 `camera.json` 控制 |
+每组统计全部 256 局。发球队的 1 号先把球发过网，对方按 1 → 2 → 3 顺序接传攻并再次过网，就计一次回击。发球队接着也做完三触并过网，才计入双方完成。这个指标衡量协作连续性。**比赛胜负另算**，强攻直接得分时无需打满七触。首次犯规或落地就判分，到时仍在对打记平局。详见[完整计数、触球数分布与视频编号](release/metrics.json)。
 
-通常只修改上面四份配置。底层各模型的默认表也已移到 `config/dynamics/`、`config/control/`；`crazyflow/` 保留 BPTT、仿真、控制和辨识逻辑。详细字段、单位和坐标轴见 [config/README.md](config/README.md)。
+- 三个配合场景都打满 15 秒。固定相同初态、战术和引导，关闭学到的残差后，完成双方回击的局数分别降至 **7、2、17**。阵风组的质量扰动为 ±6.5%，旋翼响应 ±14%，水平风加速度逐轴 ±0.60 m/s²。
+- 战术对抗把扣球到边角的目标时间从 1.38 秒缩短到 1.04 秒。蓝队胜 59 局，橙队胜 80 局，117 局打满平局。双方从同一个混合策略独立抽样，蓝队发球 139 次。四组使用相同的初态序列。
 
-两份技术资料已放到本地：[Crazyflie/BPTT 与辨识说明](docs/Crazyflie与Crazyflow_BPTT关键问题与辨识方案.pdf)、[视觉可微仿真与实机控制说明](docs/苏黎世穿缝_可微分仿真与实机控制.pdf)。具体操作和当前默认值以本项目手册、配置为准。
+本分支移植 [HCSP 的三对三任务](https://github.com/thu-uav/HCSP/tree/009961b8f5702dd0c1c943cef0e01e09dfcd138d)，飞行器采用 [dani](https://github.com/superboySB/crazyflow/tree/7285978c51ff9bb16c3796e8ea6fb4beef07c5ea) 的 Crazyflow 第一性原理模型。训练与评测使用 JAX，视频由 MuJoCo 读取真实闭环轨迹渲染。复现范围包括发球、角色分工、三触回击、左右攻防和判分。我们自建了击球接触模型、BPTT 控制策略与有限战术博弈，未复现原论文的整套策略群训练流程，也没有导入 Iris 权重。这里没有实飞或相机感知验证。
 
-## 1. 一键配置 Docker
+## 1. 从空目录配置 Docker
+
+使用 Linux x86-64，宿主已有 Docker Engine 且当前用户能运行 Docker。以下命令用容器下载仓库，宿主无需安装 Git、Python、CUDA 工具链、Isaac Sim 或显示服务。首次构建需联网。GPU 加速需要宿主已有 NVIDIA 驱动和 Container Toolkit。
 
 ```bash
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" -w /work alpine/git@sha256:9715cfe170c5ace9f686bf65e325bca30296b8ad7ba20a910e4db2df17a224d5 \
+  clone --single-branch --branch dani-hcsp https://github.com/superboySB/crazyflow.git
+cd crazyflow
 ./dani setup
+./dani test
 ```
 
-宿主先装好 Docker。脚本构建统一镜像，在容器内实际执行 JAX 计算，**优先 GPU，不可用时自动使用 CPU**。GPU 需要宿主已有 NVIDIA 驱动与 Container Toolkit；Python、JAX、CUDA 用户态库和 MuJoCo 都在镜像中。[配置脚本](scripts/setup.sh)和[设备检测](scripts/common.sh)中有说明。
+已有分支检出时，从 `./dani setup` 开始。启动器优先检测 GPU，CPU 模式可在命令前加 `CF_DEVICE=cpu`。多卡机用 `CF_DEVICE=gpu CF_GPUS=device=0 ./dani train` 显式选一张卡。镜像关闭了 JAX 显存预分配。脚本只允许容器写入 `outputs/`，代码与发布结果只读。
 
-后续命令会自动选择设备；镜像不存在时自动构建。修改代码或依赖后重新运行 `./dani setup`。修改四份用户配置后可直接训练，启动器会读取当前文件，无需重新构建镜像。
+[镜像定义](.devcontainer/Dockerfile)与 [CPU](requirements-cpu.lock) / [GPU](requirements-gpu.lock) 依赖锁定在仓库里。测试覆盖模型参数、碰撞反冲、先后手、第一终止帧、判分、策略混合与发布权重选择。还可运行 `./dani reference` 在线重建 PyTorch 基准。已核验的 1,024 组输入中，JAX 与原函数的近侧胜、远侧胜和同时犯规标志逐项一致。[判罚核对](docs/parity.md)说明了检验边界。
 
-## 2. 实物测量与辨识（先跑仿真可跳过）
-
-直接使用默认飞机时，进入第 3 步。增加 RGB 模组、更换电机/桨后，先建立测量模板：
+## 2. 先飞一次发布权重
 
 ```bash
-./dani identify init
+./dani evaluate
+CF_DEVICE=cpu ./dani record
+./dani plot
+./dani tensorboard
 ```
 
-打开 `outputs/measurements/`，按[测量与日志采集手册](docs/identification.md)测量最终装机总重、质心、力臂与惯量，整理独立的训练和验证日志。核实真实测量后，才设置 `confirmed_measurements=true`。
+1. 评测加载 [best.npz](release/best.npz)、[战术分布](release/strategy.json)以及训练时固定的机体与控制器参数。默认对四组各跑 256 局，再使用相同初态把网络输出置零重跑，计数写入 `outputs/eval/metrics.json`。
+2. 回放在 `outputs/movies/` 输出四段 1280 × 720、25 fps 的 H.264 视频。只录一组可用 `CF_DEVICE=cpu ./dani record --case gust`。主视图黄线只画球的过去轨迹，右侧特写使用 Crazyflow 的 CF21B 网格。拍面半径 0.2 m，机体尺寸保持原比例。右侧俯视图与接触时间由同帧数据生成。
+3. `./dani plot` 从事件文件与战术矩阵重建 `outputs/training.png`。在浏览器打开 [TensorBoard](http://127.0.0.1:6006)，按 Ctrl+C 停止。端口冲突可用 `TB_PORT=16006 ./dani tensorboard`。
 
-| 已准备的数据 | 一键入口 | 结果与覆盖范围 |
-| --- | --- | --- |
-| 机械 RPM、质心 IMU、已测质量/J | `./dani identify flight --negligible-drag` | `physical.toml`：拟合公共推力、yaw 反扭矩曲线，合并测量值和明确标记的继承项 |
-| 上述日志，加目标/实际 RPM 瞬态 | `./dani identify rotor --negligible-drag` | 重新联合导出 `physical.toml`，补充旋翼升降速系数 |
-| **可选**的推力/扭矩台数据 | `./dani identify static` | `static-check.toml`：单独交叉检查，不覆盖飞行拟合 |
-| 带参考位置/姿态的闭环飞行日志 | [辨识手册中的阻力步骤](docs/identification.md) | 官方简化闭环模型的推力延迟与阻力；不能直接替换第一性原理表 |
+默认训练和评测拒绝覆盖已有目录。再次评测可用 `./dani evaluate --output outputs/eval2`，再用 `CF_DEVICE=cpu ./dani record --input outputs/eval2 --output outputs/movies2`。仅需快速验证链路时可传 `--episodes 8`，更改样本数会改变随机序列。
 
-**没有推力/扭矩台也可走飞行日志路线**，但仍需可信机械 RPM、IMU、质量与惯量；只有姿态和角速度不足以辨识全部参数。`--negligible-drag` 表示确认所选片段中阻力与其它外力可忽略。离线辨识可使用参考位置/速度，它们不会成为策略输入。
+## 3. 从零训练与攻防对局
 
-没有硬件时，先用明确标记的[合成示例日志](examples/identification/README.md)检查流程：
+```bash
+./dani train
+./dani solve
+./dani evaluate --run outputs/train --output outputs/retrained
+CF_DEVICE=cpu ./dani record --input outputs/retrained --output outputs/retrained-movies
+./dani plot --run outputs/train --output outputs/retrained.png
+./dani tensorboard outputs/train/tensorboard
+```
+
+| 环节 | 本次设置 | 核查材料 |
+|---|---|---|
+| 低层 BPTT | 种子 424，6,000 次更新，每次 1,024 个 0.62 s 截击窗口，每窗 310 个物理步 | [配置](release/config.json) · [设备、耗时与物理步数](release/training.json) |
+| 选择权重 | 固定验证种子 17315，起始、1、5、10 步和之后每 50 步检查一次，保存验证损失最低的一份 | [选择记录](release/selection.json) · [TensorBoard](release/tensorboard) |
+| 高层求解 | 种子 8004，左右攻击与左中右预站位组成六种战术，36 对组合各打 128 局 | [4,608 局的收益矩阵与混合策略](release/strategy.json) |
+| 测试 | 独立种子 91917，每组 256 局，同一组初态配对重测 | [结果](release/metrics.json) · [测试逻辑](hcsp/evaluate.py) |
+
+本次在一张 NVIDIA RTX PRO 5000 72GB Blackwell 上跑了 **1,904,640,000 个机体物理步**，低层训练含编译和验证用时 493 秒。第 5,950 步验证损失最低，从初始 1.70924 降至 **0.13424**，平均末态位置误差 1.32 cm、法向速度误差 0.054 m/s。战术求解选出的“进攻 / 预站位”混合比例为左 / 中 49.49%、右 / 左 49.29%、右 / 中 1.21%。
+
+![训练与验证损失、截击误差同时达标比例、战术博弈收益](docs/media/training.png)
+
+图中间的比例衡量单次截击末态能否同时满足位置误差小于 0.12 m、法向速度误差小于 0.2 m/s、单位法向量差的模小于 0.025。右图每格是行战术相对列战术的净胜率，L、C、R 分别表示左、中、右。硬件与浮点运算顺序可能影响接触时机、终止帧和最优轮次。
+
+## 4. 策略如何控制六架飞机
+
+```mermaid
+flowchart TD
+    S["六机与球的当前状态"] --> P["分配接球角色，按本队战术选落点"]
+    P --> B["弹道预测与反解碰撞冲量"]
+    B --> N["共享残差网络 22 → 64 → 64 → 3"]
+    P --> H["其余五机回位或预站位"]
+    N --> A["倾角与总推力指令 100 Hz"]
+    H --> A
+    A --> C["角速度反馈与四电机分配"]
+    C --> D["Crazyflow cf21B_500 动力学 500 Hz"]
+    D --> I["六个拍面检测，球与机体反冲"]
+    I --> R["过网、触球顺序与判胜"]
+    R -->|继续| S
+    R -->|终止| M["逐局计数与 MuJoCo 回放"]
+    D -->|训练时反传末态误差| N
+```
+
+策略读取仿真状态。分工、回位与接触目标由解析算法计算，学习部分负责在电机延迟、风和质量变化下控制截击末态。物理步调用 Crazyflow 的 [dynamics](crazyflow/dynamics/first_principles/dynamics.py) 和 [Euler 积分](crazyflow/sim/integration.py)。每架飞机连续演化位置、四元数、速度、角速度和四路转速。**发球后不会重新摆放飞机或球**。球的速度改变只来自重力与实际拍面冲量。
+
+[算法与复现边界](docs/method.md)包含任务来源、动作空间、冲量公式、误差指标、扰动区间、选片方式和复现差异。上游代码与贡献者见 [HCSP](https://github.com/thu-uav/HCSP)、[HCSP 许可](docs/HCSP-LICENSE)及 [Crazyflow](https://github.com/learnsyslab/crazyflow)。
+
+## 5. 按实机重新辨识
+
+使用发布的仿真模型时可跳过。硬件变化后，按[测量与日志采集手册](docs/identification.md)采集训练和独立验证数据，查看[机体与控制器参数表](config/README.md)。可先用明确标注的合成日志检查工具。
 
 ```bash
 ./dani identify check
 ./dani identify drag-check
+./dani identify init
 ```
 
-辨识结果与用户配置的关系：
-
-- `physical.toml` 可作为本次训练的机体参数覆盖，命令见下一步；JSON 报告说明哪些量经过测量、拟合或继承。
-- 姿态增益、分配端映射与真实固件的 N→驱动映射需另行核对；物理辨识不会自动调整 `controller.toml`。
-- 闭环阻力示例输出的是另一种模型，不能直接作为 `--model-params`。完整第一性原理阻力仍需按手册核对力、速度与坐标约定。
-
-示例保留独立的 train/valid 两段日志；官方底层拟合允许不提供验证日志，这里保留验证用于检查拟合之外的飞行。示例日志是合成数据，不是改装实机参数。
-
-## 3. 一键训练 BPTT
+把质量、惯量、机械 RPM、质心 IMU 和两段独立飞行日志填入 `outputs/measurements/`，核实后再确认测量。仅在外力和阻力可忽略的片段使用以下命令。具备目标 RPM 瞬态日志时可改用 `identify rotor`，没有可信 RPM 时不能从姿态记录推断全部参数。
 
 ```bash
-./dani train
+./dani identify flight --negligible-drag
+./dani train --model-params outputs/measurements/physical.toml --output outputs/fitted
+./dani solve --run outputs/fitted
+./dani evaluate --run outputs/fitted --output outputs/fitted-eval
 ```
 
-默认读取 `config/` 下的训练 YAML、机体 TOML、控制器 TOML 和相机 JSON，自动选择设备与对应并行数，并创建新结果目录。训练前不需要运行其它项目。
-
-调整训练时，先编辑 `training.yaml` 对应部分：`training` 管优化器，`task` 管任务与控制界限，`objective` 管可微目标，`noise` 管扰动。不确定时保留默认；质量和推力曲线等真实机体数值在 `vehicle.toml` 中设置。
-
-链路等待、丢包、gyro 乘性噪声与相关扰动在 `noise.hardware` 配置；gyro 现在默认采用 CrazyRL 的每轴 `N(1,0.1²)` 乘性随机误差，并保留加性白噪声和固定零偏，其它新增未知扰动幅度仍为 0。含义见[配置说明](config/README.md#硬件链路与额外扰动)；旧策略仍使用冻结配置，修改 YAML 后需重新训练。
-
-使用已测量验证的物理辨识结果：
-
-```bash
-./dani train --model-params outputs/measurements/physical.toml
-```
-
-核对并更新实机控制器后，可另加 `--controller-params outputs/measurements/controller.toml`。一次性覆盖训练次数/并行数可用 `--iterations`、`--batch-size`；完整选项见 `./dani train --help`。
-
-相机按 OV5647 广角的假定配置使用水平 **120°**。直接编辑 `camera.json` 的分辨率、内参与外参；真实广角图像需先去畸变，并在校正图上 track bbox，再填对应 K。修改标定后重新训练。
-
-气球按标称直径 30 cm 的 **0.1–2 倍**对数均匀采样，即直径 **3–60 cm**；20% 静止，其余以 **0–1.5 m/s、三维任意方向匀速直线**移动。在 `training.yaml` 的 `task.target_*` 修改这些范围；真实尺寸和目标速度只用于仿真、损失与评测，不进入策略。
-
-每次训练会保存 `config/` 副本和 `policy.npz`。策略文件冻结有效的物理、控制器和相机参数，后续修改本地配置不会改变已有策略。`./dani train --smoke` 只做小规模流程检查，不替换最近一次正式训练。
-
-训练标量保存在 `training.jsonl`，结束后自动生成 `training.png`（损失、验证损失、梯度和耗时），无需 TensorBoard 服务。已有一份验证有效的[示例权重与曲线](examples/balloon/README.md)，与辨识示例并列保存在 `examples/balloon/`。
-
-显存参考：RTX 4070 Ti SUPER 16GB，当前默认配置、150×10 步展开、关闭预分配，每档 3 次完整 BPTT 更新，**1024 / 4096 / 8192 / 16384** 个环境的进程采样峰值约 **1.0 / 3.0 / 5.5 / 10.9 GiB**；另留桌面等进程的余量。修改 YAML 的 `batch_size.gpu` 调整并行数，[实测记录](examples/balloon/gpu-capacity.json)不代表其它显卡的容量上限。
-
-默认保留 **1024** 环境：此前静态任务同种子、同 1500 次更新的单次对照中，8192 环境耗时多约 28%，接触数未增加；该结论尚未针对新的移动/宽尺寸任务重测。
-
-## 4. 一键 MuJoCo 评测与 GUI
-
-想先看已训练模型在训练噪声下的表现，直接打开示例 GUI：
-
-```bash
-./dani play --example --suite noisy
-```
-
-省略 `--suite` 时默认打开无额外噪声的 `nominal`；`noisy` 使用训练噪声，`perturbed` 进一步加强动力学扰动与初态范围，窗口内可按 `1/2/3` 切换。
-
-也可先用 `./dani evaluate --example` 重新评测示例。新版移动/宽尺寸策略在 MuJoCo 的 nominal / noisy / perturbed 三组各 256 次中，实际接触 **253、249、245** 次；剩余失败均在直径 3–10 cm 子集，详见[示例说明](examples/balloon/README.md)。
-
-```bash
-./dani evaluate
-```
-
-自动读取最近一次成功训练，默认用原生 MuJoCo 实际推进三组飞行：无噪声、训练噪声、更强扰动。以无人机与气球实际接触判定成功，保存 `metrics.json`、轨迹和视频。
-
-训练时由 Crazyflow 几何生成理想 bbox；测试时由 MuJoCo 当前位姿生成同样的理想 bbox，再按场景叠加噪声、裁剪、丢帧和延迟。无需先训练图像检测器。两端共用策略中冻结的相机标定和观测处理，MuJoCo 同时提供对应的相机画面。
-
-MuJoCo 刚体积分运行在 CPU，策略、官方控制器和旋翼力模型使用自动选定的 JAX 设备；BPTT 训练的可微物理与优化则全部使用所选 JAX 设备，支持 GPU 并行。GUI 首次启动需编译并生成三组完整飞行，随后播放；需要对照训练物理时，可用 `./dani evaluate --plant crazyflow`。
-
-GPU 桌面 GUI 使用硬件 OpenGL，评测视频使用 EGL 离屏渲染；启动时输出实际设备。JAX 编译缓存自动保存在 `outputs/.cache/`，供后续启动和随机重置复用。
-
-打开最近一次评测：
-
-```bash
-./dani play
-```
-
-窗口回放策略闭环仿真得到的轨迹，每次随机重置都重新运行仿真。Linux/X11 中默认跟随飞机与气球；鼠标左拖旋转、右拖平移进入自由视角、滚轮缩放，`F` 恢复跟随。绿色实线是理想 bbox，琥珀虚线是策略收到的框。`R` / **Random reset** 在后台重新采样气球位置、尺寸、速度、飞机初态和噪声，完成后开始新轨迹；`Backspace` / **Replay** 重播同一条轨迹。`Space` 暂停，左右键逐帧，`1/2/3` 切换场景（`2` 包含 gyro 噪声），`T` 查看相机标定。
-
-左下 XY map 按米等比例显示飞机和气球的已飞轨迹，目标虚线表示匀速直线路径，箭头表示 **1 秒的水平位移**；同时列出 `vx/vy/vz`、总速度和双方高度。地图使用仿真真值辅助观察，不进入策略输入；纯竖直移动会单独标明。
-
-![预训练策略的 MuJoCo GUI 动图](examples/balloon/gui.gif)
-
-预训练策略的 MuJoCo GUI 实录，依次展示 `noisy`、`perturbed` 各两个回合，均使用带噪声的实收观测，展示到各自首次结局；机体标称动力学使用官方 `cf21B_500` 默认参数，实机改装后按第 2 步重新辨识。
-
-没有显示设备时，使用 Xvfb 软件窗口检查 GUI 并保存截图：
-
-```bash
-./dani play --headless
-```
-
-各命令支持 `--help`，需要强制 CPU 时加 `--device cpu`。重复训练或评测会创建新目录；失败时保留已有成功结果，不覆盖最近成功指针。
-
-| 命令 | 常用参数（默认值） | 示例 |
-| --- | --- | --- |
-| `setup` | `--device auto/cpu/gpu`（auto） | `./dani setup --device cpu` |
-| `identify` | `--directory`（outputs/measurements）；其它量见辨识手册 | `./dani identify init --directory outputs/my-drone` |
-| `train` | `--batch-size`、`--iterations`、`--lr`（读取 YAML）；`--smoke` | `./dani train --batch-size 4096 --iterations 1500` |
-| `evaluate` | `--example` 或 `--checkpoint`；`--episodes`（256）、`--no-video`、`--plant`（mujoco） | `./dani evaluate --example --episodes 32 --no-video` |
-| `play` | `--example`、`--checkpoint` 或 `--evaluation`；`--seed`、`--headless` | `./dani play --example --seed 7` |
-| `play` 录制 | `--record`、`--fps`（20）、`--suite`（nominal）、`--episode`（0） | `./dani play --headless --record outputs/gui.gif` |
+物理表与控制器表独立。倾角反馈见 [plant.py](hcsp/plant.py)，电机分配读取 [controller.toml](config/controller.toml) 的 `[force_torque]`，可通过 `--controller-params` 指定已校准文件。当前虚拟球拍不计额外质量，实装后必须重新测量总质量、惯量、气动和接触响应。实机辨识工具本身不能验证这个球拍设计。
