@@ -61,4 +61,4 @@ GPU 训练使用 `crazyflow:dani-yopo` 的既有 JAX 环境和独立加载的 Te
 CF_DEVICE=cpu ./dani evaluate --output outputs/verify-cpu
 ```
 
-将 `outputs/verify-cpu/metrics.json` 与 [GPU 记录](../release/metrics.json) 的 `cases` 和 `no_residual` 逐项比较。四组策略结果的胜负、触球分布、平均回合时长与选片编号全部一致。关掉残差网络后，胜负和触球分布仍一致，平均时长每组相差不到 0.00004 秒。这项复核覆盖已训练权重的闭环执行。不同设备从头训练不保证逐位生成相同的权重。
+将 `outputs/verify-cpu/metrics.json` 与 [GPU 记录](../release/metrics.json) 的 `cases` 和 `no_residual` 逐项比较。四组策略结果的胜负、触球分布、平均回合时长与选片编号全部一致。关掉残差网络后，胜负和触球分布仍一致，平均时长每组相差不到 0.00004 秒。另一次从 GitHub 下载后在 GPU 上复评，所有胜负、触球计数和选片编号一致，战术对抗的平均时长相差约 0.000039 秒，相当于 256 局合计相差一个 10 ms 任务步。这项复核覆盖已训练权重的闭环执行。不同设备从头训练不保证逐位生成相同的权重。
