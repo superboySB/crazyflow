@@ -1,0 +1,11 @@
+{
+  "complete": 1.0,
+  "loss": 0.0,
+  "net": 1.0,
+  "reward": 0.9465833902359009,
+  "seconds_played": 5.786640644073486,
+  "win": 1.0,
+  "step": 1024,
+  "seconds": 17.53315681219101,
+  "hash": "e281d8fda3b251e0f8ef6addb7b00a6034b94a938151f5732c436a37927b80a8"
+}

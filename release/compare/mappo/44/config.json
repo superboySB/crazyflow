@@ -1,0 +1,22 @@
+{
+  "command": "mappo",
+  "output": "outputs/comparison",
+  "seed": 44,
+  "steps": 1024,
+  "batch": 256,
+  "validate": 256,
+  "interval": 64,
+  "epochs": 5,
+  "ppo_lr": 0.001,
+  "ma_lr": 0.002,
+  "collect": 32,
+  "fit_steps": 4096,
+  "low_hash": "c19671eb7e81f4b76f135a100f902d6b80708e1222069726d893721f286eb9fe",
+  "device": "NVIDIA RTX PRO 5000 72GB Blackwell",
+  "validation_key": 35217,
+  "simulated": 262144,
+  "imagined": 0,
+  "updates": 1024,
+  "seconds": 156.22347308509052,
+  "actor_hash": "463cf2eda3c0e1666be0dfb83fe7cceed35c736925d15a28835d46b9a79a53f0"
+}

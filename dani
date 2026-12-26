@@ -9,6 +9,7 @@ case "${1:-help}" in
 用法  ./dani 命令 [参数]
   setup                   构建镜像并检查 JAX、机体参数与 MuJoCo
   identify --help         查看机体测量和辨识步骤
+  compare --help          查看 MA-BPTT 与 MAPPO 对照实验参数
   train --help            查看训练参数
   solve --help            查看攻防策略求解参数
   plot --help             查看训练曲线绘制参数
@@ -57,6 +58,7 @@ print("cf21B_500", load_calibration()[0]["mass"], "kg")'
     fi
     cf_container_cpu python -m pytest -q -p no:cacheprovider "$@"
     ;;
+  compare) shift; cf_runtime; cf_container python -m hcsp.compare "$@" ;;
   python) cf_runtime; cf_container "$@" ;;
   *) cf_runtime; cf_container python -m "$task" "$@" ;;
 esac

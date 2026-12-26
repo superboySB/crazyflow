@@ -49,11 +49,13 @@ def reflect(far):
     return j.stack((sign, sign, j.ones_like(sign)), -1)
 
 
-def reset(p, key, n, noise):
+def reset(p, key, n, noise, *, far_serves=False):
     """Uniform ranges from Coselfplay_Phase_two.yaml (sorted reversed y bounds)."""
     a, d, f, g = jax.random.split(key, 4)
     rand = jax.random.uniform(a, (n, 6, 12), minval=-0.1, maxval=0.1)
     serving = jax.random.bernoulli(f, shape=(n,))
+    if far_serves:
+        serving = j.ones_like(serving)
     spread = j.array([[0.0, 0.0, 0.0], [1.0, 1.0, 1.0], [2.0, 2.0, 2.0]])
     canonical = j.array([[4.0, 0.0, 1.0], [2.0, -2.0, 1.8], [2.0, 1.5, 2.5]])
     player = serving.astype(j.int32) * 3
@@ -151,7 +153,7 @@ def collide(p, before, origin, x, b, v, cooldown, domain, restitution):
     return x, b + (dv * after).sum(1), v + dv.sum(1), hit, body
 
 
-def step(p, params, domain, restitution, flight, tactics, rally, i):
+def step(p, params, domain, restitution, flight, tactics, rally, i, *, stations=None):
     x, b, v, serving, side, last, used, cooldown, player, goal, remaining = rally
     rows = j.arange(x.shape[0])
     # Approach from below to give the vehicle room to accelerate before contact.
@@ -161,6 +163,8 @@ def step(p, params, domain, restitution, flight, tactics, rally, i):
     reserve = (tactics % 3 - 1) * 1.5 * j.array([1.0, -1.0])
     reserve = j.where((flight > 0) & ~serving[:, None], reserve, 0.0)
     homes = homes.at[:, ::3, 1].set(reserve)
+    if stations is not None:
+        homes = stations
     u = pi.approach(x, j.where(mask[..., None], wait[:, None], homes))
     strike = pi.act(p, params, x[rows, player], goal, remaining)
     use = (remaining <= pi.WINDOW * cf.DT + 0.0001) & (remaining > -0.04)

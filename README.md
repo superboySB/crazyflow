@@ -1,5 +1,11 @@
 # 六架 Crazyflie 打排球
 
+**[MA-BPTT 对比 MAPPO，五组配对实验](docs/comparison.md)**
+
+同样的总训练样本数下，标准实战都全胜。阵风与连续站位测试中 MAPPO 胜率 82.85%，MA-BPTT 为 76.76%。MA-BPTT 训练平均用时 20.39 秒，直接仿真 MAPPO 为 152.12 秒，共享世界模型的 MAPPO 为 19.98 秒。只对齐真实仿真采集量、允许额外想象训练时，MA-BPTT 表现更好。
+
+[训练曲线](docs/media/ma/comparison.png) · [标准防守](docs/media/ma/duel.mp4) · [阵风与站位变化](docs/media/ma/shift.mp4) · [胜负分歧实例](docs/media/ma/shift-22.mp4) · [权重和事件文件](release/compare)
+
 在 12 × 6 m 球场，蓝橙两队各用一架飞机接发、一架二传、一架进攻。每局从端线高处放球开始，最长 15 秒。使用发布权重，三个配合场景各 256 局都完成了双方三触回击。加快扣球、允许提前选边防守后，256 局中有 139 局分出胜负。
 
 ![对角进攻，来自逐帧 MuJoCo 回放](docs/media/preview.gif)
@@ -33,6 +39,15 @@ cd dani-hcsp
 已有分支检出时，从 `./dani setup` 开始。启动器优先检测 GPU，CPU 模式可在命令前加 `CF_DEVICE=cpu`。多卡机用 `CF_DEVICE=gpu CF_GPUS=device=0 ./dani train` 显式选一张卡。镜像关闭了 JAX 显存预分配。脚本只允许容器写入 `outputs/`，代码与发布结果只读。
 
 [镜像定义](.devcontainer/Dockerfile)与 [CPU](requirements-cpu.lock) / [GPU](requirements-gpu.lock) 依赖锁定在仓库里。测试覆盖模型参数、碰撞反冲、先后手、第一终止帧、判分、策略混合与发布权重选择。还可运行 `./dani reference` 在线重建 PyTorch 基准。已核验的 1,024 组输入中，JAX 与原函数的近侧胜、远侧胜和同时犯规标志逐项一致。[判罚核对](docs/parity.md)说明了检验边界。
+
+想复测五种子多智能体对照，可直接运行以下四条。默认输出在 `outputs/comparison/`。复训各算法、核对等时间和等采集量结果见[对照实验手册](docs/comparison.md#docker-复现)。
+
+```bash
+./dani compare test --source release/compare
+CF_DEVICE=cpu ./dani compare movies
+CF_DEVICE=cpu ./dani compare report --source release/compare
+./dani tensorboard release/compare
+```
 
 ## 2. 先飞一次发布权重
 
