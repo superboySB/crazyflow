@@ -1,0 +1,378 @@
+{
+  "backend": "gpu",
+  "validation_key": 538417,
+  "checks": {
+    "mappo": [
+      {
+        "seed": 1103,
+        "step": 798,
+        "success": 1.0,
+        "reward": 33.574607849121094,
+        "batch_reward_abs": 0.0,
+        "batch_travel_abs": 2.86102294921875e-06,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 0.0,
+        "history_travel_abs": 8.58306884765625e-06,
+        "history_success_abs": 0.0
+      },
+      {
+        "seed": 1511,
+        "step": 798,
+        "success": 1.0,
+        "reward": 33.58514404296875,
+        "batch_reward_abs": 3.814697265625e-06,
+        "batch_travel_abs": 0.0,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 7.62939453125e-06,
+        "history_travel_abs": 3.814697265625e-06,
+        "history_success_abs": 0.0
+      },
+      {
+        "seed": 2309,
+        "step": 800,
+        "success": 1.0,
+        "reward": 33.512176513671875,
+        "batch_reward_abs": 3.814697265625e-06,
+        "batch_travel_abs": 1.9073486328125e-06,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 3.814697265625e-06,
+        "history_travel_abs": 1.9073486328125e-06,
+        "history_success_abs": 0.0
+      },
+      {
+        "seed": 3001,
+        "step": 790,
+        "success": 1.0,
+        "reward": 33.575706481933594,
+        "batch_reward_abs": 3.814697265625e-06,
+        "batch_travel_abs": 0.0,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 7.62939453125e-06,
+        "history_travel_abs": 9.5367431640625e-07,
+        "history_success_abs": 0.0
+      },
+      {
+        "seed": 4793,
+        "step": 798,
+        "success": 1.0,
+        "reward": 33.51530456542969,
+        "batch_reward_abs": 7.62939453125e-06,
+        "batch_travel_abs": 1.430511474609375e-06,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 3.814697265625e-06,
+        "history_travel_abs": 2.002716064453125e-05,
+        "history_success_abs": 0.0
+      }
+    ],
+    "mabptt": [
+      {
+        "seed": 1103,
+        "step": 800,
+        "success": 1.0,
+        "reward": 33.52104187011719,
+        "batch_reward_abs": 3.814697265625e-06,
+        "batch_travel_abs": 9.5367431640625e-07,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 1.1444091796875e-05,
+        "history_travel_abs": 7.62939453125e-06,
+        "history_success_abs": 0.0
+      },
+      {
+        "seed": 1511,
+        "step": 790,
+        "success": 1.0,
+        "reward": 33.47574234008789,
+        "batch_reward_abs": 3.814697265625e-06,
+        "batch_travel_abs": 4.76837158203125e-07,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 1.1444091796875e-05,
+        "history_travel_abs": 1.430511474609375e-06,
+        "history_success_abs": 0.0
+      },
+      {
+        "seed": 2309,
+        "step": 790,
+        "success": 1.0,
+        "reward": 33.338584899902344,
+        "batch_reward_abs": 7.62939453125e-06,
+        "batch_travel_abs": 3.814697265625e-06,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 7.62939453125e-06,
+        "history_travel_abs": 9.5367431640625e-07,
+        "history_success_abs": 0.0
+      },
+      {
+        "seed": 3001,
+        "step": 790,
+        "success": 1.0,
+        "reward": 33.282981872558594,
+        "batch_reward_abs": 0.0,
+        "batch_travel_abs": 4.76837158203125e-07,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 1.1444091796875e-05,
+        "history_travel_abs": 9.5367431640625e-06,
+        "history_success_abs": 0.0
+      },
+      {
+        "seed": 4793,
+        "step": 798,
+        "success": 1.0,
+        "reward": 33.042816162109375,
+        "batch_reward_abs": 7.62939453125e-06,
+        "batch_travel_abs": 9.5367431640625e-07,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 1.1444091796875e-05,
+        "history_travel_abs": 8.106231689453125e-06,
+        "history_success_abs": 0.0
+      }
+    ],
+    "mappo_wm": [
+      {
+        "seed": 1103,
+        "step": 798,
+        "success": 1.0,
+        "reward": 33.57440948486328,
+        "batch_reward_abs": 3.814697265625e-06,
+        "batch_travel_abs": 2.86102294921875e-06,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 0.0,
+        "history_travel_abs": 1.0013580322265625e-05,
+        "history_success_abs": 0.0
+      },
+      {
+        "seed": 1511,
+        "step": 798,
+        "success": 1.0,
+        "reward": 33.58839797973633,
+        "batch_reward_abs": 7.62939453125e-06,
+        "batch_travel_abs": 2.384185791015625e-06,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 7.62939453125e-06,
+        "history_travel_abs": 6.67572021484375e-06,
+        "history_success_abs": 0.0
+      },
+      {
+        "seed": 2309,
+        "step": 800,
+        "success": 1.0,
+        "reward": 33.51219940185547,
+        "batch_reward_abs": 0.0,
+        "batch_travel_abs": 9.5367431640625e-07,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 3.0517578125e-05,
+        "history_travel_abs": 3.337860107421875e-06,
+        "history_success_abs": 0.0
+      },
+      {
+        "seed": 3001,
+        "step": 790,
+        "success": 1.0,
+        "reward": 33.583251953125,
+        "batch_reward_abs": 7.62939453125e-06,
+        "batch_travel_abs": 9.5367431640625e-07,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 3.814697265625e-06,
+        "history_travel_abs": 1.9073486328125e-06,
+        "history_success_abs": 0.0
+      },
+      {
+        "seed": 4793,
+        "step": 798,
+        "success": 1.0,
+        "reward": 33.518165588378906,
+        "batch_reward_abs": 0.0,
+        "batch_travel_abs": 3.337860107421875e-06,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 0.0,
+        "history_travel_abs": 4.76837158203125e-06,
+        "history_success_abs": 0.0
+      }
+    ],
+    "mappo_520": [
+      {
+        "seed": 1103,
+        "step": 520,
+        "success": 1.0,
+        "reward": 33.532310485839844,
+        "batch_reward_abs": 7.62939453125e-06,
+        "batch_travel_abs": 3.814697265625e-06,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 7.62939453125e-06,
+        "history_travel_abs": 1.9073486328125e-06,
+        "history_success_abs": 0.0
+      },
+      {
+        "seed": 1511,
+        "step": 520,
+        "success": 1.0,
+        "reward": 33.556541442871094,
+        "batch_reward_abs": 3.814697265625e-06,
+        "batch_travel_abs": 1.430511474609375e-06,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 0.0,
+        "history_travel_abs": 0.0,
+        "history_success_abs": 0.0
+      },
+      {
+        "seed": 2309,
+        "step": 520,
+        "success": 1.0,
+        "reward": 33.47806930541992,
+        "batch_reward_abs": 0.0,
+        "batch_travel_abs": 2.86102294921875e-06,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 1.1444091796875e-05,
+        "history_travel_abs": 6.67572021484375e-06,
+        "history_success_abs": 0.0
+      },
+      {
+        "seed": 3001,
+        "step": 520,
+        "success": 1.0,
+        "reward": 33.5418815612793,
+        "batch_reward_abs": 3.814697265625e-06,
+        "batch_travel_abs": 9.5367431640625e-07,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 0.0,
+        "history_travel_abs": 4.76837158203125e-06,
+        "history_success_abs": 0.0
+      },
+      {
+        "seed": 4793,
+        "step": 520,
+        "success": 1.0,
+        "reward": 33.469573974609375,
+        "batch_reward_abs": 3.814697265625e-06,
+        "batch_travel_abs": 5.7220458984375e-06,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 7.62939453125e-06,
+        "history_travel_abs": 2.86102294921875e-06,
+        "history_success_abs": 0.0
+      }
+    ],
+    "mabptt_time": [
+      {
+        "seed": 1103,
+        "step": 26000,
+        "success": 1.0,
+        "reward": 34.05645751953125,
+        "batch_reward_abs": 3.814697265625e-06,
+        "batch_travel_abs": 1.9073486328125e-06,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 0.0,
+        "history_travel_abs": 2.09808349609375e-05,
+        "history_success_abs": 0.0
+      },
+      {
+        "seed": 1511,
+        "step": 26000,
+        "success": 1.0,
+        "reward": 34.05632400512695,
+        "batch_reward_abs": 1.52587890625e-05,
+        "batch_travel_abs": 5.7220458984375e-06,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 1.1444091796875e-05,
+        "history_travel_abs": 8.106231689453125e-06,
+        "history_success_abs": 0.0
+      },
+      {
+        "seed": 2309,
+        "step": 25998,
+        "success": 1.0,
+        "reward": 33.99988555908203,
+        "batch_reward_abs": 7.62939453125e-06,
+        "batch_travel_abs": 4.76837158203125e-07,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 1.1444091796875e-05,
+        "history_travel_abs": 1.621246337890625e-05,
+        "history_success_abs": 0.0
+      },
+      {
+        "seed": 3001,
+        "step": 26000,
+        "success": 1.0,
+        "reward": 34.004249572753906,
+        "batch_reward_abs": 0.0,
+        "batch_travel_abs": 4.76837158203125e-07,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 7.62939453125e-06,
+        "history_travel_abs": 3.337860107421875e-06,
+        "history_success_abs": 0.0
+      },
+      {
+        "seed": 4793,
+        "step": 26000,
+        "success": 1.0,
+        "reward": 34.007232666015625,
+        "batch_reward_abs": 7.62939453125e-06,
+        "batch_travel_abs": 4.76837158203125e-07,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 0.0,
+        "history_travel_abs": 1.8596649169921875e-05,
+        "history_success_abs": 0.0
+      }
+    ],
+    "mappo_wm_long": [
+      {
+        "seed": 1103,
+        "step": 20800,
+        "success": 1.0,
+        "reward": 34.026126861572266,
+        "batch_reward_abs": 3.814697265625e-06,
+        "batch_travel_abs": 2.86102294921875e-06,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 7.62939453125e-06,
+        "history_travel_abs": 3.814697265625e-06,
+        "history_success_abs": 0.0
+      },
+      {
+        "seed": 1511,
+        "step": 22100,
+        "success": 1.0,
+        "reward": 34.018245697021484,
+        "batch_reward_abs": 3.814697265625e-06,
+        "batch_travel_abs": 2.384185791015625e-06,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 1.52587890625e-05,
+        "history_travel_abs": 4.291534423828125e-06,
+        "history_success_abs": 0.0
+      },
+      {
+        "seed": 2309,
+        "step": 24700,
+        "success": 1.0,
+        "reward": 33.97477722167969,
+        "batch_reward_abs": 0.0,
+        "batch_travel_abs": 2.86102294921875e-06,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 1.1444091796875e-05,
+        "history_travel_abs": 1.2874603271484375e-05,
+        "history_success_abs": 0.0
+      },
+      {
+        "seed": 3001,
+        "step": 26000,
+        "success": 1.0,
+        "reward": 34.0305061340332,
+        "batch_reward_abs": 3.814697265625e-06,
+        "batch_travel_abs": 4.76837158203125e-07,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 1.1444091796875e-05,
+        "history_travel_abs": 5.7220458984375e-06,
+        "history_success_abs": 0.0
+      },
+      {
+        "seed": 4793,
+        "step": 24700,
+        "success": 1.0,
+        "reward": 33.97039031982422,
+        "batch_reward_abs": 3.814697265625e-06,
+        "batch_travel_abs": 3.814697265625e-06,
+        "batch_success_abs": 0.0,
+        "history_reward_abs": 1.9073486328125e-05,
+        "history_travel_abs": 8.106231689453125e-06,
+        "history_success_abs": 0.0
+      }
+    ]
+  }
+}

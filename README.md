@@ -1,3 +1,19 @@
+# 四机交叉换位的 MA-BPTT 与 MAPPO 对照实验
+
+[中文复现手册](docs/ma_swarm/README.md) · [对照设计与奖励公式](docs/ma_swarm/method.md) · [三个多智能体任务](docs/ma_swarm/branches.md) · [权重和 TensorBoard](docs/ma_swarm/release) · [原有 A* 示例](peibiao_assets/swarm_planning.py)
+
+四架 Crazyflie 各自飞到对角目标。9 秒内必须全部到达，绕开五根柱子，始终与队友相隔至少 0.48 m。用相同的五个训练种子、每种方法 51.2 万个团队回合，统一在 Crazyflow 中复飞。
+
+**全队安全到达率**　MAPPO 98.57%，MA-BPTT 95.81%，MAPPO-WM 98.59%。使用相同世界模型把后两组都延长到 26,000 轮后，MA-BPTT 为 99.90%，MAPPO-WM 为 99.79%。手册分别列出了同样采样量、相近耗时与相同世界模型的结果。
+
+[![四机换位，左右同步回放 MAPPO 和 MA-BPTT](docs/ma_swarm/media/nominal.gif)](docs/ma_swarm/media/nominal.mp4)
+
+**MuJoCo 双视角录像**　[原始场地](docs/ma_swarm/media/nominal.mp4) · [初态和障碍偏移](docs/ma_swarm/media/jitter.mp4) · [横风](docs/ma_swarm/media/wind.mp4) · [配对曲线](docs/ma_swarm/media/comparison.png)
+
+已在本分支根目录时，用 Docker 执行 `./swarm setup`、`./swarm test`、`./swarm evaluate`、`./swarm movie`。从空目录拉取、重新训练和查看 TensorBoard 的命令见[手册](docs/ma_swarm/README.md)。
+
+---
+
 ![Crazyflow Logo](https://github.com/learnsyslab/crazyflow/raw/main/docs/img/logo.png)
 --------------------------------------------------------------------------------
 <div align="center">

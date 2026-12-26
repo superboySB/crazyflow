@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Runs the paired comparison without modifying the original peibiao devcontainer.
+set -euo pipefail
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+mode=${CF_DEVICE:-cpu}
+case "$mode" in cpu|gpu) ;; *) echo 'CF_DEVICE must be cpu or gpu' >&2; exit 2;; esac
+case "${1:-help}" in
+  help|-h|--help) cat <<'HELP'
+Usage  ./swarm COMMAND [options]
+  setup              build the pinned CPU image (or use CF_DEVICE=gpu)
+  fit                collect single-vehicle trajectories and fit the world model
+  train              paired training of MAPPO, MA-BPTT and MAPPO in the world model
+  time-trial         separate MA-BPTT run with a MAPPO wall-clock ceiling
+  wm-trial           match the extended MA-BPTT schedule with MAPPO in the same model
+  evaluate           score release checkpoints on full Crazyflow, record positions
+  movie              render side-by-side MuJoCo replays from recorded positions
+  audit              replay validation for each actor alone and in the full batch
+  plot               generate plots from history and evaluation
+  test               test mechanisms and the release
+  tensorboard [dir]  inspect event files at http://127.0.0.1:6006
+  python ...         Python inside this same image
+Use --out outputs/path for custom runs. See docs/ma_swarm/README.md.
+HELP
+    exit 0;;
+esac
+cmd=$1; shift
+case "$cmd" in movie|plot|tensorboard|test) mode=cpu;; esac
+image=crazyflow:ma-swarm-$mode
+if [[ $cmd == setup ]] || ! docker image inspect "$image" >/dev/null 2>&1; then
+  docker build --build-arg BACKEND="$mode" -t "$image" ma_swarm/docker
+fi
+mkdir -p outputs
+opts=(--rm --init --user "$(id -u):$(id -g)" --shm-size=2g -v "$PWD:/work:ro"
+      -v "$PWD/outputs:/work/outputs" -w /work -e OMP_NUM_THREADS=1 -e OPENBLAS_NUM_THREADS=1
+      -e "JAX_COMPILATION_CACHE_DIR=/work/outputs/.cache/jax-$(id -u)")
+if [[ $mode == gpu ]]; then
+  opts+=(--gpus "${CF_GPUS:-device=0}" -e JAX_PLATFORMS=cuda)
+else
+  opts+=(-e JAX_PLATFORMS=cpu)
+fi
+if [[ $cmd == tensorboard ]]; then
+  logdir=${1:-docs/ma_swarm/release}
+  [[ -d $logdir ]] || { echo "missing logdir $logdir" >&2; exit 1; }
+  exec docker run "${opts[@]}" -p "127.0.0.1:${TB_PORT:-6006}:6006" "$image" tensorboard \
+    --host 0.0.0.0 --port 6006 --logdir "$logdir"
+fi
+case "$cmd" in
+  setup) set -- python -c 'import jax, mujoco, tensorboard; from ma_swarm import plant; print(jax.devices(), jax.numpy.ones(1), plant.DRONE, mujoco.__version__, tensorboard.__version__)';;
+  fit|train|time-trial|wm-trial|evaluate) set -- python -m ma_swarm "$cmd" "$@";;
+  movie|plot|audit) set -- python -m "ma_swarm.$cmd" "$@";;
+  test) set -- python -m pytest -q -p no:cacheprovider ma_swarm/tests "$@";;
+  python) set -- python "$@";;
+  *) echo "Unknown swarm command $cmd" >&2; exit 2;;
+esac
+exec docker run "${opts[@]}" --network none "$image" "$@"

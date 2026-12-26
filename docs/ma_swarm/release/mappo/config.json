@@ -1,0 +1,19 @@
+{
+  "steps": 800,
+  "batch": 128,
+  "interval": 40,
+  "valid": 128,
+  "seeds": [
+    1103,
+    1511,
+    2309,
+    3001,
+    4793
+  ],
+  "lr": 0.00035,
+  "method": "mappo",
+  "valid_key": 538417,
+  "model_s": 0.0,
+  "device": "NVIDIA RTX PRO 5000 72GB Blackwell",
+  "jax": "0.12.0.1"
+}

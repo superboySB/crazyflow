@@ -1,0 +1,1839 @@
+{
+  "total_seconds": {
+    "mappo": 302.6194438096136,
+    "mabptt": 32.675256634131074,
+    "mappo_wm": 30.707424202933908
+  },
+  "common_seconds": 30.707424202933908,
+  "validation": {
+    "full": {
+      "mappo": {
+        "last": 800,
+        "elapsed": 302.6194438096136,
+        "steps": [
+          798,
+          798,
+          800,
+          790,
+          798
+        ],
+        "success": 1.0,
+        "reward": 33.552587890625
+      },
+      "mabptt": {
+        "last": 800,
+        "elapsed": 32.675256634131074,
+        "steps": [
+          800,
+          790,
+          790,
+          790,
+          798
+        ],
+        "success": 1.0,
+        "reward": 33.3322395324707
+      },
+      "mappo_wm": {
+        "last": 800,
+        "elapsed": 30.707424202933908,
+        "steps": [
+          798,
+          798,
+          800,
+          790,
+          798
+        ],
+        "success": 1.0,
+        "reward": 33.555291748046876
+      }
+    },
+    "amortized": {
+      "mappo": {
+        "last": 800,
+        "elapsed": 302.6194438096136,
+        "steps": [
+          798,
+          798,
+          800,
+          790,
+          798
+        ],
+        "success": 1.0,
+        "reward": 33.552587890625
+      },
+      "mabptt": {
+        "last": 798,
+        "elapsed": 32.22547625564039,
+        "steps": [
+          790,
+          790,
+          790,
+          790,
+          798
+        ],
+        "success": 1.0,
+        "reward": 33.33215103149414
+      },
+      "mappo_wm": {
+        "last": 798,
+        "elapsed": 30.234254974871874,
+        "steps": [
+          798,
+          798,
+          798,
+          790,
+          798
+        ],
+        "success": 1.0,
+        "reward": 33.55521011352539
+      }
+    },
+    "standalone": {
+      "mappo": {
+        "last": 800,
+        "elapsed": 302.6194438096136,
+        "steps": [
+          798,
+          798,
+          800,
+          790,
+          798
+        ],
+        "success": 1.0,
+        "reward": 33.552587890625
+      },
+      "mabptt": {
+        "last": 790,
+        "elapsed": 31.71215840987861,
+        "steps": [
+          790,
+          790,
+          790,
+          790,
+          790
+        ],
+        "success": 1.0,
+        "reward": 33.32687072753906
+      },
+      "mappo_wm": {
+        "last": 790,
+        "elapsed": 29.745432483032346,
+        "steps": [
+          790,
+          790,
+          790,
+          790,
+          790
+        ],
+        "success": 1.0,
+        "reward": 33.553723907470705
+      }
+    },
+    "wall": {
+      "mappo": {
+        "last": 40,
+        "elapsed": 22.229970509186387,
+        "steps": [
+          40,
+          40,
+          40,
+          40,
+          40
+        ],
+        "success": 0.721875,
+        "reward": 28.79262924194336
+      },
+      "mabptt": {
+        "last": 720,
+        "elapsed": 30.086137419566512,
+        "steps": [
+          720,
+          720,
+          720,
+          720,
+          720
+        ],
+        "success": 1.0,
+        "reward": 33.29737319946289
+      },
+      "mappo_wm": {
+        "last": 800,
+        "elapsed": 30.707424202933908,
+        "steps": [
+          798,
+          798,
+          800,
+          790,
+          798
+        ],
+        "success": 1.0,
+        "reward": 33.555291748046876
+      }
+    }
+  },
+  "seeds": [
+    1103,
+    1511,
+    2309,
+    3001,
+    4793
+  ],
+  "seed": 7726039,
+  "backend": "gpu",
+  "per_suite": 256,
+  "model_test": {
+    "seed": 729193,
+    "rmse_m": [
+      0.002754972781985998,
+      0.004132512025535107,
+      0.0062744468450546265,
+      0.01141776517033577
+    ]
+  },
+  "results": {
+    "mappo": [
+      {
+        "seed": 1103,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.007321992889046669,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 33.77057647705078,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.839461803436279
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.006135586649179459,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.34166717529297,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.834547996520996
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.010382895357906818,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.23347091674805,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.832520961761475
+        },
+        "stress": {
+          "bounds": 10,
+          "distance": 0.012717230245471,
+          "obstacle": 2,
+          "pair": 0,
+          "reached": 256,
+          "reward": 32.497188568115234,
+          "safe": 244,
+          "success": 244,
+          "travel": 6.831439018249512
+        },
+        "rate": 0.984375,
+        "mean_return": 33.02410888671875
+      },
+      {
+        "seed": 1511,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.007136067841202021,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 33.784942626953125,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.865028381347656
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.006087148562073708,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.35509490966797,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.863196849822998
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.01044512540102005,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.25600051879883,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.860875606536865
+        },
+        "stress": {
+          "bounds": 8,
+          "distance": 0.012593197636306286,
+          "obstacle": 2,
+          "pair": 0,
+          "reached": 256,
+          "reward": 32.53129196166992,
+          "safe": 246,
+          "success": 246,
+          "travel": 6.862079620361328
+        },
+        "rate": 0.9869791666666666,
+        "mean_return": 33.047462463378906
+      },
+      {
+        "seed": 2309,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.0073145655915141106,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 33.7681884765625,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.885723114013672
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.006251735612750053,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.33476638793945,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.883464813232422
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.010057047009468079,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.238258361816406,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.883325576782227
+        },
+        "stress": {
+          "bounds": 13,
+          "distance": 0.012645777314901352,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 32.46625900268555,
+          "safe": 243,
+          "success": 243,
+          "travel": 6.879722595214844
+        },
+        "rate": 0.9830729166666666,
+        "mean_return": 33.01309458414713
+      },
+      {
+        "seed": 3001,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.006762419827282429,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 33.77333450317383,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.8626508712768555
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.006241741124540567,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.34368133544922,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.865988254547119
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.010311566293239594,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.25108337402344,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.864623069763184
+        },
+        "stress": {
+          "bounds": 9,
+          "distance": 0.012482615187764168,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 32.532222747802734,
+          "safe": 247,
+          "success": 247,
+          "travel": 6.865921497344971
+        },
+        "rate": 0.98828125,
+        "mean_return": 33.04232915242513
+      },
+      {
+        "seed": 4793,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.006960010156035423,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 33.78258514404297,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.837630748748779
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.005689938552677631,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.337066650390625,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.820957660675049
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.009932235814630985,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.232093811035156,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.819878101348877
+        },
+        "stress": {
+          "bounds": 5,
+          "distance": 0.01844146102666855,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 250,
+          "reward": 32.41399383544922,
+          "safe": 251,
+          "success": 245,
+          "travel": 6.816266059875488
+        },
+        "rate": 0.9856770833333334,
+        "mean_return": 32.994384765625
+      }
+    ],
+    "mabptt": [
+      {
+        "seed": 1103,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.0072694988921284676,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 33.751441955566406,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.884544372558594
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.005889522843062878,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.24259567260742,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.870672225952148
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.010410940274596214,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.10175704956055,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.867981910705566
+        },
+        "stress": {
+          "bounds": 4,
+          "distance": 0.014826207421720028,
+          "obstacle": 9,
+          "pair": 0,
+          "reached": 252,
+          "reward": 32.208900451660156,
+          "safe": 243,
+          "success": 240,
+          "travel": 6.859210014343262
+        },
+        "rate": 0.9791666666666666,
+        "mean_return": 32.85108439127604
+      },
+      {
+        "seed": 1511,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.0074029648676514626,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 33.72848892211914,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.892207145690918
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.0059834751300513744,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.18423843383789,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.88315486907959
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.01056542620062828,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.05241012573242,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.878796577453613
+        },
+        "stress": {
+          "bounds": 6,
+          "distance": 0.013987784273922443,
+          "obstacle": 10,
+          "pair": 0,
+          "reached": 253,
+          "reward": 32.182342529296875,
+          "safe": 240,
+          "success": 237,
+          "travel": 6.873718738555908
+        },
+        "rate": 0.9752604166666666,
+        "mean_return": 32.80633036295573
+      },
+      {
+        "seed": 2309,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.007238638587296009,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 33.683895111083984,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.8972954750061035
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.005722668021917343,
+          "obstacle": 1,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.105499267578125,
+          "safe": 255,
+          "success": 255,
+          "travel": 6.872585773468018
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.009827818721532822,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 32.960880279541016,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.870321273803711
+        },
+        "stress": {
+          "bounds": 7,
+          "distance": 0.023736679926514626,
+          "obstacle": 8,
+          "pair": 0,
+          "reached": 241,
+          "reward": 31.93393898010254,
+          "safe": 241,
+          "success": 227,
+          "travel": 6.857892036437988
+        },
+        "rate": 0.9609375,
+        "mean_return": 32.66677284240723
+      },
+      {
+        "seed": 3001,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.007141878362745047,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 33.652889251708984,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.878460884094238
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.0056593772023916245,
+          "obstacle": 2,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.066978454589844,
+          "safe": 254,
+          "success": 254,
+          "travel": 6.859386444091797
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.009895922616124153,
+          "obstacle": 3,
+          "pair": 0,
+          "reached": 255,
+          "reward": 32.89872741699219,
+          "safe": 253,
+          "success": 252,
+          "travel": 6.853717803955078
+        },
+        "stress": {
+          "bounds": 7,
+          "distance": 0.024749912321567535,
+          "obstacle": 11,
+          "pair": 0,
+          "reached": 240,
+          "reward": 31.85101318359375,
+          "safe": 238,
+          "success": 223,
+          "travel": 6.845388412475586
+        },
+        "rate": 0.94921875,
+        "mean_return": 32.60557301839193
+      },
+      {
+        "seed": 4793,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.00748654967173934,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 33.49836730957031,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.846933841705322
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.006143318023532629,
+          "obstacle": 2,
+          "pair": 0,
+          "reached": 256,
+          "reward": 32.812950134277344,
+          "safe": 254,
+          "success": 254,
+          "travel": 6.829015731811523
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.011263338848948479,
+          "obstacle": 7,
+          "pair": 0,
+          "reached": 255,
+          "reward": 32.57345199584961,
+          "safe": 249,
+          "success": 248,
+          "travel": 6.823418140411377
+        },
+        "stress": {
+          "bounds": 6,
+          "distance": 0.043531373143196106,
+          "obstacle": 19,
+          "pair": 1,
+          "reached": 228,
+          "reward": 31.24781036376953,
+          "safe": 231,
+          "success": 209,
+          "travel": 6.828867435455322
+        },
+        "rate": 0.92578125,
+        "mean_return": 32.211404164632164
+      }
+    ],
+    "mappo_wm": [
+      {
+        "seed": 1103,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.007279400713741779,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 33.772003173828125,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.831391334533691
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.00606419425457716,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.34126281738281,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.827633857727051
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.010416321456432343,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.23155975341797,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.825201034545898
+        },
+        "stress": {
+          "bounds": 10,
+          "distance": 0.012753689661622047,
+          "obstacle": 2,
+          "pair": 0,
+          "reached": 256,
+          "reward": 32.4908561706543,
+          "safe": 244,
+          "success": 244,
+          "travel": 6.824074745178223
+        },
+        "rate": 0.984375,
+        "mean_return": 33.021226247151695
+      },
+      {
+        "seed": 1511,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.006972392555326223,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 33.785614013671875,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.865435600280762
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.006080247461795807,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.355899810791016,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.86420202255249
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.010372886434197426,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.25410461425781,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.861783981323242
+        },
+        "stress": {
+          "bounds": 8,
+          "distance": 0.01252529677003622,
+          "obstacle": 2,
+          "pair": 0,
+          "reached": 256,
+          "reward": 32.522098541259766,
+          "safe": 246,
+          "success": 246,
+          "travel": 6.862498760223389
+        },
+        "rate": 0.9869791666666666,
+        "mean_return": 33.04403432210287
+      },
+      {
+        "seed": 2309,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.0074469903483986855,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 33.7687873840332,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.878965377807617
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.006271560676395893,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.333770751953125,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.875913143157959
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.010063642635941505,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.23541259765625,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.875319480895996
+        },
+        "stress": {
+          "bounds": 13,
+          "distance": 0.012629445642232895,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 32.46117401123047,
+          "safe": 243,
+          "success": 243,
+          "travel": 6.871294975280762
+        },
+        "rate": 0.9830729166666666,
+        "mean_return": 33.010119120279946
+      },
+      {
+        "seed": 3001,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.006805846933275461,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 33.78280258178711,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.850240707397461
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.006115873344242573,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.35005569458008,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.851593017578125
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.010238874703645706,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.2565803527832,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.85025691986084
+        },
+        "stress": {
+          "bounds": 6,
+          "distance": 0.012428145855665207,
+          "obstacle": 1,
+          "pair": 0,
+          "reached": 256,
+          "reward": 32.53275680541992,
+          "safe": 249,
+          "success": 249,
+          "travel": 6.85137939453125
+        },
+        "rate": 0.9908854166666666,
+        "mean_return": 33.04646428426107
+      },
+      {
+        "seed": 4793,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.006873966660350561,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 33.7855110168457,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.826894760131836
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.005641486961394548,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.340484619140625,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.812270164489746
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.009903136640787125,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.23494338989258,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.811128616333008
+        },
+        "stress": {
+          "bounds": 5,
+          "distance": 0.018318677321076393,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 249,
+          "reward": 32.416175842285156,
+          "safe": 251,
+          "success": 244,
+          "travel": 6.807978630065918
+        },
+        "rate": 0.984375,
+        "mean_return": 32.99720128377279
+      }
+    ],
+    "mappo_520": [
+      {
+        "seed": 1103,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.007212372031062841,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 33.734291076660156,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.8428544998168945
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.006255950778722763,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.29331970214844,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.838181018829346
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.010428805835545063,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.18687057495117,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.835461616516113
+        },
+        "stress": {
+          "bounds": 16,
+          "distance": 0.012488527223467827,
+          "obstacle": 2,
+          "pair": 0,
+          "reached": 256,
+          "reward": 32.43828582763672,
+          "safe": 238,
+          "success": 238,
+          "travel": 6.831477165222168
+        },
+        "rate": 0.9765625,
+        "mean_return": 32.972825368245445
+      },
+      {
+        "seed": 1511,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.006923391483724117,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 33.75506591796875,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.853511333465576
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.00638276431709528,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.31129455566406,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.853874206542969
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.010301638394594193,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.21276092529297,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.851361274719238
+        },
+        "stress": {
+          "bounds": 14,
+          "distance": 0.012380809523165226,
+          "obstacle": 2,
+          "pair": 0,
+          "reached": 256,
+          "reward": 32.46862030029297,
+          "safe": 240,
+          "success": 240,
+          "travel": 6.851250171661377
+        },
+        "rate": 0.9791666666666666,
+        "mean_return": 32.99755859375
+      },
+      {
+        "seed": 2309,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.0072956383228302,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 33.734352111816406,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.864828109741211
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.006451381370425224,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.29480743408203,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.867189884185791
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.010167338885366917,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.19947052001953,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.867393493652344
+        },
+        "stress": {
+          "bounds": 21,
+          "distance": 0.012661373242735863,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 32.41312026977539,
+          "safe": 235,
+          "success": 235,
+          "travel": 6.865204811096191
+        },
+        "rate": 0.97265625,
+        "mean_return": 32.96913274129232
+      },
+      {
+        "seed": 3001,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.006686271168291569,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 33.74224090576172,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.901484489440918
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.00669017992913723,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.30302810668945,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.905208587646484
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.010461907833814621,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.21257781982422,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.904044151306152
+        },
+        "stress": {
+          "bounds": 13,
+          "distance": 0.012474270537495613,
+          "obstacle": 1,
+          "pair": 0,
+          "reached": 256,
+          "reward": 32.48035430908203,
+          "safe": 242,
+          "success": 242,
+          "travel": 6.9006476402282715
+        },
+        "rate": 0.9817708333333334,
+        "mean_return": 32.998653411865234
+      },
+      {
+        "seed": 4793,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.007367066107690334,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 33.72959899902344,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.877316474914551
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.006182265467941761,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.2844123840332,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.8595051765441895
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.010047398507595062,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.1851806640625,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.8588457107543945
+        },
+        "stress": {
+          "bounds": 9,
+          "distance": 0.012903718277812004,
+          "obstacle": 1,
+          "pair": 0,
+          "reached": 256,
+          "reward": 32.42506408691406,
+          "safe": 246,
+          "success": 246,
+          "travel": 6.8489508628845215
+        },
+        "rate": 0.9869791666666666,
+        "mean_return": 32.96488571166992
+      }
+    ],
+    "mabptt_time": [
+      {
+        "seed": 1103,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.00138229806907475,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 34.15695571899414,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.5868706703186035
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.001517618540674448,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.9649543762207,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.595830917358398
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.009349478408694267,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.866676330566406,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.584941864013672
+        },
+        "stress": {
+          "bounds": 0,
+          "distance": 0.013786307536065578,
+          "obstacle": 1,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.325843811035156,
+          "safe": 255,
+          "success": 255,
+          "travel": 6.584668159484863
+        },
+        "rate": 0.9986979166666666,
+        "mean_return": 33.71915817260742
+      },
+      {
+        "seed": 1511,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.0013555178884416819,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 34.15811538696289,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.583972454071045
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.001466265763156116,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.963905334472656,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.595105171203613
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.00950231309980154,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.86362838745117,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.582903861999512
+        },
+        "stress": {
+          "bounds": 1,
+          "distance": 0.014283055439591408,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.29165267944336,
+          "safe": 255,
+          "success": 255,
+          "travel": 6.5806169509887695
+        },
+        "rate": 0.9986979166666666,
+        "mean_return": 33.7063954671224
+      },
+      {
+        "seed": 2309,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.0016076487954705954,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 34.15441131591797,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.593024253845215
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.00175699673127383,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.969417572021484,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.606368064880371
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.008996758610010147,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.873741149902344,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.60487699508667
+        },
+        "stress": {
+          "bounds": 0,
+          "distance": 0.012997591868042946,
+          "obstacle": 1,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.28684997558594,
+          "safe": 255,
+          "success": 255,
+          "travel": 6.6163859367370605
+        },
+        "rate": 0.9986979166666666,
+        "mean_return": 33.71000289916992
+      },
+      {
+        "seed": 3001,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.0013534785248339176,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 34.155906677246094,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.587245464324951
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.0015364806167781353,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.98133850097656,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.579636096954346
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.009723943658173084,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.87114715576172,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.572908401489258
+        },
+        "stress": {
+          "bounds": 1,
+          "distance": 0.01528797298669815,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.29347610473633,
+          "safe": 255,
+          "success": 255,
+          "travel": 6.5713300704956055
+        },
+        "rate": 0.9986979166666666,
+        "mean_return": 33.7153205871582
+      },
+      {
+        "seed": 4793,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.001550640445202589,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 34.155120849609375,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.592557430267334
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.0017310883849859238,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.98405075073242,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.592158317565918
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.009033052250742912,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.88668441772461,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.5846052169799805
+        },
+        "stress": {
+          "bounds": 0,
+          "distance": 0.013122379779815674,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.32608413696289,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.584994316101074
+        },
+        "rate": 1.0,
+        "mean_return": 33.73227310180664
+      }
+    ],
+    "mappo_wm_long": [
+      {
+        "seed": 1103,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.00153909542132169,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 34.143341064453125,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.600218772888184
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.0018546547507867217,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.91162109375,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.603570938110352
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.008773855865001678,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.815757751464844,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.596617221832275
+        },
+        "stress": {
+          "bounds": 1,
+          "distance": 0.011878103017807007,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.23873519897461,
+          "safe": 255,
+          "success": 255,
+          "travel": 6.5908403396606445
+        },
+        "rate": 0.9986979166666666,
+        "mean_return": 33.65537134806315
+      },
+      {
+        "seed": 1511,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.0017545318696647882,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 34.14099884033203,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.604837417602539
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.0019509131088852882,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.89897918701172,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.614496231079102
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.008974837139248848,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.80219268798828,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.608687400817871
+        },
+        "stress": {
+          "bounds": 0,
+          "distance": 0.012215912342071533,
+          "obstacle": 3,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.18739318847656,
+          "safe": 253,
+          "success": 253,
+          "travel": 6.603547096252441
+        },
+        "rate": 0.99609375,
+        "mean_return": 33.62952168782552
+      },
+      {
+        "seed": 2309,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.001660605426877737,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 34.143653869628906,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.5817766189575195
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.0018618160393089056,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.93602752685547,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.590576171875
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.008955073542892933,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.831642150878906,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.592763423919678
+        },
+        "stress": {
+          "bounds": 1,
+          "distance": 0.012547316960990429,
+          "obstacle": 1,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.21424102783203,
+          "safe": 254,
+          "success": 254,
+          "travel": 6.597019195556641
+        },
+        "rate": 0.9973958333333334,
+        "mean_return": 33.66063690185547
+      },
+      {
+        "seed": 3001,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.0018332318868488073,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 34.14573669433594,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.5994486808776855
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.0019538060296326876,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.91782760620117,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.6089372634887695
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.008897023275494576,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.82512664794922,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.601038932800293
+        },
+        "stress": {
+          "bounds": 0,
+          "distance": 0.012143147177994251,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.25202178955078,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.597383499145508
+        },
+        "rate": 1.0,
+        "mean_return": 33.664992014567055
+      },
+      {
+        "seed": 4793,
+        "nominal": {
+          "bounds": 0,
+          "distance": 0.0021294616162776947,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 1,
+          "reward": 34.13494873046875,
+          "safe": 1,
+          "success": 1,
+          "travel": 6.594215393066406
+        },
+        "jitter": {
+          "bounds": 0,
+          "distance": 0.0020887493155896664,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.932029724121094,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.594655513763428
+        },
+        "wind": {
+          "bounds": 0,
+          "distance": 0.008777311071753502,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.83006286621094,
+          "safe": 256,
+          "success": 256,
+          "travel": 6.5958356857299805
+        },
+        "stress": {
+          "bounds": 2,
+          "distance": 0.012384606525301933,
+          "obstacle": 0,
+          "pair": 0,
+          "reached": 256,
+          "reward": 33.253501892089844,
+          "safe": 254,
+          "success": 254,
+          "travel": 6.5971808433532715
+        },
+        "rate": 0.9973958333333334,
+        "mean_return": 33.67186482747396
+      }
+    ]
+  },
+  "paired": {
+    "mappo": {
+      "rate": {
+        "delta": [
+          -0.00520833333333337,
+          -0.01171875,
+          -0.02213541666666663,
+          -0.0390625,
+          -0.05989583333333337
+        ],
+        "mean": -0.027604166666666673,
+        "std": 0.022123924712963147,
+        "two_sided_sign_flip": 0.0625
+      },
+      "mean_return": {
+        "delta": [
+          -0.1730244954427107,
+          -0.24113210042317945,
+          -0.3463217417399065,
+          -0.4367561340332031,
+          -0.7829806009928362
+        ],
+        "mean": -0.3960430145263672,
+        "std": 0.23852940597048625,
+        "two_sided_sign_flip": 0.0625
+      }
+    },
+    "mappo_wm": {
+      "rate": {
+        "delta": [
+          -0.00520833333333337,
+          -0.01171875,
+          -0.02213541666666663,
+          -0.04166666666666663,
+          -0.05859375
+        ],
+        "mean": -0.027864583333333325,
+        "std": 0.022031773289687643,
+        "two_sided_sign_flip": 0.0625
+      },
+      "mean_return": {
+        "delta": [
+          -0.17014185587565578,
+          -0.23770395914714015,
+          -0.343346277872719,
+          -0.4408912658691406,
+          -0.785797119140625
+        ],
+        "mean": -0.3955760955810561,
+        "std": 0.24124576350566382,
+        "two_sided_sign_flip": 0.0625
+      }
+    }
+  },
+  "time_trial": {
+    "mappo_seconds": 198.1580539252609,
+    "mappo_selected": [
+      520,
+      520,
+      520,
+      520,
+      520
+    ],
+    "mabptt_seconds": 201.1214577909559,
+    "mabptt_last": 26000,
+    "mabptt_selected": [
+      26000,
+      26000,
+      25998,
+      26000,
+      26000
+    ],
+    "paired": {
+      "rate": {
+        "delta": [
+          0.02213541666666663,
+          0.01953125,
+          0.02604166666666663,
+          0.01692708333333326,
+          0.01302083333333337
+        ],
+        "mean": 0.01953124999999998,
+        "std": 0.004958185615796796,
+        "two_sided_sign_flip": 0.0625
+      },
+      "mean_return": {
+        "delta": [
+          0.7463328043619768,
+          0.7088368733723982,
+          0.7408701578776018,
+          0.7166671752929688,
+          0.7673873901367188
+        ],
+        "mean": 0.7360188802083328,
+        "std": 0.023596850003543047,
+        "two_sided_sign_flip": 0.0625
+      }
+    },
+    "vs_mappo_full": {
+      "rate": {
+        "delta": [
+          0.01432291666666663,
+          0.01171875,
+          0.015625,
+          0.01041666666666663,
+          0.01432291666666663
+        ],
+        "mean": 0.013281249999999977,
+        "std": 0.0021395412402545584,
+        "two_sided_sign_flip": 0.0625
+      },
+      "mean_return": {
+        "delta": [
+          0.6950492858886719,
+          0.658933003743492,
+          0.6969083150227888,
+          0.6729914347330705,
+          0.7378883361816406
+        ],
+        "mean": 0.6923540751139328,
+        "std": 0.02997187868367846,
+        "two_sided_sign_flip": 0.0625
+      }
+    },
+    "vs_wm_trial": {
+      "rate": {
+        "delta": [
+          0.0,
+          0.0026041666666666297,
+          0.0013020833333332593,
+          -0.0013020833333333703,
+          0.0026041666666666297
+        ],
+        "mean": 0.0010416666666666296,
+        "std": 0.0016977089596881827,
+        "two_sided_sign_flip": 0.375
+      },
+      "mean_return": {
+        "delta": [
+          0.0637868245442732,
+          0.076873779296875,
+          0.049365997314453125,
+          0.0503285725911482,
+          0.06040827433267992
+        ],
+        "mean": 0.06015268961588589,
+        "std": 0.011244255271764262,
+        "two_sided_sign_flip": 0.0625
+      }
+    }
+  },
+  "wm_trial": {
+    "seconds": 253.62400398030877,
+    "selected": [
+      20800,
+      22100,
+      24700,
+      26000,
+      24700
+    ],
+    "last": 26000
+  }
+}

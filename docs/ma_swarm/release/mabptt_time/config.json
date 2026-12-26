@@ -1,0 +1,20 @@
+{
+  "steps": 26000,
+  "batch": 128,
+  "interval": 1300,
+  "valid": 128,
+  "seeds": [
+    1103,
+    1511,
+    2309,
+    3001,
+    4793
+  ],
+  "lr": 0.002,
+  "method": "mabptt_time",
+  "valid_key": 538417,
+  "model_s": 13.29883162304759,
+  "device": "NVIDIA RTX PRO 5000 72GB Blackwell",
+  "jax": "0.12.0.1",
+  "cutoff_s": 302.6194438096136
+}

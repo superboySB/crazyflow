@@ -30,3 +30,7 @@ site/
 .DS_Store
 Thumbs.db
 .claude
+
+/outputs/
+!/docs/ma_swarm/release/*.json
+!/docs/ma_swarm/release/*/*.json
