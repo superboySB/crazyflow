@@ -1,0 +1,27 @@
+{
+  "style": "powerloop",
+  "teacher": "assets/models/base61/actor.npz",
+  "seed": 822,
+  "pool": 512,
+  "stress": 1.1,
+  "batch": 192,
+  "steps": 320,
+  "fit": 6000,
+  "horizon": 100,
+  "interval": 80,
+  "lr": 2.4e-05,
+  "out": "outputs/closure",
+  "refine": "outputs/il-powerloop/actor.npz",
+  "refine_sha256": "8678a292c7f4be218ac7366e6a563f4084358f1c189336e10b9e809793ad8d75",
+  "mode": "body",
+  "teacher_sha256": "9210a8fbc5085d521d2bc9d82ef74fc8ec30b0c2c345978d5c45860bef8c7b08",
+  "device": "cuda:0",
+  "update_names": [
+    "loss",
+    "position",
+    "attitude",
+    "velocity",
+    "omega",
+    "action"
+  ]
+}

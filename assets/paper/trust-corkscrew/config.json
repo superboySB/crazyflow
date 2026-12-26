@@ -1,0 +1,33 @@
+{
+  "mode": "body",
+  "style": "corkscrew",
+  "init": "outputs/il-corkscrew/actor.npz",
+  "seed": 521,
+  "pool": 512,
+  "count": 15,
+  "batch": 100,
+  "horizon": 100,
+  "steps": 2000,
+  "lr": 3e-06,
+  "std": 0.018,
+  "speed": 4.0,
+  "end_speed": 12.0,
+  "stages": 2,
+  "interval": 200,
+  "continuous": false,
+  "out": "outputs/trust-corkscrew",
+  "anchor": 0.5,
+  "init_sha256": "a568c9bda7d350108f211cb58f1e257e611d0bcd46b9016e17d03960525b8ae0",
+  "device": "cuda:0",
+  "update_names": [
+    "task",
+    "style",
+    "crash",
+    "disc",
+    "policy",
+    "value",
+    "kl",
+    "anchor_kl",
+    "timeout"
+  ]
+}

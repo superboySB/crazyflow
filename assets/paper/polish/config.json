@@ -1,0 +1,31 @@
+{
+  "mode": "local",
+  "style": "track",
+  "init": "outputs/ppo-local/stage3.npz",
+  "seed": 3112,
+  "pool": 3072,
+  "count": 20,
+  "batch": 200,
+  "horizon": 100,
+  "steps": 4500,
+  "lr": 6e-05,
+  "std": 0.13,
+  "speed": 8.0,
+  "end_speed": 4.0,
+  "stages": 3,
+  "interval": 250,
+  "continuous": false,
+  "out": "outputs/polish",
+  "init_sha256": "966de8b38495bfc03d2de19d1067bdf761cdbcef9402a6f48bc9c4dedde8b1c1",
+  "device": "cuda:0",
+  "update_names": [
+    "task",
+    "style",
+    "crash",
+    "disc",
+    "policy",
+    "value",
+    "kl",
+    "timeout"
+  ]
+}

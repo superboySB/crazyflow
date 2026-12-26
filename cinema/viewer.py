@@ -31,6 +31,8 @@ def visibility(
     xy = ray[:, :2]
     length2 = np.sum(xy**2, axis=1)
     for cx, cy, radius in obstacles:
+        if radius <= 0:  # Empty slots in a padded obstacle batch.
+            continue
         delta = np.array([cx, cy]) - start[:, :2]
         projection = np.sum(xy * delta, axis=1) / np.maximum(length2, 1e-16)
         closest = np.clip(projection, lo, hi)[:, None] * xy
@@ -46,20 +48,28 @@ def read_flight(path: Path) -> dict:
         if valid.ndim != 1 or n == 0 or not valid[:n].all():
             raise ValueError(f"{path}: valid must start with a nonempty contiguous prefix")
         arrays = []
-        for key, size in (("x", 17), ("u", 4), ("target", 3), ("ref", 3)):
+        fields = [("x", 17), ("u", 4), ("target", 3)]
+        has_ref = "ref" in data
+        if has_ref:
+            fields.append(("ref", 3))
+        for key, size in fields:
             array = data[key]
+            if key == "u" and len(valid) > 1 and array.shape == (len(valid) - 1, size):
+                # The terminal state has no next command. Hold the last command for display.
+                array = np.concatenate((array, array[-1:]))
             if array.shape != (len(valid), size) or not np.isfinite(array[:n]).all():
                 raise ValueError(f"{path}: expected finite {key} with shape ({len(valid)}, {size})")
             arrays.append(array[:n])
-        x, _, target, _ = arrays
+        x, _, target = arrays[:3]
         obs = data["obstacles"]
         if (
             obs.ndim != 2
             or obs.shape[1] != 3
             or not np.isfinite(obs).all()
-            or (obs[:, 2] <= 0).any()
+            or (obs[:, 2] < 0).any()
         ):
-            raise ValueError(f"{path}: obstacles must be finite [N,3] with positive radii")
+            raise ValueError(f"{path}: obstacles must be finite [N,3] with nonnegative radii")
+        obs = obs[obs[:, 2] > 0]
         dt = float(data["dt"].item())
         if not np.isfinite(dt) or dt <= 0:
             raise ValueError(f"{path}: invalid sampling time")
@@ -72,6 +82,8 @@ def read_flight(path: Path) -> dict:
                 raise ValueError(f"{path}: expected one finite clearance per valid frame")
             clearance = {"step": int(gap.argmin()), "meters": float(gap.min())}
         return {
+            "has_ref": has_ref,
+            "policy": str(data["policy"].item()) if "policy" in data else "",
             "clearance": clearance,
             "control": bool(data["control"].item()) if "control" in data else False,
             "style": str(data["style"].item()),

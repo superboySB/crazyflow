@@ -1,0 +1,30 @@
+{
+  "mode": "local",
+  "style": "track",
+  "init": null,
+  "seed": 423,
+  "pool": 3072,
+  "count": 20,
+  "batch": 200,
+  "horizon": 100,
+  "steps": 20000,
+  "lr": 0.0003,
+  "std": 0.19,
+  "speed": 4.0,
+  "end_speed": 8.0,
+  "stages": 4,
+  "interval": 500,
+  "continuous": false,
+  "out": "outputs/dense-local",
+  "device": "cuda:0",
+  "update_names": [
+    "task",
+    "style",
+    "crash",
+    "disc",
+    "policy",
+    "value",
+    "kl",
+    "timeout"
+  ]
+}

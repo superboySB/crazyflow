@@ -1,0 +1,31 @@
+{
+  "mode": "body",
+  "style": "orbit",
+  "init": "outputs/il-orbit08/actor.npz",
+  "seed": 521,
+  "pool": 512,
+  "count": 15,
+  "batch": 100,
+  "horizon": 100,
+  "steps": 2000,
+  "lr": 3e-06,
+  "std": 0.018,
+  "speed": 4.0,
+  "end_speed": 12.0,
+  "stages": 2,
+  "interval": 200,
+  "continuous": false,
+  "out": "outputs/amp-orbit",
+  "init_sha256": "a5079d6dc8e679e5703326ed5139659301e6ee9cc9e1bd629e86879e03564f46",
+  "device": "cuda:0",
+  "update_names": [
+    "task",
+    "style",
+    "crash",
+    "disc",
+    "policy",
+    "value",
+    "kl",
+    "timeout"
+  ]
+}

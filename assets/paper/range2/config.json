@@ -1,0 +1,31 @@
+{
+  "mode": "range",
+  "seed": 176,
+  "init": null,
+  "out": "outputs/range2",
+  "pool": 2048,
+  "batch": 768,
+  "steps": 4000,
+  "stages": 4,
+  "count": 20,
+  "speed": 4.0,
+  "end_speed": 12.0,
+  "horizon": 75,
+  "interval": 50,
+  "radius": 0.8,
+  "safety": 1.0,
+  "lr": 0.00035,
+  "decay": 0.985,
+  "device": "cuda:0",
+  "update_names": [
+    "loss",
+    "distance",
+    "angular_cost",
+    "contact",
+    "close",
+    "velocity_mse",
+    "slew",
+    "resets",
+    "grad_norm"
+  ]
+}

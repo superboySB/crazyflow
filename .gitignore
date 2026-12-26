@@ -25,3 +25,6 @@ events.out.tfevents.*
 !assets/media/*.mp4
 /reports/*
 !/reports/flight.html
+!assets/paper/**/*.npz
+!assets/paper/**/events.out.tfevents.*
+!/reports/direct.html

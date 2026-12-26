@@ -1,6 +1,7 @@
 """Render a physical-time GIF and optional MP4 of the recorded flight samples, headlessly."""
 
 import argparse
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -35,9 +36,32 @@ def font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(root / ("DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"), size)
 
 
-def camera(row: np.ndarray, rot: np.ndarray, obs: list) -> Image.Image:
+def _bounds(cx: float, cy: float, radius: float, origin, rot, size):
+    """Conservative pixel rectangle of the full cylinder in camera coordinates."""
+    center = np.array([cx, cy, HEIGHT / 2]) - origin
+    depth, left, up = center @ rot
+    # Support radius of a cylinder along each camera axis.
+    dz, dx, dy = radius * np.hypot(rot[0], rot[1]) + HEIGHT / 2 * abs(rot[2])
+    near, far = max(depth - dz, 1e-6), depth + dz
+    if far <= 0:
+        return None
+
+    def axis(pos, extent, focal, count):
+        a, b = pos - extent, pos + extent
+        hi = b / (near if b >= 0 else far)
+        lo = a / (near if a < 0 else far)
+        start = max(0, int(count / 2 * (1 - hi / focal)) - 1)
+        end = min(count, int(count / 2 * (1 - lo / focal)) + 2)
+        return slice(start, end)
+
+    u = axis(left, dx, TX, size[0])
+    v = axis(up, dy, TY, size[1])
+    return (v, u) if u.stop > u.start and v.stop > v.start else None
+
+
+def camera(row: np.ndarray, rot: np.ndarray, obs: list, viewport=CAM) -> Image.Image:
     """Ray cast the body-mounted +X camera against the ground and capped cylinders."""
-    w, h = CAM
+    w, h = viewport
     ox, oy, oz = row[:3]
     col = (1 - (np.arange(w, dtype=np.float32) + 0.5) * 2 / w) * TX
     line = (1 - (np.arange(h, dtype=np.float32) + 0.5) * 2 / h) * TY
@@ -63,34 +87,39 @@ def camera(row: np.ndarray, rot: np.ndarray, obs: list) -> Image.Image:
     )
     cap = np.where((oz > HEIGHT) & (z < 0), (HEIGHT - oz) / np.minimum(z, -1e-6), np.inf)
     for cx, cy, radius in obs:
-        dx, dy = cx - ox, cy - oy
-        if front @ [dx, dy, HEIGHT / 2 - oz] < -np.hypot(radius, HEIGHT / 2):
+        region = _bounds(cx, cy, radius, row[:3], rot, viewport)
+        if region is None:
             continue
-        b = dx * x + dy * y
-        det = b**2 - a * (dx**2 + dy**2 - radius**2)
+        dx, dy = cx - ox, cy - oy
+        b = dx * x[region] + dy * y[region]
+        det = b**2 - a[region] * (dx**2 + dy**2 - radius**2)
         root = np.sqrt(np.maximum(0, det))
-        near = (b - root) / np.maximum(a, 1e-12)
-        top = (near < cap) & (cap < (b + root) / np.maximum(a, 1e-12))
-        depth = np.where(top, cap, near)
-        level = (oz + depth * z) / HEIGHT
-        hit = (det >= 0) & (depth > 0) & (depth < t) & (top | ((level >= 0) & (level <= 1)))
+        safe = np.maximum(a[region], 1e-12)
+        near = (b - root) / safe
+        top = (near < cap[region]) & (cap[region] < (b + root) / safe)
+        depth = np.where(top, cap[region], near)
+        level = (oz + depth * z[region]) / HEIGHT
+        hit = (det >= 0) & (depth > 0) & (depth < t[region]) & (top | ((level >= 0) & (level <= 1)))
         if not hit.any():
             continue
-        t[hit] = depth[hit]
+        t[region][hit] = depth[hit]
         band = (abs(level[hit] - 0.87) < 0.025) | (abs(level[hit] - 0.09) < 0.02)
         shade = 0.55 + 0.38 / radius * (
-            (depth[hit] * x[hit] - dx) * 0.6 + (depth[hit] * y[hit] - dy) * 0.8
+            (depth[hit] * x[region][hit] - dx) * 0.6 + (depth[hit] * y[region][hit] - dy) * 0.8
         )
         color = np.where(band[:, None], [244, 168, 102], [106, 139, 167])
-        rgb[hit] = color * np.where(top[hit], 0.94, shade)[:, None]
+        rgb[region][hit] = color * np.where(top[hit], 0.94, shade)[:, None]
     fog = np.where(t < 1e6, t / (t + 16), 0)
     rgb += (np.array([173, 203, 213]) - rgb) * fog[..., None]
     image = Image.fromarray(rgb.astype(np.uint8))
+    if viewport != CAM:
+        image = image.resize(CAM, Image.Resampling.BILINEAR)
+        w, h = CAM
     draw = ImageDraw.Draw(image, "RGBA")
     for frac in [1 / 3, 2 / 3]:
         draw.line((w * frac, 0, w * frac, h), "#ffffff38")
         draw.line((0, h * frac, w, h * frac), "#ffffff38")
-    if row[27] and not row[28]:
+    if row[-2] and not row[-1]:
         fx, fy, fz = rot.T @ (row[21:24] - row[:3])
         sx, sy = w / 2 * (1 - fy / fx / TX), h / 2 * (1 - fz / fx / TY)
         r = np.clip(0.06 * w / (2 * TX * fx), 8, 20)
@@ -131,12 +160,16 @@ class Shot:
                 [np.sin(az) * np.sin(el), -np.cos(az) * np.sin(el), -np.cos(el)],
             ]
         )
-        paths = np.stack([self.frames[:, k : k + 3] for k in [0, 21, 24]])
+        columns = [0, 21, 24] if flight["has_ref"] else [0, 21]
+        paths = np.stack([self.frames[:, k : k + 3] for k in columns])
         projected = paths @ self.matrix.T
         lo, hi = projected.min((0, 1)), projected.max((0, 1))
         self.scale = min((MAP - np.array([118, 142])) / np.maximum(hi - lo, 1.5))
         self.origin = np.array(MAP) / 2 - (lo + hi) / 2 * self.scale
-        self.xyz, self.subject, self.reference = self.project(paths)
+        projected = self.project(paths)
+        self.xyz, self.subject = projected[:2]
+        self.reference = projected[2] if flight["has_ref"] else []
+        self.traces = [list(map(tuple, pts)) for pts in (self.subject, self.xyz)]
         self.background = self.scene()
 
     def project(self, point: np.ndarray) -> np.ndarray:
@@ -162,21 +195,21 @@ class Shot:
                 draw.polygon(list(map(tuple, ring)), "#b7cada1f", "#9eb9cd73", 2)
             for i in [bottom[:, 0].argmin(), bottom[:, 0].argmax()]:
                 draw.line([tuple(bottom[i]), tuple(top[i])], "#9eb9cd73", 2)
-        draw.line(list(map(tuple, self.subject)), "#765f44", 3)
-        draw.line(list(map(tuple, self.xyz)), "#387079", 4)
+        # Show the recorded future samples as a dim backdrop.
+        draw.line(self.traces[0], "#765f44", 3)
+        draw.line(self.traces[1], "#387079", 4)
         for i in range(0, len(self.reference), 6):
             draw.line(list(map(tuple, self.reference[i : i + 4])), LILAC, 2)
         return image
 
-    def frame(self, i: int, current: int, total: int) -> Image.Image:
-        """Render sample i without interpolating the flight state."""
-        r = self.frames[i]
+    def map_frame(self, i: int) -> Image.Image:
+        """Render the true body attitude and world trajectories up to sample i."""
         rot = self.rotation[i]
         scene = self.background.copy()
         draw = ImageDraw.Draw(scene, "RGBA")
         p, q = self.xyz[i], self.subject[i]
-        draw.line(list(map(tuple, self.subject[: i + 1])), GOLD, 4)
-        draw.line(list(map(tuple, self.xyz[: i + 1])), CYAN, 6)
+        draw.line(self.traces[0][: i + 1], GOLD, 4)
+        draw.line(self.traces[1][: i + 1], CYAN, 6)
         draw.line([tuple(p), tuple(q)], "#ffd89887", 2)
         draw.circle(tuple(q), 15, "#ffbd6725", GOLD, 3)
         draw.circle(tuple(q), 6, GOLD)
@@ -192,19 +225,36 @@ class Shot:
                 draw.polygon(list(map(tuple, rim + hub)), "#203644ce", CYAN if a > 0 else DIM, 3)
         nose = np.array([p + front * 0.73, p - 0.4 * (front - left), p - 0.4 * (front + left)])
         draw.polygon(list(map(tuple, nose)), "#1b8186", INK, 2)
+        return scene
+
+    def frame(self, i: int, current: int, total: int, *, viewport=CAM) -> Image.Image:
+        """Render sample i without interpolating the flight state."""
+        r = self.frames[i]
         image = Image.new("RGB", SIZE, BG)
-        image.paste(scene, (28, 100))
-        image.paste(camera(r, rot, self.flight["obstacles"]), (896, 100))
+        image.paste(self.map_frame(i), (28, 100))
+        image.paste(camera(r, self.rotation[i], self.flight["obstacles"], viewport), (896, 100))
         draw = ImageDraw.Draw(image)
         draw.text((29, 49), "Crazyflow", CYAN, font(38, True), anchor="lm")
         title = NAMES.get(self.flight["style"], self.flight["style"])
         draw.text((292, 49), title, INK, font(38, True), anchor="lm")
+        policy = self.flight["policy"] or ("" if self.flight["has_ref"] else "Direct CTBR")
+        if policy:
+            switch = re.fullmatch(r"(.+)\+([^+]+)@([0-9.]+)s", policy)
+            if switch:
+                policy = (
+                    switch[1]
+                    if (self.first + i) * self.dt < float(switch[3])
+                    else switch[2] + " · follow"
+                )
+            tagline = policy if len(policy) <= 20 else policy[:19] + "…"
+            size = min(24, int(24 * 300 / max(draw.textlength(tagline, font(24, True)), 1)))
+            draw.text((614, 51), tagline, LILAC, font(size, True), anchor="lm")
         seed, episode = self.flight["seed"], self.flight["episode"]
         key = f"{current:02d} / {total:02d}     SEED {seed}    EP {episode}"
         draw.text((1410, 52), key, DIM, font(25), anchor="rm")
         draw.rectangle((896, 438, 1411, 701), fill=PANEL)
-        state, color = ("OCCLUDED", GOLD) if r[28] else ("VISIBLE", CYAN)
-        if not r[27]:
+        state, color = ("OCCLUDED", GOLD) if r[-1] else ("VISIBLE", CYAN)
+        if not r[-2]:
             state, color = "OUT OF VIEW", RED
         draw.text((919, 478), "FPV", INK, font(25, True), anchor="lm")
         draw.text((1387, 478), state, color, font(24, True), anchor="rm")
@@ -218,7 +268,10 @@ class Shot:
             y = 547 + 56 * j
             draw.text((919, y), name, DIM, font(25), anchor="lm")
             draw.text((1387, y), value, INK, font(27, True), anchor="rm")
-        for x, name, color in [(30, "Flight", CYAN), (205, "Subject", GOLD), (399, "Guide", LILAC)]:
+        legend = [(30, "Flight", CYAN), (205, "Subject", GOLD)]
+        if self.flight["has_ref"]:
+            legend.append((399, "Guide", LILAC))
+        for x, name, color in legend:
             draw.line((x, 754, x + 37, 754), color, 4)
             draw.text((x + 51, 753), name, INK, font(24), anchor="lm")
         time = (i + self.first) * self.dt

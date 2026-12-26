@@ -1,0 +1,33 @@
+{
+  "mode": "body",
+  "style": "powerloop",
+  "init": "outputs/closure/actor.npz",
+  "seed": 521,
+  "pool": 512,
+  "count": 15,
+  "batch": 100,
+  "horizon": 100,
+  "steps": 2000,
+  "lr": 3e-06,
+  "std": 0.018,
+  "speed": 4.0,
+  "end_speed": 12.0,
+  "stages": 2,
+  "interval": 200,
+  "continuous": false,
+  "out": "outputs/trust-powerloop",
+  "anchor": 0.5,
+  "init_sha256": "43f10c9a9d5e4c765e3f71ce973dd41b0e14eebbe64415a526090b767f247254",
+  "device": "cuda:0",
+  "update_names": [
+    "task",
+    "style",
+    "crash",
+    "disc",
+    "policy",
+    "value",
+    "kl",
+    "anchor_kl",
+    "timeout"
+  ]
+}

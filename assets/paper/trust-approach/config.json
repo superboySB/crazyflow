@@ -1,0 +1,33 @@
+{
+  "mode": "body",
+  "style": "approach",
+  "init": "outputs/il-approach/actor.npz",
+  "seed": 521,
+  "pool": 512,
+  "count": 15,
+  "batch": 100,
+  "horizon": 100,
+  "steps": 2000,
+  "lr": 3e-06,
+  "std": 0.018,
+  "speed": 4.0,
+  "end_speed": 12.0,
+  "stages": 2,
+  "interval": 200,
+  "continuous": false,
+  "out": "outputs/trust-approach",
+  "anchor": 0.5,
+  "init_sha256": "45f45090bd8ad167f5d533ed53688c0f5516bed596f289e44ff13263defbd584",
+  "device": "cuda:0",
+  "update_names": [
+    "task",
+    "style",
+    "crash",
+    "disc",
+    "policy",
+    "value",
+    "kl",
+    "anchor_kl",
+    "timeout"
+  ]
+}

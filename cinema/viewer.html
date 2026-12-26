@@ -24,6 +24,7 @@ button[aria-pressed=true]{color:var(--sky);border-color:#36787e;background:#1334
 :focus-visible{outline:2px solid var(--sky);outline-offset:2px}
 #pick{max-width:min(440px,50vw);text-overflow:ellipsis}
 .group{gap:6px}
+#policy{font-size:13px;color:var(--sky);margin-left:8px;overflow-wrap:anywhere}
 nav{margin:15px 0 12px;flex-wrap:wrap;gap:7px}
 nav button{background:transparent;color:#bfced9;height:37px;padding:0 15px;font-weight:600}
 nav span{font:12px ui-monospace,monospace;margin-left:9px;opacity:.8}
@@ -101,7 +102,7 @@ footer{margin:12px 3px;line-height:1.9}
 <div class="layout">
   <section class="scene">
     <div class="row">
-      <h2>三维航迹</h2>
+      <h2>三维航迹 <small id="policy"></small></h2>
       <div class="group">
         <button id="overview">全景</button><button id="top">俯视</button>
         <button id="follow" aria-pressed="false">跟随</button>
@@ -109,7 +110,7 @@ footer{margin:12px 3px;line-height:1.9}
       </div>
     </div>
     <canvas id="world" aria-label="旋转缩放查看飞行轨迹和机身姿态"></canvas>
-    <div class="legend"><span>飞行</span><span>主体</span><span>参考</span><small>拖动旋转 · 滚轮缩放 · 双击复位</small></div>
+    <div class="legend"><span>飞行</span><span>主体</span><span id="refLabel">参考</span><small>拖动旋转 · 滚轮缩放 · 双击复位</small></div>
   </section>
   <section class="scene">
     <div class="row"><h2>机载视角 <small id="fov"></small></h2><span id="status"></span></div>
@@ -149,7 +150,7 @@ footer{margin:12px 3px;line-height:1.9}
 </section>
 <footer>
   空格播放或暂停，← → 逐帧，拖动指令曲线跳转。淡线表示后续轨迹。机身和主体标记为便于辨认放大显示，姿态取自仿真记录的四元数。<br>
-  机载画面用刚性安装相机投影示意，十字对准机体前方，按主体中心判断出画和遮挡。曲线上方红条标出出画，橙条标出遮挡。统计仅覆盖当前飞行有效帧。
+  机载画面用刚性安装相机投影示意，十字对准机体前方，按主体中心判断出画和遮挡。曲线上方红条标出出画，橙条标出遮挡。统计仅覆盖当前飞行有效帧。直接 CTBR 模型的出画和遮挡统计从首次执行动作后开始。
 </footer>
 </main>
 <script>
@@ -201,7 +202,7 @@ function text(c,value,p,color,size=12,align="left"){
 }
 let flight,frames,index=0,last=0,frame=0,playing=false,epoch=0;
 let azimuth=-.92,elevation=.57,zoom=1,follow=false,reference=true;
-let center,peaks,rotors;
+let center,peaks,rotors,paths;
 function world(r,axes){
   const [c,w,h]=surface("world");
   const eye=[Math.cos(azimuth)*Math.cos(elevation),Math.sin(azimuth)*Math.cos(elevation),Math.sin(elevation)];
@@ -212,7 +213,7 @@ function world(r,axes){
   if(!follow){
     const u=dot(origin,right),v=dot(origin,up);
     let horizontal=1,vertical=1;
-    for(const row of frames)for(const start of [0,21,24]){
+    for(const row of frames)for(const start of paths){
       const p=motion(row,start);
       horizontal=Math.max(horizontal,2*Math.abs(dot(p,right)-u));
       vertical=Math.max(vertical,2*Math.abs(dot(p,up)-v));
@@ -248,9 +249,9 @@ function world(r,axes){
     }
     c.lineWidth=thickness*.82;c.strokeStyle=color+"57";c.stroke();
   }
-  if(reference){c.setLineDash([6,5]);line(24,lavender,1.7);c.setLineDash([])}
+  if(flight.has_ref&&reference){c.setLineDash([6,5]);line(24,lavender,1.7);c.setLineDash([])}
   line(21,gold,1.8);line(0,cyan,2.5);
-  const target=motion(r,21),p=point(r),q=point(target),visible=r[27]&&!r[28];
+  const target=motion(r,21),p=point(r),q=point(target),visible=r.at(-2)&&!r.at(-1);
   for(const pos of [r,target]){
     const base=point([pos[0],pos[1],0]);
     shape(c,[base,point(pos)],"#8eabc37a");disc(c,base,3,"#0a1b28","#7d9eb8");
@@ -353,7 +354,7 @@ function fpv(r,[front,left,up]){
     shape(c,[[w*f,0],[w*f,h]],"#efffff38");
   }
   const d=sub(motion(r,21),r),depth=dot(d,front),dist=Math.hypot(...d);
-  if(r[27]&&!r[28]){
+  if(r.at(-2)&&!r.at(-1)){
     const x=w*.5*(1-dot(d,left)/depth/tx),y=h*.5*(1-dot(d,up)/depth/ty);
     const p=[x,y],radius=clamp(.06*w/(2*tx*depth),5,20);
     disc(c,p,radius,gold,"#452916",1.5);
@@ -365,8 +366,8 @@ function fpv(r,[front,left,up]){
     shape(c,[point(6),point(15)],"#e5fdff",1.5);
   }
   const state=$("status");
-  state.textContent=r[27]?(r[28]?"遮挡":"可见"):(r[28]?"出画 · 遮挡":"出画");
-  state.className=r[27]&&!r[28]?"good":"bad";
+  state.textContent=r.at(-2)?(r.at(-1)?"遮挡":"可见"):(r.at(-1)?"出画 · 遮挡":"出画");
+  state.className=r.at(-2)&&!r.at(-1)?"good":"bad";
   $("dist").textContent=dist.toFixed(2);
   $("angle").textContent=dist?(Math.acos(clamp(depth/dist,-1,1))*180/pi).toFixed(1):"—";
 }
@@ -377,8 +378,8 @@ function chart(r){
   c.fillStyle="#0c1924";c.fillRect(a,0,b-a,h);
   for(let i=0;i<=last;i++){
     const width=Math.max(1,t(i+1)-t(i));
-    if(!frames[i][27]){c.fillStyle=red;c.fillRect(t(i),0,width,4)}
-    if(frames[i][28]){c.fillStyle=gold;c.fillRect(t(i),5,width,4)}
+    if(!frames[i].at(-2)){c.fillStyle=red;c.fillRect(t(i),0,width,4)}
+    if(frames[i].at(-1)){c.fillStyle=gold;c.fillRect(t(i),5,width,4)}
   }
   const colors=[cyan,gold,lavender,"#80afff"];
   for(let k=0;k<4;k++){
@@ -398,6 +399,8 @@ function chart(r){
 }
 function draw(){
   const r=frames[frame],axes=basis(r);
+  const cut=/^(.+)\+([^+]+)@([0-9.]+)s$/.exec(flight.policy);
+  if(cut) $("policy").textContent=frame*flight.dt < Number(cut[3]) ? cut[1]+" · 机动" : cut[2]+" · 跟拍";
   world(r,axes);fpv(r,axes);chart(r);
   $("seek").value=frame;
   $("time").textContent=(frame*flight.dt).toFixed(2)+" / "+(last*flight.dt).toFixed(2)+" s";
@@ -424,15 +427,19 @@ function select(i){
   flight=flights[index];frame=0;
   const bytes=Uint8Array.from(atob(flight.frames),s=>s.charCodeAt(0));
   const data=new Float32Array(bytes.buffer);
-  // Each frame contains x[17], u[4], target[3], ref[3], in_view and blocked.
-  frames=Array.from({length:data.length/29},(_,k)=>data.subarray(k*29,k*29+29));
+  // X[17], CTBR[4], target[3], optional reference[3], in_view and blocked.
+  const stride=flight.has_ref ? 29 : 26;
+  frames=Array.from({length:data.length/stride},(_,k)=>data.subarray(k*stride,(k+1)*stride));
+  paths=flight.has_ref ? [0,21,24] : [0,21];
+  $("guide").hidden=$("refLabel").hidden=!flight.has_ref;
+  $("policy").textContent=flight.policy || (flight.has_ref ? "" : "直接 CTBR");
   last=frames.length-1;
   const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
   let lost=0,hidden=0,error=0;
   peaks=[.001,.001,.001,.001];rotors=[];
   const phases=[0,0,0,0];
   frames.forEach((r,i)=>{
-    for(const start of [0,21,24])for(let j=0;j<3;j++){
+    for(const start of paths)for(let j=0;j<3;j++){
       lo[j]=Math.min(lo[j],r[start+j]);hi[j]=Math.max(hi[j],r[start+j]);
     }
     for(let j=0;j<4;j++){
@@ -440,8 +447,8 @@ function select(i){
       if(i)phases[j]+=(j%2?1:-1)*r[13+j]*flight.dt*tau/60;
     }
     rotors.push([...phases]);
-    lost+=1-r[27];hidden+=r[28];
-    error+=Math.hypot(...sub(r,motion(r,24)))**2;
+    if(i||flight.has_ref){lost+=1-r.at(-2);hidden+=r.at(-1)}
+    if(flight.has_ref)error+=Math.hypot(...sub(r,motion(r,24)))**2;
   });
   center=lo.map((v,k)=>(v+hi[k])/2);
   $("pick").selectedIndex=index;$("seek").max=last;
@@ -455,8 +462,10 @@ function select(i){
     $("clearance").className=gap.meters<=0?"bad":"good";
     $("clearance").onclick=()=>seek(gap.step);
   }
-  const fields=["出画 "+(100*lost/frames.length).toFixed(2)+"%","遮挡 "+(100*hidden/frames.length).toFixed(2)+"%",
-    "位置 RMSE "+Math.sqrt(error/frames.length).toFixed(3)+" m"];
+  const steps=flight.has_ref?frames.length:last;
+  const fields=steps?["出画 "+(100*lost/steps).toFixed(2)+"%","遮挡 "+(100*hidden/steps).toFixed(2)+"%"]:["仅含初态"];
+  if(!flight.has_ref&&steps)fields.push(steps+" 个控制步");
+  if(flight.has_ref)fields.push("位置 RMSE "+Math.sqrt(error/frames.length).toFixed(3)+" m");
   $("summary").replaceChildren(...fields.map(s=>{const el=document.createElement("span");el.textContent=s;return el}));
   fit();sync();draw();
 }
@@ -514,7 +523,7 @@ window.addEventListener("keydown",e=>{
 window.addEventListener("resize",draw);
 flights.forEach((f,i)=>{
   const title=names[f.style]||f.style;
-  $("pick").add(new Option([String(i+1).padStart(2,"0"),title,f.label,f.control?"无学习项":"","种子 "+f.seed,"回合 "+f.episode].filter(Boolean).join("  ·  "),i));
+  $("pick").add(new Option([String(i+1).padStart(2,"0"),title,f.policy,f.label,f.control?"无学习项":"","种子 "+f.seed,"回合 "+f.episode].filter(Boolean).join("  ·  "),i));
   if(styles.has(f.style))return;
   const button=document.createElement("button"),n=document.createElement("span");
   button.textContent=title;
