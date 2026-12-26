@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540" role="img" aria-labelledby="title desc">
+  <title id="title">SingleJuggle flight and learning loop</title>
+  <desc id="desc">A 24-value observation and measured history drive a scheduled CTBR policy at 50 Hz. Crazyflow integrates the aircraft and ball ten times at 500 Hz. Training differentiates one approach. Validation scores the complete flight with impulses.</desc>
+  <defs>
+    <marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#27546a"/></marker>
+    <marker id="red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#bc4c22"/></marker>
+    <style>
+      text { font-family: "DejaVu Sans", sans-serif; fill:#163043; font-size:18px }
+      .section { font-size:15px; font-weight:bold; fill:#097777; letter-spacing:1px }
+      .title { font-size:22px; font-weight:bold }
+      .note { font-size:16px; fill:#456378 }
+      .box { fill:white; stroke:#AFC6CC; stroke-width:1.5 }
+      .a { fill:none; stroke:#27546a; stroke-width:2.5; marker-end:url(#blue) }
+      .b { fill:none; stroke:#bc4c22; stroke-width:2.5; marker-end:url(#red) }
+    </style>
+  </defs>
+  <rect width="1200" height="540" rx="14" fill="#F2F7F8"/>
+  <text x="32" y="36" class="section">01    /    STATE &amp; CONTROL    ·    50 Hz</text>
+  <text x="899" y="36" class="section">02    /    PLANT    ·    500 Hz</text>
+  <rect x="32" y="60" rx="8" width="235" height="186" class="box"/>
+  <text x="51" y="96" class="title">24 observations</text>
+  <text x="51" y="132">Aircraft p, v, R</text>
+  <text x="51" y="161">Ball p, v, offset</text>
+  <text x="51" y="208" class="note">Plus observation</text>
+  <text x="51" y="229" class="note">and action history</text>
+  <path d="M268 151 H304" class="a"/>
+  <rect x="307" y="60" rx="8" width="235" height="186" class="box"/>
+  <text x="325" y="96" class="title">Intercept</text>
+  <text x="325" y="132">Ballistic time</text>
+  <text x="325" y="161">Impact point</text>
+  <text x="325" y="190">Normal and speed</text>
+  <text x="325" y="226" class="note">Online restitution</text>
+  <path d="M543 151 H579" class="a"/>
+  <rect x="582" y="60" rx="8" width="266" height="186" fill="#DFF1EF" stroke="#128481" stroke-width="2"/>
+  <text x="600" y="96" class="title">Gain scheduling</text>
+  <text x="600" y="132">10 → 48 → 48 → 12</text>
+  <text x="600" y="161">Shared x, y gains</text>
+  <text x="600" y="190">Vertical feedback</text>
+  <text x="600" y="226" class="note">Body rates + thrust</text>
+  <path d="M849 151 H895" class="a"/>
+  <rect x="898" y="60" rx="8" width="270" height="186" class="box"/>
+  <text x="917" y="96" class="title">Crazyflow</text>
+  <text x="917" y="132">Mellinger → RPM</text>
+  <text x="917" y="161">cf21B_500</text>
+  <text x="917" y="190">Ball in free fall</text>
+  <text x="917" y="226" class="note">10 physics substeps</text>
+  <path d="M1033 247 V281 H150 V248" class="a"/>
+  <rect x="292" y="265" width="343" height="29" fill="#F2F7F8"/>
+  <text x="464" y="287" text-anchor="middle">Next observation every 20 ms</text>
+  <text x="32" y="341" class="section">03    /    LEARN    ·    46 STEPS</text>
+  <text x="690" y="341" class="section">04    /    VALIDATE    ·    500 STEPS</text>
+  <rect x="32" y="361" rx="8" width="564" height="147" class="box"/>
+  <text x="52" y="398" class="title">One approach per BPTT window</text>
+  <text x="52" y="435">Interpolate at the descending height crossing.</text>
+  <text x="52" y="467">Differentiate centre, tilt and speed errors</text>
+  <text x="52" y="491">through the motors and rigid body.</text>
+  <path d="M545 360 V315 H715 V248" class="b"/>
+  <rect x="689" y="361" rx="8" width="479" height="147" class="box"/>
+  <text x="709" y="398" class="title">Two-way impact</text>
+  <text x="709" y="435">Apply normal impulse and angular recoil.</text>
+  <text x="709" y="467">Score each complete flight, then select</text>
+  <text x="709" y="491">weights on 512 validation episodes.</text>
+  <path d="M1033 281 V357" class="a"/>
+</svg>

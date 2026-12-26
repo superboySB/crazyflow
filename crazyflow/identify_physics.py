@@ -403,9 +403,9 @@ def write_bundle(args: argparse.Namespace) -> None:
         )
     if params["thrust_min"] < 0 or params["thrust_min"] >= params["thrust_max"]:
         raise ValueError("Invalid measured thrust limits")
-    from crazyflow.balloon.config import Config
+    from crazyflow.calibration import validate_model
 
-    Config(model_params=params)  # Same complete physical contract that training consumes.
+    validate_model(params)  # Same complete physical contract that training consumes.
     _check_thrust_inverse(params["rpm2thrust"], params["thrust_max"])
     args.output.parent.mkdir(parents=True, exist_ok=True)
     lines = [

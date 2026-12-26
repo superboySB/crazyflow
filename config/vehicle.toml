@@ -1,6 +1,6 @@
 # 官方 cf21B_500 第一性原理完整默认表，原样导出；尚未针对新增载荷实测。
 # 来源：crazyflow.dynamics.load_params(Dynamics.first_principles, Drone.cf21B_500)。
-# 不含由 J 计算的 J_inv；控制器见 controller.toml，二者分别冻结到 checkpoint。
+# 不含由 J 计算的 J_inv；控制器见 controller.toml，两张表需独立核对。
 [cf21B_500]
 # 世界 ENU 重力，m/s²。
 gravity_vec = [0.0, 0.0, -9.81]

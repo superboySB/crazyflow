@@ -1,107 +1,63 @@
 #!/usr/bin/env bash
-# Docker/JAX device selection shared by every launcher. Requires Bash and Docker only.
-# Auto probes real JAX GPU computation, then falls back to CPU. Forced GPU errors are fatal.
-# The host driver and NVIDIA Container Toolkit must already be installed to expose a GPU.
-if [[ ${CF_COMMON_LOADED:-0} == 1 ]]; then return 0; fi
-CF_COMMON_LOADED=1
+# Shared by the task launcher and the measurement / identification CLI.
 CF_ROOT=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 CF_OUTPUTS=$(realpath -m -- "$CF_ROOT/outputs")
-CF_IMAGE=${CRAZYFLOW_IMAGE:-crazyflow:dani}
-CF_DEVICE_REQUEST=${CF_DEVICE_REQUEST:-auto}
+CF_DEVICE_REQUEST=${CF_DEVICE:-auto}
+cf_die() { printf '%s\n' "$*" >&2; exit 1; }
 
-cf_die() { printf '错误：%s\n' "$*" >&2; exit 1; }
-cf_require_value() { [[ $# -gt 1 && -n $2 && $2 != --* ]] || cf_die "$1 需要一个值。"; }
-cf_docker() {
-  command -v docker >/dev/null || cf_die '请先安装并启动 Docker Engine，然后重新运行 ./dani setup。'
-  docker info >/dev/null 2>&1 || cf_die 'Docker 不可用；请启动 Docker 并检查当前用户的访问权限。'
+cf_image() {
+  command -v docker >/dev/null || cf_die '需要可用的 Docker Engine。'
+  docker info >/dev/null 2>&1 || cf_die '无法访问 Docker Engine，请检查服务及使用权限。'
   mkdir -p "$CF_OUTPUTS"
-}
-cf_build() {
-  cf_docker
-  printf '构建 %s（Python、JAX/CUDA 和 MuJoCo 都在镜像中）…\n' "$CF_IMAGE"
-  docker build -f "$CF_ROOT/.devcontainer/Dockerfile" -t "$CF_IMAGE" "$CF_ROOT"
-}
-cf_ensure_image() {
-  cf_docker
-  if ! docker image inspect "$CF_IMAGE" >/dev/null 2>&1; then cf_build; fi
-}
-cf_select_device() {
-  case "$CF_DEVICE_REQUEST" in auto|cpu|gpu) ;; *) cf_die '--device 只能是 auto、cpu 或 gpu。';; esac
-  local probe_log
-  probe_log=$(mktemp)
-  if [[ $CF_DEVICE_REQUEST != cpu ]]; then
-    printf '检测容器中的 GPU 与 JAX 计算能力…\n'
-    if docker run --rm --init --gpus all --shm-size=2g \
-        --user "$(id -u):$(id -g)" -e JAX_PLATFORMS=cuda "$CF_IMAGE" \
-        python -c 'import jax; import jax.numpy as jnp; assert jax.devices("gpu"); x=jnp.ones((8,8)); (x@x).block_until_ready(); print(jax.devices("gpu"))' \
-        >"$probe_log" 2>&1; then
-      CF_DEVICE=gpu
-      printf '使用 GPU：%s\n' "$(tail -n 1 "$probe_log")"
-      rm -f "$probe_log"
-      return
-    fi
-    if [[ $CF_DEVICE_REQUEST == gpu ]]; then
-      tail -n 8 "$probe_log" >&2
-      rm -f "$probe_log"
-      cf_die '指定的 GPU 不可用；请检查宿主驱动与 NVIDIA Container Toolkit，或使用 --device cpu。'
-    fi
-    printf 'GPU 不可用，自动使用 CPU（训练并行数默认降为 32）。\n'
-    # Retain the actual probe error for troubleshooting without a long startup traceback.
-    cp "$probe_log" "$CF_OUTPUTS/.gpu-probe.log"
+  case "$CF_DEVICE_REQUEST" in
+    auto) if [[ -c /dev/nvidiactl || -c /dev/dxg ]]; then CF_BACKEND=gpu; else CF_BACKEND=cpu; fi ;;
+    cpu|gpu) CF_BACKEND=$CF_DEVICE_REQUEST ;;
+    *) cf_die 'CF_DEVICE 只能是 auto、cpu 或 gpu。' ;;
+  esac
+  CF_IMAGE="crazyflow:thu-$CF_BACKEND"
+  # The GPU image contains all CPU dependencies. Reuse it for offline tests and fitting.
+  if [[ $CF_BACKEND == cpu && ${1:-} != setup ]] &&
+      ! docker image inspect "$CF_IMAGE" >/dev/null 2>&1 &&
+      docker image inspect crazyflow:thu-gpu >/dev/null 2>&1; then
+    CF_IMAGE=crazyflow:thu-gpu
   fi
-  if ! docker run --rm --init --user "$(id -u):$(id -g)" -e JAX_PLATFORMS=cpu \
-      "$CF_IMAGE" python -c 'import jax; import jax.numpy as jnp; (jnp.ones(8)+1).block_until_ready(); print(jax.devices())' \
-      >"$probe_log" 2>&1; then
-    cat "$probe_log" >&2
-    rm -f "$probe_log"
-    cf_die '容器 CPU/JAX 检查失败。请重新运行 ./dani setup。'
+  if [[ ${1:-} == setup ]] || ! docker image inspect "$CF_IMAGE" >/dev/null 2>&1; then
+    docker build --build-arg "BACKEND=$CF_BACKEND" -f "$CF_ROOT/.devcontainer/Dockerfile" \
+      -t "$CF_IMAGE" "$CF_ROOT"
   fi
-  CF_DEVICE=cpu
-  printf '使用 CPU。\n'
-  rm -f "$probe_log"
+  CF_RUN_ARGS=(--rm --init --shm-size=2g --user "$(id -u):$(id -g)"
+    -v "$CF_ROOT:/work:ro" -v "$CF_OUTPUTS:/work/outputs" -v "$CF_OUTPUTS:/outputs"
+    -w /work -e "JAX_COMPILATION_CACHE_DIR=/outputs/.cache/jax-$(id -u)"
+    -e OMP_NUM_THREADS=1 -e OPENBLAS_NUM_THREADS=1)
 }
+
 cf_runtime() {
-  cf_ensure_image
-  cf_select_device
-}
-cf_run_args() {
-  CF_RUN_ARGS=(--rm --init --user "$(id -u):$(id -g)" --shm-size=2g
-    -v "$CF_OUTPUTS:/outputs" --workdir /opt/crazyflow
-    -e "JAX_COMPILATION_CACHE_DIR=/outputs/.cache/jax-$(id -u)"
-    -e JAX_PERSISTENT_CACHE_MIN_COMPILE_TIME_SECS=0)
-}
-cf_container() {
-  cf_run_args
-  if [[ $CF_DEVICE == gpu ]]; then
-    CF_RUN_ARGS+=(--gpus all -e JAX_PLATFORMS=cuda -e MUJOCO_GL=egl)
-  else
-    CF_RUN_ARGS+=(-e JAX_PLATFORMS=cpu -e MUJOCO_GL=osmesa)
+  cf_image "$@"
+  CF_DEVICE=cpu
+  if [[ $CF_BACKEND == gpu ]]; then
+    if docker run --rm --gpus "${CF_GPUS:-all}" -e JAX_PLATFORMS=cuda "$CF_IMAGE" \
+        python -c 'import jax; print(jax.devices("gpu")); (jax.numpy.ones(4)+1).block_until_ready()' >&2; then
+      CF_DEVICE=gpu
+    elif [[ $CF_DEVICE_REQUEST == gpu ]]; then
+      cf_die 'GPU 探测失败，请检查驱动和 NVIDIA Container Toolkit。'
+    else
+      printf 'GPU 探测失败，使用 CPU。\n' >&2
+    fi
   fi
-  docker run "${CF_RUN_ARGS[@]}" "$CF_IMAGE" "$@"
 }
+
 cf_container_cpu() {
-  cf_run_args
-  docker run "${CF_RUN_ARGS[@]}" -e JAX_PLATFORMS=cpu -e MUJOCO_GL=osmesa "$CF_IMAGE" "$@"
+  docker run "${CF_RUN_ARGS[@]}" -e JAX_PLATFORMS=cpu "$CF_IMAGE" "$@"
 }
-cf_container_gui() {
-  [[ -n ${DISPLAY:-} ]] || cf_die '没有 DISPLAY；在 Linux/X11 桌面运行，或使用 ./dani play --headless。'
-  cf_run_args
-  CF_RUN_ARGS+=(--hostname "$(hostname)" -e "DISPLAY=$DISPLAY" -e MUJOCO_GL=glfw
-    -v /tmp/.X11-unix:/tmp/.X11-unix:ro)
+
+cf_container() {
   if [[ $CF_DEVICE == gpu ]]; then
-    CF_RUN_ARGS+=(--gpus all -e JAX_PLATFORMS=cuda
-      -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics,display)
+    docker run "${CF_RUN_ARGS[@]}" --gpus "${CF_GPUS:-all}" -e JAX_PLATFORMS=cuda "$CF_IMAGE" "$@"
   else
-    CF_RUN_ARGS+=(-e JAX_PLATFORMS=cpu)
+    cf_container_cpu "$@"
   fi
-  local xauthority_file=${XAUTHORITY:-$HOME/.Xauthority}
-  if [[ -f $xauthority_file ]]; then
-    CF_RUN_ARGS+=(-e XAUTHORITY=/tmp/host.xauthority -v "$xauthority_file:/tmp/host.xauthority:ro")
-  fi
-  docker run "${CF_RUN_ARGS[@]}" "$CF_IMAGE" "$@"
 }
-# Paths are repository-relative (independent of the caller's cwd). Resolve symlinks
-# before enforcing the single outputs bind mount; never invent other host mounts.
+
 cf_to_host() {
   local path=${1:?path required}
   case "$path" in
@@ -119,48 +75,4 @@ cf_to_container() {
   path=$(cf_to_host "$1") || return
   if [[ $path == "$CF_OUTPUTS" ]]; then printf '/outputs\n';
   else printf '/outputs/%s\n' "${path#"$CF_OUTPUTS/"}"; fi
-}
-cf_new_directory() {
-  mkdir -p "$CF_OUTPUTS"
-  mktemp -d "$CF_OUTPUTS/${1:-run}-$(date +%Y%m%d-%H%M%S)-XXXXXX"
-}
-# Stage the bundled checkpoint inside the sole runtime mount. Example runs never
-# replace the user's latest successful training pointer.
-cf_stage_example_policy() {
-  local source="$CF_ROOT/examples/balloon/policy.npz" directory
-  [[ -f $source && -r $source && -s $source ]] || \
-    cf_die "缺少或无法读取示例策略：$source。请保留 examples/balloon/policy.npz，或先运行 ./dani train。"
-  directory=$(cf_new_directory example-policy) || return
-  cp -- "$source" "$directory/policy.npz" || return
-  printf '%s\n' "$directory/policy.npz"
-}
-cf_record_latest() {
-  local key=${1#.} path pointer_tmp
-  path=$(cf_to_host "$2") || return
-  [[ -d $path && $path != "$CF_OUTPUTS" ]] || cf_die '不能记录无效的结果目录。'
-  case "$key" in latest-policy|latest-evaluation) ;; *) cf_die '无效的最近结果指针。';; esac
-  pointer_tmp=$(mktemp "$CF_OUTPUTS/.$key.XXXXXX")
-  printf '%s\n' "${path#"$CF_OUTPUTS/"}" >"$pointer_tmp"
-  mv -f -- "$pointer_tmp" "$CF_OUTPUTS/.$key"
-}
-cf_latest_directory() {
-  local key=$1 value path
-  [[ -s $CF_OUTPUTS/.$key ]] || cf_die "没有最近成功结果（$key）；请先训练/评测，或显式指定文件。"
-  IFS= read -r value <"$CF_OUTPUTS/.$key"
-  [[ -n $value && $value != /* ]] || cf_die '结果指针无效，请显式指定文件。'
-  path=$(cf_to_host "/outputs/$value") || return
-  [[ -d $path ]] || cf_die "结果目录不存在：$path"
-  printf '%s\n' "$path"
-}
-cf_latest_policy() {
-  local path
-  path=$(cf_latest_directory latest-policy) || return
-  [[ -s $path/policy.npz ]] || cf_die "缺少策略文件：$path/policy.npz"
-  printf '%s\n' "$path"
-}
-cf_latest_evaluation() {
-  local path
-  path=$(cf_latest_directory latest-evaluation) || return
-  [[ -s $path/metrics.json ]] || cf_die "缺少评测文件：$path/metrics.json"
-  printf '%s\n' "$path"
 }

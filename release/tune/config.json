@@ -1,0 +1,15 @@
+{
+  "command": "tune",
+  "weights": "outputs/train/best.npz",
+  "out": "outputs/tune",
+  "iterations": 50,
+  "pairs": 12,
+  "episodes": 48,
+  "validation_size": 512,
+  "seed": 555,
+  "sigma": 0.02,
+  "source_update": 700,
+  "validation_seed": 11111,
+  "device": "cuda:0",
+  "jax": "0.12.0.1"
+}
