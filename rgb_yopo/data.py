@@ -72,10 +72,34 @@ def random_boxes(key, batch):
     return jnp.concatenate((walls, blocks), 1)
 
 
-def sample(key, batch, rgb=True, splat_count=0):
+def illuminate(key, previous, current, last, pos, other, rot, old_depth, depth):
+    """Shared random illumination fields anchored in the world, never in the image."""
+    u = jax.random.uniform(key, (len(pos), 10))
+    gain = (0.62 + 0.72 * u[:, :1]) * (0.72 + 0.56 * u[:, 1:4])
+    axis = (u[:, 4:7] - 0.5) * 7
+    phase = u[:, 7] * 6.28
+    strength = jnp.where(u[:, 8] < 0.35, 0, u[:, 8] * 0.65)
+
+    def light(image, p, rotation, z):
+        proj = (rotation.mT @ axis[..., None])[..., 0]
+        angle = jnp.einsum("hwc,bc->bhw", world.RAYS, proj) * z
+        angle += (phase + (p * axis).sum(-1))[:, None, None]
+        shadow = jnp.clip(2 * jnp.sin(angle) + 0.5, 0, 1) * (z < world.FAR)
+        gain_map = gain[:, None, None] * (1 - strength[:, None, None] * shadow)[..., None]
+        return jnp.where((u[:, 9] < 0.24)[:, None, None, None], image, image * gain_map)
+
+    return light(previous, last, other, old_depth), light(current, pos, rot, depth)
+
+
+def sample(key, batch, rgb=True, splat_count=0, robust=False, materials=False):
     geometry, state, perturb = jax.random.split(key, 3)
     boxes = random_boxes(geometry, batch)
     u = jax.random.uniform(state, (batch, 16), minval=-1, maxval=1)
+    if robust:
+        # Include sparser views and endpoints approaching from a wider bearing.
+        leave = 3 + (14 * jnp.clip(u[:, 15] + 1, 0, 1)).astype(int)
+        far = jnp.arange(17) >= leave[:, None]
+        boxes = boxes.at[:, 2:, 0].add(far * 80.0)
     pos = jnp.stack((0 * u[:, 0], 0 * u[:, 0], 1.75 + u[:, 0] * 1.05), -1)
     idle = u[:, 1:2] < -0.75
     v = jnp.where(idle, 0, jnp.array([1.48, 0, 0]) + u[:, 2:5] * jnp.array([1.6, 0.99, 0.58]))
@@ -87,6 +111,11 @@ def sample(key, batch, rgb=True, splat_count=0):
     rot = Rotation.from_euler("xyz", angles).as_matrix()
     goal = jnp.stack((1 + u[:, 11] * 0.12, 0.55 * u[:, 12], 0.23 * u[:, 13]), -1)
     goal *= jnp.minimum(5.0, 5 + 5 * u[:, 14:15])
+    if robust:
+        near = jax.random.uniform(jax.random.fold_in(key, 20), (batch, 3))
+        bearing = (near[:, 0] - 0.5) * 2.5
+        local = jnp.stack((jnp.cos(bearing), jnp.sin(bearing), u[:, 13] * 0.42), -1)
+        goal = jnp.where(near[:, 1:2] < 0.24, local * (0.45 + 1.85 * near[:, 2:]), goal)
     obs = jnp.stack((v, a, goal), 1) @ rot
     current, depth = jax.vmap(world.render)(boxes, pos, rot)
     values = dict(boxes=boxes, pos=pos, rot=rot, obs=obs, depth=depth)
@@ -96,7 +125,19 @@ def sample(key, batch, rgb=True, splat_count=0):
         other = Rotation.from_euler(
             "xyz", angles + jnp.where(idle, 0, delta[:, :3] * 0.045)
         ).as_matrix()
-        previous, _ = jax.vmap(world.render)(boxes, last, other)
+        previous, old_depth = jax.vmap(world.render)(boxes, last, other)
+        if materials:
+            # Vary the strength of texture and colour. Both views use the same
+            # finish. Splat examples below still retain their original textures.
+            mix = jax.random.uniform(jax.random.fold_in(key, 27), (batch, 1, 1, 1))
+            mix = jnp.clip((mix - 0.35) * 5, 0, 1)
+
+            def recolor(image, p, rotation):
+                gray, _ = jax.vmap(world.untextured)(boxes, p, rotation)
+                return image + mix * (gray - image)
+
+            previous = recolor(previous, last, other)
+            current = recolor(current, pos, rot)
         if splat_count:
             # Only the visual input changes. The registered solid scene supervises
             # both the depth expert and ESDF, independent of Gaussian opacity.
@@ -111,6 +152,18 @@ def sample(key, batch, rgb=True, splat_count=0):
 
             previous = replace(previous, last, other)
             current = replace(current, pos, rot)
+        if robust:
+            previous, current = illuminate(
+                jax.random.fold_in(key, 21),
+                previous,
+                current,
+                last,
+                pos,
+                other,
+                rot,
+                old_depth,
+                depth,
+            )
         images = jnp.stack((previous, current), 1)
         gain = 1 + (delta[:, 3:6] * 0.035 + delta[:, 6:] * 0.075)
         values.update(

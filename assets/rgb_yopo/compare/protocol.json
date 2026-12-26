@@ -1,0 +1,38 @@
+{
+  "split": "test",
+  "batch": 16,
+  "ticks_hz": 150,
+  "tolerance": 0.75,
+  "radius": 0.1,
+  "seconds": [
+    25,
+    50
+  ],
+  "jax": "0.12.0.1",
+  "device": "NVIDIA GeForce RTX 4070 Ti SUPER",
+  "precision": "highest",
+  "flags": "--xla_gpu_autotune_level=0",
+  "physics": "1915a1c32c894bbc054ed35f46f0e669d7412ca285e2b947ba7c22094055d754",
+  "weights": {
+    "robust": "e7a6a72b3265c9a501ad02fd2a01b23f2de31952aff370b6477ff3b4f046db23",
+    "robust15": "e7a6a72b3265c9a501ad02fd2a01b23f2de31952aff370b6477ff3b4f046db23",
+    "robust_shade": "e7a6a72b3265c9a501ad02fd2a01b23f2de31952aff370b6477ff3b4f046db23",
+    "robust_matte": "e7a6a72b3265c9a501ad02fd2a01b23f2de31952aff370b6477ff3b4f046db23",
+    "robust_splat": "e7a6a72b3265c9a501ad02fd2a01b23f2de31952aff370b6477ff3b4f046db23",
+    "rgb": "3b80a11a2f3348161da9e77c59fd384c23d550f83b5ba603adfa05604b37d748",
+    "rgb15": "3b80a11a2f3348161da9e77c59fd384c23d550f83b5ba603adfa05604b37d748",
+    "shade": "3b80a11a2f3348161da9e77c59fd384c23d550f83b5ba603adfa05604b37d748",
+    "matte": "3b80a11a2f3348161da9e77c59fd384c23d550f83b5ba603adfa05604b37d748",
+    "splat": "3b80a11a2f3348161da9e77c59fd384c23d550f83b5ba603adfa05604b37d748",
+    "teacher": "ca11a999d729c0348a8b3d9d2a9e605dddffb5b0243b95dff326e388101c6438",
+    "ppo": "aa22c24446581c9c65ce025b0337b5faa0e01d29345bfd289b3bcb12d941a5bc",
+    "scale": "8c02704696f18e3aa1212ce58e3dcbed9633177d448e1323a0e60d2c601eb105",
+    "jepa": "04bf1f937aff8e7fc1bf498f0939c22074216ed77f936050eec199480968db65",
+    "bc": "a051b56480ed9d1a4bc794a444219a7e903a3a0e0763f144df4a251fa86e16e2",
+    "yopo5": "03ddc17211c2e87e039d3e633a0020a3367d44f92eed89542a5e6be31b19c055",
+    "yopo5_15": "03ddc17211c2e87e039d3e633a0020a3367d44f92eed89542a5e6be31b19c055",
+    "epoch50_5": "2a23bc41a6e29985db58b383512a7ef61a1827d391fc721739816ed081ef7af6",
+    "yopo": "03ddc17211c2e87e039d3e633a0020a3367d44f92eed89542a5e6be31b19c055",
+    "epoch50": "2a23bc41a6e29985db58b383512a7ef61a1827d391fc721739816ed081ef7af6"
+  }
+}

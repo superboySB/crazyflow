@@ -1,0 +1,26 @@
+{
+  "out": "outputs/paired/material",
+  "steps": [
+    12000,
+    9600,
+    4000
+  ],
+  "batch": 96,
+  "splats": 12,
+  "lr": 0.0005,
+  "interval": 200,
+  "save_every": 2000,
+  "seed": 3941,
+  "expert": "assets/rgb_yopo/model/expert.npz",
+  "init_rgb": "assets/rgb_yopo/model/transfer.npz",
+  "pairs": null,
+  "transfer": null,
+  "depth_weight": 0.5,
+  "materials": true,
+  "adapt_progress": 1.0,
+  "robust": true,
+  "single": false,
+  "baseline": false,
+  "jax": "0.12.0.1",
+  "device": "cuda:0"
+}

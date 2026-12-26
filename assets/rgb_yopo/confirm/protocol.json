@@ -1,0 +1,35 @@
+{
+  "split": "confirm",
+  "batch": 16,
+  "ticks_hz": 150,
+  "tolerance": 0.75,
+  "radius": 0.1,
+  "seconds": [
+    25,
+    50
+  ],
+  "jax": "0.12.0.1",
+  "device": "NVIDIA GeForce RTX 4070 Ti SUPER",
+  "precision": "highest",
+  "flags": "--xla_gpu_autotune_level=0",
+  "physics": "1915a1c32c894bbc054ed35f46f0e669d7412ca285e2b947ba7c22094055d754",
+  "weights": {
+    "material": "9caefc64c4f8048357b468d5a4eab6b286697e0027fae8d3c5ad171400816cbf",
+    "material_matte": "9caefc64c4f8048357b468d5a4eab6b286697e0027fae8d3c5ad171400816cbf",
+    "robust": "e7a6a72b3265c9a501ad02fd2a01b23f2de31952aff370b6477ff3b4f046db23",
+    "robust_matte": "e7a6a72b3265c9a501ad02fd2a01b23f2de31952aff370b6477ff3b4f046db23",
+    "ppo": "aa22c24446581c9c65ce025b0337b5faa0e01d29345bfd289b3bcb12d941a5bc",
+    "scale": "8c02704696f18e3aa1212ce58e3dcbed9633177d448e1323a0e60d2c601eb105",
+    "yopo5": "03ddc17211c2e87e039d3e633a0020a3367d44f92eed89542a5e6be31b19c055",
+    "jepa": "04bf1f937aff8e7fc1bf498f0939c22074216ed77f936050eec199480968db65",
+    "bc": "a051b56480ed9d1a4bc794a444219a7e903a3a0e0763f144df4a251fa86e16e2",
+    "material_shade": "9caefc64c4f8048357b468d5a4eab6b286697e0027fae8d3c5ad171400816cbf",
+    "material_splat": "9caefc64c4f8048357b468d5a4eab6b286697e0027fae8d3c5ad171400816cbf",
+    "rgb": "3b80a11a2f3348161da9e77c59fd384c23d550f83b5ba603adfa05604b37d748",
+    "shade": "3b80a11a2f3348161da9e77c59fd384c23d550f83b5ba603adfa05604b37d748",
+    "matte": "3b80a11a2f3348161da9e77c59fd384c23d550f83b5ba603adfa05604b37d748",
+    "splat": "3b80a11a2f3348161da9e77c59fd384c23d550f83b5ba603adfa05604b37d748",
+    "robust_shade": "e7a6a72b3265c9a501ad02fd2a01b23f2de31952aff370b6477ff3b4f046db23",
+    "robust_splat": "e7a6a72b3265c9a501ad02fd2a01b23f2de31952aff370b6477ff3b4f046db23"
+  }
+}

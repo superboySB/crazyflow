@@ -21,7 +21,7 @@ def clearance(boxes, points):
     return jnp.min(outside + inside, -1) - RADIUS
 
 
-def render(boxes, pos, rot):
+def render(boxes, pos, rot, *, matte=False):
     """First surface intersection. Depth is optical Z in metres, RGB is [0,1]."""
     rays = RAYS @ rot.T
     inv = 1 / jnp.where(jnp.abs(rays) < 1e-7, 1e-7, rays)
@@ -36,6 +36,12 @@ def render(boxes, pos, rot):
     xyz = pos + rays * depth[..., None]
     face = (jnp.abs(xyz - hit[..., :3]) - hit[..., 3:6]).argmax(-1)
     light = jnp.array([0.9, 0.75, 1.0])[face]
+    if matte:
+        # An independent appearance test with no grid, seams or colour cues.
+        gray = jnp.mean(hit[..., 6:], -1) * light
+        gray = 0.85 + (gray - 0.85) * jnp.exp(-0.055 * depth)
+        gray = jnp.where(depth < FAR, gray, 0.85)
+        return jnp.broadcast_to(gray[..., None], xyz.shape), depth
     # Texture is attached to the surface in world metres, shared across frames.
     uv = jnp.where(face[..., None] == jnp.arange(3), 0.25, xyz)
     checker = jnp.floor(uv * 2).sum(-1) % 2
@@ -44,6 +50,10 @@ def render(boxes, pos, rot):
     sky = jnp.asarray(SKY)
     color = sky + (albedo - sky) * jnp.exp(-0.055 * depth[..., None])
     return jnp.where((depth < FAR)[..., None], color, sky), depth
+
+
+def untextured(boxes, pos, rot):
+    return render(boxes, pos, rot, matte=True)
 
 
 def scene(name, seed):
@@ -111,3 +121,13 @@ def scene(name, seed):
                 [(0.75, 0.40, 0.16), (0.21, 0.42, 0.64), (0.58, 0.58, 0.54)][i % 3],
             )
     return np.asarray(boxes, "f"), np.array([0, 0, 1.6], "f"), np.array([14, 0, 1.6], "f")
+
+
+def shade(boxes, pos, rot):
+    """Test-only appearance shift. Fixed world-space light bands and cool twilight."""
+    image, depth = render(boxes, pos, rot)
+    p = pos + (RAYS @ rot.T) * depth[..., None]
+    light = 0.66 + 0.27 * jnp.tanh(3 * jnp.cos(p[..., 0] * 3.1 + p[..., 1] * 1.8 + p[..., 2]))
+    light = jnp.where(depth >= FAR, 0.88, light)
+    color = image * jnp.array([0.76, 0.91, 1.17]) * light[..., None]
+    return jnp.clip(color, 0, 1), depth

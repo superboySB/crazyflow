@@ -112,14 +112,15 @@ def choose(pred, obs):
     return curve, cost, shortlist(pred[..., 9], cost)
 
 
-def objective(pred, obs, boxes, pos, rot):
+def objective(pred, obs, boxes, pos, rot, progress=1.0):
     """Supervise endpoints, collision-free top-K logits and detached collision costs."""
     curve, estimated, choice = choose(pred, obs)
     smooth, goal = analytic(curve, obs[:, 2])
     xyz = (POINTS @ curve) @ rot[:, None].mT + pos[:, None, None]
     distance = jax.vmap(clearance)(boxes, xyz)
     collision = jnp.exp((MARGIN - distance) / DECAY).mean(-1)
-    total = smooth + goal + collision
+    # Upweight progress for endpoint supervision only. Keep the deployed cost fixed.
+    total = smooth + progress * goal + collision
     safe = distance.min(-1) > 0
     positive = jax.lax.top_k(jnp.where(safe, -total, -jnp.inf), TOP_K)[1]
     labels = jnp.sum(jax.nn.one_hot(positive, COUNT), 1) * safe
@@ -134,6 +135,6 @@ def objective(pred, obs, boxes, pos, rot):
         risk=risk,
         chosen_cost=total[ids].mean(),
         safe=safe[ids].mean(),
-        cost_error=jnp.abs(estimated[ids] - total[ids]).mean(),
+        cost_error=jnp.abs(estimated[ids] - (smooth + goal + collision)[ids]).mean(),
     )
     return total.mean() + selection + risk, metrics

@@ -24,7 +24,7 @@ def partition(stage, params):
     return ({k: params[k] for k in keys}, {k: p for k, p in params.items() if k not in keys})
 
 
-def objective(stage, params, batch, depth_weight=0.5, single=False):
+def objective(stage, params, batch, depth_weight=0.5, single=False, progress=1.0):
     if stage == "expert":
         h = model.teacher(params["depth"], batch["depth"])
     else:
@@ -37,7 +37,14 @@ def objective(stage, params, batch, depth_weight=0.5, single=False):
         target = jax.lax.stop_gradient(model.teacher(params["depth"], batch["depth"]))
         return model.supervision(params["auxiliary"], h, target, batch["depth"], depth_weight)
     pred = model.predict(params["plan"], h, batch["obs"])
-    return planner.objective(pred, batch["obs"], batch["boxes"], batch["pos"], batch["rot"])
+    return planner.objective(
+        pred,
+        batch["obs"],
+        batch["boxes"],
+        batch["pos"],
+        batch["rot"],
+        progress if stage == "adapt" else 1.0,
+    )
 
 
 def run_stage(args, params, stage, updates, offset):
@@ -57,11 +64,15 @@ def run_stage(args, params, stage, updates, offset):
     pairs = data.load_pairs(args.pairs) if args.pairs and stage == "transfer" else None
 
     def loss(p, frozen, batch):
-        return objective(stage, {**p, **frozen}, batch, args.depth_weight, args.single)
+        return objective(
+            stage, {**p, **frozen}, batch, args.depth_weight, args.single, args.adapt_progress
+        )
 
     @jax.jit
     def update(p, state, frozen, key, pairs):
-        batch = data.sample(key, args.batch, stage != "expert", args.splats)
+        batch = data.sample(
+            key, args.batch, stage != "expert", args.splats, args.robust, args.materials
+        )
         if pairs is not None:
             batch = data.mix_pairs(batch, pairs, jax.random.fold_in(key, 37))
         (value, stats), grad = jax.value_and_grad(loss, has_aux=True)(p, frozen, batch)
@@ -127,6 +138,18 @@ def main():
     p.add_argument("--transfer", type=Path, help="Skip II using transfer.npz (also pass --expert)")
     p.add_argument("--depth-weight", type=float, default=0.5)
     p.add_argument(
+        "--materials", action="store_true", help="Randomly fade textured surfaces to matte gray"
+    )
+    p.add_argument(
+        "--adapt-progress",
+        type=float,
+        default=1.0,
+        help="Stage III training multiplier for endpoint guidance",
+    )
+    p.add_argument(
+        "--robust", action="store_true", help="Vary illumination, density and local goal bearing"
+    )
+    p.add_argument(
         "--single", action="store_true", help="Repeat current frame and remove relative motion"
     )
     p.add_argument(
@@ -143,7 +166,10 @@ def main():
         p.error("splats must be within 0..batch")
     if (
         args.depth_weight < 0
-        or min(*args.steps, args.batch, args.interval, args.save_every, args.lr) <= 0
+        or min(
+            *args.steps, args.batch, args.interval, args.save_every, args.lr, args.adapt_progress
+        )
+        <= 0
     ):
         p.error("training budgets, learning rate and intervals must be positive")
     if (args.transfer and not args.expert) or (args.baseline and (args.expert or args.transfer)):

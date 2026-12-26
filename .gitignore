@@ -29,3 +29,9 @@ events.out.tfevents.*
 !assets/rgb_yopo/*/tensorboard/events.out.tfevents.*
 !assets/rgb_yopo/full.mp4
 !assets/rgb_yopo/splat.mp4
+!assets/rgb_yopo/compare/ppo.npz
+!assets/rgb_yopo/compare/scale.npz
+!assets/rgb_yopo/compare/scale_jepa.npz
+!assets/rgb_yopo/compare/scale_bc.npz
+!assets/rgb_yopo/compare/pairs.mp4
+!assets/rgb_yopo/confirm/matte.mp4

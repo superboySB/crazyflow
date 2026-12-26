@@ -67,7 +67,7 @@ def test_frozen_checkpoints_and_protocols():
 
 
 def test_published_tensorboard_matches_training_logs():
-    for name in ("model", "baseline", "single", "temporal"):
+    for name in ("model", "baseline", "single", "temporal", "robust", "material"):
         run = ROOT / name
         records = [json.loads(line) for line in (run / "training.jsonl").read_text().splitlines()]
         a, b, _ = json.loads((run / "config.json").read_text())["steps"]

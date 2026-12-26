@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Extract both fixed JAX checkpoints from an existing checkout without switching branches.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")"
+commit=961dea95ffe161fdae2304bfdf40e63aa98fd06b
+if ! git cat-file -e "$commit^{commit}" 2>/dev/null; then
+    echo "Missing dani-yopo commit. Run git fetch --depth=1 --no-tags origin $commit and retry." >&2
+    exit 1
+fi
+
+mkdir -p data/rgb_yopo
+tmp=$(mktemp -d data/rgb_yopo/yopo-XXXXXX)
+trap 'rm -f "$tmp/model"; rmdir "$tmp"' EXIT
+extract_checkpoint() {
+    local file="data/rgb_yopo/$1" object="$commit:assets/yopo/$2"
+    if [[ -e "$file" ]]; then
+        if [[ "$(git hash-object --no-filters "$file")" != "$(git rev-parse "$object")" ]]; then
+            echo "Unexpected existing file: $file. Move it aside and retry." >&2
+            exit 1
+        fi
+        echo "$file already verified"
+        return
+    fi
+    git show "$object" >"$tmp/model"
+    [[ "$(git hash-object --no-filters "$tmp/model")" == "$(git rev-parse "$object")" ]]
+    mv "$tmp/model" "$file"
+    echo "Wrote $file"
+}
+extract_checkpoint yopo-default.npz jax/policy.npz
+extract_checkpoint yopo-epoch50.npz epoch50/epoch50.npz

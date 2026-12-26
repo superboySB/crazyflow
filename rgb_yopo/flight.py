@@ -51,7 +51,13 @@ def make_step(speed, camera, mode):
     def plan(params, state, goal, scene):
         x, ref, yaw = state.x, state.ref, state.yaw
         pos, rot = x[:, :3], ph.rotation(x)
-        image, depth = jax.vmap(world.render if camera == "ray" else splat.render)(scene, pos, rot)
+        renderer = {
+            "ray": world.render,
+            "shade": world.shade,
+            "matte": world.untextured,
+            "splat": splat.render,
+        }[camera]
+        image, depth = jax.vmap(renderer)(scene, pos, rot)
         # Match the stored camera frame exactly, including integer quantization.
         pixels = jnp.rint(255 * image).astype(jnp.uint8)
         pose = data.relative_pose(state.last_pos, state.last_rot, pos, rot)

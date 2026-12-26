@@ -10,7 +10,7 @@ usage() {
 ./rgb-yopo evaluate --scene forest --out outputs/first
 GPU=0 ./rgb-yopo train --splats 12 --out outputs/model
 ./rgb-yopo tensorboard --logdir assets/rgb_yopo
-Commands: train evaluate viewer analyze infer suite export collect hall test python tensorboard
+Commands: train evaluate viewer analyze infer suite export collect hall compare scorecard reel test python tensorboard
 Optional: GPU=cpu|0, CRAZYFLOW_PARAMS=outputs/measurements/physical.toml, TENSORBOARD_PORT=6006
 HELP
 }
@@ -29,8 +29,8 @@ case "$action" in
         exec docker build --build-arg "DEVICE=$1" -t "crazyflow:rgb-yopo-$1" \
             -f docker/crazyflow.Dockerfile .
         ;;
-    train|evaluate|viewer|analyze|infer|suite|export|collect|hall)
-        case "$action" in evaluate|suite|infer|export|analyze|hall) fixed_eval=1 ;; esac
+    train|evaluate|viewer|analyze|infer|suite|export|collect|hall|compare|scorecard|reel)
+        case "$action" in evaluate|suite|infer|export|analyze|hall|compare|scorecard|reel) fixed_eval=1 ;; esac
         set -- -m "rgb_yopo.$action" "$@"
         ;;
     test) fixed_eval=1; set -- -m pytest -q tests/test_rgb_*.py "$@" ;;

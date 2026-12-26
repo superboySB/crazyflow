@@ -142,7 +142,7 @@ def arguments(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--model", type=Path, default=infer.DEFAULT)
     p.add_argument("--mode", choices=["rgb", "depth", "single"], default="rgb")
-    p.add_argument("--camera", choices=["ray", "splat"], default="ray")
+    p.add_argument("--camera", choices=["ray", "shade", "matte", "splat"], default="ray")
     p.add_argument("--scene", nargs="+", choices=world.SCENES)
     p.add_argument("--seed", type=int, default=7300)
     p.add_argument("--episodes", type=int, default=1, help="per scene")
