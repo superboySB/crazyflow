@@ -221,6 +221,26 @@ def encoder(path):
         raise RuntimeError(f"ffmpeg exited with {process.returncode}")
 
 
+def arena_view(m, data, renderer, track, quat, oc, i):
+    """One frame, shared by the single-policy and paired replay."""
+    data.mocap_pos[:] = track[i]
+    data.mocap_quat[:3] = np.roll(quat[i], 1, -1)
+    mj.mj_forward(m, data)
+    renderer.update_scene(data, camera="field")
+    for a, color in enumerate(COLORS):
+        for j in range(max(i - 76, 3), i, 4):
+            segment(
+                renderer.scene,
+                track[j, a],
+                track[j + 4, a],
+                0.004,
+                rgba(color, 0.83 - 0.008 * (i - j)),
+            )
+        if a < 3 and not oc[i, a] and np.linalg.norm(track[i, a] - track[i, 3]) < 0.30:
+            segment(renderer.scene, track[i, a], track[i, 3], 0.005, rgba("#70FFD1"))
+    return renderer.render()
+
+
 def movie(file, label, suite, cyl, trajectory):
     scores, pos, quat, vel, prey, oc, *_ = trajectory
     track = np.concatenate([pos, prey], axis=1)
@@ -237,23 +257,9 @@ def movie(file, label, suite, cyl, trajectory):
     thumbnails = []
     with mj.Renderer(m, height=720, width=800) as renderer, encoder(file) as writer:
         for i in range(3, 800, 4):
-            data.mocap_pos[:] = track[i]
-            data.mocap_quat[:3] = np.roll(quat[i], 1, -1)
-            mj.mj_forward(m, data)
-            renderer.update_scene(data, camera="field")
-            for a, color in enumerate(COLORS):
-                for j in range(max(i - 76, 3), i, 4):
-                    segment(
-                        renderer.scene,
-                        track[j, a],
-                        track[j + 4, a],
-                        0.004,
-                        rgba(color, 0.83 - 0.008 * (i - j)),
-                    )
-                if a < 3 and not oc[i, a] and np.linalg.norm(track[i, a] - track[i, 3]) < 0.30:
-                    segment(renderer.scene, track[i, a], track[i, 3], 0.005, rgba("#70FFD1"))
+            view = arena_view(m, data, renderer, track, quat, oc, i)
             frame = hud(
-                renderer.render(),
+                view,
                 label,
                 suite,
                 i,

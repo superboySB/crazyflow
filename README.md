@@ -1,6 +1,8 @@
 # 三架 Crazyflie 围捕一个会躲避的目标
 
-**四个标准场景全部捕获。** 给初始位置、姿态、机体质量、推力、电机响应和风同时加扰动，在独立种子下复飞 512 个强扰动回合，全部满足捕获条件，且三机在完整 8 秒内都没有触发碰撞或越界判据。改用随机网格重新摆柱后，494/512 捕获，其中 428/512 全程无违规。[查看所有评测数据](release/scores.json)
+[多智能体对比](#多智能体对比) · [Docker 复飞](#复飞) · [辨识教程](docs/identification.md)
+
+**BPTT 速度内环加 ES 引导，在四个标准场景全部捕获。** 给初始位置、姿态、机体质量、推力、电机响应和风同时加扰动，在独立种子下复飞 512 个强扰动回合，全部满足捕获条件，且三机在完整 8 秒内都没有触发碰撞或越界判据。改用随机网格重新摆柱后，494/512 捕获，其中 428/512 全程无违规。[查看所有评测数据](release/scores.json)
 
 ![强扰动下四场仿真轨迹的 MuJoCo 同步回放](docs/media/stress-0.gif)
 
@@ -14,6 +16,34 @@
 | [双排通道 · passage](docs/media/stress-passage-0.mp4) | 2.27 s | 128/128 | 2.37 s |
 
 [另看随机网格超时案例](docs/media/grid-wall-17.mp4)。这次从 `wall` 的三机位置出发，柱子重新抽样。8 秒内最近距离约 1.00 m，全程无违规，依旧没捕获。GitHub 若未内嵌播放 MP4，可点文件页的下载按钮。
+
+## 多智能体对比
+
+在相同的 50 Hz 速度内环上重训三套 10 Hz 导航策略，检验 [MA-BPTT](https://mabptt.github.io/) 的模型内反向传播对三机围捕的影响。三组都从同一套初始引导规则起步，不使用上面的 ES 引导权重。
+
+**在这组追逃实验中，MAPPO 的平均全程无违规捕获率更高。** 五个配对训练种子各用同一组 768 个独立测试初态，MA-BPTT 比 MAPPO 低 2.89 个百分点，在一个种子上领先。按场景拆开，MA-BPTT 在随机网格领先 4.61 个百分点，在强扰动组落后 10.78 个百分点。每次训练的策略决策数均为 6,553,600，计时包含验证和一次世界模型采集与拟合，另计策略预编译。
+
+| 导航训练方法 | 全程无违规捕获率，均值 ± 样本标准差 | 捕获率 | 平均首捕 | 平均耗时 |
+|---|---:|---:|---:|---:|
+| MAPPO，Crazyflow 采样 | 68.20 ± 2.34% | 89.97% | 3.72 s | 56.57 s |
+| MA-BPTT，冻结单机模型中的团队反传 | 65.31 ± 1.21% | 81.67% | 4.21 s | 35.25 s |
+| MAPPO-WM，同一冻结模型中采样 | 67.27 ± 1.84% | 88.75% | 3.80 s | 21.91 s |
+
+三组测试均回到 Crazyflow 完整动力学。在相同模型中，PPO 采样更新本次更快，平均全程无违规捕获率也高于 MA-BPTT。三机任务和有限种子不足以推断大规模多智能体任务的排序。
+
+![五个配对训练种子的验证曲线与独立测试](docs/media/marl/curves.png)
+
+[完整实验与 Docker 命令](docs/marl.md) · [模型、15 组策略权重和 TensorBoard](release/marl) · [柱墙同场回放](docs/media/marl/stress-wall.mp4) · [窄缝](docs/media/marl/stress-narrow_gap.mp4) · [随机网格](docs/media/marl/grid-random.mp4)
+
+完成下一节的 Docker 配置后，用以下命令单独复算对比结果。
+
+```bash
+CF_DEVICE=cpu ./dani compare evaluate --root release/marl
+CF_DEVICE=cpu ./dani compare curves --root release/marl
+CF_DEVICE=cpu ./dani compare video --root release/marl
+```
+
+<a id="复飞"></a>
 
 ## 1　配置 Docker 并复飞
 
@@ -43,7 +73,7 @@ CF_DEVICE=cpu ./dani video
 
 ## 2　理解策略与动力学
 
-任务来自 [THU-UAV 的 Multi-UAV Pursuit-Evasion](https://github.com/thu-uav/Multi-UAV-pursuit-evasion/tree/c1041e822e3e0fafbaad687de4e5093db0742e0b)。本分支复现其三机追捕、柱体遮挡、目标反应与四种布局，沿用 [dani](https://github.com/superboySB/crazyflow/tree/dani) 的 43.4 g `cf21B_500`、完整旋翼动力学、Mellinger 姿态控制和辨识流程。策略从零训练，使用 BPTT 和进化策略搜索。原论文的 MAPPO、预测网络、Isaac 环境和实机部署不在本次复现范围内。
+任务来自 [THU-UAV 的 Multi-UAV Pursuit-Evasion](https://github.com/thu-uav/Multi-UAV-pursuit-evasion/tree/c1041e822e3e0fafbaad687de4e5093db0742e0b)。本分支复现其三机追捕、柱体遮挡、目标反应与四种布局，沿用 [dani](https://github.com/superboySB/crazyflow/tree/dani) 的 43.4 g `cf21B_500`、完整旋翼动力学、Mellinger 姿态控制和辨识流程。下图所示的主策略从零训练，使用 BPTT 和进化策略搜索。独立对比实验另行实现了 JAX MAPPO 与 MA-BPTT，未移植上游预测网络、Isaac 环境和实机部署。
 
 ```mermaid
 flowchart TB

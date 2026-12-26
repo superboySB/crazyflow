@@ -1,10 +1,25 @@
 """Closed-loop cooperative ring search, intercept and local velocity constraints."""
 
+import jax
 import jax.numpy as jnp
 
-from .task import nearby, norm
+from .task import nearby
+from .task import norm as _norm
 
 DIM = 26
+
+
+@jax.custom_jvp
+def norm(v):
+    return _norm(v)
+
+
+@norm.defjvp
+def norm_jvp(primals, tangents):
+    # Self-self displacements are exactly zero. Choose the zero subgradient there.
+    (v,), (dv,) = primals, tangents
+    length = _norm(v)
+    return length, jnp.sum(v * dv, -1) / jnp.maximum(length, 1e-8)
 
 
 def unit(v):

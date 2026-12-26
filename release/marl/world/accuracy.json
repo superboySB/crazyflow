@@ -1,0 +1,13 @@
+{
+  "step": 15600,
+  "model/position_rmse_1": 0.002089665737003088,
+  "model/position_rmse_10": 0.022112812846899033,
+  "model/position_rmse_20": 0.03585886210203171,
+  "model/position_rmse_5": 0.01510071661323309,
+  "model/position_rmse_80": 0.0852920338511467,
+  "model/velocity_rmse_1": 0.03760374337434769,
+  "model/velocity_rmse_10": 0.05942055210471153,
+  "model/velocity_rmse_20": 0.06963322311639786,
+  "model/velocity_rmse_5": 0.05478900298476219,
+  "model/velocity_rmse_80": 0.06396438926458359
+}

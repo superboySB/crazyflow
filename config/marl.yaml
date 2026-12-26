@@ -1,0 +1,23 @@
+seeds: [73, 211, 811, 1201, 1801]
+batch: 256
+updates: 320
+validate_every: 16
+validation: 128
+model:
+  seed: 87251
+  train_worlds: 768
+  valid_worlds: 256
+  updates: 16000
+  batch: 512
+  horizon: 8
+  lr: 0.001
+mappo:
+  lr: 0.00035
+  value_lr: 0.001
+  epochs: 4
+  minibatches: 8
+  clip: 0.20
+  gae_lambda: 0.95
+mabptt:
+  lr: 0.001
+  horizon: 10

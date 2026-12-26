@@ -9,6 +9,7 @@ case "${1:-help}" in
 用法  ./dani 命令 [参数]
   setup                   构建镜像并检查 JAX、机体参数与 MuJoCo
   identify --help         查看机体测量和辨识步骤
+  compare --help          MA-BPTT 和 MAPPO 配对训练、评测与回放
   train --help            查看训练参数
   evaluate --help         查看评测参数
   curves --help           从 TensorBoard 日志绘制训练曲线
@@ -56,6 +57,7 @@ print("cf21B_500", load_calibration()[0]["mass"], "kg")'
     fi
     cf_container_cpu python -m pytest -q -p no:cacheprovider "$@"
     ;;
+  compare) shift; cf_runtime; cf_container python -m pursuit.marl "$@" ;;
   python) cf_runtime; cf_container "$@" ;;
   *) cf_runtime; cf_container python -m "$task" "$@" ;;
 esac
