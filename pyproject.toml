@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "crazyflow"
 dynamic = ["version"]
-description = "Agile aerial cinematography with Crazyflow rotor dynamics and JAX."
+description = "Monocular trajectory planning with Crazyflow rotor dynamics and JAX."
 authors = [{ name = "Martin Schuck" }, { name = "Marcel Rath" }]
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -13,12 +13,10 @@ requires-python = ">=3.12"
 dependencies = [
     "numpy==2.5.5",
     "scipy==1.18.1",
-    "ruckig==0.19.4",
     "jax==0.12.0.1",
     "optax==0.2.9",
     "pillow==13.0.0",
     "matplotlib==3.11.2",
-    "imageio==2.38.2",
     "imageio-ffmpeg==0.8.1",
     "tensorboard==2.21.0",
     "protobuf==7.36.2",
@@ -29,21 +27,20 @@ gpu = ["jax[cuda12]==0.12.0.1"]
 test = ["pytest==9.2.0", "ruff==0.17.6"]
 
 [project.urls]
-Repository = "https://github.com/superboySB/crazyflow/tree/dani_aerial_cinematography"
+Repository = "https://github.com/superboySB/crazyflow/tree/dani-rgb-yopo"
 Upstream = "https://github.com/learnsyslab/crazyflow"
 
 [tool.setuptools.packages]
-find = { include = ["crazyflow*", "cinema*"] }
+find = { include = ["crazyflow*", "rgb_yopo*"] }
 
 [tool.setuptools.dynamic]
 version = { attr = "crazyflow.__version__" }
 
 [tool.setuptools.package-data]
-cinema = ["viewer.html"]
+rgb_yopo = ["viewer.html"]
 
 [tool.setuptools.data-files]
-"share/crazyflow/assets/priors" = ["assets/priors/*.npz", "assets/priors/LICENSE"]
-"share/crazyflow/assets/models" = ["assets/models/*.npz"]
+"share/crazyflow/assets/rgb_yopo/model" = ["assets/rgb_yopo/model/policy.npz"]
 "share/crazyflow/config/dynamics" = ["config/dynamics/params.toml"]
 "share/crazyflow/config/dynamics/first_principles" = ["config/dynamics/first_principles/params.toml"]
 

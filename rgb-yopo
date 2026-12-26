@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# Build and run the checkout entirely inside Docker.
+set -euo pipefail
+root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+cd "$root"
+
+usage() {
+    cat <<'HELP'
+./rgb-yopo setup cpu|gpu
+./rgb-yopo evaluate --scene forest --out outputs/first
+GPU=0 ./rgb-yopo train --splats 12 --out outputs/model
+./rgb-yopo tensorboard --logdir assets/rgb_yopo
+Commands: train evaluate viewer analyze infer suite export collect hall test python tensorboard
+Optional: GPU=cpu|0, CRAZYFLOW_PARAMS=outputs/measurements/physical.toml, TENSORBOARD_PORT=6006
+HELP
+}
+
+action="${1:-help}"
+if (( $# )); then shift; fi
+fixed_eval=0
+case "$action" in
+    help|-h|--help) usage; exit 0 ;;
+    setup)
+        if [[ $# != 1 || ! "${1:-}" =~ ^(cpu|gpu)$ ]]; then
+            usage >&2
+            exit 2
+        fi
+        export DOCKER_BUILDKIT=1
+        exec docker build --build-arg "DEVICE=$1" -t "crazyflow:rgb-yopo-$1" \
+            -f docker/crazyflow.Dockerfile .
+        ;;
+    train|evaluate|viewer|analyze|infer|suite|export|collect|hall)
+        case "$action" in evaluate|suite|infer|export|analyze|hall) fixed_eval=1 ;; esac
+        set -- -m "rgb_yopo.$action" "$@"
+        ;;
+    test) fixed_eval=1; set -- -m pytest -q tests/test_rgb_*.py "$@" ;;
+    python|tensorboard) ;;
+    *) usage >&2; exit 2 ;;
+esac
+run=(docker run --rm --init --user "$(id -u):$(id -g)" -w /work
+     -v "$root:/work" -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1)
+device=cpu
+if [[ "$action" != tensorboard && "${GPU:-cpu}" != cpu ]]; then
+    if [[ ! "$GPU" =~ ^[0-9]+$ ]]; then
+        echo 'Select one host device with GPU=0 or use GPU=cpu.' >&2
+        exit 2
+    fi
+    device=gpu
+    run+=(--gpus "device=$GPU" -e JAX_PLATFORMS=cuda)
+    if (( fixed_eval )); then
+        # Keep convolution algorithm selection stable across fresh evaluation processes.
+        run+=(-e XLA_FLAGS=--xla_gpu_autotune_level=0 -e JAX_DEFAULT_MATMUL_PRECISION=highest)
+    fi
+else
+    run+=(-e JAX_PLATFORMS=cpu)
+fi
+image="crazyflow:rgb-yopo-$device"
+if ! docker image inspect "$image" >/dev/null 2>&1; then
+    # A CUDA build also includes the full CPU lock.
+    if [[ "$device" == cpu ]] && docker image inspect crazyflow:rgb-yopo-gpu >/dev/null 2>&1; then
+        image=crazyflow:rgb-yopo-gpu
+    else
+        echo "Cannot find $image. Run ./rgb-yopo setup $device and check the Docker daemon." >&2
+        exit 1
+    fi
+fi
+
+if [[ "$action" == tensorboard ]]; then
+    port="${TENSORBOARD_PORT:-6006}"
+    if [[ ! "$port" =~ ^[1-9][0-9]{0,4}$ ]] || (( port > 65535 )); then
+        echo 'TENSORBOARD_PORT must be an integer in 1..65535.' >&2
+        exit 2
+    fi
+    echo "Open http://127.0.0.1:$port/ in your browser."
+    exec "${run[@]}" -p "127.0.0.1:$port:6006" "$image" \
+        python -m tensorboard.main --host 0.0.0.0 --port 6006 "$@"
+fi
+
+if [[ -n "${CRAZYFLOW_PARAMS:-}" ]]; then
+    if [[ ! -f "$CRAZYFLOW_PARAMS" ]]; then
+        echo "Missing airframe parameters: $CRAZYFLOW_PARAMS" >&2
+        exit 2
+    fi
+    params="$(realpath -- "$CRAZYFLOW_PARAMS")"
+    if [[ "$params" == "$root/"* ]]; then
+        run+=(-e "CRAZYFLOW_PARAMS=/work/${params#"$root/"}")
+    else
+        run+=(-v "$params:/opt/rgb-yopo/airframe.toml:ro" -e CRAZYFLOW_PARAMS=/opt/rgb-yopo/airframe.toml)
+    fi
+fi
+if [[ -t 0 && -t 1 ]]; then run+=(-t); fi
+exec "${run[@]}" -i --network none "$image" python "$@"

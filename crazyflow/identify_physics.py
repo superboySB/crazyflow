@@ -48,7 +48,7 @@ HEADERS = {
 
 
 def nominal() -> dict:
-    """Read shipped coefficients independently of CINE_PARAMS and candidate fits."""
+    """Read shipped coefficients independently of CRAZYFLOW_PARAMS and candidate fits."""
     path = resource_path("config/dynamics/first_principles/params.toml")
     return tomllib.loads(path.read_text())[MODEL]
 

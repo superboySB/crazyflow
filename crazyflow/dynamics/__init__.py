@@ -15,7 +15,7 @@ def load_fn_params(fn: Callable, drone: str) -> dict[str, np.ndarray]:
     """Merge gravity and vehicle settings, deriving inverse inertia before casting to JAX."""
     with resource_path("config/dynamics/params.toml").open("rb") as f:
         params = tomllib.load(f)
-    file = os.environ.get("CINE_PARAMS")
+    file = os.environ.get("CRAZYFLOW_PARAMS")
     path = Path(file) if file else resource_path("config/dynamics/first_principles/params.toml")
     with path.open("rb") as f:
         params.update(tomllib.load(f)[drone])

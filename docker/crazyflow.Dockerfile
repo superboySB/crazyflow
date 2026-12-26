@@ -8,10 +8,10 @@ ENV PYTHONUNBUFFERED=1 \
     MPLBACKEND=Agg \
     NVIDIA_DRIVER_CAPABILITIES=compute,utility
 
-COPY requirements-cpu.lock requirements-gpu.lock /opt/cine/
+COPY requirements-cpu.lock requirements-gpu.lock /opt/rgb-yopo/
 ARG DEVICE=cpu
 RUN --mount=type=cache,target=/root/.cache/pip \
-    python -m pip install --only-binary=:all: --no-deps -r "/opt/cine/requirements-${DEVICE}.lock" \
+    python -m pip install --only-binary=:all: --no-deps -r "/opt/rgb-yopo/requirements-${DEVICE}.lock" \
     && python -m pip check
 WORKDIR /work
-CMD ["python", "-m", "cinema.train", "--help"]
+CMD ["python", "-m", "rgb_yopo.train", "--help"]

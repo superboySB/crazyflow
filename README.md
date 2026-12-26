@@ -1,166 +1,275 @@
-# Crazyflow 航拍 · 用 58 维观测直接控制四旋翼
+# Crazyflow RGB YOPO · 两帧单目图像如何让 Crazyflie 绕过障碍
 
-[离线交互回放](reports/direct.html) · [四种运镜 MP4](assets/media/styles.mp4) · [柱阵跟拍 MP4](assets/media/pillars.mp4) · [测试汇总](assets/benchmark/pooled.csv) · [复训](docs/retrain.md) · [动力学辨识](docs/identification.md)
+[12 场离线交互回放](reports/rgb-yopo.html) · [射线相机 MP4](assets/rgb_yopo/full.mp4) · [3DGS 相机 MP4](assets/rgb_yopo/splat.mp4) · [1,728 场逐次结果](assets/rgb_yopo/episodes.csv) · [三阶段权重](assets/rgb_yopo/model/) · [公式和实现](docs/rgb_method.md)
 
-[![Crazyflow 实际闭环飞行的回环、环绕、接近与螺旋。左边为三维航迹，右边为刚性安装相机。点击播放 MP4。](assets/media/styles.gif)](assets/media/styles.mp4)
-
-本分支用 JAX 和 Crazyflow 的 **cf21B_500 旋翼动力学**，复现 *Learning Agile Aerial Cinematography from Egocentric Videos* 中的动态跟拍和四种拍摄动作。默认跟拍策略从零开始学，直接把论文 S12 的观测映射到 S13 的推力和机体角速度。推理只加载一个网络，不需要未来目标位置、参考机位或轨迹控制器。
-
-- **跟拍**　两组留出种子、每场 80 秒、目标限速 4 m/s。默认策略在 5、10、15、20 根柱子的 512 场中，455 场无碰撞飞完，并且至少 90% 的采样点距主体 0.4–2.5 m。20 柱最难，99/128 场飞完。
-- **运镜**　每种镜头在空场测试 128 次，各有 128 次飞满 12 秒并达到几何要求。特技以规定初速度入场，前 2 秒由特技策略控制，随后切到跟拍网络。回环时有 6.25% 的有效帧出画。
-- **适用范围**　这是状态已知的仿真。相机画面用于检查飞行，网络接收估计量的真值。即使主体出画，仿真仍提供它的位置。原论文的完整视频、主体真值和原机型系数不可用。风格策略先从模拟飞行示范学习，再用 PPO/AMP 微调。不能据此推断视觉感知或实机性能。
-
-## 1. 第一次复飞
-
-只看结果可下载仓库，用浏览器打开含 **32 场飞行** 的 `reports/direct.html`。支持拖动三维视角、查看机载画面、跳转至最小净空、空格暂停和方向键逐帧检查。底部曲线为实际下发的四个指令。GitHub 文件页只展示 HTML 源码。
-
-下列命令面向 Linux x86_64 和 Docker Engine，均在仓库根目录执行。已有仓库可从 `git switch` 开始。输出目录使用新名字，避免混合多次实验。
-
-```bash
-git clone --branch dani_aerial_cinematography --single-branch https://github.com/superboySB/crazyflow.git
-cd crazyflow
-git switch dani_aerial_cinematography
-./cine setup cpu
-./cine python -m cinema.direct_eval assets/paper/ppo-local/actor.npz \
-  --count 5 20 --speed 4 --seed 729173 --episodes 8 --seconds 80 --out outputs/first
-./cine python -m cinema.viewer outputs/first/flights/*/*.npz --out outputs/first/index.html
-```
-
-打开 `outputs/first/index.html` 对照同一条主体轨迹。默认每组存第 0 场，用 `--save 0 1 2` 多存几场。全部回合都写入 `episodes.csv`，每组汇总在 `summary.csv`，参数和权重 SHA-256 在 `manifest.json`。把数量和存档参数改为 `--offset 17 --episodes 1 --save 17` 可以单独复飞编号 17。
-
-### 复飞特技和跟拍交接
-
-```bash
-./cine python -m cinema.direct_eval assets/paper/trust-{powerloop,corkscrew}/actor.npz \
-  --follow assets/paper/bp-local/actor.npz --cut 2 --path random --count 0 \
-  --seconds 12 --seed 729173 --episodes 8 --out outputs/acro
-./cine python -m cinema.direct_eval assets/paper/trust-{orbit,approach}/actor.npz \
-  --path random --count 0 --seconds 12 --seed 828631 --episodes 8 --out outputs/shots
-./cine python -m cinema.viewer outputs/{acro,shots}/flights/*/*.npz --out outputs/shots/index.html
-```
-
-第 100 个控制间隔结束时，切换网络并保留电机转速、机体状态、历史相对位置和上一条指令。去掉 `--follow` 和 `--cut` 可以观察特技网络单独控制 12 秒后的失稳。环绕和接近不切换。[回放操作](docs/viewer.md) · [剪辑、视频导出](docs/showcase.md)
-
-## 2. 看不同场景的实际结果
-
-新增的 7 段视频全部取各组测试集的第 0 场，含出画、接触和提前终止。点击预览看 MP4。轨迹显示单位比例，画面中的金色标记表示主体中心。[各片段取样规则](cinema/direct_gallery.py)
-
-| 柱阵最小净空附近 | 高速段与提前终止 |
+| 六种场景的射线相机 | 同一批地图的 3DGS 相机 |
 | --- | --- |
-| [![5、10、15、20 柱的最小净空时段](assets/media/pillars.gif)](assets/media/pillars.mp4) | [![20 柱，限速 8 和 12 m/s](assets/media/fast.gif)](assets/media/fast.mp4) |
-| **八字、爬升与频繁变速** | **变速专项训练前后** |
-| [![跨轨迹族测试](assets/media/transfer.gif)](assets/media/transfer.mp4) | [![默认跟拍与四组变速专项](assets/media/surge.gif)](assets/media/surge.mp4) |
-| **风格训练是否保住机动** | **同一地图的三种结局** |
-| [![直接微调与约束微调的回环、螺旋](assets/media/ablation.gif)](assets/media/ablation.mp4) | [![世界坐标 PPO、BPTT 和航向坐标 PPO 最后四秒](assets/media/limits.gif)](assets/media/limits.mp4) |
+| [![真实闭环积分，左侧为飞行轨迹，右侧为实际输入网络的 RGB 和选轨代价](assets/rgb_yopo/full.gif)](assets/rgb_yopo/full.mp4) | [![相同模型与相同障碍物，3DGS 成像下的六次闭环，包含森林碰撞](assets/rgb_yopo/splat.gif)](assets/rgb_yopo/splat.mp4) |
 
-## 3. 怎样读结果
+**先看森林 7300。** 在射线相机下，飞机绕过树干，9.06 秒后进入目标球，最小净空 13.5 cm。把相机换成高斯渲染，第一棵树仍在原位，飞机在 4.25 秒时发生碰撞。两段 GIF 都截取每场最小净空附近约 2 秒，点击可看从起点到终止的完整实录。
 
-下表用默认 `ppo-local`，每行 2 个种子 × 64 场。地图大小 20 × 20 × 3 m。Ruckig 生成地面主体的加加速度受限运动，柱体半径 1 m、高 3 m。速度是给主体设置的上限，实际速度随转向和制动变化。
+本分支按 [GeoMonoPlan](https://github.com/TJU-Aerial-Robotics/GeoMonoPlan) 的[论文第三节](https://arxiv.org/pdf/2610.26508)和[公开推理代码](https://github.com/TJU-Aerial-Robotics/GeoMonoPlan/tree/a63ff63569ebf894cf398f13a73e57867117ea42)实现单目局部规划。规划器读取相邻两帧 RGB、米制相对位姿、速度、加速度和目标向量，每 100 ms 选一条五次多项式轨迹。**部署模型不读深度、障碍物或地图**。跟踪器在 50 Hz 下发总推力和机体角速度指令，Crazyflow 自带的 **cf21B_500** 在 150 Hz 积分真实旋翼模型，下一帧取自积分后的机位。
 
-| 柱数 | 限速 m/s | 飞完 80 秒 | 主体可见 / 计划帧 | 失败 / 有效帧 | 平均构图偏角 |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 5 | 4 | 123/128 | 97.44% | 0.010% | 11.04° |
-| 10 | 4 | 119/128 | 96.99% | 0.032% | 10.32° |
-| 15 | 4 | 114/128 | 95.55% | 0.063% | 9.74° |
-| 20 | 4 | 99/128 | 91.24% | 0.079% | 9.24° |
-| 20 | 8 | 93/128 | 85.60% | 0.278% | 10.05° |
-| 20 | 12 | 87/128 | 81.14% | 0.437% | 10.81° |
+- **程序场景**　默认 RGB 模型在射线相机下到达 187/192 次，在同地图的 3DGS 相机下到达 179/192 次。统计包含超时和碰撞，每种场景 32 个种子。
+- **真实场地重建**　用 `research` 分支示例的机器人大厅 PLY 做仿真，未校准 RGB 模型到达 0/9 次。在同一大厅采集 2,048 对画面做校准后到达 9/9 次。这项结果单独报告。
+- **适用范围**　作者说明完整训练代码还在准备中。这是从零训练的 JAX 方法复现，采用紧凑残差网络、缩放后的基元、仿真真值里程计和本地场景。没有复用上游 PT 权重、原始训练集或实机平台。成绩只反映本分支的闭环仿真。[与原版的逐项差异和分支选择](docs/rgb_method.md)
 
-**为什么逐帧失败率很低，仍有不少回合撞柱？** 每次碰撞只计一次，回合随即结束。有效帧从第 1 步计到首次接触，失败按主体或柱体碰撞、出画、遮挡的并集计算。越界另列。计划帧固定为每场 4,000 步，提前结束后剩下的时间全部损失。请一起看完成数、可见时间和构图偏角。
+## 1. 从容器开始
 
-**频繁加减速另有专项权重。** 在独立的 15 柱近停复测中，默认策略只飞完 16/128 场，`surge-safe` 飞完 102/128 场，其中 93 场还通过距离检查。专项模型仍有 26 场发生接触。在八字轨迹上，默认策略的完成数更高。
+只看结果可以直接双击 [reports/rgb-yopo.html](reports/rgb-yopo.html)。HTML 内嵌了实际机载画面和轨迹，下载到本地后可断网使用。GitHub 文件页只显示源码。
+
+复飞和训练使用已有的 Linux x86_64、Bash、Docker Engine 与 BuildKit。GPU 路径还需要宿主已有的 NVIDIA 驱动和 NVIDIA 容器运行支持。**宿主机无需安装 Python、pip 包、CUDA Toolkit、渲染器、ROS 或 Unity**。新环境可以只拉取此分支的最新快照。已有仓库可用 `git switch dani-rgb-yopo`，再从仓库根目录执行 `docker info` 及后续命令。
 
 ```bash
-./cine python -m cinema.direct_eval assets/paper/{ppo-local,surge-safe}/actor.npz \
-  --path stop --count 15 --stress 1.5 --seconds 30 --seed 443029 --episodes 64 --out outputs/stop
+git clone --depth 1 --branch dani-rgb-yopo https://github.com/superboySB/crazyflow.git
+cd crazyflow
+docker info
+./rgb-yopo setup cpu
+./rgb-yopo python -c 'import jax; print(jax.__version__, jax.devices())'
 ```
 
-![世界系 PPO、航向坐标 PPO 和首次命中距离对照，横向比较完整航次、可见时间和构图误差](assets/media/direct.png)
+选择 GPU 时另建 CUDA 12 镜像，下面用 0 号卡。仅执行 `setup gpu` 不会自动切换运行设备，每个 GPU 命令都要带 `GPU=0`。只用 CPU 可跳过这一段。
 
-[逐回合记录](assets/benchmark/episodes.csv) · [分种子结果](assets/benchmark/summary.csv) · [两组汇总](assets/benchmark/pooled.csv) · [开发集](assets/benchmark/development.csv) · [调参和失效分析](docs/benchmark.md)
+```bash
+./rgb-yopo setup gpu
+GPU=0 ./rgb-yopo python -c 'import jax; print(jax.devices())'
+```
 
-## 4. 推理接口与模型选择
+[启动脚本](rgb-yopo)直接使用[本分支的 Dockerfile](docker/crazyflow.Dockerfile)，锁定 Python 3.12、JAX 0.12.0.1 与 [CPU](requirements-cpu.lock) / [GPU](requirements-gpu.lock) 依赖。构建时需要基础镜像和软件包缓存或网络。运行时挂载当前目录到 `/work`，沿用当前用户 UID/GID，默认隔离网络。改代码或换权重后直接运行即可。训练和评测使用全新输出目录，重跑时请换一个目录名。[Docker 排查](docs/docker.md)
+
+## 2. 第一次闭环复飞
+
+```bash
+./rgb-yopo evaluate --scene forest office --seed 7300 --out outputs/first-rgb
+./rgb-yopo viewer outputs/first-rgb/flights/*.npz --out outputs/first-rgb/index.html
+```
+
+在浏览器打开 `outputs/first-rgb/index.html`。空格暂停，左右键逐帧，拖动旋转，滚轮缩放。点「最小净空」跳到最贴近障碍的时刻。切换「上一帧」看双帧视差，再点右下角 3 × 5 网格里的其他候选，比较它和金色选中轨迹。青线是飞机实际飞过的路径。屏幕上的机身图标经过放大，碰撞仍按真实尺度计算。
+
+### 生成两套相机的对照
+
+```bash
+./rgb-yopo evaluate --seed 7300 --camera ray --out outputs/six-ray
+./rgb-yopo evaluate --seed 7300 --camera splat --out outputs/six-splat
+./rgb-yopo viewer outputs/six-{ray,splat}/flights/*.npz --out outputs/cameras.html
+./rgb-yopo viewer outputs/six-splat/flights/*.npz --mp4 outputs/six.mp4
+./rgb-yopo viewer outputs/six-splat/flights/*.npz --gif outputs/near.gif --near --seconds 2
+```
+
+默认飞全部六类场景，每类一趟。CPU 可以执行以上命令，批量 3DGS 评测推荐 GPU。`--episodes 32` 表示每类 32 场，`--seed` 为起始种子，`--batch 16` 为并行世界数。`--save 0 3` 保留每类第 0 和第 3 场完整轨迹，`--save-all` 保留全部。并行世界独立终止。
+
+| 结果文件 | 可以检查的内容 |
+| --- | --- |
+| `episodes.csv` | 每场成功、碰撞或超时，耗时、航程、平均速度、最小净空、最近及最终目标距离、跟踪误差 |
+| `manifest.json` | 模型与机型参数 SHA-256、种子、相机、精度、硬件、速度和终止阈值 |
+| `flights/*.npz` | 10 Hz 的机载 RGB、观测、相对位姿和候选，50 Hz 的 CTBR，150 Hz 的真实状态与净空 |
+| 自行导出的 HTML、MP4 和 GIF | HTML 保留所有采样时刻。视频按 10 fps 展示机载帧，使用 150 Hz 航迹。最后一帧可短于一个规划周期 |
+
+[回放操作与数组字段](docs/rgb_viewer.md) · [随附的森林原始记录](assets/rgb_yopo/example.npz)
+
+## 3. 在哪些地图上有效
+
+六类场景的起点为 (0, 0, 1.6) m，目标为 (14, 0, 1.6) m，从悬停开始。距离目标不超过 **0.90 m** 算到达，不要求悬停或刹停。默认时限 **15 s**。每个物理步检查 0.10 m 半径球包络到实体的净空，非正即结束。同一步同时到达与接触时记碰撞。接触后不模拟反弹。每场平均速度用实际航程除以该场时长，表中对所有场次等权平均。
+
+| 场景 | 主要难点 | 射线到达 | 3DGS 到达 | 平均最小净空 m，射线 / 3DGS |
+| --- | --- | ---: | ---: | ---: |
+| `forest` 森林 | 细树干和高处树冠 | 32/32 | 29/32 | 0.520 / 0.346 |
+| `factory` 厂房 | 不同高度与宽度的堆场障碍 | 29/32 | 26/32 | 0.439 / 0.306 |
+| `garage` 车库 | 三排立柱和横梁 | 32/32 | 32/32 | 0.501 / 0.359 |
+| `office` 办公室 | 连续三道错位开口与矮柜 | 31/32 | 28/32 | 0.611 / 0.441 |
+| `park` 公园 | 树木和低矮长凳 | 32/32 | 32/32 | 0.587 / 0.384 |
+| `village` 村道 | 两侧房屋、屋檐和路中障碍 | 31/32 | 32/32 | 0.490 / 0.311 |
+| **合计** | 同一模型，配对种子 7300–7331 | **187/192** | **179/192** | **0.524 / 0.358** |
+
+[布局生成代码](rgb_yopo/world.py) · [各组统计](assets/rgb_yopo/summary.csv) · [配对计数](assets/rgb_yopo/paired.csv) · [评测参数](assets/rgb_yopo/protocol/)
+
+**直飞能过吗？** 192 张地图里，有 175 张的起终点直线与膨胀到机体半径的障碍相交。只看这些图，射线相机到达 170/175 次，3DGS 到达 162/175 次。直线检测只用于离线分析。程序场景都用轴对齐几何和固定目标，训练中也用相近的颜色、盒状障碍和成像参数，结果不能外推到任意街区。
+
+**更换相机发生了什么？** 176 场两种相机都成功，11 场只在射线下成功，3 场只在 3DGS 下成功，2 场都失败。3DGS 的树干轮廓更软，表面遮挡也会改变，模型飞得更贴近几何。相同起点之后两条航迹会分离，不能把所有差异都归结为单帧像素误差。
+
+**建议逐帧看的失败**。射线厂房 7322 在 7.47 s 发生接触。办公室 7305 在 15 s 超时，最后距目标 8.31 m。3DGS 森林 7300 则在接触前速度已经下降。下面以发布时的批量和种子复飞前两个例子。
+
+```bash
+GPU=0 ./rgb-yopo evaluate --scene factory office --seed 7300 --episodes 32 \
+  --batch 16 --save 5 22 --out outputs/misses
+./rgb-yopo viewer outputs/misses/flights/{factory-7322,office-7305}.npz --out outputs/misses/index.html
+```
+
+## 4. 训练三阶段模型
+
+直接复飞使用 [model/policy.npz](assets/rgb_yopo/model/policy.npz)，其中包含第 30,000 步的 RGB 感知和规划器。仓库保留两份阶段权重供接续训练，另有适配前权重及三组消融模型供复查对照实验。训练时在同一路径更新快照，每个阶段只保留最后一次写入的结果。
+
+无需重训就能查看主模型和三个消融模型的原始 TensorBoard 曲线。在仓库根目录执行下列命令，打开 [本机 TensorBoard](http://127.0.0.1:6006/)，选择 `train/adapt/loss` 查看第三阶段的规划损失。按 Ctrl+C 退出。
+
+```bash
+./rgb-yopo tensorboard --logdir assets/rgb_yopo
+```
+
+训练数据在设备上按批产生，不需要下载预训练权重或演示轨迹。先在 CPU 验证梯度、分阶段存盘和载入，再用 GPU 训练发布配方。
+
+```bash
+./rgb-yopo train --batch 3 --steps 1 1 1 --splats 1 --out outputs/check-rgb
+GPU=0 ./rgb-yopo train --batch 96 --steps 12000 12000 6000 --splats 12 \
+  --lr 0.001 --seed 42 --out outputs/refit/model
+GPU=0 ./rgb-yopo evaluate --model outputs/refit/model/policy.npz \
+  --scene forest factory --episodes 16 --out outputs/refit-eval
+./rgb-yopo tensorboard --logdir outputs/refit/model
+```
+
+访问 [本机 TensorBoard](http://127.0.0.1:6006/)。训练写出 `config.json`、`training.jsonl` 和事件文件。首步单列，之后每 200 步汇总。每 2,000 步及阶段结束时覆盖本阶段的参数快照。文件不含优化器状态，支持按阶段接续，不能原地精确续跑半个阶段。[本次配置](assets/rgb_yopo/model/config.json) · [原始曲线](assets/rgb_yopo/model/training.jsonl)
+
+| 阶段 | 可训练部分 | 目标与输出 |
+| --- | --- | --- |
+| I · 12,000 步 | 深度专家和共享规划器 | 从真值光轴深度学习平滑、避障和朝向目标的轨迹，同时学入围分数和碰撞代价，保存 `expert.npz` |
+| II · 12,000 步 | RGB 感知与辅助深度头 | 冻结教师和规划器。迁移深度卷积，优化特征余弦距离、Huber 和 12 × 20 粗深度误差，保存 `transfer.npz` 与适配前的 `distilled.npz` |
+| III · 6,000 步 | 共享规划器 | 冻结 RGB 感知，重新优化规划目标，将最新规划器与冻结的 RGB 感知合并为可部署的 `policy.npz` |
+
+![阶段一和阶段三为规划损失，中间为第二阶段粗深度平均绝对误差](assets/rgb_yopo/training.png)
+
+默认单独执行 `train` 时 `--splats 0`，上面的发布配方显式设为 12，表示每个 RGB 批次中 12 对图像用高斯渲染，其余 84 对用射线。每对帧共享场景与曝光扰动。程序场景的教师深度和安全代价始终取自配准的实体。阶段 III 不再读取教师深度。优化器使用 AdamW，梯度全局范数上限 1，前 200 步预热，再余弦衰减至峰值的 10%。第三阶段峰值学习率为前两阶段的 40%。
+
+只重训阶段 III 时，使用下面的命令。省略 `--transfer` 会从阶段 II 开始。注意 `--steps` 顺序固定，跳过的阶段不执行。
+
+```bash
+GPU=0 ./rgb-yopo train --expert assets/rgb_yopo/model/expert.npz \
+  --transfer assets/rgb_yopo/model/transfer.npz --splats 12 --out outputs/readapt
+```
+
+## 5. 规划器与飞控怎样接起来
 
 ```mermaid
 flowchart LR
-    A[姿态和速度] --> S[58 维 S12]
-    B[主体相对位置 4 帧] --> S
-    C[30 个扇区间距] --> S
-    S --> E[坐标变换和归一化]
-    E --> M[共享 MLP 128 × 128]
-    M --> U[4 维 CTBR]
-    U --> D[Crazyflow 每拍积分 3 次]
-    D --> A
-    U -->|上一拍| S
-    D --> V[接触检查和相机回放]
+    X[实际位置和姿态] --> A[相邻两帧 RGB]
+    X --> B[相对四元数和平移]
+    A --> C[共享残差编码器]
+    C --> D[帧内注意力和时间融合]
+    B --> D
+    D --> E[15 个视觉特征]
+    V[参考速度 加速度 目标] --> Q[15 个基元查询]
+    E --> F[共享 Transformer 解码器]
+    Q --> F
+    F --> G[按分数留 8 条 再按代价选 1 条]
+    G --> H[五次曲线前 100 ms]
+    H --> I[50 Hz 跟踪器]
+    I --> J[150 Hz 电机和刚体积分]
+    J --> X
+    H --> V
 ```
 
-| 要做什么 | `assets/paper/` 中的目录 | 每拍的输入和输出 |
+- **观测**　机身 +X 前、+Y 左、+Z 上。80 × 48 RGB 相机固定在机身，水平视场 90°。用当前机体系表达前一帧相机的位置和旋转，平移单位为米。首帧重复图像并用单位变换。上一帧 CNN 特征只计算一次。
+- **选轨**　3 × 5 网格每格输出末端位置、速度、加速度的九个参数，加一个入围分数和一个风险预测。前八名按解析加加速度平方积分、目标进度和预测风险的总和重排。训练时可查询每条曲线 30 个位置的真实净空，部署时只用网络风险。
+- **执行**　基准规划速度 3 m/s，单段时长 5/3 s，端点最大半径 5 m。每次只跟踪 100 ms，继承已执行到的参考位置、速度和加速度。相机和跟踪器读实测状态。旋翼转速保留到下一拍，位置由 43.4 g 的 Crazyflie 动力学积分产生。
+- **训练与闭环的关系**　训练通过五次轨迹和距离势函数求导，机位按运动分布采样。闭环评测时才逐拍执行控制与机体动力学。这里没有跨整段旋翼飞行做 BPTT。
+
+[坐标、网络、损失与缩放推导](docs/rgb_method.md) · [控制器增益、混控与跟踪测试](docs/rgb_pilot.md) · [运动基元代码](rgb_yopo/planner.py) · [实际闭环](rgb_yopo/flight.py)
+
+## 6. 消融、速度和复现性
+
+以下 9 组共 1,728 场，每组使用相同的 192 张地图，成功指标一致。表里「平均速度」包含失败航次，「平均净空」是各场最小净空的平均值。除专门标注外均为射线相机、规划速度 3 m/s。
+
+| 组别 | 网络或实验变量 | 到达 / 192 | 碰撞 | 超时 | 平均速度 m/s | 平均净空 m |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `baseline` | 单帧直接优化轨迹 | 175 | 0 | 17 | 1.75 | 0.558 |
+| `single` | 单帧加特征对齐 | 185 | 1 | 6 | 2.06 | 0.557 |
+| `temporal` | 双帧加位姿和特征对齐 | 181 | 1 | 10 | 2.00 | 0.551 |
+| `before` | 完整迁移后，尚未做阶段 III | 184 | 0 | 8 | 2.05 | 0.549 |
+| **`full`** | **三阶段双帧 RGB** | **187** | **1** | **4** | **2.05** | **0.524** |
+| `depth` | 特权深度专家 | 179 | 0 | 13 | 2.02 | 0.547 |
+| `splat` | 同一 RGB 权重，换 3DGS | 179 | 2 | 11 | 2.11 | 0.358 |
+| `slow` | 同一 RGB 权重，2 m/s | 174 | 0 | 18 | 1.34 | 0.550 |
+| `fast` | 同一 RGB 权重，4 m/s | 188 | 0 | 4 | 2.70 | 0.544 |
+
+![六种场景的到达次数和各组碰撞、超时分布，FA 代表特征对齐](assets/rgb_yopo/outcomes.png)
+
+**如何理解这些差异。** 相比单帧直接训练，完整模型在 16 张图上由失败变成成功，另有 4 张图反向变化。基线训练 12,000 步，三阶段合计 30,000 步，这个对比还包含训练预算与初始化的差异。单帧对齐模型也有 185 次到达。仅加时间信息的 `temporal` 反而降到 181 次。加入辅助深度后，完整模型相比 `temporal` 多通过 8 张，另外少通过 2 张。单次训练种子的差距不足以证明每一项都独立有效。
+
+**深度模型也会失败。** 它在这批测试中没有碰撞，但有 13 次超时。几何信息更准确不保证局部路线能脱离死角。阶段 III 从 184 次到达提高到 187 次，也增加了一次碰撞。需要把速度、超时、接触与净空一起看。
+
+**速度参数的影响。** 从 2 到 4 m/s，平均跟踪误差从 2.73 cm 升到 5.98 cm。慢速组沿用 15 秒时限，绕行或停顿更容易超时。4 m/s 组比 3 m/s 组多到达一次，这个结果无法证明更高速度更安全。
+
+**特征是否真的对齐？** [单独抽取 512 对新机位](assets/rgb_yopo/features.csv)，将每张图的 15 × 48 特征展平后归一化。混合两组特征，统计去掉自身后最近邻仍在本组的比例（GSI）。深度与 RGB 的 GSI 从基线 1.000 降至完整模型 0.105，配对余弦相似度从 0.219 升到 0.979。加入强曝光、颜色和噪声扰动后，干净与扰动画面的 GSI 则从 0.443 升到 0.605。这里看到了跨模态对齐，未复现论文所报告的外观鲁棒性优势。GSI 受配对近邻影响，不能当作到达率。
+
+### 重训对照组
+
+下面的 `--expert` 接第 4 节产出的权重。仅复现对照时也可以用随附的 `assets/rgb_yopo/model/expert.npz`。设置 `--single` 或 `--baseline` 会重复当前图像并置相对位姿为单位变换。独立评测这两组时传 `--mode single`，用深度专家时传 `--mode depth`。批量脚本会按[实验表](rgb_yopo/suite.py)自动选择模式。
+
+```bash
+GPU=0 ./rgb-yopo train --baseline --splats 12 --out outputs/refit/baseline
+GPU=0 ./rgb-yopo train --expert outputs/refit/model/expert.npz --single \
+  --depth-weight 0 --splats 12 --out outputs/refit/single
+GPU=0 ./rgb-yopo train --expert outputs/refit/model/expert.npz \
+  --depth-weight 0 --splats 12 --out outputs/refit/temporal
+GPU=0 ./rgb-yopo suite --root outputs/refit --out outputs/refit-suite
+```
+
+### 从发布权重重新积分，或只复算表格
+
+```bash
+# 重新积分全部九组，每组每类保留前两场 NPZ
+GPU=0 ./rgb-yopo suite --out outputs/replay-rgb
+GPU=0 ./rgb-yopo analyze outputs/replay-rgb/episodes.csv --features --out outputs/replay-rgb/tables
+
+# 只重新汇总仓库内的逐次记录和训练曲线
+./rgb-yopo analyze assets/rgb_yopo/episodes.csv --out outputs/rgb-tables
+
+# 复刻置顶 HTML 和完整视频，保持飞行数据不变
+./rgb-yopo viewer outputs/replay-rgb/{full,splat}/flights/*-7300.npz --out outputs/replay-rgb/index.html
+for group in full splat; do
+  ./rgb-yopo viewer outputs/replay-rgb/$group/flights/{forest,factory,garage,office,park,village}-7300.npz \
+    --mp4 outputs/replay-rgb/$group.mp4
+  ./rgb-yopo viewer outputs/replay-rgb/$group/flights/{forest,factory,garage,office,park,village}-7300.npz \
+    --gif outputs/replay-rgb/$group.gif --near --seconds 2
+done
+```
+
+只复飞主实验可加 `--cases full splat`。分析重训结果时给 `analyze` 加 `--root outputs/refit`，以读取对应的日志和模型。加 `--features` 另做感知特征分析，省略后仅重算汇总、配对和曲线。
+
+**为什么要固定推理精度？** 初期默认 GPU 配置在两次独立进程中分别到达 185 和 182 次。首帧输入相同，预测分数已有微小差别，滚动选轨会放大差异。正式评测通过启动脚本指定 `JAX_DEFAULT_MATMUL_PRECISION=highest` 与 `XLA_FLAGS=--xla_gpu_autotune_level=0`。在本机 RTX 4070 Ti SUPER 上，从仅包含 Git 跟踪文件的副本重新运行全部九组，1,728 场逐场记录和 108 个留存的飞行 NPZ 与初次评测输出逐字节一致。重新计算的汇总、配对和特征分析表也与仓库中的 CSV 一致。CPU、不同显卡、不同批量和重新训练仍可能产生不同结果。训练和采集保留默认 JAX 精度。
+
+## 7. 让 3DGS 参与训练和碰撞
+
+[3DGS 详细手册](docs/rgb_splat.md)提供容器内下载、校验、相机对照、真实 PLY 采集与校准的完整命令。常规复飞和训练无需外部资源。
+
+- **程序化高斯场景**　把实体表面采样为带颜色、不透明度和协方差的各向异性高斯，按机载位姿投影后分块从近到远合成。默认评测预算为 8,192 个高斯槽位，可用 `--gaussians` 改变。遮挡和透明度只影响成像，实体碰撞盒保持不动。
+- **已有 3DGS 重建**　`--ply` 加载米制、Z 向上的标准 Gaussian PLY。优先用 `--boxes` 指定配准好的实体几何。省略时按不透明度筛选，以协方差椭球的轴对齐包围盒作为碰撞代理。降低采样预算会同时影响这种自动代理的密度。代理会漏掉细节或产生误触，不能当成实测接触。
+- **训练隔离**　程序地图用解析净空给轨迹求导。外部 PLY 先离线采双帧，碰撞代理用于筛掉不安全的采样机位，第二阶段只读取图像、相对位姿和监督深度。反向传播无需经过碰撞事件或高斯排序。
+
+### 机器人大厅的九条路线
+
+按[大厅说明](docs/rgb_splat.md)下载 `robot_hall.ply` 并完成校准后运行。源 PLY 来自 [research 分支引用的 amacati/splats](https://huggingface.co/datasets/amacati/splats)，仓库不附带该数据、采集帧或场地专用权重。
+
+```bash
+./rgb-yopo hall --calibrated outputs/rgb-calibrated/policy.npz --out outputs/hall-nine.csv
+```
+
+[27 次 CPU 飞行实测](assets/rgb_yopo/hall.csv)固定 x 从 −5 m 到 8 m，起点 y 取 −1、0、1 m，高度取 1.15、1.60、2.05 m，目标 y 取反，高度 1.60 m。未校准 RGB 九次均接触，深度专家和校准后 RGB 各到达九次。中线飞行中，原模型在 2.427 s 触地，校准后 5.880 s 到达。训练采样区域与试飞路线有重叠，九条路线也共享同一个相对开阔的大厅，不能将这项结果计入留出集或推断真实飞机性能。
+
+## 8. 单独调用模型、导出与自检
+
+随附的 [example.npz](assets/rgb_yopo/example.npz) 来自正式测试的森林 7300。以下先抽取序号 12 的两帧，再分别验证带特征缓存的分步调用和整网调用。
+
+```bash
+./rgb-yopo export assets/rgb_yopo/example.npz --frame 12 --out outputs/rgb-abi
+./rgb-yopo infer outputs/rgb-abi/input.npz --out outputs/rgb-abi/whole.npz
+```
+
+在本机 CPU 上两条路径与实录都选择 **11 号**，各末态分量最大绝对差约 1.2 × 10⁻⁶。[导出器](rgb_yopo/export.py)将参数固化到两个 StableHLO 文本模块，并保存输入、结果和模型摘要。编码器输入为一帧，输出 `[1,60,32]`。规划器按顺序接收前帧特征、当前特征、相对位姿和状态，输出末态、入围概率、风险、代价与下标。导出的模块固定批量 1 和样例速度。这里验证了 JAX 前向和模块生成，未验证第三方编译后端或机载实时性。
+
+| [整网接口](rgb_yopo/infer.py) | 形状 | 约定 |
 | --- | --- | --- |
-| 跟拍和柱阵 | [ppo-local](assets/paper/ppo-local/) | S12 共 58 维，网络内部转换到航向坐标，输出绝对 CTBR |
-| 原始坐标对照 | [ppo-raw](assets/paper/ppo-raw/) | 58 维世界系输入仅缩放，输出绝对 CTBR |
-| 环绕、接近 | [trust-orbit](assets/paper/trust-orbit/) · [trust-approach](assets/paper/trust-approach/) | 58 维转机体系，分别输出对应镜头的 CTBR |
-| 回环、螺旋 | [trust-powerloop](assets/paper/trust-powerloop/) · [trust-corkscrew](assets/paper/trust-corkscrew/) | 与环绕相同，2 秒后外部切换到 [bp-local](assets/paper/bp-local/) |
-| 变速专项 | [surge-safe](assets/paper/surge-safe/) · [全部对照](docs/benchmark.md) | 同 `ppo-local`，针对反复加减速单独微调 |
-| 训练时的 AMP 判别器 | 各 `amp-*` 与 `trust-*` 中的 `critic.npz` | 相邻两帧各 24 维，返回风格分数。推理不加载 |
-
-S12 依次包含旋转矩阵前两行 6 维、世界线速度 3 维、机体角速度 3 维、上一拍动作 4 维、由新到旧四个主体相对位置 12 维和水平扇区间距 30 维。动作顺序为单位质量推力 m/s²、滚转、俯仰和偏航机体角速度 rad/s。相机固定朝机头，视场设为 100° × 76°。每 20 ms 下发一次指令。第一拍用悬停动作，历史重复首帧。
+| `images` | B × 2 × 48 × 80 × 3 | float32 RGB，0–1，先前帧后当前帧 |
+| `pose` | B × 7 | 当前机体系中的上一帧，xyzw 单位四元数、xyz 米 |
+| `obs` | B × 3 × 3 | 依次为机体系速度 m/s、加速度 m/s²、相对目标 m |
+| `endpoints` | B × 15 × 3 × 3 | 当前机体系中的相对位置、终点速度和加速度，已恢复指定速度尺度 |
+| `scores`、`risk`、`costs` | 各 B × 15 | 独立入围概率、预测碰撞代价、在线总代价 |
+| `choice`、`duration` | B 和标量 | 从 0 开始的候选编号和单段物理时长（秒） |
 
 ```bash
-./cine python - <<'PY'
-import jax
-from cinema import direct, paper_scenes
-p, mode, style = direct.load("assets/paper/ppo-local/actor.npz")
-s = paper_scenes.batch(729173, 1, 1.0, count=20)
-x, previous, history = direct.initialize(s.initial, s.target[0])
-z = direct.observe(x, previous, history, s.obstacles, mode)
-u = jax.jit(lambda a: direct.action(p, a, mode))(z)
-print(style, z.shape, u.shape, u[0])
-PY
+./rgb-yopo test
+GPU=0 ./rgb-yopo test
+./rgb-yopo python -m pytest -q
 ```
 
-[逐维输入和模型文件](docs/direct.md) · [S1–S13 奖励和评测定义](docs/paper_task.md) · [场景生成](docs/paper_scenes.md) · [扇区编码对照](docs/decode.md) · [视频位姿和 DMP](docs/priors.md) · [机动几何](docs/geometry.md)
+测试涵盖相机坐标与遮挡、3DGS 协方差和梯度、五次多项式与重排、阶段冻结和梯度、控制器跟踪、逐拍重积分、不同世界独立终止、媒体解码、权重和发布表格核验。还会逐阶段对比四组 TensorBoard 事件与训练日志中的步数和损失。
 
-## 5. 重训、验证和更换机型
-
-CPU 镜像足以复飞、生成媒体和测试。训练推荐 NVIDIA CUDA 12，宿主先配置 NVIDIA Container Toolkit。每个训练进程只看到一张卡。下面的卡号用本机可用编号替换。镜像只包含锁定的依赖，仓库挂载到容器里的 `/work`。
-
-```bash
-./cine setup gpu
-GPU=0 ./cine python -c 'import jax; print(jax.devices())'
-
-# 先验证两轮训练、权重写入与日志
-GPU=0 ./cine python -m cinema.direct_ppo --mode local --pool 16 --batch 10 \
-  --horizon 20 --steps 2 --interval 1 --stages 1 --out outputs/smoke
-
-# 按发布的完整配置从头训练 3 万轮
-GPU=0 ./cine python -m cinema.retrain assets/paper/ppo-local --out outputs/refit --execute
-
-# 从示范控制器开始，依次训练回环策略、末端恢复和 PPO/AMP
-GPU=0 ./cine python -m cinema.retrain assets/paper/trust-powerloop --out outputs/refit-loop --execute
-./cine tensorboard --logdir assets/paper
-```
-
-浏览器访问 [本机 TensorBoard](http://127.0.0.1:6006/)。去掉 `--execute` 只打印训练命令。加 `--frozen-parents` 从已发布的上游权重开始。[27 组训练目录](assets/paper/)随仓库提供权重、配置、训练日志和事件文件。完整重训保留相同种子、数据划分和训练预算，运行时间、硬件和并行浮点运算可能引起结果差异。新训练的模型可直接传给 `cinema.direct_eval`。
-
-### 复算、重飞与导出
-
-```bash
-./cine python -m pytest -q
-./cine python -m cinema.direct_suite --summarize assets/benchmark/episodes.csv --out outputs/tables
-./cine python -m cinema.direct_suite --split dev --out outputs/development
-./cine python -m cinema.direct_suite --out outputs/replay
-./cine python -m cinema.direct_gallery outputs/replay --out outputs/gallery
-./cine python -m cinema.direct_figures outputs/replay/summary.csv \
-  --models ppo-raw ppo-local dense-range --speed 4 --out outputs/gallery/direct.png
-```
-
-`--summarize` 只重算表格。省略该选项会按[冻结清单](assets/paper/protocol.json)检查动力学、模型和判别器文件摘要，再重新积分。只跑其中一项可指定 `--split map`、`style`、`cut`、`transfer` 或 `adapt`。完整回放目录里保留每组第 0 场的原始 NPZ，最后两条命令从这些记录生成 HTML、视频和配图。
-
-### 动力学辨识与其他入口
-
-标称机型质量 43.4 g，沿用 Crazyflow 的[旋翼、电机和刚体方程](crazyflow/dynamics/first_principles/dynamics.py)。换装镜头、电池或桨后，先按[动力学辨识教程](docs/identification.md)做合成日志自检、实测拟合和留出验证。使用 `CINE_PARAMS=outputs/measurements/physical.toml` 指定候选表，重新求解示范机动和训练，不要复用标称机型的成绩。
-
-- [Docker 和 GPU 排查](docs/docker.md) · [按配置重训](docs/retrain.md) · [各网络、控制周期和物理量](docs/direct.md)
-- [参考轨迹控制器的完整教程](docs/reference.md)保留规划器、JEPA 消融、残差 PPO/AMP 和旧版对照。该路线依赖参考机位，使用独立的试验协议和[原版离线回放](reports/flight.html)。
-- [各分支的实现取舍](docs/experiments.md) · [Crazyflow MIT 许可](LICENSE) · [示范与几何评测许可](assets/priors/LICENSE)
+[Crazyflow MIT 许可](LICENSE) · [GeoMonoPlan 上游项目与引用](https://github.com/TJU-Aerial-Robotics/GeoMonoPlan#citation) · [原论文](https://arxiv.org/abs/2610.26508)

@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Crazyflow · RGB YOPO 单目飞行回放</title>
+<style>
+:root {
+  color-scheme:dark;
+  --bg:#080f18; --panel:#101d2b; --tint:#142738; --rule:#25394b;
+  --ink:#eff6fb; --dim:#a3b8cd; --cyan:#60e5d2; --gold:#ffbe66; --red:#ff8b85;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"DejaVu Sans Mono",monospace;
+}
+* {box-sizing:border-box}
+body {margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,"Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}
+main {margin:auto;max-width:1490px;padding:16px clamp(12px,2.4vw,38px)}
+header,.row,nav,.group,.player,.legend,h1,.metrics {display:flex;align-items:center;gap:10px}
+header,.row,.metrics {justify-content:space-between}
+h1,h2,p {margin:0}
+h1 {font-size:21px}
+h1 b {color:var(--cyan);letter-spacing:-.5px}
+h1 span {font-weight:550;font-size:18px;border-left:1px solid #496176;padding-left:14px;margin-left:4px}
+h2 {font-size:15px}
+small,footer,.legend {color:var(--dim);font-size:12px;font-weight:400}
+button,select,input {font:inherit;cursor:pointer;min-width:0}
+button,select {height:33px;padding:0 11px;color:var(--ink);border-radius:7px;border:1px solid var(--rule);background:var(--tint);white-space:nowrap}
+button:hover,select:hover {background:#223d52}
+button[aria-pressed=true] {color:var(--cyan);background:#103938;border-color:#2b756c}
+:focus-visible {outline:2px solid var(--cyan);outline-offset:2px}
+.group {gap:6px}
+#pick {max-width:min(520px,49vw);text-overflow:ellipsis}
+nav {padding:15px 0 12px;flex-wrap:wrap;gap:6px}
+nav button {height:31px;font-size:13px;color:#c5d5e4;background:transparent}
+#meta {margin-left:auto;white-space:nowrap;letter-spacing:.2px}
+.layout {display:grid;grid-template-columns:1.65fr 1fr;gap:12px}
+section {min-width:0;background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.row {padding:10px 15px;min-height:50px}
+.row button {font-size:12px;padding:0 9px;height:29px}
+canvas {display:block;width:100%;touch-action:none}
+.scene {display:flex;flex-direction:column}
+#world {height:0;min-height:330px;flex:auto;cursor:grab}
+#world:active {cursor:grabbing}
+.legend {gap:8px 16px;flex-wrap:wrap;padding:11px 15px}
+.legend span:before {display:inline-block;content:"";width:17px;border-top:2px solid;vertical-align:middle;margin-right:7px}
+.legend span:first-child {color:var(--cyan)}
+.legend span:nth-child(2) {color:var(--gold)}
+.legend span:nth-child(3) {color:#b9a7ff}
+.legend small {margin-left:auto}
+#camera {height:auto;aspect-ratio:1.65;background:var(--bg);image-rendering:pixelated}
+.metrics {flex-wrap:wrap;padding:12px 16px}
+.metrics b {display:block;font:600 21px/1.4 var(--mono)}
+.metrics small {white-space:nowrap}
+#result {color:var(--cyan);font-size:12px;padding:3px 9px;border-radius:5px;background:#163537;white-space:nowrap}
+#result.bad {color:var(--red);background:#42292e}
+.player {margin:12px 0;padding:11px 15px}
+#play {background:var(--cyan);color:#07211f;border:none;font-weight:700;width:81px}
+#seek {flex:1;accent-color:var(--cyan);margin:0;height:24px}
+#time {font:13px var(--mono);white-space:nowrap}
+#speed,#mode {font-size:13px}
+#nearest {color:var(--gold);font-size:13px}
+.charts {display:grid;grid-template-columns:1.65fr 1fr;gap:12px}
+#traces,#costs {cursor:crosshair;height:130px;margin-bottom:9px}
+#score {color:var(--gold);font:13px var(--mono)}
+footer {margin:14px 3px;line-height:1.9}
+@media(max-width:1070px) {
+  .layout,.charts {grid-template-columns:1.4fr 1fr}
+  #meta {margin-left:0}
+  .metrics {padding:12px}.metrics b {font-size:18px}
+  .legend small {margin-left:0}
+  .player {gap:7px}
+}
+@media(max-width:860px) {
+  header {flex-wrap:wrap;gap:13px}header .group {flex:1;min-width:min(360px,100%)}
+  #pick {flex:1;max-width:none}
+  .layout,.charts {grid-template-columns:1fr}
+  .player {flex-wrap:wrap}
+  #seek {order:-1;flex-basis:100%}
+  #time {margin-left:auto}
+  #nearest {margin-left:auto}
+  .metrics {justify-content:space-around}
+  nav {padding:10px 0}
+}
+@media(max-width:560px) {
+  main {padding:12px 8px}
+  h1 {font-size:19px}h1 span {font-size:16px}
+  .row,.player {padding:8px}
+  .row {flex-wrap:wrap}
+  button,select,.row button {padding:0 6px}
+  .group {gap:4px}
+  #world {min-height:270px}
+  #play {width:72px}
+  #time {font-size:12px}
+  .metrics {padding:10px 6px}
+  .metrics small {font-size:11px}
+  .metrics b {font-size:16px}
+  #meta {width:100%;white-space:normal}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" fill="none" stroke="#60e5d2" stroke-width="2">
+        <path d="M8 8 26 26M8 26 26 8"/><circle cx="8" cy="8" r="6"/><circle cx="26" cy="8" r="6"/>
+        <circle cx="8" cy="26" r="6"/><circle cx="26" cy="26" r="6"/>
+        <path d="m17 11 5 10-5-2-5 2z" fill="#60e5d2"/>
+      </svg>
+      <b>Crazyflow</b><span>RGB YOPO 单目飞行</span>
+    </h1>
+    <div class="group">
+      <button id="prev" aria-label="上一条飞行">‹</button>
+      <select id="pick" aria-label="选择飞行"></select>
+      <button id="next" aria-label="下一条飞行">›</button>
+    </div>
+  </header>
+  <nav id="scenes" aria-label="切换场景"><small id="meta"></small></nav>
+  <div class="layout">
+    <section class="scene">
+      <div class="row">
+        <h2>三维航迹　<small id="sample"></small></h2>
+        <div class="group">
+          <button id="overview">全景</button><button id="top">俯视</button><button id="follow">跟随</button>
+          <button id="fan" aria-pressed="true">候选轨迹</button>
+        </div>
+      </div>
+      <canvas id="world" aria-label="拖动旋转三维航迹，滚轮缩放，双击复位"></canvas>
+      <div class="legend">
+        <span>实际飞行</span><span>选中轨迹</span><span>其他候选</span>
+        <small>拖动旋转 · 滚轮缩放 · 双击复位</small>
+      </div>
+    </section>
+    <section>
+      <div class="row">
+        <h2>机载 RGB　<small id="size"></small></h2>
+        <div class="group"><button id="pair" aria-pressed="false">上一帧</button><span id="result"></span></div>
+      </div>
+      <canvas id="camera" aria-label="记录的机载 RGB 图像"></canvas>
+      <div class="metrics">
+        <div><small>速度 m/s</small><b id="velocity"></b></div>
+        <div><small>高度 m</small><b id="alt"></b></div>
+        <div><small>净空 m</small><b id="gap"></b></div>
+        <div><small>距目标 m</small><b id="distance"></b></div>
+      </div>
+    </section>
+  </div>
+  <section class="player" aria-label="播放控制">
+    <div class="group">
+      <button id="play">▶ 播放</button>
+      <button id="back" aria-label="上一帧">−1</button>
+      <button id="forward" aria-label="下一帧">+1</button>
+    </div>
+    <input id="seek" type="range" min="0" step="1" aria-label="时间轴">
+    <span id="time"></span>
+    <select id="speed" aria-label="播放速度">
+      <option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5">0.5×</option>
+      <option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option>
+    </select>
+    <select id="mode" aria-label="播放模式"><option value="all">顺序连播</option><option value="loop">单条循环</option><option value="once">播完停止</option></select>
+    <button id="nearest" title="跳至最小净空帧"></button>
+  </section>
+  <div class="charts">
+    <section>
+      <div class="row"><h2>飞行记录　<small>拖动定位</small></h2><small id="summary"></small></div>
+      <canvas id="traces" aria-label="速度、高度和净空随时间的变化"></canvas>
+    </section>
+    <section>
+      <div class="row"><h2>在线代价　<small>点选查看候选</small></h2><span id="score" title="候选编号 · 在线代价 · 入围分数"></span></div>
+      <canvas id="costs" aria-label="各运动基元的预测代价"></canvas>
+    </section>
+  </div>
+  <footer>
+    空格播放或暂停，← → 逐帧，Home 回到起点。机身按仿真姿态放大显示，浅色虚线表示后续实飞航迹，空心圆标记目标位置。<br>
+    金色标记当前选择。点选代价查看候选编号、在线代价和入围分数，切换「上一帧」查看前一张 RGB 记录。终帧预测未执行，右上角显示整场结果。
+  </footer>
+</main>
+<script>
+"use strict";
+const flights=/*__FLIGHTS__*/;
+const $=id=>document.getElementById(id);
+const names={ply:"高斯场景",forest:"森林",factory:"工厂",garage:"车库",office:"办公室",park:"公园",village:"村庄"};
+const resultNames={success:"到达",collision:"碰撞",timeout:"超时"};
+const cyan="#60e5d2", gold="#ffbe66", lilac="#b9a7ff", red="#ff8b85", dim="#a3b8cd";
+const pi=Math.PI, tau=2*pi;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2];
+const lerp=(a,b,t)=>a+(b-a)*t;
+const mono='ui-monospace,Consolas,"DejaVu Sans Mono",monospace';
+const tabs=new Map();
+let index,flight,frames,paths,sheets,elapsed,last,nearest,curves,frame,inspect=-1;
+let playing=false,epoch,request,follow=false,fan=true,previous=false,angle,tilt,zoom;
+function surface(id){
+  const el=$(id), c=el.getContext("2d"), dpr=Math.min(devicePixelRatio,2);
+  const {width:w,height:h}=el.getBoundingClientRect();
+  const W=Math.round(w*dpr), H=Math.round(h*dpr);
+  if(el.width!==W||el.height!==H){el.width=W;el.height=H}
+  c.setTransform(dpr,0,0,dpr,0,0);
+  c.clearRect(0,0,w,h);c.lineJoin="round";c.lineCap="round";
+  return [c,w,h];
+}
+function line(c,points,stroke,width=1,fill=null){
+  if(!points.length)return;
+  c.beginPath();c.moveTo(...points[0]);
+  for(let i=1;i<points.length;i++)c.lineTo(...points[i]);
+  if(fill){c.closePath();c.fillStyle=fill;c.fill()}
+  c.strokeStyle=stroke;c.lineWidth=width;c.stroke();
+}
+function disc(c,p,r,fill,stroke=null,width=1){
+  c.beginPath();c.arc(...p,r,0,tau);c.fillStyle=fill;c.fill();
+  if(stroke){c.lineWidth=width;c.strokeStyle=stroke;c.stroke()}
+}
+function text(c,value,x,y,color=dim,px=12,align="left",family=mono){
+  c.fillStyle=color;c.font=px+"px "+family;c.textAlign=align;c.textBaseline="middle";
+  c.fillText(value,x,y);
+}
+function drone(c,row,point,scale) {
+  // Body to world rotation, xyzw, and a minimum on-screen size.
+  const x=row[3],y=row[4],z=row[5],w=row[6],k=2/(x*x+y*y+z*z+w*w);
+  const front=[1-k*(y*y+z*z),k*(x*y+w*z),k*(x*z-w*y)];
+  const left=[k*(x*y-w*z),1-k*(x*x+z*z),k*(y*z+w*x)];
+  const up=[k*(x*z+w*y),k*(y*z-w*x),1-k*(x*x+y*y)];
+  const size=clamp(.07*scale,16,34)/scale;
+  const body=(a,b,h)=>point(front.map((f,i)=>row[i]+(a*f+b*left[i]+h*up[i])*size));
+  const turns=[[1,-1],[-1,-1],[-1,1],[1,1]];
+  for(const [a,b] of turns){
+    const leg=[point(row),body(.68*a,.68*b,0)];
+    line(c,leg,"#051019",5);line(c,leg,"#b5cada",3);
+  }
+  const core=[[.72,0],[-.4,.43],[-.25,0],[-.4,-.43]].map(([a,b])=>body(a,b,.12));
+  line(c,core,"#edfffb",1.5,"#169d95");
+  turns.forEach(([a,b])=>{
+    const rim=t=>body(.68*a+.43*Math.cos(t),.68*b+.43*Math.sin(t),.12);
+    line(c,Array.from({length:21},(_,i)=>rim(i*tau/20)),a>0?cyan:"#b1c5d8",1.5,"#0c1b29db");
+    disc(c,body(.68*a,.68*b,.12),2,a>0?cyan:"#b1c5d8");
+  });
+}
+// Cache geometry when scrubbing or playing an imported scene with many proxy boxes.
+const ground=document.createElement("canvas");
+let mapKey;
+function terrain(c,w,h,point,eye,scale){
+  const sky=c.createRadialGradient(w*.45,h*.5,0,w*.5,h*.5,w*.63);
+  sky.addColorStop(0,"#1a3545");sky.addColorStop(1,"#08131e");
+  c.fillStyle=sky;c.fillRect(0,0,w,h);
+  const step=scale<12?5:scale<24?2:scale>150 ? .5 : 1;
+  const length=Math.min(100,Math.ceil(Math.hypot(w,h)/scale/step)+10)*step;
+  for(let i=-length;i<=length;i+=step){
+    const grid=i===0?"#446073":"#2b4658";
+    line(c,[point([i,-length,0]),point([i,length,0])],grid,.7);
+    line(c,[point([-length,i,0]),point([length,i,0])],grid,.7);
+  }
+  // Draw three visible faces per box, in approximate far-to-near order.
+  const boxes=flight.boxes.slice().sort((a,b)=>dot(a,eye)-dot(b,eye));
+  for(const box of boxes){
+    const [x,y,z,a,b,d,r,g,blue]=box;
+    const pos=point(box),rad=Math.hypot(a,b,d)*scale;
+    if(pos[0]+rad<0||pos[0]-rad>w||pos[1]+rad<0||pos[1]-rad>h)continue;
+    const alpha=Math.max(a,b)>4 ? .28 : 1;
+    const rgb=[r,g,blue].map((v,j)=>Math.round(v*155+[60,83,109][j]));
+    const color=(m,opacity)=>"rgba("+rgb.map(v=>Math.round(v*m)).join(",")+","+opacity*alpha+")";
+    const corner=(i,j,k)=>point([x+i*a,y+j*b,z+k*d]);
+    const l=Math.sign(eye[0]),q=Math.sign(eye[1]);
+    const side=[corner(l,-1,-1),corner(l,1,-1),corner(l,1,1),corner(l,-1,1)];
+    const edge=[corner(-1,q,-1),corner(1,q,-1),corner(1,q,1),corner(-1,q,1)];
+    const top=[corner(-1,-1,1),corner(1,-1,1),corner(1,1,1),corner(-1,1,1)];
+    line(c,side,color(1,.54),.9,color(.75,.46));
+    line(c,edge,color(1,.56),.9,color(.87,.53));
+    line(c,top,color(1.22,.7),1,color(1.08,.56));
+  }
+}
+function world(){
+  const [c,w,h]=surface("world"),row=frames[frame];
+  const right=[Math.cos(angle),Math.sin(angle),0];
+  const up=[-right[1]*Math.sin(tilt),right[0]*Math.sin(tilt),Math.cos(tilt)];
+  const eye=[right[1]*up[2],-right[0]*up[2],Math.sin(tilt)];
+  const extent=axis=>{
+    let lo=dot(flight.goal,axis),hi=lo;
+    for(const p of frames){const a=dot(p,axis);lo=Math.min(lo,a);hi=Math.max(hi,a)}
+    return [follow?dot(row,axis):(lo+hi)/2,hi-lo];
+  };
+  const [u,dx]=extent(right),[v,dy]=extent(up);
+  const scale=zoom*(follow?Math.min(w,h)/5:Math.min(.82*w/Math.max(dx,4),.67*h/Math.max(dy,4)));
+  const point=p=>[w/2+scale*(dot(p,right)-u),h/2-scale*(dot(p,up)-v)];
+  const key=[index,c.canvas.width,c.canvas.height,angle,tilt,zoom,follow?frame:-1].join("/");
+  if(key!==mapKey){
+    ground.width=c.canvas.width;ground.height=c.canvas.height;
+    const bg=ground.getContext("2d");bg.setTransform(c.getTransform());bg.lineJoin="round";
+    terrain(bg,w,h,point,eye,scale);mapKey=key;
+  }
+  c.drawImage(ground,0,0,w,h);
+  const track=flight.trace.map(point),goal=point(flight.goal),tick=flight.tick[frame];
+  c.setLineDash([4,5]);line(c,track.slice(tick),"#c1edf89c",1.5);c.setLineDash([]);
+  line(c,track.slice(0,tick+1),"#0b1727",5);line(c,track.slice(0,tick+1),cyan,2.8);
+  disc(c,track[0],4,cyan,"#132330",2);
+  disc(c,goal,9,"#1323309a","#e2faf7",2);disc(c,goal,3,"#e2faf7");
+  text(c,"目标",goal[0],goal[1]-21,"#efffff",12,"center","system-ui");
+  const shadow=point([row[0],row[1],0]);
+  line(c,[shadow,point(row)],"#c6dae87a");disc(c,shadow,4,"#05131d90","#96b1c5");
+  const selected=flight.choice[frame];
+  function primitive(i,color,width){
+    const offset=(frame*flight.n+i)*flight.samples*3;
+    const pts=Array.from({length:flight.samples},(_,j)=>{
+      const start=offset+j*3;
+      return point(paths.subarray(start,start+3));
+    });
+    if(width>2)line(c,pts,"#10192a",width+2);
+    line(c,pts,color,width);disc(c,pts.at(-1),width+1,color);
+  }
+  if(fan)for(let i=0;i<flight.n;i++)if(i!==selected&&i!==inspect)primitive(i,lilac+"6b",1);
+  if(inspect>=0&&inspect!==selected)primitive(inspect,lilac,3);
+  if(selected>=0)primitive(selected,gold,3);
+  drone(c,row,point,scale);
+  const m=[.02,.05,.1,.2,.5,1,2,5,10,20,50].filter(m=>m*scale<Math.min(100,w/3)).pop()||.01;
+  const a=w-18-m*scale;
+  line(c,[[a,h-24],[a,h-19],[w-18,h-19],[w-18,h-24]],"#d5e9f5",1.4);
+  text(c,m+" m",(a+w-18)/2,h-34,"#d5e9f5",12,"center");
+  text(c,"#"+String(frame).padStart(4,"0"),w-16,21,"#c4d6e3",12,"right");
+  ["X","Y","Z"].forEach((axis,i)=>{
+    const end=[39+23*right[i],42-23*up[i]],color=[red,cyan,lilac][i];
+    line(c,[[39,42],end],color,1.7);
+    text(c,axis,end[0]+5,end[1]-4,color,11,"center");
+  });
+}
+function camera(){
+  const j=previous?Math.max(0,frame-1):frame;
+  const image=sheets[Math.floor(j/flight.tiles)],el=$("camera"),c=el.getContext("2d");
+  const {width:w,height:h,columns}=flight,i=j%flight.tiles;
+  $("size").textContent=w+" × "+h+"  ·  #"+j;
+  c.clearRect(0,0,w,h);
+  if(image.naturalWidth)c.drawImage(image,i%columns*w,Math.floor(i/columns)*h,w,h,0,0,w,h);
+}
+function traceLayout(w){return [w<520?90:119,w-21]}
+function traces(){
+  const [c,w,h]=surface("traces"),[a,b]=traceLayout(w),height=(h-20)/3;
+  const t=i=>a+(b-a)*flight.trace_time[i]/Math.max(elapsed[last],1e-6);
+  const tick=flight.tick[frame];
+  c.fillStyle="#0c1824";c.fillRect(a,0,b-a,h-21);
+  for(let i=0;i<=4;i++){
+    const x=lerp(a,b,i/4);
+    line(c,[[x,0],[x,h-21]],"#23394b");
+    text(c,(elapsed[last]*i/4).toFixed(1)+"s",x,h-8,dim,11,"center");
+  }
+  curves.forEach(({data,label,unit,color,lo,hi},k)=>{
+    const top=k*height,mid=top+height/2;
+    const y=value=>top+height*(.88-.76*(value-lo)/(hi-lo));
+    const pts=data.map((v,i)=>[t(i),y(v)]);
+    text(c,label,14,mid,color,12,"left","system-ui");
+    text(c,data[tick].toFixed(2),a-(w<520?9:40),mid,"#edf7ff",12,"right");
+    if(w>=520)text(c,unit,a-32,mid,dim,11);
+    line(c,[[a,top+height],[b,top+height]],"#23394b");
+    line(c,pts,color,1.7);disc(c,pts[tick],3.4,color);
+  });
+  line(c,[[t(tick),0],[t(tick),h-21]],"#ffffffbf");
+  disc(c,[t(flight.closest),h-20],3.5,flight.trace[flight.closest][4]<=0?red:gold);
+}
+function cells(w,h){
+  const n=flight.n,cols=n===15?5:n===45?9:Math.min(n,Math.ceil(Math.sqrt(n*2.3)));
+  return [cols,(w-26)/cols,(h-3)/Math.ceil(n/cols)];
+}
+function costs(){
+  const [c,w,h]=surface("costs"), [cols,dx,dy]=cells(w,h);
+  const data=flight.costs[frame],chosen=flight.choice[frame],k=inspect>=0?inspect:chosen;
+  const lo=Math.min(...data),hi=Math.max(...data);
+  $("score").style.color=k===chosen?gold:lilac;
+  $("score").textContent=k<0?"—":"#"+k+" · "+data[k].toFixed(2)+" · "+(100*flight.scores[frame][k]).toFixed(1)+"%";
+  data.forEach((v,i)=>{
+    const x=15+i%cols*dx,y=3+Math.floor(i/cols)*dy;
+    const light=1-(v-lo)/Math.max(hi-lo,1e-8),selected=i===chosen,accent=selected?gold:lilac;
+    c.fillStyle="hsl(200,40%,"+(13+light*18)+"%)";
+    c.beginPath();c.roundRect(x,y,dx-4,dy-5,4);c.fill();
+    if(selected||i===inspect){c.lineWidth=2;c.strokeStyle=accent;c.stroke()}
+    const ink=selected||i===inspect?accent:"#e1eef8";
+    const compact=dx<80||dy<26;
+    const label=compact?v.toFixed(2):"#"+i+"  "+v.toFixed(2);
+    text(c,label,x+(dx-4)/2,y+(dy-5)/2,ink,dx<45?10:12,"center");
+    c.fillStyle=selected?gold:cyan+"ac";c.fillRect(x+4,y+dy-10,(dx-12)*flight.scores[frame][i],2);
+  });
+}
+function draw(){
+  const row=frames[frame],gap=flight.clearance[frame];
+  world();camera();traces();costs();
+  $("seek").value=frame;
+  $("time").textContent=elapsed[frame].toFixed(2)+" / "+elapsed[last].toFixed(2)+" s";
+  $("velocity").textContent=curves[0].data[flight.tick[frame]].toFixed(2);
+  $("alt").textContent=row[2].toFixed(2);
+  $("gap").textContent=gap.toFixed(3);
+  $("gap").style.color=gap<=0?red:gold;
+  $("distance").textContent=Math.hypot(...flight.goal.map((v,j)=>v-row[j])).toFixed(2);
+}
+function controls(){
+  $("follow").setAttribute("aria-pressed",follow);
+  $("fan").setAttribute("aria-pressed",fan);
+  $("play").textContent=playing?"Ⅱ 暂停":"▶ 播放";
+}
+function fit(){angle=-.36;tilt=.78;zoom=1;follow=false;controls()}
+function select(i){
+  index=(i+flights.length)%flights.length;
+  flight=flights[index];frames=flight.state;last=frames.length-1;frame=0;inspect=-1;
+  previous=false;$("pair").setAttribute("aria-pressed",false);
+  elapsed=flight.time.map(t=>t-flight.time[0]);
+  paths=new Float32Array(Uint8Array.from(atob(flight.paths),ch=>ch.charCodeAt(0)).buffer);
+  $("camera").width=flight.width;$("camera").height=flight.height;
+  $("camera").style.aspectRatio=flight.width+"/"+flight.height;
+  sheets=flight.rgb.map(src=>{
+    const image=new Image();image.onload=camera;image.src="data:image/webp;base64,"+src;return image;
+  });
+  nearest=flight.nearest;
+  curves=[
+    {label:"速度",unit:"m/s",color:cyan,data:flight.trace.map(p=>p[3])},
+    {label:"高度",unit:"m",color:lilac,data:flight.trace.map(p=>p[2])},
+    {label:"净空",unit:"m",color:gold,data:flight.trace.map(p=>p[4])}
+  ];
+  for(const line of curves){line.lo=Math.min(0,...line.data);line.hi=Math.max(.01,...line.data)}
+  $("pick").selectedIndex=index;$("seek").max=last;
+  for(const [scene,button] of tabs)button.setAttribute("aria-pressed",flight.scene===scene);
+  $("meta").textContent=spec(flight)+"　·　种子 "+flight.seed+"　·　"+frames.length+" 帧　·　"+flight.n+" 条候选";
+  $("sample").textContent=flight.boxes_total>flight.boxes.length?"代理盒抽样 "+flight.boxes.length+" / "+flight.boxes_total:"";
+  $("result").textContent="结果　"+(resultNames[flight.result]||flight.result);
+  $("result").className=flight.result==="success"?"":"bad";
+  $("nearest").textContent="最小净空 "+(1000*flight.trace[flight.closest][4]).toFixed(1)+" mm";
+  $("nearest").title="跳至 "+flight.trace_time[flight.closest].toFixed(3)+" s 对应的规划帧";
+  $("summary").textContent="峰值速度 "+curves[0].hi.toFixed(2)+" m/s";
+  fit();sync();draw();
+}
+function sync(){epoch=performance.now()-elapsed[frame]*1000/Number($("speed").value)}
+function tick(now){
+  if(!playing)return;
+  const t=(now-epoch)*Number($("speed").value)/1000;
+  const end=elapsed[last]+(last?elapsed[last]-elapsed[last-1]:.1);
+  if(t>=end){
+    if($("mode").value==="once"){seek(last);return}
+    if($("mode").value==="all"&&flights.length>1)select(index+1);
+    else{frame=0;sync();draw()}
+  }else{
+    const start=frame;
+    while(frame<last&&elapsed[frame+1]<=t)frame++;
+    if(start!==frame)draw();
+  }
+  request=requestAnimationFrame(tick);
+}
+function seek(i){
+  cancelAnimationFrame(request);playing=false;frame=clamp(i,0,last);inspect=-1;
+  controls();draw();
+}
+$("play").onclick=()=>{
+  if(playing){seek(frame);return}
+  if(frame===last)frame=0;
+  inspect=-1;playing=true;controls();sync();draw();request=requestAnimationFrame(tick);
+};
+$("seek").oninput=e=>seek(Number(e.target.value));
+$("speed").onchange=sync;
+$("back").onclick=()=>seek(frame-1);$("forward").onclick=()=>seek(frame+1);
+$("pick").onchange=e=>select(e.target.selectedIndex);
+$("prev").onclick=()=>select(index-1);$("next").onclick=()=>select(index+1);
+$("nearest").onclick=()=>seek(nearest);
+$("pair").onclick=()=>{previous=!previous;$("pair").setAttribute("aria-pressed",previous);camera()};
+$("overview").onclick=()=>{fit();world()};
+$("top").onclick=()=>{fit();angle=0;tilt=pi/2;world()};
+$("follow").onclick=()=>{follow=!follow;zoom=1;controls();world()};
+$("fan").onclick=()=>{fan=!fan;controls();world()};
+const map=$("world"),chart=$("traces");
+let drag=null;
+map.ondblclick=$("overview").onclick;
+map.onpointerdown=e=>{map.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,angle,tilt]};
+map.onpointermove=e=>{
+  if(!drag||!map.hasPointerCapture(e.pointerId))return;
+  angle=drag[2]-(e.clientX-drag[0])*.009;tilt=clamp(drag[3]+(e.clientY-drag[1])*.008,.03,pi/2);
+  world();
+};
+map.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.0015),.2,12);world()};
+function scrub(e){
+  const rect=chart.getBoundingClientRect(),[a,b]=traceLayout(rect.width);
+  const t=elapsed[last]*(e.clientX-rect.left-a)/(b-a);
+  const i=elapsed.findIndex(v=>v>=t);
+  seek(i<0?last:i>0&&elapsed[i]-t>t-elapsed[i-1]?i-1:i);
+}
+chart.onpointerdown=e=>{chart.setPointerCapture(e.pointerId);scrub(e)};
+chart.onpointermove=e=>{if(chart.hasPointerCapture(e.pointerId))scrub(e)};
+$("costs").onpointerdown=e=>{
+  const {left,top,width,height}=e.target.getBoundingClientRect(),[cols,dx,dy]=cells(width,height);
+  const x=Math.floor((e.clientX-left-15)/dx),y=Math.floor((e.clientY-top-3)/dy),k=x+y*cols;
+  if(x<0||x>=cols||y<0||k>=flight.n)return;
+  const focus=inspect===k?-1:k;
+  seek(frame);inspect=focus;costs();world();
+};
+window.addEventListener("keydown",e=>{
+  if(e.target.tagName==="SELECT"||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.code==="Space"&&e.target.tagName!=="BUTTON")$("play").click();
+  else if(e.key==="Home")seek(0);
+  else if(e.key==="ArrowLeft")seek(frame-1);
+  else if(e.key==="ArrowRight")seek(frame+1);
+  else return;
+  e.preventDefault();
+});
+window.addEventListener("resize",draw);
+function spec(f){return [f.mode,f.camera,f.speed?f.speed+" m/s":""].filter(Boolean).join(" / ")}
+flights.forEach((f,i)=>{
+  const title=names[f.scene]||f.scene;
+  $("pick").add(new Option([String(i+1).padStart(2,"0"),title,spec(f),"种子 "+f.seed,resultNames[f.result]||f.result].join("  ·  "),i));
+  if(tabs.has(f.scene))return;
+  const button=document.createElement("button");
+  button.textContent=title;button.onclick=()=>select(i);tabs.set(f.scene,button);
+  $("scenes").insertBefore(button,$("meta"));
+});
+select(0);
+</script>
+</body>
+</html>

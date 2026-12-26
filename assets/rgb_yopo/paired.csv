@@ -1,0 +1,9 @@
+other,both,full_only,other_only,neither
+splat,176,11,3,2
+slow,172,15,2,3
+fast,186,1,2,3
+depth,177,10,2,3
+before,182,5,2,3
+baseline,171,16,4,1
+single,184,3,1,4
+temporal,179,8,2,3

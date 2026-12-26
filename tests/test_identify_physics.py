@@ -41,7 +41,7 @@ def test_pipeline_reloads_physical_fit_in_crazyflow(
     assert "SYNTHETIC" in (directory / "physical.toml").read_text()
     with pytest.raises(ValueError, match="Synthetic"):
         sysid.calibrate(directory, "flight")
-    monkeypatch.setenv("CINE_PARAMS", str(directory / "physical.toml"))
+    monkeypatch.setenv("CRAZYFLOW_PARAMS", str(directory / "physical.toml"))
     values = load_fn_params(dynamics, "cf21B_500")
     np.testing.assert_allclose(values["J_inv"] @ values["J"], np.eye(3))
     np.testing.assert_allclose(values["rpm2thrust"], sysid.nominal()["rpm2thrust"], atol=1e-12)
@@ -81,7 +81,7 @@ def test_static_fit_uses_measurements_and_holds_out_validation(
     assert not report["synthetic"]
     assert report["diagnostics"]["static"]["validation_thrust_rmse_n"] == pytest.approx(0.001)
     assert not (measured / "physical.toml").exists()
-    monkeypatch.setenv("CINE_PARAMS", str(path))
+    monkeypatch.setenv("CRAZYFLOW_PARAMS", str(path))
     values = load_fn_params(dynamics, "cf21B_500")
     assert values["mass"] == 0.046
 

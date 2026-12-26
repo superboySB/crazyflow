@@ -1,0 +1,21 @@
+{
+  "out": "outputs/rgb-baseline",
+  "steps": [
+    12000,
+    12000,
+    6000
+  ],
+  "batch": 96,
+  "splats": 12,
+  "lr": 0.001,
+  "interval": 200,
+  "save_every": 2000,
+  "seed": 42,
+  "expert": null,
+  "transfer": null,
+  "depth_weight": 0.5,
+  "single": false,
+  "baseline": true,
+  "jax": "0.12.0.1",
+  "device": "cuda:0"
+}

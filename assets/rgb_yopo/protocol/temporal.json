@@ -1,0 +1,41 @@
+{
+  "model": "assets/rgb_yopo/temporal/policy.npz",
+  "mode": "rgb",
+  "camera": "ray",
+  "scene": [
+    "forest",
+    "factory",
+    "garage",
+    "office",
+    "park",
+    "village"
+  ],
+  "seed": 7300,
+  "episodes": 32,
+  "batch": 16,
+  "speed": 3.0,
+  "seconds": 15,
+  "tolerance": 0.9,
+  "save": [
+    0,
+    1
+  ],
+  "save_all": false,
+  "out": "outputs/rgb-release/temporal",
+  "gaussians": 8192,
+  "ply": null,
+  "bounds": null,
+  "start": null,
+  "goal": null,
+  "boxes": null,
+  "alpha": 0.5,
+  "sigma": 1.5,
+  "jax": "0.12.0.1",
+  "device": "NVIDIA GeForce RTX 4070 Ti SUPER",
+  "precision": "highest",
+  "xla_flags": "--xla_gpu_autotune_level=0",
+  "sha256": {
+    "assets/rgb_yopo/temporal/policy.npz": "385f3c041310522838f7016606810db42ca3e34bc595be8634e84951af9a7a77",
+    "/work/config/dynamics/first_principles/params.toml": "1915a1c32c894bbc054ed35f46f0e669d7412ca285e2b947ba7c22094055d754"
+  }
+}

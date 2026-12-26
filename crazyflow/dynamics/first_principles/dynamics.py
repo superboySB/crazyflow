@@ -1,4 +1,4 @@
-"""Crazyflow first-principles dynamics for the JAX cinematography simulator.
+"""Crazyflow first-principles dynamics for the JAX flight simulator.
 
 Adapted from learnsyslab/crazyflow, Copyright © 2025 Martin Schuck, MIT license.
 The native rotor model, drag, gyroscopic terms and array conventions are retained.
