@@ -20,7 +20,7 @@ Crazyflie 在空中用机背的圆拍接住下落的球，调整落点和反弹�
 | [速度晚到 20 ms](docs/media/lag.mp4) | 878 | **983 · 96.00%** | 1,011 | 11.05 | 11 |
 | [47.2 g 原球](docs/media/original.mp4) | 0 | **0 · 0%** | 0 | 1.00 | 1 |
 
-使用相同发布权重在 GPU 上独立运行两次，五组统计和质量扫描完全一致。CPU 复测按表中顺序分别有 **1,006、991、995、987、0** 局成功，最多相差 4 局。浮点运算的细微差异会在连续接触中累积，可能改变击球间隔是否达标。
+表中记录的是生成录像的那次评测。同一 GPU、同一权重和种子下，重新编译后延迟组出现过 **983 和 987** 两种成功计数，另外四组成功数一致。三次 CPU 复测按表中顺序分别有 **1,006、991、995、987、0** 局成功。浮点运算的细微差异会在连续接触中累积，可能改变击球间隔是否达标。
 
 [微调前数据](release/scores.json)和[微调后数据及质量扫描](release/tune/scores.json)保存了计数直方图、得分、提前失败情况和顶点达标次数。五组录像统一取各自的第 0 号回合。标准速度回放逐帧对应 50 Hz 策略轨迹。原球回合在约 0.6 秒后结束，按 0.2 倍速回放并停留 1 秒。左侧绿色高度带标出球心目标顶点区间 1.60–1.85 m，右侧橙线为球高，青线为机体高度，短竖线标记有效击球。
 
@@ -56,6 +56,13 @@ cd dani-juggle
 ```bash
 ./dani evaluate --suite gust --episodes 32 --episode 3 --out outputs/my-eval
 ./dani play --suite gust --from-run outputs/my-eval --out outputs/my-video
+```
+
+要在 CPU 独立复核，可用以下命令对照上面的五组 CPU 计数。在本次 Linux x86-64 测试机上，两份干净的提交副本和一份 GitHub 下载副本生成的完整评分文件逐字节一致。其他硬件上优先对比每组计数和分布。
+
+```bash
+CF_DEVICE=cpu ./dani evaluate --sweep --out outputs/cpu
+CF_DEVICE=cpu ./dani python -c 'import json; print({k:v["success"] for k,v in json.load(open("outputs/cpu/scores.json"))["suites"].items()})'
 ```
 
 按同一协议复核表中第一列基线。
