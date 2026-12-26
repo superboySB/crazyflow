@@ -24,8 +24,8 @@
 
 ```bash
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" -w /work alpine/git@sha256:9715cfe170c5ace9f686bf65e325bca30296b8ad7ba20a910e4db2df17a224d5 \
-  clone --single-branch --branch dani-hcsp https://github.com/superboySB/crazyflow.git
-cd crazyflow
+  clone --depth 1 --single-branch --branch dani-hcsp https://github.com/superboySB/crazyflow.git dani-hcsp
+cd dani-hcsp
 ./dani setup
 ./dani test
 ```
