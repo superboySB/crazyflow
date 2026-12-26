@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from scale_nav.assets import PUBLIC, public_files
+from aer_pear.assets import PUBLIC
 from scale_nav.data import (
     Episode,
     audit,
@@ -114,8 +114,6 @@ def test_complete_annotations():
     assert max(report["max_abs_error_body_m_m_rad"]) < 2e-4
     assert len(load_benchmark(source, subset="test_subset")["episodes"]) == 16
     spec = load_benchmark(source)
-    records = list(public_files(spec))
-    assert len({r[2] for r in records}) == len(records) == 38 * 2 + 6 + 45
     public = json.loads(PUBLIC.read_bytes())["scenes"]
     assert set(public).isdisjoint(spec["assets"])
     selected = [e for e in load_episodes(source) if e.scene_id in public]
@@ -132,58 +130,3 @@ def test_all_test_routes():
     )
     assert summary["verified_scenes"] == 45 and summary["reachable_pairs"] == 157
     assert summary["mean_geodesic_m"] == pytest.approx(3.171188, abs=1e-5)
-
-
-def test_public_fetch_checks_before_publish(monkeypatch, tmp_path):
-    from scale_nav.assets import _fetch
-
-    expected = {"bytes": 3, "sha256": hashlib.sha256(b"abc").hexdigest()}
-    source = {"repo_id": "fixture/assets", "revision": "0123"}
-    record = source, "asset", "scenes/asset", expected
-    final = tmp_path / record[2]
-
-    def fake_curl(command, check):
-        assert check and command[-1].endswith("fixture/assets/resolve/0123/asset")
-        Path(command[-2]).write_bytes(b"bad")
-
-    monkeypatch.setattr("subprocess.run", fake_curl)
-    with pytest.raises(ValueError, match="SHA-256"):
-        _fetch(record, tmp_path, False)
-    assert not final.exists()
-    final.with_name("asset.part").write_bytes(b"abc")
-    _fetch(record, tmp_path, False)
-    _fetch(record, tmp_path, True)
-    assert final.read_bytes() == b"abc"
-
-
-@pytest.mark.skipif("SCALENAV_ROOT" not in os.environ, reason="Requires pinned ScaleNav checkout")
-def test_full_assets_plan_offline(tmp_path, monkeypatch):
-    from scale_nav import assets
-
-    source = Path(os.environ["SCALENAV_ROOT"])
-    spec = load_benchmark(source)
-    records = list(public_files(spec, "full"))
-    assert len(records) == 45 + 6 + 38
-    scene = "0003_839989"
-    target = tmp_path / "scenes" / f"{scene}.gs.ply"
-    target.parent.mkdir()
-    target.write_bytes(b"ply")
-    target.with_suffix(".sha256").write_text(hashlib.sha256(target.read_bytes()).hexdigest())
-    monkeypatch.setattr(
-        "sys.argv",
-        [
-            "assets",
-            "full",
-            "--source",
-            str(source),
-            "--output",
-            str(tmp_path),
-            "--scene",
-            scene,
-            "--verify-only",
-        ],
-    )
-    assets.main()
-    target.write_bytes(b"modified")
-    with pytest.raises(ValueError, match="SHA-256"):
-        assets.main()

@@ -1,0 +1,332 @@
+{
+  "model": "Qwen3.8-27B \u00b7 PEAR / 72",
+  "turns": 36,
+  "nearest_rank": {
+    "model_ms": {
+      "p50": 250.87,
+      "p95": 261.95
+    },
+    "reply_ms": {
+      "p50": 606.69,
+      "p95": 1349.99
+    }
+  },
+  "flights": [
+    {
+      "id": "0034_839886-pear-0030",
+      "reset_ms": 76.41,
+      "steps": [
+        {
+          "action": 3,
+          "flight_s": 2.75,
+          "model_ms": 194.41,
+          "reply_ms": 1349.99,
+          "frames": 44
+        },
+        {
+          "action": 3,
+          "flight_s": 5.5,
+          "model_ms": 258.51,
+          "reply_ms": 703.41,
+          "frames": 44
+        },
+        {
+          "action": 5,
+          "flight_s": 8.25,
+          "model_ms": 251.83,
+          "reply_ms": 707.65,
+          "frames": 44
+        },
+        {
+          "action": 3,
+          "flight_s": 11.0,
+          "model_ms": 250.95,
+          "reply_ms": 613.81,
+          "frames": 44
+        },
+        {
+          "action": 4,
+          "flight_s": 13.25,
+          "model_ms": 252.22,
+          "reply_ms": 580.44,
+          "frames": 36
+        },
+        {
+          "action": 4,
+          "flight_s": 15.5,
+          "model_ms": 261.95,
+          "reply_ms": 575.11,
+          "frames": 36
+        },
+        {
+          "action": 0,
+          "flight_s": 15.5,
+          "model_ms": 255.57,
+          "reply_ms": 615.74,
+          "frames": 0
+        }
+      ],
+      "end": "model_stop",
+      "success": true
+    },
+    {
+      "id": "0121_840013-pear-0012",
+      "reset_ms": 472.85,
+      "steps": [
+        {
+          "action": 3,
+          "flight_s": 2.75,
+          "model_ms": 193.11,
+          "reply_ms": 584.49,
+          "frames": 44
+        },
+        {
+          "action": 3,
+          "flight_s": 5.5,
+          "model_ms": 250.38,
+          "reply_ms": 508.47,
+          "frames": 44
+        },
+        {
+          "action": 4,
+          "flight_s": 7.75,
+          "model_ms": 250.73,
+          "reply_ms": 606.69,
+          "frames": 36
+        },
+        {
+          "action": 4,
+          "flight_s": 10.0,
+          "model_ms": 251.47,
+          "reply_ms": 605.03,
+          "frames": 36
+        },
+        {
+          "action": 5,
+          "flight_s": 12.75,
+          "model_ms": 250.19,
+          "reply_ms": 588.62,
+          "frames": 44
+        },
+        {
+          "action": 4,
+          "flight_s": 15.0,
+          "model_ms": 250.49,
+          "reply_ms": 491.17,
+          "frames": 36
+        },
+        {
+          "action": 0,
+          "flight_s": 15.0,
+          "model_ms": 250.57,
+          "reply_ms": 366.69,
+          "frames": 0
+        }
+      ],
+      "end": "model_stop",
+      "success": true
+    },
+    {
+      "id": "0121_840013-pear-0013",
+      "reset_ms": 145.18,
+      "steps": [
+        {
+          "action": 5,
+          "flight_s": 2.75,
+          "model_ms": 190.56,
+          "reply_ms": 434.91,
+          "frames": 44
+        },
+        {
+          "action": 4,
+          "flight_s": 5.0,
+          "model_ms": 250.27,
+          "reply_ms": 474.3,
+          "frames": 36
+        },
+        {
+          "action": 0,
+          "flight_s": 5.0,
+          "model_ms": 251.09,
+          "reply_ms": 366.6,
+          "frames": 0
+        }
+      ],
+      "end": "model_stop",
+      "success": false
+    },
+    {
+      "id": "0206_840163-pear-0022",
+      "reset_ms": 1503.94,
+      "steps": [
+        {
+          "action": 3,
+          "flight_s": 2.75,
+          "model_ms": 194.74,
+          "reply_ms": 903.78,
+          "frames": 44
+        },
+        {
+          "action": 3,
+          "flight_s": 5.5,
+          "model_ms": 251.35,
+          "reply_ms": 766.19,
+          "frames": 44
+        },
+        {
+          "action": 0,
+          "flight_s": 5.5,
+          "model_ms": 252.97,
+          "reply_ms": 370.56,
+          "frames": 0
+        }
+      ],
+      "end": "model_stop",
+      "success": true
+    },
+    {
+      "id": "0206_840163-pear-0023",
+      "reset_ms": 130.95,
+      "steps": [
+        {
+          "action": 4,
+          "flight_s": 2.25,
+          "model_ms": 191.18,
+          "reply_ms": 606.99,
+          "frames": 36
+        },
+        {
+          "action": 5,
+          "flight_s": 5.0,
+          "model_ms": 262.1,
+          "reply_ms": 660.32,
+          "frames": 44
+        },
+        {
+          "action": 4,
+          "flight_s": 7.25,
+          "model_ms": 253.12,
+          "reply_ms": 1044.0,
+          "frames": 36
+        },
+        {
+          "action": 0,
+          "flight_s": 7.25,
+          "model_ms": 252.05,
+          "reply_ms": 369.02,
+          "frames": 0
+        }
+      ],
+      "end": "model_stop",
+      "success": true
+    },
+    {
+      "id": "0405_840145-pear-0003",
+      "reset_ms": 421.65,
+      "steps": [
+        {
+          "action": 5,
+          "flight_s": 2.75,
+          "model_ms": 192.08,
+          "reply_ms": 578.97,
+          "frames": 44
+        },
+        {
+          "action": 4,
+          "flight_s": 5.0,
+          "model_ms": 250.79,
+          "reply_ms": 595.13,
+          "frames": 36
+        },
+        {
+          "action": 5,
+          "flight_s": 7.75,
+          "model_ms": 250.1,
+          "reply_ms": 641.55,
+          "frames": 44
+        },
+        {
+          "action": 0,
+          "flight_s": 7.75,
+          "model_ms": 251.66,
+          "reply_ms": 1018.95,
+          "frames": 0
+        }
+      ],
+      "end": "model_stop",
+      "success": true
+    },
+    {
+      "id": "0085_839946-object_scale_v3__v02_gpu0__seg_00003",
+      "reset_ms": 923.29,
+      "steps": [
+        {
+          "action": 5,
+          "flight_s": 2.75,
+          "model_ms": 191.18,
+          "reply_ms": 624.64,
+          "frames": 44
+        },
+        {
+          "action": 4,
+          "flight_s": 5.0,
+          "model_ms": 250.87,
+          "reply_ms": 1708.74,
+          "frames": 36
+        },
+        {
+          "action": 4,
+          "flight_s": 7.25,
+          "model_ms": 251.41,
+          "reply_ms": 620.67,
+          "frames": 36
+        },
+        {
+          "action": 0,
+          "flight_s": 7.25,
+          "model_ms": 250.92,
+          "reply_ms": 371.58,
+          "frames": 0
+        }
+      ],
+      "end": "model_stop",
+      "success": true
+    },
+    {
+      "id": "0153_840064-base_mixed_v4__seg_00000",
+      "reset_ms": 127.68,
+      "steps": [
+        {
+          "action": 5,
+          "flight_s": 2.75,
+          "model_ms": 191.31,
+          "reply_ms": 689.33,
+          "frames": 44
+        },
+        {
+          "action": 4,
+          "flight_s": 5.0,
+          "model_ms": 250.93,
+          "reply_ms": 637.36,
+          "frames": 36
+        },
+        {
+          "action": 4,
+          "flight_s": 7.25,
+          "model_ms": 250.82,
+          "reply_ms": 694.25,
+          "frames": 36
+        },
+        {
+          "action": 0,
+          "flight_s": 7.25,
+          "model_ms": 251.96,
+          "reply_ms": 369.14,
+          "frames": 0
+        }
+      ],
+      "end": "model_stop",
+      "success": false
+    }
+  ]
+}

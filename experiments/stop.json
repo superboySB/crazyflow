@@ -1,0 +1,129 @@
+{
+  "tasks_sha256": "67d4cadf8d132dfa1ee5c6b41901d72c59453000add7d7a84995e99df2d04225",
+  "runs": {
+    "pear": {
+      "model": "pear",
+      "config": {
+        "rank": 8,
+        "last": 8,
+        "history": 1,
+        "width": 352,
+        "reason": 0,
+        "guard": true,
+        "limit": 10,
+        "batch": 6,
+        "ablation": "none",
+        "reason_override": null,
+        "straight": false
+      },
+      "tasks_sha256": "67d4cadf8d132dfa1ee5c6b41901d72c59453000add7d7a84995e99df2d04225",
+      "checkpoint_sha256": "f1fdaefb8eae557e04cac3a0b875d54e371e930e2d15e7e68b318c389cf190cc",
+      "logs_sha256": "a6860f68459ceeaea22f0c6c6b72d47b6b99f68da06fd78e1943c7b4ccb6ca01"
+    },
+    "bc": {
+      "model": "bc",
+      "config": {
+        "rank": 8,
+        "last": 8,
+        "history": 1,
+        "width": 352,
+        "reason": 0,
+        "guard": true,
+        "limit": 10,
+        "batch": 6,
+        "ablation": "none",
+        "reason_override": null,
+        "straight": false
+      },
+      "tasks_sha256": "67d4cadf8d132dfa1ee5c6b41901d72c59453000add7d7a84995e99df2d04225",
+      "checkpoint_sha256": "c90c31d18d3b0c93dc281a57499337e6a8135f4d51100c49cb9f3ea8d2f62b55",
+      "logs_sha256": "50200eff7d6195309927c9580e8922af0109c405e45d1b665f43fa770db61c8b"
+    }
+  },
+  "chosen": {
+    "pear": [
+      10,
+      0
+    ],
+    "bc": [
+      0,
+      0
+    ]
+  },
+  "splits": {
+    "novel": {
+      "n": 500,
+      "rooms": 4,
+      "scores": {
+        "pear": {
+          "success_rate": 0.396
+        },
+        "bc": {
+          "success_rate": 0.322
+        }
+      },
+      "delta": {
+        "bc": {
+          "success_pp": {
+            "diff": 7.4,
+            "ci95": [
+              3.515625,
+              10.2
+            ]
+          }
+        }
+      },
+      "effect": {
+        "pear": {
+          "successes": 198,
+          "interventions": 184,
+          "gained": 33,
+          "lost": 11
+        },
+        "bc": {
+          "successes": 161,
+          "interventions": 0,
+          "gained": 0,
+          "lost": 0
+        }
+      }
+    },
+    "test": {
+      "n": 157,
+      "rooms": 45,
+      "scores": {
+        "pear": {
+          "success_rate": 0.636943
+        },
+        "bc": {
+          "success_rate": 0.509554
+        }
+      },
+      "delta": {
+        "bc": {
+          "success_pp": {
+            "diff": 12.738854,
+            "ci95": [
+              5.517241,
+              19.760479
+            ]
+          }
+        }
+      },
+      "effect": {
+        "pear": {
+          "successes": 100,
+          "interventions": 38,
+          "gained": 13,
+          "lost": 3
+        },
+        "bc": {
+          "successes": 80,
+          "interventions": 0,
+          "gained": 0,
+          "lost": 0
+        }
+      }
+    }
+  }
+}

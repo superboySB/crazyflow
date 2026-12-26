@@ -1,0 +1,399 @@
+{
+  "tasks_sha256": "67d4cadf8d132dfa1ee5c6b41901d72c59453000add7d7a84995e99df2d04225",
+  "runs": {
+    "pear": {
+      "model": "p2-step-0072",
+      "config": {
+        "rank": 8,
+        "last": 8,
+        "history": 1,
+        "width": 352,
+        "reason": 0,
+        "guard": true,
+        "limit": 10,
+        "batch": 4,
+        "ablation": "none",
+        "reason_override": null,
+        "straight": false
+      },
+      "tasks_sha256": "67d4cadf8d132dfa1ee5c6b41901d72c59453000add7d7a84995e99df2d04225",
+      "checkpoint_sha256": "f1fdaefb8eae557e04cac3a0b875d54e371e930e2d15e7e68b318c389cf190cc",
+      "logs_sha256": "c7da246315d157b5f30d9693ce0c1a0fc5b30bbf50d68f48607d31757134d568"
+    },
+    "bc": {
+      "model": "b2-step-0048",
+      "config": {
+        "rank": 8,
+        "last": 8,
+        "history": 1,
+        "width": 352,
+        "reason": 0,
+        "guard": true,
+        "limit": 10,
+        "batch": 4,
+        "ablation": "none",
+        "reason_override": null,
+        "straight": false
+      },
+      "tasks_sha256": "67d4cadf8d132dfa1ee5c6b41901d72c59453000add7d7a84995e99df2d04225",
+      "checkpoint_sha256": "c90c31d18d3b0c93dc281a57499337e6a8135f4d51100c49cb9f3ea8d2f62b55",
+      "logs_sha256": "89f6afca0e1d724180c987ef5947ad0fabc80c6596903a1672da0b7e394160c6"
+    }
+  },
+  "chosen": {
+    "pear": [
+      10,
+      0
+    ],
+    "bc": [
+      0,
+      0
+    ]
+  },
+  "validation": {
+    "pear": [
+      {
+        "rule": [
+          0,
+          0
+        ],
+        "successes": 30,
+        "interventions": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "rule": [
+          10,
+          0.3
+        ],
+        "successes": 30,
+        "interventions": 1,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "rule": [
+          10,
+          0.1
+        ],
+        "successes": 30,
+        "interventions": 5,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "rule": [
+          10,
+          0.01
+        ],
+        "successes": 29,
+        "interventions": 22,
+        "gained": 2,
+        "lost": 3
+      },
+      {
+        "rule": [
+          10,
+          0
+        ],
+        "successes": 34,
+        "interventions": 44,
+        "gained": 7,
+        "lost": 3
+      },
+      {
+        "rule": [
+          30,
+          0.3
+        ],
+        "successes": 30,
+        "interventions": 1,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "rule": [
+          30,
+          0.1
+        ],
+        "successes": 30,
+        "interventions": 5,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "rule": [
+          30,
+          0.01
+        ],
+        "successes": 30,
+        "interventions": 25,
+        "gained": 3,
+        "lost": 3
+      },
+      {
+        "rule": [
+          30,
+          0
+        ],
+        "successes": 34,
+        "interventions": 53,
+        "gained": 9,
+        "lost": 5
+      },
+      {
+        "rule": [
+          60,
+          0.3
+        ],
+        "successes": 31,
+        "interventions": 2,
+        "gained": 1,
+        "lost": 0
+      },
+      {
+        "rule": [
+          60,
+          0.1
+        ],
+        "successes": 31,
+        "interventions": 6,
+        "gained": 1,
+        "lost": 0
+      },
+      {
+        "rule": [
+          60,
+          0.01
+        ],
+        "successes": 33,
+        "interventions": 29,
+        "gained": 6,
+        "lost": 3
+      },
+      {
+        "rule": [
+          60,
+          0
+        ],
+        "successes": 29,
+        "interventions": 64,
+        "gained": 9,
+        "lost": 10
+      },
+      {
+        "rule": [
+          125,
+          0.3
+        ],
+        "successes": 32,
+        "interventions": 4,
+        "gained": 2,
+        "lost": 0
+      },
+      {
+        "rule": [
+          125,
+          0.1
+        ],
+        "successes": 30,
+        "interventions": 15,
+        "gained": 3,
+        "lost": 3
+      },
+      {
+        "rule": [
+          125,
+          0.01
+        ],
+        "successes": 29,
+        "interventions": 50,
+        "gained": 9,
+        "lost": 10
+      },
+      {
+        "rule": [
+          125,
+          0
+        ],
+        "successes": 1,
+        "interventions": 92,
+        "gained": 1,
+        "lost": 30
+      }
+    ],
+    "bc": [
+      {
+        "rule": [
+          0,
+          0
+        ],
+        "successes": 30,
+        "interventions": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "rule": [
+          10,
+          0.3
+        ],
+        "successes": 30,
+        "interventions": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "rule": [
+          10,
+          0.1
+        ],
+        "successes": 30,
+        "interventions": 5,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "rule": [
+          10,
+          0.01
+        ],
+        "successes": 30,
+        "interventions": 9,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "rule": [
+          10,
+          0
+        ],
+        "successes": 30,
+        "interventions": 9,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "rule": [
+          30,
+          0.3
+        ],
+        "successes": 30,
+        "interventions": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "rule": [
+          30,
+          0.1
+        ],
+        "successes": 29,
+        "interventions": 6,
+        "gained": 0,
+        "lost": 1
+      },
+      {
+        "rule": [
+          30,
+          0.01
+        ],
+        "successes": 29,
+        "interventions": 11,
+        "gained": 0,
+        "lost": 1
+      },
+      {
+        "rule": [
+          30,
+          0
+        ],
+        "successes": 29,
+        "interventions": 14,
+        "gained": 0,
+        "lost": 1
+      },
+      {
+        "rule": [
+          60,
+          0.3
+        ],
+        "successes": 30,
+        "interventions": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      {
+        "rule": [
+          60,
+          0.1
+        ],
+        "successes": 29,
+        "interventions": 7,
+        "gained": 0,
+        "lost": 1
+      },
+      {
+        "rule": [
+          60,
+          0.01
+        ],
+        "successes": 26,
+        "interventions": 14,
+        "gained": 0,
+        "lost": 4
+      },
+      {
+        "rule": [
+          60,
+          0
+        ],
+        "successes": 25,
+        "interventions": 20,
+        "gained": 0,
+        "lost": 5
+      },
+      {
+        "rule": [
+          125,
+          0.3
+        ],
+        "successes": 29,
+        "interventions": 1,
+        "gained": 0,
+        "lost": 1
+      },
+      {
+        "rule": [
+          125,
+          0.1
+        ],
+        "successes": 21,
+        "interventions": 29,
+        "gained": 1,
+        "lost": 10
+      },
+      {
+        "rule": [
+          125,
+          0.01
+        ],
+        "successes": 16,
+        "interventions": 48,
+        "gained": 2,
+        "lost": 16
+      },
+      {
+        "rule": [
+          125,
+          0
+        ],
+        "successes": 1,
+        "interventions": 92,
+        "gained": 0,
+        "lost": 29
+      }
+    ]
+  }
+}

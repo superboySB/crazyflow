@@ -1,3 +1,6 @@
 *.stl binary
 *.sh text eol=lf
-nav text eol=lf
+pear-nav text eol=lf
+*.pt binary
+*.mp4 binary
+events.out.tfevents.* binary

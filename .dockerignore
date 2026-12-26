@@ -1,9 +1,12 @@
 *
+!LICENSE
+!pyproject.toml
 !requirements.txt
+!docker/torch-requirements.txt
+!docker/scene-tools.sh
+!aer_pear/
 !crazyflow/
 !scale_nav/
-!scripts/
 !tests/
-!versions.lock.json
-!LICENSE
 **/__pycache__/
+**/*.py[cod]

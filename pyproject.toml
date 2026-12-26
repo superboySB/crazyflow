@@ -1,7 +1,7 @@
 [project]
-name = "scale-nav-crazyflow"
+name = "aer-pear"
 version = "0.1.0"
-description = "Local language navigation with Crazyflow and Habitat-GS scenes"
+description = "PEAR flight tasks, Crazyflow physics and 3DGS rendering for language navigation"
 requires-python = ">=3.12,<3.13"
 dynamic = ["dependencies"]
 
@@ -9,18 +9,20 @@ dynamic = ["dependencies"]
 requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
+# The training service has its own CUDA runtime in docker/torch.Dockerfile.
 [tool.setuptools.dynamic]
 dependencies = {file = ["requirements.txt"]}
 
 [tool.setuptools.packages.find]
-include = ["crazyflow*", "scale_nav*"]
+include = ["aer_pear*", "crazyflow*", "scale_nav*"]
 
 [tool.setuptools.package-data]
+aer_pear = ["gui.html", "qwen.sha256"]
 crazyflow = ["scene.xml"]
 "crazyflow.drones" = ["*.xml", "assets/*/*.stl"]
 "crazyflow.dynamics" = ["params.toml", "*/params.toml"]
 "crazyflow.control" = ["*/params.toml"]
-"scale_nav" = ["public_scenes.json"]
+scale_nav = ["public_scenes.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -28,4 +30,4 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-include = ["scale_nav/**/*.py", "scripts/*.py", "tests/*.py"]
+include = ["aer_pear/**/*.py", "scale_nav/**/*.py", "tests/*.py"]

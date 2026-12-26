@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1176" height="640" viewBox="0 0 1176 640" role="img" aria-labelledby="title desc">
+  <title id="title">短程导航的到达与停车结果</title>
+  <desc id="desc">两个测试集的任务结局，按策略统计数量和百分比。</desc>
+  <g font-family="Arial, Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif">
+    <rect x="0" y="0" width="1176" height="640" fill="#FFFFFF" rx="15" />
+    <text x="30" y="46" fill="#142B46" font-size="30" font-weight="700" text-anchor="start">飞到目标附近，能否成功停车？</text>
+    <text x="1146" y="44" fill="#425B74" font-size="18" font-weight="400" text-anchor="end">每项列出次数及其占该组全部任务的比例</text>
+    <rect x="30" y="65" width="1116" height="1" fill="#DCE5EF" rx="0" />
+    <text x="30" y="96" fill="#425B74" font-size="17" font-weight="700" text-anchor="start">策略</text>
+    <text x="186" y="96" fill="#425B74" font-size="16" font-weight="400" text-anchor="middle">0%</text>
+    <text x="308" y="96" fill="#425B74" font-size="16" font-weight="400" text-anchor="middle">25%</text>
+    <text x="430" y="96" fill="#425B74" font-size="16" font-weight="400" text-anchor="middle">50%</text>
+    <text x="552" y="96" fill="#425B74" font-size="16" font-weight="400" text-anchor="middle">75%</text>
+    <text x="674" y="96" fill="#425B74" font-size="16" font-weight="400" text-anchor="middle">100%</text>
+    <rect x="728" y="82" width="15" height="15" fill="#007E78" rx="3" />
+    <text x="752" y="96" fill="#142B46" font-size="17" font-weight="700" text-anchor="start">成功停车</text>
+    <rect x="882" y="82" width="15" height="15" fill="#EDA945" rx="3" />
+    <text x="906" y="96" fill="#142B46" font-size="17" font-weight="700" text-anchor="start">错过停车</text>
+    <rect x="1036" y="82" width="15" height="15" fill="#B6C6DA" rx="3" />
+    <text x="1060" y="96" fill="#142B46" font-size="17" font-weight="700" text-anchor="start">从未可停</text>
+    <rect x="18" y="110" width="1140" height="44" fill="#EAF1F9" rx="7" />
+    <text x="30" y="139" fill="#142B46" font-size="20" font-weight="700" text-anchor="start">合成留出场景</text>
+    <text x="168" y="139" fill="#425B74" font-size="17" font-weight="400" text-anchor="start">novel   /   4 间房   /   500 条任务</text>
+    <text x="1146" y="139" fill="#142B46" font-size="18" font-weight="700" text-anchor="end">PEAR − BC   +3.00 个百分点     ·     95% CI  [−3.00, +7.81]</text>
+    <text x="30" y="188" fill="#142B46" font-size="19" font-weight="700" text-anchor="start">PEAR</text>
+    <rect x="186.0" y="171" width="171.776" height="22" fill="#007E78" rx="0" />
+    <text x="778" y="188" fill="#142B46" font-size="18" font-weight="400" text-anchor="middle">176 · 35.2%</text>
+    <rect x="357.776" y="171" width="80.032" height="22" fill="#EDA945" rx="0" />
+    <text x="932" y="188" fill="#142B46" font-size="18" font-weight="400" text-anchor="middle">82 · 16.4%</text>
+    <rect x="437.808" y="171" width="236.192" height="22" fill="#B6C6DA" rx="0" />
+    <text x="1086" y="188" fill="#142B46" font-size="18" font-weight="400" text-anchor="middle">242 · 48.4%</text>
+    <text x="30" y="230" fill="#142B46" font-size="19" font-weight="700" text-anchor="start">BC</text>
+    <rect x="186.0" y="213" width="157.136" height="22" fill="#007E78" rx="0" />
+    <text x="778" y="230" fill="#142B46" font-size="18" font-weight="400" text-anchor="middle">161 · 32.2%</text>
+    <rect x="343.136" y="213" width="9.76" height="22" fill="#EDA945" rx="0" />
+    <text x="932" y="230" fill="#142B46" font-size="18" font-weight="400" text-anchor="middle">10 · 2.0%</text>
+    <rect x="352.896" y="213" width="321.104" height="22" fill="#B6C6DA" rx="0" />
+    <text x="1086" y="230" fill="#142B46" font-size="18" font-weight="400" text-anchor="middle">329 · 65.8%</text>
+    <text x="30" y="272" fill="#142B46" font-size="19" font-weight="700" text-anchor="start">Qwen3.8-27B</text>
+    <rect x="186.0" y="255" width="161.04" height="22" fill="#007E78" rx="0" />
+    <text x="778" y="272" fill="#142B46" font-size="18" font-weight="400" text-anchor="middle">165 · 33.0%</text>
+    <rect x="347.04" y="255" width="64.416" height="22" fill="#EDA945" rx="0" />
+    <text x="932" y="272" fill="#142B46" font-size="18" font-weight="400" text-anchor="middle">66 · 13.2%</text>
+    <rect x="411.456" y="255" width="262.544" height="22" fill="#B6C6DA" rx="0" />
+    <text x="1086" y="272" fill="#142B46" font-size="18" font-weight="400" text-anchor="middle">269 · 53.8%</text>
+    <text x="30" y="314" fill="#142B46" font-size="19" font-weight="700" text-anchor="start">直行规则</text>
+    <rect x="186.0" y="297" width="60.512" height="22" fill="#007E78" rx="0" />
+    <text x="778" y="314" fill="#142B46" font-size="18" font-weight="400" text-anchor="middle">62 · 12.4%</text>
+    <text x="932" y="314" fill="#142B46" font-size="18" font-weight="400" text-anchor="middle">0 · 0.0%</text>
+    <rect x="246.512" y="297" width="427.488" height="22" fill="#B6C6DA" rx="0" />
+    <text x="1086" y="314" fill="#142B46" font-size="18" font-weight="400" text-anchor="middle">438 · 87.6%</text>
+    <rect x="308" y="167" width="1" height="156" fill="#FFFFFF" rx="0" opacity="0.55" />
+    <rect x="430" y="167" width="1" height="156" fill="#FFFFFF" rx="0" opacity="0.55" />
+    <rect x="552" y="167" width="1" height="156" fill="#FFFFFF" rx="0" opacity="0.55" />
+    <rect x="18" y="340" width="1140" height="44" fill="#EAF1F9" rx="7" />
+    <text x="30" y="369" fill="#142B46" font-size="20" font-weight="700" text-anchor="start">官方测试场景</text>
+    <text x="168" y="369" fill="#425B74" font-size="17" font-weight="400" text-anchor="start">test   /   45 间房   /   157 条任务</text>
+    <text x="1146" y="369" fill="#142B46" font-size="18" font-weight="700" text-anchor="end">PEAR − BC   +6.37 个百分点     ·     95% CI  [−2.21, +14.81]</text>
+    <text x="30" y="418" fill="#142B46" font-size="19" font-weight="700" text-anchor="start">PEAR</text>
+    <rect x="186.0" y="401" width="279.7452" height="22" fill="#007E78" rx="0" />
+    <text x="778" y="418" fill="#142B46" font-size="18" font-weight="400" text-anchor="middle">90 · 57.3%</text>
+    <rect x="465.7452" y="401" width="55.949" height="22" fill="#EDA945" rx="0" />
+    <text x="932" y="418" fill="#142B46" font-size="18" font-weight="400" text-anchor="middle">18 · 11.5%</text>
+    <rect x="521.6943" y="401" width="152.3057" height="22" fill="#B6C6DA" rx="0" />
+    <text x="1086" y="418" fill="#142B46" font-size="18" font-weight="400" text-anchor="middle">49 · 31.2%</text>
+    <text x="30" y="460" fill="#142B46" font-size="19" font-weight="700" text-anchor="start">BC</text>
+    <rect x="186.0" y="443" width="248.6624" height="22" fill="#007E78" rx="0" />
+    <text x="778" y="460" fill="#142B46" font-size="18" font-weight="400" text-anchor="middle">80 · 51.0%</text>
+    <rect x="434.6624" y="443" width="6.2166" height="22" fill="#EDA945" rx="0" />
+    <text x="932" y="460" fill="#142B46" font-size="18" font-weight="400" text-anchor="middle">2 · 1.3%</text>
+    <rect x="440.879" y="443" width="233.121" height="22" fill="#B6C6DA" rx="0" />
+    <text x="1086" y="460" fill="#142B46" font-size="18" font-weight="400" text-anchor="middle">75 · 47.8%</text>
+    <text x="30" y="502" fill="#142B46" font-size="19" font-weight="700" text-anchor="start">Qwen3.8-27B</text>
+    <rect x="186.0" y="485" width="285.9618" height="22" fill="#007E78" rx="0" />
+    <text x="778" y="502" fill="#142B46" font-size="18" font-weight="400" text-anchor="middle">92 · 58.6%</text>
+    <rect x="471.9618" y="485" width="52.8408" height="22" fill="#EDA945" rx="0" />
+    <text x="932" y="502" fill="#142B46" font-size="18" font-weight="400" text-anchor="middle">17 · 10.8%</text>
+    <rect x="524.8025" y="485" width="149.1975" height="22" fill="#B6C6DA" rx="0" />
+    <text x="1086" y="502" fill="#142B46" font-size="18" font-weight="400" text-anchor="middle">48 · 30.6%</text>
+    <text x="30" y="544" fill="#142B46" font-size="19" font-weight="700" text-anchor="start">直行规则</text>
+    <rect x="186.0" y="527" width="208.2548" height="22" fill="#007E78" rx="0" />
+    <text x="778" y="544" fill="#142B46" font-size="18" font-weight="400" text-anchor="middle">67 · 42.7%</text>
+    <text x="932" y="544" fill="#142B46" font-size="18" font-weight="400" text-anchor="middle">0 · 0.0%</text>
+    <rect x="394.2548" y="527" width="279.7452" height="22" fill="#B6C6DA" rx="0" />
+    <text x="1086" y="544" fill="#142B46" font-size="18" font-weight="400" text-anchor="middle">90 · 57.3%</text>
+    <rect x="308" y="397" width="1" height="156" fill="#FFFFFF" rx="0" opacity="0.55" />
+    <rect x="430" y="397" width="1" height="156" fill="#FFFFFF" rx="0" opacity="0.55" />
+    <rect x="552" y="397" width="1" height="156" fill="#FFFFFF" rx="0" opacity="0.55" />
+    <rect x="30" y="568" width="1116" height="1" fill="#DCE5EF" rx="0" />
+    <text x="30" y="596" fill="#425B74" font-size="17" font-weight="400" text-anchor="start">若某次决策时选择 STOP 即可成功，但任务最终失败，就计为“错过停车”。不统计两次决策之间经过的位置。</text>
+    <text x="30" y="622" fill="#425B74" font-size="17" font-weight="400" text-anchor="start">成功率差为 PEAR 减 BC。95% 区间按房间配对重采样 20,000 次计算。</text>
+  </g>
+</svg>

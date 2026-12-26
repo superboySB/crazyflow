@@ -1,10 +1,17 @@
-# Python 3.12, Linux x86_64, NVIDIA CUDA 12
+# Simulation and 3DGS, Python 3.12, Linux x86_64, CUDA 12.
 numpy==2.5.5
 scipy==1.18.1
 jax[cuda12]==0.12.0.1
 flax==0.12.12
+orbax-checkpoint==0.12.12
+nvidia-cudnn-cu12==9.28.1.4
+nvidia-nccl-cu12==2.32.6
+nvidia-nvshmem-cu12==3.8.0
 mujoco==4.0.0
 mujoco-mjx==4.0.0
+glfw==2.11.0
+PyOpenGL==3.1.10
+trimesh==5.2.2
 gymnasium[mujoco]==1.4.0
 ml-collections==1.1.0
 array-api-compat==1.16.0
@@ -17,6 +24,4 @@ plyfile==1.1.5
 shapely==2.2.0
 Pillow==13.0.0
 imageio==2.38.2
-imageio-ffmpeg==0.8.1
 pytest==9.2.0
-av==16.1.0

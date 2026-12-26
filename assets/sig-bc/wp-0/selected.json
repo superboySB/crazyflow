@@ -1,8 +1,0 @@
-{
-  "epoch": 4,
-  "seed": 0,
-  "training_sha256": "0b308c0574dcc1518e792d351a441cc4ba2f5913300f67e7e0c44329254ff113",
-  "sha256": "21cb5687358235ae65003b1712c5de9033492084b39594bf0b363bb2ac5b2c70",
-  "weights": 5305204,
-  "val_selection_m": 0.6725108385086059
-}

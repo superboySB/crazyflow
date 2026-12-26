@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Two locked checkouts, one experiment data root. Ports are loopback only.
+set -euo pipefail
+cd "$(dirname "$0")"
+case "${1:-}" in
+  sim) image=${PEAR_SIM_IMAGE:-aer-pear:sim} ;;
+  torch) image=${PEAR_TORCH_IMAGE:-aer-pear:torch} ;;
+  *) echo 'usage: ./pear-nav sim|torch cpu|GPU_INDEX command ...' >&2;exit 2 ;;
+esac
+engine=$1
+gpu=$2
+shift 2
+base=${PEAR_ROOT:?Set PEAR_ROOT to the experiment data directory}
+nav=${NAV_ROOT:-$base}
+[[ "$base" == /* && "$base" != / && "$nav" == /* && "$nav" != / ]] || exit 2
+mkdir -p "$base"/{tmp,cache,runs,refs/labels,models} "$nav"/{refs/ScaleNav,data}
+args=(--rm --read-only --init -i --user "$(id -u):$(id -g)" --network host --shm-size 8g
+  --log-driver=none --cap-drop=ALL --security-opt=no-new-privileges)
+[[ -z "${PEAR_CONTAINER:-}" ]] || args+=(--name "$PEAR_CONTAINER")
+case "$gpu" in
+  cpu) args+=(-e NVIDIA_VISIBLE_DEVICES=void -e CUDA_VISIBLE_DEVICES= -e JAX_PLATFORMS=cpu) ;;
+  [0-9])
+    if [[ -n "${PEAR_DRIVER:-}" ]]; then
+      # For a Docker host with runc and a data-volume directory of driver library symlinks.
+      uuid=$(LD_LIBRARY_PATH="$PEAR_DRIVER" nvidia-smi -i "$gpu" --query-gpu=uuid --format=csv,noheader)
+      info=$(grep -Fl "$uuid" /proc/driver/nvidia/gpus/*/information)
+      minor=$(awk '/^Device Minor:/ {print $3}' "$info")
+      [[ "$minor" =~ ^[0-9]+$ ]] || exit 2
+      args+=(--runtime=runc -e NVIDIA_VISIBLE_DEVICES=void --device="/dev/nvidia$minor"
+        --device=/dev/nvidiactl --device=/dev/nvidia-uvm --device=/dev/nvidia-uvm-tools
+        -e LD_LIBRARY_PATH=/opt/driver:/usr/local/cuda/lib64 -e CUDA_VISIBLE_DEVICES="$uuid")
+      for lib in "$PEAR_DRIVER"/lib*.so.*; do
+        args+=(-v "$(readlink -f "$lib"):/opt/driver/$(basename "$lib"):ro")
+      done
+    else
+      args+=(--gpus "device=$gpu" -e NVIDIA_VISIBLE_DEVICES="$gpu" -e CUDA_VISIBLE_DEVICES=0)
+    fi ;;
+  *) echo 'Provide exactly one physical GPU index, or cpu' >&2; exit 2 ;;
+esac
+paths=/nav/src:/nav/refs/up:/nav/refs/ScaleNav/src
+if [[ -n "${PEAR_SIM_LIB:-}" ]];then
+  args+=(-v "$PEAR_SIM_LIB:/nav/envs:ro")
+  paths+=:/nav/envs/gs
+fi
+if [[ "$engine" == torch && -n "${PEAR_TORCH_LIB:-}" ]];then
+  args+=(-v "$PEAR_TORCH_LIB:/nav/lib:ro")
+  paths+=:/nav/lib:/nav/envs/teacher
+fi
+if [[ -n "${PEAR_HF_FILE:-}" ]]; then
+  [[ -f "$PEAR_HF_FILE" ]] || { echo "Expected a token file" >&2;exit 2; }
+  args+=(-v "$PEAR_HF_FILE:/run/secrets/hf:ro" -e HF_TOKEN_PATH=/run/secrets/hf)
+fi
+mode=ro
+if [[ "${PEAR_PREPARE:-0}" == 1 ]]; then mode=rw; fi
+exec docker run "${args[@]}" --pull never -v "$PWD:/nav/src:ro" -w /nav/src \
+  -v "$base/cache:/nav/cache" -v "$base/tmp:/tmp" -v "$base/tmp:/nav/tmp" \
+  -v "$base/refs:/nav/refs" -v "$nav/refs/ScaleNav:/nav/refs/ScaleNav:$mode" \
+  -v "$nav/data:/nav/data:$mode" -v "$base/models:/nav/models" -v "$base/runs:/nav/runs" \
+  -e PYTORCH_ALLOC_CONF=expandable_segments:True -e HF_ENABLE_PARALLEL_LOADING=true -e HF_PARALLEL_LOADING_WORKERS=4 \
+  -e HOME=/nav/cache -e USER=nav -e TMPDIR=/nav/tmp -e XDG_CACHE_HOME=/nav/cache \
+  -e HF_HOME=/nav/cache/hf -e TRITON_CACHE_DIR=/nav/cache/triton -e CUDA_CACHE_PATH=/nav/cache/cuda \
+  -e OMP_NUM_THREADS=4 -e OPENBLAS_NUM_THREADS=1 -e JAX_COMPILATION_CACHE_DIR=/nav/cache/jax \
+  -e XLA_PYTHON_CLIENT_PREALLOCATE=false -e SCIPY_ARRAY_API=1 -e TOKENIZERS_PARALLELISM=false \
+  -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPATH="$paths" --entrypoint "" "$image" "$@"

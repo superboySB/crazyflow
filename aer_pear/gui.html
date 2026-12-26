@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aer PEAR · Crazyflow 导航实验台</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--base:#0b111a;--card:#111c29;--line:#263646;--quiet:#a5b6c8;--mint:#65e3c3;--blue:#95bcfa;--amber:#ffc77a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:#f3f7fd;font:14px/1.5 "DejaVu Sans","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1440px;margin:auto;padding:0 28px 22px}
+button,input,select{font:inherit;color:inherit;border-radius:8px;border:1px solid #36495e;background:#192738;min-width:0}
+input,select{display:block;width:100%;padding:0 10px;height:39px}
+button{cursor:pointer;padding:8px 14px;white-space:nowrap;font-weight:600}
+button:enabled:hover{filter:brightness(1.16);border-color:var(--mint)}
+button:disabled,input:disabled,select:disabled{cursor:default;opacity:.55}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+input::placeholder{color:#89a1ba}
+[hidden]{display:none!important}
+header,.line,.brand,.cloud,.row,.legend,.status,.scrub{display:flex;align-items:center;gap:12px}
+header,.line,.status{justify-content:space-between}
+header{padding:20px 0}
+.brand{font-weight:700;font-size:21px;letter-spacing:.04em;white-space:nowrap}
+.brand span,.mint{color:var(--mint)}
+.brand small{font-weight:500;font-size:14px;border-left:1px solid #435365;padding-left:13px}
+.cloud{min-width:0}
+#model{font-size:13px;color:var(--quiet);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#link{color:var(--mint);display:flex;align-items:center;font-size:13px;gap:7px;padding:6px 11px;background:none;border-color:var(--line)}
+#link:before,.dot{display:inline-block;content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+#link[data-off]{color:var(--amber)}
+.card,.filters{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:18px;min-width:0}
+.filters{display:grid;grid-template-columns:116px 116px 1.1fr 2fr auto;gap:12px;align-items:end;padding:14px 18px}
+label{font-size:12px;color:var(--quiet);min-width:0}
+label input,label select{margin-top:6px;color:white;font-size:14px}
+#count{float:right}
+#reset{height:39px}
+#problem{padding:12px 16px;margin-top:14px;background:#352a21;border:1px solid #785737;color:#ffd19b;border-radius:10px}
+#task{padding:19px 1px 16px;display:grid;gap:5px}
+#meta{color:var(--blue);font-size:12px;letter-spacing:.03em;overflow-wrap:anywhere}
+h1,h2,p{margin:0}
+h1{font-size:clamp(16px,1.65vw,23px);font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+h2{font-size:16px;font-weight:640}
+.workspace{display:grid;grid-template-columns:minmax(0,2.12fr) minmax(305px,1fr);gap:16px;align-items:stretch}
+.flight{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.view{position:relative;background:#070d14;aspect-ratio:16/9;overflow:hidden;display:grid;place-items:center}
+#photo{display:block;width:100%;height:100%;object-fit:contain;position:absolute}
+#empty{padding:24px;color:var(--quiet);text-align:center;font-size:14px}
+#empty svg{display:block;margin:0 auto 12px}
+.hud{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hud span,.hud button{color:white;background:#08141dd9;border:1px solid #414c5599;padding:4px 9px;border-radius:6px;font-size:12px;font-weight:500}
+#horizon{position:absolute;width:32%;max-width:255px;filter:drop-shadow(0 1px 2px #01080b);pointer-events:none}
+#attitudes{position:absolute;bottom:12px;left:14px;right:14px;display:flex;flex-wrap:wrap;gap:7px}
+#attitudes span{padding:4px 8px;background:#08141dd9;color:white;border:1px solid #414c5599;font-size:12px;border-radius:6px}
+#attitudes span:last-child{margin-left:auto}
+#result{position:absolute;bottom:12px;left:14px;right:14px;padding:10px 14px;border-radius:8px;background:#07121de8;border-left:4px solid currentColor;color:var(--amber);line-height:1.6}
+#result[data-success]{color:var(--mint)}
+#result span{color:white;margin-left:12px}
+.timeline{display:grid;align-content:center;gap:15px;flex:1;padding:16px 18px 18px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.stats div{border-left:1px solid var(--line);padding-left:14px;min-width:0}
+.stats div:first-child{border:0;padding:0}
+small,.note{display:block;color:var(--quiet);font-size:12px;line-height:1.55}
+.stats b{display:block;font-size:clamp(15px,1.62vw,23px);font-weight:600;line-height:1.35;letter-spacing:-.02em;overflow-wrap:anywhere}
+.scrub{border-top:1px solid var(--line);padding-top:13px}
+.scrub input{height:21px;padding:0;margin:0;accent-color:var(--mint);flex:1}
+#playback{gap:6px}
+#playback button{font-size:12px;padding:4px 7px;min-width:29px}
+#playback #play{width:79px}
+#position{min-width:48px;color:var(--quiet);font-size:12px;text-align:right}
+#frame{font-size:13px;color:var(--quiet);white-space:nowrap}
+#latest{padding:3px 9px;font-size:12px}
+.controls{display:flex;flex-direction:column;gap:11px}
+.controls .row{gap:10px}
+.row button{flex:1}
+.primary{color:#042a26;background:var(--mint);border-color:transparent}
+.primary.running{background:var(--amber);color:#37220c}
+#mode{color:var(--mint);font-size:13px;display:flex;align-items:center;gap:7px}
+#mode[data-busy] .dot{animation:pulse 1s linear infinite alternate}
+@keyframes pulse{to{opacity:.3}}
+@media (prefers-reduced-motion:reduce){#mode[data-busy] .dot{animation:none}}
+#last{color:var(--amber);font-size:13px;font-weight:500}
+.actions{border-top:1px solid var(--line);padding-top:13px;display:grid;gap:6px;flex:1}
+#choices{display:grid;gap:3px}
+.choice{display:grid;grid-template-columns:19px 82px minmax(30px,1fr) 50px;align-items:center;gap:6px;padding:4px 7px;text-align:left;border-radius:6px;border-color:transparent;background:transparent;font-size:13px;font-weight:500}
+.choice:disabled{opacity:1}
+.choice:enabled:hover{background:#21354a}
+.choice.selected{background:#332d28;color:var(--amber);border-color:#675039}
+.choice i{font-size:12px;color:var(--quiet);font-style:normal}
+.choice b{font-weight:500;text-align:right}
+.track{height:6px;background:#293b4e;display:block;border-radius:6px;overflow:hidden}
+.track span{display:block;height:100%;border-radius:inherit;background:var(--mint);width:0}
+.selected .track span{background:var(--amber)}
+.instruments{margin-top:16px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.instruments .card{display:flex;flex-direction:column;gap:12px}
+#trace{width:100%;height:200px;background:#0c1621;border-radius:8px;display:block}
+.legend{gap:10px;color:var(--quiet);font-size:12px;flex-wrap:wrap}
+table{width:100%;border-spacing:0;font-size:13px}
+td,th{text-align:right;padding:5px 2px;border-bottom:1px solid var(--line);white-space:nowrap}
+th,td:first-child{font-weight:400;color:var(--quiet)}
+td:first-child,th:first-child{text-align:left}
+tbody tr:last-child td{border:0}
+#setpoints td:nth-child(2){color:var(--mint)}
+#motion{margin-top:auto}
+#rpm{display:grid;gap:10px}
+.rotor{display:grid;grid-template-columns:28px 1fr 60px;align-items:center;font-size:13px;gap:10px}
+.rotor b{font-weight:500;text-align:right}
+.rotor .track{height:8px}
+.rotor .track span{background:var(--blue)}
+.ranging{margin-top:auto;border-top:1px solid var(--line);padding-top:13px}
+#tof{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px}
+#tof .track{margin-top:5px}#tof b{color:var(--mint);font-size:17px;font-weight:600}
+footer{color:var(--quiet);margin-top:16px;font-size:12px}
+@media(max-width:1050px){
+  main{padding:0 16px 20px}.filters{grid-template-columns:112px 115px 1fr auto}
+  .filters label:nth-child(4){grid-column:1/4}.filters label:nth-child(3){grid-column:3/5}
+  .card:not(.flight){padding:14px}.stats{grid-template-columns:repeat(3,1fr)}
+  .stats div:nth-child(4){padding-left:0;border:0}.instruments{grid-template-columns:1fr 1fr}
+  .instruments .card:last-child{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;gap:12px 30px}
+  .ranging{grid-column:2;grid-row:1/3;border-top:0;padding:0;margin:0}.brand small{display:none}
+}
+@media(max-width:790px){
+  .workspace{grid-template-columns:1fr}.stats{grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+  .stats div,.stats div:nth-child(4){padding-left:8px;border-left:1px solid var(--line)}
+  #choices{grid-template-columns:1fr 1fr}.choice{grid-template-columns:14px 73px minmax(6px,1fr) 46px;gap:4px;padding:5px 4px}
+  .cloud{gap:7px}header{padding:14px 0}
+}
+@media(max-width:640px){
+  main{padding:0 11px 14px}.filters{grid-template-columns:1fr 1fr;gap:9px;padding:12px}
+  .filters label:nth-child(4),.filters label:nth-child(3){grid-column:1/-1}
+  #reset{grid-column:1/-1}.instruments{grid-template-columns:1fr;gap:12px}
+  .instruments .card:last-child{display:flex;grid-column:auto}.ranging{padding-top:12px;border-top:1px solid var(--line)}
+  .brand{font-size:17px;gap:6px}header{flex-wrap:wrap}.cloud{max-width:100%}
+  #choices{grid-template-columns:1fr}.choice{grid-template-columns:22px 85px minmax(20px,1fr) 48px}
+  .stats{grid-template-columns:repeat(3,1fr);gap:9px}.stats div:nth-child(4){padding-left:0;border:0}
+  .timeline{padding:12px}.stats b{font-size:17px}.hud{left:7px;right:7px;top:7px}
+  #result{left:7px;right:7px;bottom:7px;font-size:12px;padding:5px 8px}
+  #attitudes{left:7px;right:7px;bottom:7px;gap:4px}#attitudes span{font-size:10px;padding:3px 5px}
+  .hud span,.hud button{font-size:11px}.scrub{gap:8px}h2{font-size:15px}
+}
+@media(max-width:390px){
+  #playback{display:grid;grid-template-columns:1fr auto auto auto}
+  #sample{grid-column:1/-1;grid-row:1;width:100%}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">
+    <svg aria-hidden="true" viewBox="0 0 36 36" width="34" height="34" fill="none" stroke="#65e3c3" stroke-width="2.25">
+      <path d="M7 7L29 29M29 7L7 29"/><circle cx="7" cy="7" r="5"/><circle cx="29" cy="7" r="5"/><circle cx="7" cy="29" r="5"/><circle cx="29" cy="29" r="5"/>
+      <path fill="#65e3c3" stroke="#111c29" stroke-width="1.5" d="M18 7L27 26L18 22L9 26Z"/>
+    </svg>
+    <div>AER <span>PEAR</span></div><small>Crazyflow 导航实验台</small>
+  </div>
+  <div class="cloud"><span id="model"></span><button id="link" title="重新连接并刷新任务清单" data-off>连接中</button></div>
+</header>
+<section class="filters" aria-label="任务选择">
+  <label>数据划分<select id="split"><option value="">全部划分</option></select></label>
+  <label>任务类型<select id="kind"><option value="">全部类型</option><option value="blocked">受阻起点</option><option value="standard">标准起点</option></select></label>
+  <label>查找任务<input type="search" id="search" placeholder="指令、场景或任务 ID" autocomplete="off"></label>
+  <label><span id="count"></span>选择任务<select id="taskList" aria-label="选择任务"></select></label>
+  <button id="reset" disabled>载入任务</button>
+</section>
+<div role="alert" id="problem" hidden></div>
+<section id="task">
+  <div id="meta">等待任务清单</div><h1 id="instruction">选择一条指令，观察模型如何驾驶无人机。</h1>
+</section>
+<div class="workspace">
+  <section class="card flight" aria-label="仿真画面与时间轴">
+    <div class="view">
+      <div id="empty">
+        <svg aria-hidden="true" width="60" height="60" viewBox="0 0 64 64" fill="none" stroke="#6f8eac" stroke-width="2">
+          <path d="M8 24V10H22M42 10H56V24M56 40V54H42M22 54H8V40M9 32H25L32 38L39 32H55M32 18V27"/>
+        </svg>
+        <span id="emptyText">载入任务后显示第一帧</span>
+      </div>
+      <img id="photo" decoding="sync" hidden alt="云端模拟器返回的 3DGS 前视图">
+      <div class="hud"><span>3DGS　/　稳定前视</span><span id="phase" hidden></span><button id="toggle" aria-pressed="true" disabled>隐藏地平仪</button></div>
+      <svg id="horizon" viewBox="-120 -75 240 150" hidden aria-label="实际横滚和俯仰示意">
+        <g id="level" stroke="white" fill="none" stroke-width="1.6">
+          <path d="M-88 0H-20M20 0H88" stroke="#65e3c3" stroke-width="2.5"/>
+          <path d="M-48 -28H-16M16 -28H48M-48 28H-16M16 28H48"/>
+          <g fill="white" stroke="none" font-size="12"><text x="52" y="-24">−10°</text><text x="52" y="32">+10°</text></g>
+        </g>
+        <path d="M-26 0H-10L0 7L10 0H26" stroke="#ffcf83" fill="none" stroke-width="3"/>
+      </svg>
+      <div id="attitudes" hidden><span id="tilt"></span><span id="motionHud"></span></div>
+      <div id="result" role="status" hidden><b id="decision"></b><span id="reason"></span></div>
+    </div>
+    <div class="timeline">
+      <div class="stats">
+        <div><small>仿真时间 · s</small><b id="time">—</b></div>
+        <div><small>已飞距离 · m</small><b id="path">—</b></div>
+        <div><small>策略轮次</small><b id="turn">—</b></div>
+        <div><small>4 Hz 步数</small><b id="step">—</b></div>
+        <div><small>推理耗时 · ms</small><b id="latency">—</b></div>
+      </div>
+      <div class="scrub" id="playback" hidden>
+        <button id="play" disabled>回放本轮</button>
+        <button id="previous" aria-label="上一帧" title="上一帧" disabled>◀</button>
+        <input id="sample" aria-label="本轮采样帧，拖动可暂停" type="range" min="0" max="0" step="1" value="0" disabled>
+        <button id="next" aria-label="下一帧" title="下一帧" disabled>▶</button>
+        <span id="position"></span>
+      </div>
+      <div class="scrub">
+        <span id="frame">等待载入</span><input id="scrub" aria-label="按轮次查看历史观测" type="range" min="0" max="0" step="1" value="0" disabled>
+        <button id="latest" disabled>回到当前</button>
+      </div>
+    </div>
+  </section>
+  <section class="card controls">
+    <div class="status"><h2>飞行控制</h2><span id="mode" role="status"><span class="dot"></span><span id="stateLabel">待载入</span></span></div>
+    <div class="row"><button id="single" disabled>模型单步</button><button class="primary" id="auto" disabled>自主飞行</button></div>
+    <p class="note">模型每轮决策前看一帧稳定前视图，可带上轮观测。轮内按仿真时间 1× 回放，拖动可暂停。云端计算和传输另计。</p>
+    <div class="actions">
+      <div class="line"><h2>动作概率</h2><span id="last">尚未执行</span></div>
+      <div id="choices" aria-label="动作概率与手动执行"></div>
+    </div>
+    <p class="note">概率对应整轮决策，中间帧仅供回看。点选动作可手动执行一轮。动作 1–7 按相对航向前进，目标约 1.05 m。</p>
+  </section>
+</div>
+<div class="instruments">
+  <section class="card">
+    <div class="line"><h2>水平航迹</h2><small id="scale">世界坐标 · m</small></div>
+    <svg id="trace" viewBox="0 0 360 200" role="img" aria-label="世界坐标系的历史 XY 轨迹">
+      <defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 20V0H20" stroke="#253649" fill="none"/></pattern></defs>
+      <rect width="360" height="200" fill="url(#grid)"/>
+      <path d="M22 172V145M18 150L22 145L26 150M22 172H49L44 168M49 172L44 176" stroke="#93acc5" fill="none"/>
+      <g font-size="11" fill="#93acc5"><text x="53" y="176">X</text><text x="18" y="141">Y</text></g>
+      <g id="route" visibility="hidden">
+        <polyline id="trail" stroke="#65e3c3" fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle id="start" r="6" fill="#101a27" stroke="white" stroke-width="2"/>
+        <path id="drone" d="M12 0L-8 -7L-5 0L-8 7Z" fill="#ffc77a" stroke="#0b111a" stroke-width="1.5"/>
+      </g>
+    </svg>
+    <div class="legend"><span>○ 起点</span><span class="mint">━ 航迹</span><span style="color:var(--amber)">▶ 机头朝向</span></div>
+  </section>
+  <section class="card">
+    <div class="line"><h2>飞控响应</h2><small>角度 ° · 总推力 N</small></div>
+    <table id="setpoints">
+      <thead><tr><th>通道</th><th class="mint">设定</th><th>实际</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <table id="motion">
+      <thead><tr><th>机体状态</th><th>X</th><th>Y</th><th>Z</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+  <section class="card">
+    <div class="line"><h2>四桨转速</h2><small>RPM · 0 – 25,000</small></div>
+    <div id="rpm"></div>
+    <div class="ranging">
+      <div class="line"><h2>四向 ToF</h2><small>水平净空 · m　/　上限 4 m</small></div>
+      <div id="tof"></div>
+    </div>
+  </section>
+</div>
+<footer>Crazyflow · CF21B　/　位置与速度使用世界坐标，角速度使用机体坐标。右倾与前倾为正，偏航角逆时针为正。地平仪和仪表来自 500 Hz 物理重放，轮内约每秒采样 16 帧。稳定相机不跟随机身横滚与俯仰。</footer>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const text=(id,value)=>{const e=$(id);if(e.textContent!==String(value))e.textContent=value};
+function add(parent,tag,content="",cls=""){
+  const e=document.createElement(tag);
+  e.className=cls;e.textContent=content;parent.append(e);
+  return e;
+}
+const labels=["停止","左偏 60°","左偏 36°","左偏 18°","前进","右偏 18°","右偏 36°","右偏 60°","原地左转 60°","原地右转 60°"];
+const reasons=new Map(Object.entries({stop:"主动停止",model_stop:"模型停止",early_stop:"位移规则提前停车",success:"到达目标",
+  collision:"发生碰撞",max_steps:"达到步数上限",max_turns:"达到轮次上限",turn_limit:"达到轮次上限",timeout:"超时",budget:"预算用尽"}));
+const splits=new Map(Object.entries({train:"训练",validation:"验证",val:"验证",novel:"留出",test:"测试"}));
+let tasks=[], historyFrames=[], current=-1, busy="", auto=false, failed=false, connected=false, horizon=true, timer=0;
+const last=()=>historyFrames.at(-1);
+const selected=()=>tasks.find(t=>t.id===$("taskList").value);
+const reviewing=()=>current>=0 && current!==historyFrames.length-1;
+// Keep each decision once. Its samples contain observations only, followed by the result itself.
+let cursor=0, animation=null, deadline=0, remaining=null, visibleImage=null;
+const decision=()=>historyFrames[current];
+const count=()=>decision()?.samples?.length??0;
+const observation=i=>decision()?.samples?.[i]??decision();
+const atEnd=()=>cursor===count();
+const playing=()=>animation!==null;
+const canStep=()=>!busy && !playing() && !failed && last() && !last().done && !reviewing() && atEnd();
+const digits=(v,n=2)=>Number.isFinite(v)?v.toFixed(n):"—";
+const signed=(v,n=1)=>Number.isFinite(v)?(v>0?"+":"")+digits(v,n):"—";
+const bar=(parent)=>add(add(parent,"span","","track"),"span");
+const cells=(table,labels,n)=>labels.map(name=>{
+  const tr=add($(table).tBodies[0],"tr");
+  add(tr,"td",name);
+  return Array.from({length:n},()=>add(tr,"td","—"));
+});
+const attitude=cells("setpoints",["横滚","俯仰","偏航","推力"],2);
+const xyz=cells("motion",["位置 m","速度 m/s","角速度 °/s"],3);
+const motors=Array.from({length:4},(_,i)=>{
+  const r=add($("rpm"),"div","","rotor");
+  add(r,"span","M"+(i+1)); return [bar(r),add(r,"b","—")];
+});
+const ranges=["前","右","后","左"].map(name=>{
+  const v=add($("tof"),"div");add(v,"small",name);return [add(v,"b","—"),bar(v)];
+});
+const buttons=labels.map((label,action)=>{
+  const b=add($("choices"),"button","","choice");
+  add(b,"i",action);add(b,"span",label);
+  const track=bar(b),p=add(b,"b","—");
+  b.title="手动执行一次 · "+label;
+  b.onclick=()=>advance(action);
+  return {b,track,p};
+});
+
+function controls(){
+  const frame=decision(), allow=Boolean(canStep()), locked=!!busy || auto || playing();
+  const resumable=!locked && !failed && !reviewing() && !atEnd();
+  for(const id of ["search","taskList","split","kind"]){
+    $(id).disabled=locked || !connected;
+  }
+  $("link").disabled=locked;
+  $("reset").disabled=locked || !selected();
+  text("reset",busy==="reset"?"载入中…":last()?"重新开始":"载入任务");
+  $("auto").disabled=!auto && !allow && !resumable;
+  $("auto").classList.toggle("running",auto);
+  text("auto",auto?"暂停自主飞行":resumable?"继续自主飞行":"自主飞行");
+  $("single").disabled=!allow || auto;
+  for(const {b} of buttons)b.disabled=!allow || auto;
+  $("scrub").disabled=locked || historyFrames.length<2;
+  $("latest").disabled=locked || (!reviewing() && atEnd());
+  $("toggle").disabled=!frame;
+  $("playback").hidden=!count();
+  $("play").disabled=$("sample").disabled=!!busy || !count() || (auto && !playing());
+  $("previous").disabled=$("sample").disabled || !cursor;
+  $("next").disabled=$("sample").disabled || atEnd();
+  text("play",playing()?"暂停播放":atEnd()?"回放本轮":"继续播放");
+  $("phase").hidden=!count() || atEnd();
+  text("phase",playing()?"1× 回放":"已暂停");
+  const status=busy==="tasks"?"读取清单":busy==="reset"?"初始化场景":
+    busy==="manual"?"执行手动指令":busy==="model"?(auto?"云端决策中":"等待本轮结果"):
+    playing()?"轮内回放 1×":!atEnd()?"回放已暂停":reviewing()?"查看历史":
+    failed?"请重新开始":!frame?"待载入":frame.done?"已结束":auto?"自主飞行":"等待下一轮";
+  $("mode").toggleAttribute("data-busy",!!busy);
+  text("stateLabel",status);
+}
+function showTask(){
+  const task=selected();
+  if(last()?.id!==task?.id){historyFrames=[];current=-1;cursor=0;failed=false}
+  text("meta",task?[splits.get(task.split)??task.split,task.blocked?"受阻起点":"标准起点",
+    "场景 "+task.scene_id,task.id].join("　/　"):connected?"没有匹配的任务":"等待任务清单");
+  text("instruction",task?.instruction??(connected?"调整划分、类型或关键词。":"选择一条指令，观察模型如何驾驶无人机。"));
+  showFrame(current,cursor);
+}
+function filter(){
+  const q=$("search").value.trim().toLowerCase(), kind=$("kind").value, split=$("split").value;
+  const list=tasks.filter(t=>(!split || t.split===split) &&
+    (!kind || t.blocked===(kind==="blocked")) &&
+    [t.scene_id,t.instruction,t.id].some(s=>s.toLowerCase().includes(q)));
+  const old=$("taskList").value;
+  $("taskList").replaceChildren(...list.map(t=>new Option(t.scene_id+"　"+t.instruction+"　· "+t.id,t.id)));
+  if(list.some(t=>t.id===old))$("taskList").value=old;
+  text("count",list.length+" / "+tasks.length);
+  showTask();
+}
+
+function plot(frame){
+  $("route").setAttribute("visibility",frame?"visible":"hidden");
+  if(!frame){text("scale","世界坐标 · m");return}
+  const line=frame.trace;
+  let [xmin,ymin]=line[0], xmax=xmin, ymax=ymin;
+  for(const [x,y] of line){
+    xmin=Math.min(xmin,x);xmax=Math.max(xmax,x);ymin=Math.min(ymin,y);ymax=Math.max(ymax,y);
+  }
+  const unit=Math.min(140,253/Math.max(.05,xmax-xmin),150/Math.max(.05,ymax-ymin));
+  const project=([x,y])=>[198+unit*(x-(xmin+xmax)/2),100-unit*(y-(ymin+ymax)/2)];
+  const spacing=[.2,.5,1,2,5,10,20,50,100].find(m=>m*unit>=18)??100;
+  const grid=spacing*unit;
+  for(const key of ["width","height"])$("grid").setAttribute(key,grid);
+  $("grid").firstElementChild.setAttribute("d","M0 "+grid+"V0H"+grid);
+  text("scale","每格 "+spacing+" m");
+  const points=line.map(project);
+  $("trail").setAttribute("points",points.map(p=>p.join(",")).join(" "));
+  $("start").setAttribute("cx",points[0][0]);$("start").setAttribute("cy",points[0][1]);
+  $("drone").setAttribute("transform","translate("+points.at(-1).join(" ")+") rotate("+(-frame.state.rpy[2])+")");
+}
+function showFrame(index,sample=historyFrames[index]?.samples?.length??0){
+  current=index;cursor=sample;remaining=null;
+  const info=decision(), f=observation(cursor), s=f?.state, done=atEnd() && info?.done;
+  $("sample").max=count();$("sample").value=cursor;
+  text("position",(cursor+1)+" / "+(count()+1));
+  $("sample").setAttribute("aria-valuetext","第 "+(cursor+1)+" 帧，仿真时间 "+digits(f?.t,3)+" 秒");
+  $("scrub").max=Math.max(0,historyFrames.length-1);$("scrub").value=Math.max(0,index);
+  text("frame",f?(index===0?"初始观测":"第 "+index+" 轮")+" / "+(historyFrames.length-1):"等待载入");
+  if(visibleImage!==f?.image){
+    visibleImage=f?.image;
+    if(f)$("photo").src="data:image/jpeg;base64,"+visibleImage;
+    else $("photo").removeAttribute("src");
+  }
+  $("photo").hidden=!f;$("empty").hidden=!!f;
+  $("horizon").toggleAttribute("hidden",!f || !horizon);
+  if(s)$("level").setAttribute("transform","rotate("+(-s.rpy[0])+") translate(0 "+(-2.8*s.rpy[1])+")");
+  $("attitudes").hidden=!s || done;
+  if(s){
+    text("tilt","横滚 "+signed(s.rpy[0],2)+"°　俯仰 "+signed(s.rpy[1],2)+"°　偏航 "+signed(s.rpy[2],2)+"°");
+    text("motionHud","高度 "+digits(s.pos[2])+" m　速度 "+digits(Math.hypot(...s.vel))+" m/s");
+  }
+  $("result").hidden=!done;
+  if(done){
+    $("result").toggleAttribute("data-success",info.success);
+    text("decision",info.success?"任务成功":"任务未完成");
+    text("reason",info.manual && info.reason==="model_stop"?"手动停止":reasons.get(info.reason)??info.reason);
+  }
+  text("time",digits(f?.t,3));text("path",digits(f?.path));text("turn",info?.turn??"—");
+  text("step",f?.step??"—");text("latency",info?.manual?"—":digits(info?.latency_ms,1));
+  text("last",info?.action==null?"尚未执行":(info.manual?"手动":info.reason==="early_stop"?"位移规则":"模型")+" · "+labels[info.action]);
+  for(const [i,{b,track,p}] of buttons.entries()){
+    const prob=info?.manual?null:info?.probs?.[i];
+    b.classList.toggle("selected",info?.action===i);
+    track.style.width=((prob??0)*100)+"%";
+    p.textContent=prob==null?"—":digits(prob*100,1)+"%";
+  }
+  for(let i=0;i<4;i++){
+    const fmt=i===3?v=>digits(v,5):v=>signed(v,3);
+    attitude[i][0].textContent=f?.step || !atEnd()?fmt(s.cmd[i]):"—";
+    attitude[i][1].textContent=fmt(i===3?s?.thrust:s?.rpy[i]);
+    motors[i][0].style.width=Math.min(100,(s?.rpm[i]??0)/250)+"%";
+    motors[i][1].textContent=digits(s?.rpm[i],0);
+    ranges[i][0].textContent=digits(f?.tof[i]);
+    ranges[i][1].style.width=100*Math.min(1,(f?.tof[i]??0)/4)+"%";
+  }
+  [s?.pos,s?.vel,s?.rates].forEach((row,i)=>{
+    xyz[i].forEach((cell,j)=>{cell.textContent=signed(row?.[j],i===2?1:2)});
+  });
+  plot(f);controls();
+}
+
+function message(value=""){
+  text("problem",value);$("problem").hidden=!value;
+}
+async function request(path,payload){
+  const response=await fetch(path,payload?{
+    method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)
+  }:{});
+  const json=await response.json();
+  if(!response.ok)throw new Error(json.error || "云端返回错误");
+  return json;
+}
+async function connect(){
+  if(busy || auto || playing())return;
+  busy="tasks";message();controls();
+  try{
+    const data=await request("/tasks");
+    if(!Array.isArray(data.tasks))throw new Error("任务清单格式有误");
+    tasks=data.tasks;
+    const options=[...new Set(tasks.map(t=>t.split))].map(s=>new Option(splits.get(s)??s,s));
+    $("split").replaceChildren(new Option("全部划分",""),...options);
+    connected=true;
+    text("model",data.model);$("model").title=data.model;
+    filter();
+  }catch(e){
+    connected=false;tasks=[];historyFrames=[];current=-1;failed=false;
+    filter();message(e.message);text("model","未连接模拟器");
+  }finally{
+    $("link").toggleAttribute("data-off",!connected);
+    text("link",connected?"云端已连接":"重新连接");busy="";controls();
+  }
+}
+function validate(f,taskId,prev){
+  const vector=(a,n)=>Array.isArray(a) && a.length===n && a.every(Number.isFinite);
+  function validObservation(row){
+    const s=row?.state;
+    return s && typeof row.image==="string" && row.image && [row.t,row.step,row.path].every(Number.isFinite) &&
+      Array.isArray(row.trace) && row.trace.length && row.trace.every(v=>vector(v,2)) && vector(row.tof,4) &&
+      [s.pos,s.vel,s.rpy,s.rates].every(v=>vector(v,3)) && vector(s.cmd,4) &&
+      vector(s.rpm,4) && Number.isFinite(s.thrust);
+  }
+  if(!f.session || f.id!==taskId || (prev && f.session!==prev.session) ||
+     !validObservation(f) || !Number.isFinite(f.turn) || typeof f.done!=="boolean" || typeof f.success!=="boolean" ||
+     (f.action!==null && !(Number.isInteger(f.action) && f.action>=0 && f.action<=9)) ||
+     (f.probs!==null && !(vector(f.probs,10) && f.probs.every(p=>p>=0 && p<=1)))){
+    throw new Error("云端返回的任务、会话或观测不完整");
+  }
+  const samples=f.samples??[];
+  if(!Array.isArray(samples) || (prev && f.t<prev.t) || samples.some((row,i)=>
+     !validObservation(row) || row.t>=f.t || (i?row.t<=samples[i-1].t:!prev || Math.abs(row.t-prev.t)>1e-6))){
+    throw new Error("轮内采样不完整或仿真时间不连续");
+  }
+  if(samples.length && samples[0].image===prev.image)samples[0].image=prev.image;
+}
+
+// Only the end of the latest turn may dispatch another model decision.
+function finished(){
+  if(last()?.done)auto=false;
+  if(auto)timer=setTimeout(()=>{if(auto)advance()},count()?50:300);
+  controls();
+}
+function pause(){
+  clearTimeout(timer);auto=false;
+  if(playing()){
+    cancelAnimationFrame(animation);animation=null;
+    remaining=Math.max(0,deadline-performance.now());
+  }
+  controls();
+}
+const interval=()=>1000*(observation(cursor+1).t-observation(cursor).t);
+function tick(now){
+  if(now>=deadline){
+    showFrame(current,cursor+1);
+    if(atEnd()){
+      animation=null;finished();return;
+    }
+    // Preserve the absolute timeline through normal display jitter. After a stall,
+    // rebase rather than skipping samples or racing through the missed interval.
+    if(now-deadline>50)deadline=now;
+    deadline+=interval();
+  }
+  animation=requestAnimationFrame(tick);
+}
+function play(){
+  if(busy || playing() || !count())return;
+  if(atEnd())showFrame(current,0);
+  deadline=performance.now()+(remaining??interval());
+  remaining=null;
+  animation=requestAnimationFrame(tick);
+  controls();
+}
+function seek(index,sample){
+  if(busy)return;
+  pause();showFrame(index,sample);
+}
+async function round(reset,action){
+  const task=selected(), prev=last(), startedAuto=auto;
+  busy=reset?"reset":action===null?"model":"manual";
+  message();controls();
+  try{
+    const frame=reset?await request("/reset",{id:task.id}):
+      await request("/step",{session:prev.session,action});
+    validate(frame,task.id,reset?null:prev);
+    if(reset)historyFrames=[];
+    frame.manual=!reset && action!==null;
+    historyFrames.push(frame);failed=false;
+    text("model",frame.model);$("model").title=frame.model;text("instruction",frame.instruction);
+    showFrame(historyFrames.length-1,0);
+    busy="";
+    if(atEnd())finished();
+    else if(!document.hidden && (!startedAuto || auto))play();
+  }catch(e){
+    // The simulator may have moved before a lost reply. Never submit that step twice.
+    auto=false;failed=true;message(e.message+"。会话状态无法确认，继续前请重新载入任务。");
+  }finally{busy="";controls()}
+}
+function advance(action=null){
+  if(canStep())return round(false,action);
+}
+$("link").onclick=connect;
+$("split").onchange=$("kind").onchange=filter;
+$("search").oninput=filter;$("taskList").onchange=showTask;
+$("reset").onclick=()=>{if(!busy && !auto && !playing() && selected())round(true,null)};
+$("single").onclick=()=>advance();
+$("auto").onclick=()=>{
+  if(auto){pause();return}
+  auto=true;controls();
+  if(atEnd())advance();else play();
+};
+$("play").onclick=()=>playing()?pause():play();
+$("sample").oninput=e=>seek(current,Number(e.target.value));
+$("previous").onclick=()=>seek(current,cursor-1);
+$("next").onclick=()=>seek(current,cursor+1);
+$("scrub").oninput=e=>seek(Number(e.target.value));
+$("latest").onclick=()=>seek(historyFrames.length-1);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
+$("toggle").onclick=()=>{
+  horizon=!horizon;$("toggle").setAttribute("aria-pressed",horizon);
+  text("toggle",horizon?"隐藏地平仪":"显示地平仪");
+  $("horizon").toggleAttribute("hidden",!horizon || !last());
+};
+connect();
+</script>
+</body>
+</html>

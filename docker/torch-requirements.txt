@@ -1,17 +1,25 @@
-# Installed after torch and torchvision from the CUDA 12.8 index.
+# Only the official +cu128 wheels come from the PyTorch CUDA index.
+--find-links https://download.pytorch.org/whl/cu128/torch/
+--find-links https://download.pytorch.org/whl/cu128/torchvision/
+torch==2.11.0+cu128
+torchvision==0.26.0+cu128
+triton==3.6.0
+cuda-bindings==12.9.11
+cuda-pathfinder==1.10.0
+transformers==5.22.2
+accelerate==1.16.0
+flash-linear-attention==0.5.2
+fla-core==0.5.2
+huggingface-hub==1.31.0
+tokenizers==0.23.1
+safetensors==0.8.0
+einops==0.8.1
+Jinja2==3.1.6
+regex==2026.12.25
+tensorboard==2.21.0
+protobuf==7.37.0
 numpy==2.5.5
 scipy==1.18.1
-transformers==4.49.0
-huggingface-hub==0.29.3
-tokenizers==0.21.1
-safetensors==0.5.3
-sentencepiece==0.2.0
-protobuf==7.37.0
-timm==1.0.15
-einops==0.8.1
-omegaconf==2.3.0
-av==16.1.0
 Pillow==13.0.0
-plyfile==1.1.5
-shapely==2.2.0
+av==16.1.0
 pytest==9.2.0

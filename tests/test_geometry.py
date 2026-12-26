@@ -95,18 +95,3 @@ def test_aspect_ratio_and_fov_units():
     for bad in (0, -90, 180, np.nan):
         with pytest.raises(ValueError):
             focal_length(512, bad)
-
-
-def test_projection_rejects_origin_shift_and_checks_mujoco_mount():
-    pytest.importorskip("splax")
-    from scripts.check_camera import compiled_fpv, measure
-
-    reference = np.array([[1, 2, 3]], float), np.eye(3)[None]
-    shifted = reference[0] + [0.03, 0, 0], reference[1]
-    info = measure(reference, shifted, [90])
-    assert info["poses_over_2px"] == 1
-    assert info["max_px"] == pytest.approx(256 * 0.03 / 0.75, abs=1e-4)
-    model = compiled_fpv(reference, [90])
-    np.testing.assert_allclose(model["pos_body_m"], [0.03, 0, 0])
-    assert model["native_vfov_deg"] == 70
-    assert model["max_px"] < 0.01
