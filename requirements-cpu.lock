@@ -101,3 +101,8 @@ websockets==17.4
 wheel==0.48.0
 yarl==1.25.1
 zipp==4.1.2
+Markdown==3.11.4
+MarkupSafe==3.0.4
+tensorboard==2.21.0
+tensorboard-data-server==0.7.2
+Werkzeug==3.1.9

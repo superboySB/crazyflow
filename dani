@@ -1,23 +1,61 @@
 #!/usr/bin/env bash
 set -euo pipefail
-project_dir=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-command_name=${1:-help}
-if [[ $# -gt 0 ]]; then shift; fi
-case "$command_name" in
-  setup|train|identify|evaluate|play)
-    exec "$project_dir/scripts/$command_name.sh" "$@"
-    ;;
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+source scripts/common.sh
+task=pursuit
+case "${1:-help}" in
   help|-h|--help)
-    cat <<'HELP'
-用法：./dani <步骤> [选项]
-  setup       构建 Docker，检测 GPU；不可用时自动选择 CPU
-  identify    建立测量模板、拟合推力/电机参数或检查辨识工具
-  train       训练纯 BPTT 策略，自动创建结果目录
-  evaluate    用 MuJoCo 评测最近一次成功训练
-  play        打开最近一次评测的 GUI（--headless 无窗口检查）
-
-每步可加 --help 查看选项。无需激活 Python 或保留终端变量。
+    cat <<HELP
+用法  ./dani 命令 [参数]
+  setup                   构建镜像并检查 JAX、机体参数与 MuJoCo
+  identify --help         查看机体测量和辨识步骤
+  train --help            查看训练参数
+  evaluate --help         查看评测参数
+  curves --help           从 TensorBoard 日志绘制训练曲线
+  video --help            查看回放参数
+  tensorboard [日志目录]   在 http://127.0.0.1:6006 查看曲线
+  reference               可选，在独立的 PyTorch 容器中重建上游对照并测试
+  test [pytest 参数]       运行任务与辨识测试
+  python ...              在相同容器中运行 Python
+可指定 CF_DEVICE=cpu 或 CF_DEVICE=gpu，自动模式优先尝试可用的 NVIDIA GPU。
+项目挂载到 /work，所有新结果请写入 outputs/。
 HELP
     ;;
-  *) printf '未知步骤：%s。请运行 ./dani --help。\n' "$command_name" >&2; exit 2 ;;
+  setup)
+    cf_runtime setup
+    cf_container python -c 'import jax, mujoco, tensorboard
+from crazyflow.calibration import load_calibration
+assert (jax.numpy.ones(4) + 1).sum().item() == 8
+print(jax.devices(), "MuJoCo", mujoco.__version__, "TensorBoard", tensorboard.__version__)
+print("cf21B_500", load_calibration()[0]["mass"], "kg")'
+    ;;
+  identify) shift; exec ./scripts/identify.sh "$@" ;;
+  tensorboard)
+    CF_DEVICE_REQUEST=cpu
+    cf_image
+    logdir=${2:-release}
+    [[ -d "$logdir" ]] || cf_die "找不到日志目录 $logdir，请指定相对于项目根目录的目录。"
+    docker run "${CF_RUN_ARGS[@]}" -p "127.0.0.1:${TB_PORT:-6006}:6006" \
+      -e JAX_PLATFORMS=cpu "$CF_IMAGE" tensorboard --host 0.0.0.0 --port 6006 --logdir "$logdir"
+    ;;
+  reference)
+    CF_DEVICE_REQUEST=cpu
+    cf_image
+    docker build -t crazyflow:thu-reference -f .devcontainer/reference.Dockerfile .
+    docker run --rm --user "$(id -u):$(id -g)" -v "$CF_ROOT:/work:ro" \
+      -v "$CF_OUTPUTS:/work/outputs" crazyflow:thu-reference
+    cf_container_cpu env CF_REFERENCE=outputs/reference.npz python -m pytest \
+      -q -s -p no:cacheprovider tests/test_upstream.py
+    ;;
+  test)
+    shift
+    CF_DEVICE_REQUEST=cpu
+    cf_runtime
+    if [[ $# == 0 ]]; then
+      set -- tests/test_"${task}"*.py tests/test_calibration.py tests/test_release.py tests/test_identify*.py tests/test_upstream.py
+    fi
+    cf_container_cpu python -m pytest -q -p no:cacheprovider "$@"
+    ;;
+  python) cf_runtime; cf_container "$@" ;;
+  *) cf_runtime; cf_container python -m "$task" "$@" ;;
 esac
