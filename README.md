@@ -17,14 +17,15 @@
 
 ## 1　配置 Docker 并复飞
 
-从 [dani-pursuit 分支](https://github.com/superboySB/crazyflow/tree/dani-pursuit) 的 **Code → Download ZIP** 获取源代码和发布包，解压后在项目根目录运行。已有 Git 的用户也可以直接克隆。
+在空目录运行下面的 Docker 命令下载分支。已检出代码时直接进入仓库根目录，跳到下一段。
 
 ```bash
-git clone --branch dani-pursuit --single-branch https://github.com/superboySB/crazyflow.git
-cd crazyflow
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" -w /work alpine/git@sha256:9715cfe170c5ace9f686bf65e325bca30296b8ad7ba20a910e4db2df17a224d5 \
+  clone --depth 1 --single-branch --branch dani-pursuit https://github.com/superboySB/crazyflow.git dani-pursuit
+cd dani-pursuit
 ```
 
-以下命令使用 Linux x86-64 的 Bash 和 Docker。无需在宿主机安装 Python、JAX、CUDA 工具包、MuJoCo、FFmpeg、TensorBoard 或 Isaac Sim。首次构建需联网。CPU 可以完成所有步骤，发布版评测和视频均在 CPU 容器中生成。ZIP 解压后若无执行权限，先运行 `chmod +x dani scripts/*.sh`。
+以下命令使用 Linux x86-64 的 Bash 和 Docker。无需在宿主机安装 Git、Python、JAX、CUDA 工具包、MuJoCo、FFmpeg、TensorBoard 或 Isaac Sim。首次构建需联网。CPU 可以完成所有步骤，发布版评测和视频均在 CPU 容器中生成。如果改用 [ZIP 下载](https://github.com/superboySB/crazyflow/archive/refs/heads/dani-pursuit.zip)，解压后若无执行权限，先运行 `chmod +x dani scripts/*.sh`。
 
 ```bash
 CF_DEVICE=cpu ./dani setup
