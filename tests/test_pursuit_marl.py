@@ -80,6 +80,17 @@ def test_every_checkpoint_selected_by_validation():
         assert best.step == int(data["step"])
         assert np.isclose(best.value, float(data["result"]))
     scores = json.loads((ROOT / "scores.json").read_text())
+    full = json.loads((ROOT / "scores-full.json").read_text())
+    assert full["horizon"] == c.H
+    for key in (
+        "world_sha256",
+        "tracking_sha256",
+        "seed",
+        "suites",
+        "count_per_suite",
+        "initial_combined",
+    ):
+        assert full[key] == scores[key]
     assert scores["tracking_sha256"] == hashlib.sha256(world.LOW.read_bytes()).hexdigest()
     assert (
         scores["world_sha256"]
@@ -87,7 +98,7 @@ def test_every_checkpoint_selected_by_validation():
     )
     for seed in cfg["seeds"]:
         logs = []
-        for method in report.METHODS:
+        for method in (*report.METHODS, "mabptt-full"):
             folder = ROOT / method / str(seed)
             with (folder / "validation.csv").open() as stream:
                 rows = list(csv.DictReader(stream))
@@ -108,8 +119,12 @@ def test_every_checkpoint_selected_by_validation():
             conf = json.loads((folder / "config.json").read_text())
             assert conf["seed"] == seed and conf["algorithm"] == method
             assert seed in conf["seeds"]
-            assert all(conf[k] == v for k, v in cfg.items() if k != "seeds")
-            run = scores["runs"][f"{method}/{seed}"]
+            settings = dict(cfg)
+            if method == "mabptt-full":
+                settings["mabptt"] = dict(cfg["mabptt"], horizon=c.H)
+            assert all(conf[k] == v for k, v in settings.items() if k != "seeds")
+            results = full if method == "mabptt-full" else scores
+            run = results["runs"][f"{method}/{seed}"]
             assert run["combined"]["episodes"] == report.N * len(report.SUITES)
             assert run["best_step"] == best.step
             assert run["combined"]["safe"] == sum(run[s]["safe"] for s in report.SUITES)
@@ -133,5 +148,7 @@ def test_shared_imagined_episode_never_calls_real_step(monkeypatch):
     obs, central, _, _, ppo_reward = imagine.rollout(*inputs, 10, ppo=True)
     assert obs.shape == (c.H, 4, 3, c.OBS)
     assert central.shape == (c.H, 4, 3 * c.OBS + 4)
+    full = imagine.rollout(*inputs, c.H)
     np.testing.assert_allclose(ppo_reward, rewards, atol=2e-6)
+    np.testing.assert_allclose(full, rewards, atol=2e-6)
     np.testing.assert_allclose(central[0, :, 3 * c.OBS : -1], s.target[:, 0])

@@ -27,7 +27,7 @@ def validation(path):
 
 def cuts(args, cfg):
     """Compute two secondary comparisons without changing held-out model choices."""
-    extra = json.loads((args.root / "world" / "timing.json").read_text())["team_steps"]
+    extra = json.loads((args.world / "timing.json").read_text())["team_steps"]
     result = {}
     for seed in cfg["seeds"]:
         logs = {m: validation(args.root / m / str(seed) / "validation.csv") for m in METHODS}
@@ -74,10 +74,12 @@ def aggregate(rows):
 
 
 def holdout(args, cfg):
+    full = args.stage == "evaluate-full"
+    methods = ("mabptt-full",) if full else METHODS
     output = args.output
     output.mkdir(parents=True, exist_ok=True)
     low, meta = learning.read(world.LOW)
-    model = c.read(args.root / "world" / "best.npz")
+    model = c.read(args.world / "best.npz")
 
     @jax.jit
     def evaluate_policy(net, scene):
@@ -105,7 +107,7 @@ def holdout(args, cfg):
         base = c.actor_init(seed)
         before = [jax.device_get(evaluate_policy(base, scenes[s])) for s in SUITES]
         initial[str(seed)] = aggregate(jax.tree.map(lambda *x: np.concatenate(x), *before))
-        for method in METHODS:
+        for method in methods:
             file = args.root / method / str(seed) / "best.npz"
             net = c.read(file)
             by_suite = {
@@ -131,6 +133,8 @@ def holdout(args, cfg):
                 "stress_model_rmse": {k: float(v) for k, v in model_error.items()},
             }
             print(method, seed, step, scores, flush=True)
+        if full:
+            continue
         p, m, wm = pair
         paired[str(seed)] = {
             "only_mabptt_safe": int((m["safe"] & ~p["safe"]).sum()),
@@ -148,13 +152,17 @@ def holdout(args, cfg):
         "suites": SUITES,
         "device": jax.default_backend(),
         "tracking_sha256": hashlib.sha256(world.LOW.read_bytes()).hexdigest(),
-        "world_sha256": hashlib.sha256((args.root / "world" / "best.npz").read_bytes()).hexdigest(),
+        "world_sha256": hashlib.sha256((args.world / "best.npz").read_bytes()).hexdigest(),
         "initial_combined": initial,
         "runs": runs,
-        "ma_minus_ppo": paired,
-        "validation_budgets": cuts(args, cfg),
     }
-    (output / "scores.json").write_text(json.dumps(report, indent=2) + "\n")
+    if full:
+        report["horizon"] = cfg["mabptt"]["horizon"]
+    else:
+        report["ma_minus_ppo"] = paired
+        report["validation_budgets"] = cuts(args, cfg)
+    filename = "scores-full.json" if full else "scores.json"
+    (output / filename).write_text(json.dumps(report, indent=2) + "\n")
 
 
 def curves(args, cfg):
@@ -194,4 +202,64 @@ def curves(args, cfg):
     ax[2].set_xticks(range(len(seeds)), [str(s) for s in seeds])
     ax[2].set_xlabel("Training seed")
     fig.savefig(args.output / "curves.png", dpi=155)
+    plt.close(fig)
+
+
+def horizon_curves(args, cfg):
+    """Check validation stability and gradient clipping from the recorded events."""
+    import matplotlib.pyplot as plt
+    from tensorboard.backend.event_processing.event_accumulator import EventAccumulator
+
+    fig, ax = plt.subplots(1, 2, figsize=(10.5, 3.8), constrained_layout=True)
+    for method, label, color in (
+        ("mabptt", f"{cfg['mabptt']['horizon'] / 10:g} s window", "#0C7681"),
+        ("mabptt-full", "Full 8 s", "#B95728"),
+    ):
+        logs = [
+            EventAccumulator(str(args.root / method / str(s) / "tensorboard")).Reload()
+            for s in cfg["seeds"]
+        ]
+        for axis, tag in zip(ax, ("val/safe", "grad")):
+            events = [log.Scalars(tag) for log in logs]
+            x = [e.step for e in events[0]]
+            y = np.array([[e.value for e in row] for row in events])
+            if tag == "grad":
+                print(
+                    method,
+                    "pre-clip median",
+                    np.median(y),
+                    "above 0.5",
+                    np.sum(y > 0.5),
+                    "/",
+                    y.size,
+                )
+            else:
+                y *= 100
+            for row in y:
+                axis.plot(x, row, color=color, alpha=0.18, lw=0.7)
+            axis.plot(x, np.median(y, axis=0), color=color, label=label, lw=1.8)
+    ax[0].set_title("Validation  /  clean captures (%)", loc="left", weight="bold")
+    ax[0].set_ylim(40, 100)
+    ax[1].set_title("Before clipping  /  gradient norm", loc="left", weight="bold")
+    ax[1].set_yscale("log")
+    ax[1].axhline(0.5, ls="--", color="#38465C", lw=1, label="Clip at 0.5")
+    for axis in ax:
+        axis.set_xlabel("Policy updates")
+        axis.spines[["top", "right", "bottom", "left"]].set_visible(False)
+        axis.grid(axis="y", color="#DEE5EB")
+        axis.set_axisbelow(True)
+    ax[0].legend(loc="lower right", frameon=False)
+    ax[1].text(
+        0.995,
+        0.5,
+        "Clip at 0.5",
+        transform=ax[1].get_yaxis_transform(),
+        ha="right",
+        va="bottom",
+        color="#38465C",
+        fontsize=9,
+        bbox=dict(facecolor="white", edgecolor="none", alpha=0.8, pad=1.5),
+    )
+    args.output.mkdir(parents=True, exist_ok=True)
+    fig.savefig(args.output / "horizon.png", dpi=155)
     plt.close(fig)

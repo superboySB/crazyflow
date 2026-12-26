@@ -41,9 +41,9 @@ def train(args, cfg):
     model_s = 0.0
     model = None
     if args.stage != "mappo":
-        model = c.read(args.root / "world" / "best.npz")
-        model_s = json.loads((args.root / "world" / "timing.json").read_text())["total_s"]
-    if args.stage == "mabptt":
+        model = c.read(args.world / "best.npz")
+        model_s = json.loads((args.world / "timing.json").read_text())["total_s"]
+    if args.stage in ("mabptt", "mabptt-full"):
         from .imagine import build
 
         init, update = build(cfg, model, tables)

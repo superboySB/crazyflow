@@ -29,11 +29,11 @@
 | MA-BPTT，冻结单机模型中的团队反传 | 65.31 ± 1.21% | 81.67% | 4.21 s | 35.25 s |
 | MAPPO-WM，同一冻结模型中采样 | 67.27 ± 1.84% | 88.75% | 3.80 s | 21.91 s |
 
-三组测试均回到 Crazyflow 完整动力学。在相同模型中，PPO 采样更新本次更快，平均全程无违规捕获率也高于 MA-BPTT。三机任务和有限种子不足以推断大规模多智能体任务的排序。
+三组测试均回到 Crazyflow 完整动力学。在相同模型中，PPO 采样更新本次更快，平均全程无违规捕获率也高于 MA-BPTT。保持其他参数不变，把 MA-BPTT 的梯度窗口从 1 秒延长到 8 秒后，捕获率升至 84.40%，全程无违规捕获率降至 63.31%。三机任务和有限种子不足以推断大规模多智能体任务的排序。
 
 ![五个配对训练种子的验证曲线与独立测试](docs/media/marl/curves.png)
 
-[完整实验与 Docker 命令](docs/marl.md) · [模型、15 组策略权重和 TensorBoard](release/marl) · [柱墙同场回放](docs/media/marl/stress-wall.mp4) · [窄缝](docs/media/marl/stress-narrow_gap.mp4) · [随机网格](docs/media/marl/grid-random.mp4)
+[完整实验与 Docker 命令](docs/marl.md) · [完整 8 秒反传的追加实验](docs/marl.md#改变反传窗口) · [模型、20 组策略权重和 TensorBoard](release/marl) · [柱墙同场回放](docs/media/marl/stress-wall.mp4) · [窄缝](docs/media/marl/stress-narrow_gap.mp4) · [随机网格](docs/media/marl/grid-random.mp4)
 
 完成下一节的 Docker 配置后，用以下命令单独复算对比结果。
 

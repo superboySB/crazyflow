@@ -5,7 +5,7 @@ from pathlib import Path
 
 import yaml
 
-ALGORITHMS = ("mappo", "mabptt", "mappo-wm")
+ALGORITHMS = ("mappo", "mabptt", "mappo-wm", "mabptt-full")
 
 
 def main():
@@ -13,12 +13,26 @@ def main():
         prog="./dani compare",
         description="Fit the world model, run paired training, then evaluate in Crazyflow.",
     )
-    parser.add_argument("stage", choices=["world", *ALGORITHMS, "evaluate", "video", "curves"])
+    parser.add_argument(
+        "stage",
+        choices=[
+            "world",
+            *ALGORITHMS,
+            "evaluate",
+            "evaluate-full",
+            "video",
+            "curves",
+            "curves-full",
+        ],
+    )
     parser.add_argument(
         "--root",
         type=Path,
         default=Path("outputs/ma"),
         help="Run directory, e.g. release/marl for bundled evaluation",
+    )
+    parser.add_argument(
+        "--world", type=Path, help="Trained world directory, defaults to ROOT/world"
     )
     parser.add_argument("--config", type=Path, default=Path("config/marl.yaml"))
     parser.add_argument("--seeds", nargs="+", type=int, help="Subset of training seeds to run")
@@ -30,6 +44,12 @@ def main():
     )
     args = parser.parse_args()
     cfg = yaml.safe_load(args.config.read_text())
+    if args.world is None:
+        args.world = args.root / "world"
+    if args.stage in ("mabptt-full", "evaluate-full"):
+        from .common import H
+
+        cfg["mabptt"]["horizon"] = H
     if args.seeds and (args.stage not in ALGORITHMS or not set(args.seeds) <= set(cfg["seeds"])):
         parser.error("--seeds selects configured training seeds for one algorithm")
     if args.stage == "world":
@@ -38,7 +58,7 @@ def main():
         model = cfg["model"]
         if model["train_worlds"] % model["valid_worlds"]:
             parser.error("train_worlds must be divisible by valid_worlds")
-        train(model, args.root / "world")
+        train(model, args.world)
     elif args.stage in ALGORITHMS:
         from .common import H
         from .train import train
@@ -46,7 +66,7 @@ def main():
         if H % cfg["mabptt"]["horizon"] or H * cfg["batch"] % cfg["mappo"]["minibatches"]:
             parser.error("Use whole gradient windows and minibatches")
         train(args, cfg)
-    elif args.stage == "evaluate":
+    elif args.stage in ("evaluate", "evaluate-full"):
         from .report import holdout
 
         holdout(args, cfg)
@@ -54,6 +74,10 @@ def main():
         from .report import curves
 
         curves(args, cfg)
+    elif args.stage == "curves-full":
+        from .report import horizon_curves
+
+        horizon_curves(args, cfg)
     elif args.stage == "video":
         from .replay import record
 
