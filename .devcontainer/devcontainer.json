@@ -1,5 +1,5 @@
 {
-  "name": "Crazyflow SingleJuggle",
+  "name": "Crazyflow SimpleFlight",
   "build": {
     "dockerfile": "Dockerfile",
     "context": ".."

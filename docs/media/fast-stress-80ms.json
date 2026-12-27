@@ -1,0 +1,14 @@
+{
+  "name": "fast",
+  "level": "stress + forecast",
+  "actor": "bptt-8192-17",
+  "forecast": true,
+  "seed": 19216,
+  "n": 64,
+  "index": 15,
+  "wind": 1.0523310296560133,
+  "delay": 80,
+  "mass": 45.07107925415039,
+  "error": 0.06145629659295082,
+  "baseline_error": 0.9559425711631775
+}

@@ -1,0 +1,21 @@
+{
+  "verb": "train",
+  "method": "freegrad",
+  "level": "mixed",
+  "aim": 0.0,
+  "lag_ms": null,
+  "envs": 8192,
+  "steps": 3072,
+  "seed": 17,
+  "lr": 0.00042,
+  "check": 192,
+  "init": "outputs/direct-8192-17/best.npz",
+  "out": "outputs/freegrad-8192-17long",
+  "model_params": "config/vehicle.toml",
+  "controller_params": "config/controller.toml",
+  "device": "NVIDIA RTX PRO 5000 72GB Blackwell",
+  "jax": "0.12.0.1",
+  "task": "SimpleFlight",
+  "samples": 1258291200,
+  "window": 50
+}

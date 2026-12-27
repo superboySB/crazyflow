@@ -1,0 +1,14 @@
+{
+  "name": "zigzag",
+  "level": "mixed",
+  "actor": "bptt-8192-89",
+  "forecast": false,
+  "seed": 86214,
+  "n": 256,
+  "index": 73,
+  "wind": 0.5711083259023232,
+  "delay": 0,
+  "mass": 41.11074447631836,
+  "error": 0.018337544053792953,
+  "baseline_error": 0.06500093638896942
+}

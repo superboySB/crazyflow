@@ -1,0 +1,21 @@
+{
+  "verb": "train",
+  "method": "direct",
+  "level": "mixed",
+  "aim": 0.0,
+  "lag_ms": null,
+  "envs": 32768,
+  "steps": 1024,
+  "seed": 89,
+  "lr": null,
+  "check": 64,
+  "init": null,
+  "out": "outputs/direct-32768-89long",
+  "model_params": "config/vehicle.toml",
+  "controller_params": "config/controller.toml",
+  "device": "NVIDIA RTX PRO 5000 72GB Blackwell",
+  "jax": "0.12.0.1",
+  "task": "SimpleFlight",
+  "samples": 1677721600,
+  "window": 50
+}

@@ -2,27 +2,39 @@
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 source scripts/common.sh
-task=juggle
 case "${1:-help}" in
-  help|-h|--help)
-    cat <<HELP
-用法  ./dani 命令 [参数]
-  setup                   构建镜像并检查 JAX、机体参数与 MuJoCo
-  identify --help         查看机体测量和辨识步骤
-  train --help            查看训练参数
-  tune --help             查看整回合策略微调参数
-  curves --help           从 TensorBoard 重画训练曲线
-  evaluate --help         查看评测参数
-  play --help            查看回放参数
-  tensorboard [日志目录]   在 http://127.0.0.1:6006 查看曲线
-  reference               可选，在独立的 PyTorch 容器中重建上游对照并测试
-  test [pytest 参数]       运行任务与辨识测试
-  python ...              在相同容器中运行 Python
-可指定 CF_DEVICE=cpu 或 CF_DEVICE=gpu，自动模式优先尝试可用的 NVIDIA GPU。
-项目挂载到 /work，所有新结果请写入 outputs/。
-HELP
+ reference)
+    mkdir -p outputs
+    docker build -f .devcontainer/reference.Dockerfile -t crazyflow:thu-reference .
+    docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work:ro" -v "$PWD/outputs:/work/outputs" crazyflow:thu-reference
+    CF_DEVICE_REQUEST=cpu
+    cf_runtime
+    cf_container_cpu python -m pytest -p no:cacheprovider -q -s tests/test_pilot_reference.py --override-ini="addopts="
+    cf_container_cpu python -c 'import numpy as np
+with np.load("outputs/reference.npz") as new, np.load("tests/reference.npz") as ref:
+    assert set(new.files) == set(ref.files)
+    for name in ref.files:
+        np.testing.assert_allclose(new[name], ref[name], atol=5.e-6)
+print("Verified regenerated fixture")'
     ;;
-  setup)
+ help|-h|--help)
+   cat <<HELP
+Usage  ./dani COMMAND [options]
+  setup                 Build the pinned Docker environment and verify the device
+  reference             Regenerate optional upstream checks in PyTorch
+  identify --help       Crazyflie system identification
+  train                 Train a policy in vectorized Crazyflow
+  suite                 Repeat the published training configurations
+  evaluate              Test released actors on held-out flights
+  movie                 Render synchronized MuJoCo replays
+  charts                Rebuild plots and metrics
+  tensorboard [root]    Inspect recorded events at http://127.0.0.1:6006
+  test                  Run task and calibration checks
+  python ...            Use Python in this image
+Use CF_DEVICE=cpu or CF_DEVICE=gpu and CF_GPUS=device=0.
+HELP
+ ;;
+ setup)
     cf_runtime setup
     cf_container python -c 'import jax, mujoco, tensorboard
 from crazyflow.calibration import load_calibration
@@ -30,33 +42,26 @@ assert (jax.numpy.ones(4) + 1).sum().item() == 8
 print(jax.devices(), "MuJoCo", mujoco.__version__, "TensorBoard", tensorboard.__version__)
 print("cf21B_500", load_calibration()[0]["mass"], "kg")'
     ;;
-  identify) shift; exec ./scripts/identify.sh "$@" ;;
-  tensorboard)
+ identify) shift; exec ./scripts/identify.sh "$@" ;;
+ tensorboard)
     CF_DEVICE_REQUEST=cpu
     cf_image
     logdir=${2:-release}
-    [[ -d "$logdir" ]] || cf_die "找不到日志目录 $logdir，请指定相对于项目根目录的目录。"
+    [[ -d "$logdir" ]] || cf_die "Missing log directory $logdir"
     docker run "${CF_RUN_ARGS[@]}" -p "127.0.0.1:${TB_PORT:-6006}:6006" \
       -e JAX_PLATFORMS=cpu "$CF_IMAGE" tensorboard --host 0.0.0.0 --port 6006 --logdir "$logdir"
     ;;
-  reference)
-    CF_DEVICE_REQUEST=cpu
-    cf_image
-    docker build -t crazyflow:thu-reference -f .devcontainer/reference.Dockerfile .
-    docker run --rm --user "$(id -u):$(id -g)" -v "$CF_ROOT:/work:ro" \
-      -v "$CF_OUTPUTS:/work/outputs" crazyflow:thu-reference
-    cf_container_cpu env CF_REFERENCE=outputs/reference.npz python -m pytest \
-      -q -s -p no:cacheprovider tests/test_upstream.py
-    ;;
-  test)
+ test)
     shift
     CF_DEVICE_REQUEST=cpu
     cf_runtime
     if [[ $# == 0 ]]; then
-      set -- tests/test_"${task}"*.py tests/test_calibration.py tests/test_release.py tests/test_identify*.py tests/test_upstream.py
+      set -- tests/test_pilot*.py tests/test_calibration.py tests/test_identify*.py
     fi
     cf_container_cpu python -m pytest -q -p no:cacheprovider "$@"
     ;;
-  python) cf_runtime; cf_container "$@" ;;
-  *) cf_runtime; cf_container python -m "$task" "$@" ;;
+ python) cf_runtime; cf_container "$@" ;;
+ suite) cf_runtime; cf_container python -m pilot.suite "${@:2}" ;;
+ movie|charts) CF_DEVICE_REQUEST=cpu; cf_runtime; cf_container_cpu python -m "pilot.$1" "${@:2}" ;;
+ *) cf_runtime; cf_container python -m pilot "$@" ;;
 esac
