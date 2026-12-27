@@ -1,0 +1,4 @@
+method,name,group,hz,obs,send,vel,up,down,mass,drag,wind_x,wind_y,wind_z,phase,offset,roll,drop,period,radius,naive,complete,penalty_cm,first_failure_s,first_missing_sample_s,rmse_cm,x_cm,y_cm,z_cm,z_pp_cm,saturation,tv1_s,tv2_s,tv3_s,tv4_s
+RAPTOR,rapid,demo,100,0,0,-1,1.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0,4.0,1.28,False,0,92.4057295562228,8.913,8.92,,,,,,,,,,
+JAX BPTT,rapid,demo,100,0,0,-1,1.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0,4.0,1.28,False,0,99.4814291570028,6.288,6.29,,,,,,,,,,
+Lag BPTT,rapid,demo,100,0,0,-1,1.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0,4.0,1.28,False,1,14.742516655463122,18.0,18.0,14.742516655463097,7.582742087848626,12.469554698290706,2.0866301522100272,8.128351211547852,0.0,0.4271542727947235,0.48388397693634033,0.413590669631958,0.47005096077919006

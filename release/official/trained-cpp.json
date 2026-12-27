@@ -1,0 +1,7 @@
+{
+  "compiler": "12.2.0", "sequences": 4, "steps": 500,
+  "tensor_sha256": "937c0c87818bf2ee923a666af165ba1feccef3489daa77cf27c2934f5498a6ec",
+  "header_sha256": "d5827829f6f62d77dc4bb341b7c98ed77d75f6e940ee444d45ce62c1928eb73d",
+  "action": {"count": 8000, "mean": 1.423452049e-07, "maximum": 9.536743164e-07},
+  "hidden": {"count": 32000, "mean": 8.171520494e-08, "maximum": 1.4975667e-06}
+}

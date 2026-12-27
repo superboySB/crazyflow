@@ -1,0 +1,34 @@
+{
+  "device": "cpu:0",
+  "cpu": "AMD Ryzen 7 9700X 8-Core Processor",
+  "jax": "0.12.0.1",
+  "warmup": 300,
+  "samples": 5000,
+  "batch": 1,
+  "methods": {
+    "RAPTOR": {
+      "median_us": 13.81,
+      "p95_us": 18.161000000000005,
+      "p99_us": 22.940600000000014,
+      "max_us": 921.483
+    },
+    "JAX BPTT": {
+      "median_us": 12.681,
+      "p95_us": 22.27,
+      "p99_us": 26.15190000000004,
+      "max_us": 189.98
+    },
+    "CTBR": {
+      "median_us": 12.3,
+      "p95_us": 16.77,
+      "p99_us": 21.730200000000004,
+      "max_us": 495.682
+    },
+    "CTBR tuned": {
+      "median_us": 12.295,
+      "p95_us": 16.39055,
+      "p99_us": 20.21220000000005,
+      "max_us": 134.13
+    }
+  }
+}

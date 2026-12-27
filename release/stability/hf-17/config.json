@@ -1,0 +1,11 @@
+{
+  "runs": "release/runs",
+  "out": "outputs/stability",
+  "steps": 1536,
+  "validate": 192,
+  "horizon": 100,
+  "envs": 2048,
+  "seed": 17,
+  "lr": 0.0001,
+  "select": false
+}

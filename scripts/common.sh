@@ -35,7 +35,7 @@ cf_runtime() {
   cf_image "$@"
   CF_DEVICE=cpu
   if [[ $CF_BACKEND == gpu ]]; then
-    if docker run --rm --gpus "${CF_GPUS:-all}" -e JAX_PLATFORMS=cuda "$CF_IMAGE" \
+    if docker run --rm --gpus "${CF_GPUS:-device=0}" -e JAX_PLATFORMS=cuda "$CF_IMAGE" \
         python -c 'import jax; print(jax.devices("gpu")); (jax.numpy.ones(4)+1).block_until_ready()' >&2; then
       CF_DEVICE=gpu
     elif [[ $CF_DEVICE_REQUEST == gpu ]]; then
@@ -52,7 +52,7 @@ cf_container_cpu() {
 
 cf_container() {
   if [[ $CF_DEVICE == gpu ]]; then
-    docker run "${CF_RUN_ARGS[@]}" --gpus "${CF_GPUS:-all}" -e JAX_PLATFORMS=cuda "$CF_IMAGE" "$@"
+    docker run "${CF_RUN_ARGS[@]}" --gpus "${CF_GPUS:-device=0}" -e JAX_PLATFORMS=cuda "$CF_IMAGE" "$@"
   else
     cf_container_cpu "$@"
   fi

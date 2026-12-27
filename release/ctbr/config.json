@@ -1,0 +1,21 @@
+{
+  "seeds": [
+    179401,
+    179402,
+    179403
+  ],
+  "steps": 48,
+  "population": 24,
+  "worlds": 32,
+  "validation": 256,
+  "audit": 512,
+  "batch": 256,
+  "no_delay": false,
+  "validation_seed": 221917,
+  "audit_seed": 770173,
+  "jax": "0.12.0.1",
+  "numpy": "2.5.5",
+  "device": "cpu:0",
+  "physics": 2000,
+  "frames": 1800
+}

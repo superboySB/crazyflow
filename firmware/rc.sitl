@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+px4-ver --instance "$1" git
+px4-param --instance "$1" select parameters.bson
+px4-param --instance "$1" set MC_RAPTOR_ENABLE 1
+px4-param --instance "$1" set IMU_GYRO_RATEMAX "${CF_SITL_HZ:-100}"
+px4-mc_raptor --instance "$1" start
+px4-cf_raptor --instance "$1"
+px4-mc_raptor --instance "$1" status
+px4-shutdown --instance "$1"

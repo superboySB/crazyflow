@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Run from the checkout root. Only the Docker CLI is required on the host.
+set -euo pipefail
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+if [[ $# -gt 2 || ( $# -gt 0 && "$1" != *.npz ) || ( $# -eq 2 && "$2" != *.hpp ) ]]; then
+    echo "Usage: ./firmware/build [model.npz [policy.hpp]]" >&2
+    exit 2
+fi
+slot=official
+if [[ $# -gt 0 ]]; then
+    slot=${PX4_SLOT:-trained}
+    [[ "$slot" == trained || "$slot" == hf || "$slot" == lag ]] || { echo "Choose PX4_SLOT=trained, hf or lag" >&2; exit 2; }
+fi
+workspace=${PX4_BUILD:-"$PWD/outputs/px4"}
+mkdir -p "$workspace"
+mounts=()
+for file in "$@"; do
+    [[ -f "$file" ]] || { echo "Missing file: $file" >&2; exit 2; }
+    case "$file" in
+        /*) path=$file ;;
+        *) path="$PWD/$file" ;;
+    esac
+    mounts+=(-v "$path:/input/policy.${file##*.}:ro")
+done
+docker build --tag crazyflow:raptor-sitl firmware/
+docker run --rm --init --user "$(id -u):$(id -g)" \
+    -e HOME=/tmp -e PX4_SLOT="$slot" -e JOBS="${JOBS:-6}" -e GIT_SUBMODULES_ARE_EVIL=1 \
+    -v "$PWD:/work:ro" -v "$workspace:/build" "${mounts[@]}" \
+    crazyflow:raptor-sitl bash /work/firmware/compile.sh

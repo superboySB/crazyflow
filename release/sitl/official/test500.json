@@ -1,0 +1,82 @@
+{
+  "build": {
+    "px4": "935addf1d6bec6e955b155494a52e7eb4b750eb3",
+    "submodules": {
+      "src/lib/events/libevents": "9ef591c447fe0386d698bf6fb9a6d27e43988ee4",
+      "src/lib/heatshrink/heatshrink": "052e6de72f67f1777198bce98f3de62f7f3c16a0",
+      "src/lib/rl_tools/rl_tools": "15940da2a8334d7532c4a5650ee4e09526206414",
+      "src/modules/mc_raptor/blob": "bc6683a9a2cff29bede2add18c0d7e3ac0cc9c27"
+    },
+    "policy_tar_sha256": "5327c83dc57f094ca1977a2533ebce318645be010e16b9354c96c337cd5c278b",
+    "compiled_header_sha256": "a5bdd4c7bc12a17d6d7a5707538a4cfa99f999d652c9fbfa80303413073753ac",
+    "npz_sha256": null,
+    "direct_hpp_sha256": null
+  },
+  "binary_sha256": "9c8cd44b722357c2733b47c7c9480863a3d057c9f7327b4ee19f52b692eb1123",
+  "tensor_sha256": "d627b31374cbe2afe165a9275305e21be5861992c610ff99aecbf886ce7fb285",
+  "direct": {
+    "backend": "rl_tools",
+    "steps": 1000,
+    "raw_jax_max_abs": 7.152557373046875e-07,
+    "raw_upstream_max_abs": 9.5367431640625e-07,
+    "motor_remap_max_abs": 0.0,
+    "saturated_channels": 1440
+  },
+  "native_probe": {
+    "steps_per_reset": 64,
+    "history_independence_max_abs": 0.0,
+    "clipped_jax_max_abs": 4.76837158203125e-07,
+    "saturated_channels": 104
+  },
+  "flight": {
+    "backend": "mc_raptor",
+    "period_s": 6.0,
+    "radius_m": 1.0,
+    "complete": 1,
+    "first_failure_s": 18.0,
+    "first_missing_sample_s": 18.0,
+    "failure_reason": [],
+    "missing_scored_samples": 0,
+    "penalty_cm": 15.252820767204728,
+    "steps": 9000,
+    "control_hz": 500,
+    "physics_hz": 2000,
+    "warmup_seconds": 6,
+    "mass_scale": 1.0,
+    "response_scale": 1.0,
+    "action_jax_max_abs": 1.2367963790893555e-06,
+    "history_max_abs": 5.960464477539063e-08,
+    "first_uorb_motors": [
+      0.5214570760726929,
+      0.5546599626541138,
+      0.5062645077705383,
+      0.5507509112358093
+    ],
+    "rms_xyz_m": [
+      0.08296747505664825,
+      0.12659670412540436,
+      0.018743714317679405
+    ],
+    "rms_3d_m": 0.15251776576042175,
+    "rms_3d_100hz_m": 0.15252821147441864,
+    "peak_3d_m": 0.2290334403514862,
+    "tv_per_s": [
+      0.1761702001094818,
+      0.18931368986765543,
+      0.14696853359540304,
+      0.07225508987903595
+    ],
+    "mean_tv_per_s": 0.14617687836289406,
+    "peak_motor_change": 0.0017712712287902832
+  },
+  "firmware_log": [
+    "PX4 git-hash: 935addf1d6bec6e955b155494a52e7eb4b750eb3",
+    "PX4 version: Release 1.18.0 (17957119)",
+    "INFO  [mc_raptor] Checkpoint test passed with diff 0.0000001431",
+    "INFO  [mc_raptor] Checkpoint name: logs/2025-04-19_16-16-17",
+    "INFO  [mc_raptor] Setting force_sync_native = 500 Hz / 100 Hz = 5",
+    "INFO  [mc_raptor] Raptor mode registration successful, arming_check_id: 0, mode_id: 23",
+    "mc_raptor: cycle: 9130 events, 16364us elapsed, 1.79us avg, min 1us max 75us 1.544us rms"
+  ],
+  "wall_clock_timing_warnings": 8
+}

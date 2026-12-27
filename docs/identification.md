@@ -10,7 +10,7 @@
 
 ## 2. 机体物理与控制器
 
-V 为 [vehicle.toml](../config/vehicle.toml) 的 `[cf21B_500]` 表，包含 12 项物理字段。C 为 [controller.toml](../config/controller.toml)，包含姿态和分配两张表。轨迹跟踪任务使用总推力与机体系角速度指令。Crazyflow 的 `body_rate2force_torque` 使用 C 的 `[attitude]` 参数表，`force_torque2rotor_vel` 使用 `[force_torque]`。
+V 为 [vehicle.toml](../config/vehicle.toml) 的 `[cf21B_500]` 表，包含 12 项物理字段。C 为 [controller.toml](../config/controller.toml)，包含姿态和分配两张表。CTBR 基线使用总推力与机体系角速度指令。RAPTOR 和各版 JAX 策略直接给出四路电机动作，映射到 V 表的机械 RPM 范围，不使用 C 表的姿态和混控增益。Crazyflow 的 `body_rate2force_torque` 使用 C 的 `[attitude]` 参数表，`force_torque2rotor_vel` 使用 `[force_torque]`。
 
 物理参数沿用 `Dynamics.first_principles / Drone.cf21B_500` 和全局重力。基准表在 `config/dynamics/first_principles/params.toml` 和 `config/dynamics/params.toml`，由惯量 J 计算逆矩阵。控制器默认值来自 `config/control/mellinger/params.toml`。见[参数校验](../crazyflow/calibration.py)及[底层控制](../crazyflow/control/mellinger/control.py)。
 
@@ -156,14 +156,15 @@ motor,rpm,thrust_n,torque_nm
 保留原配置，优先用显式覆盖文件训练：
 
 ```bash
-./dani train --model-params outputs/measurements/physical.toml
-# 已另行核对实机控制器后，才使用控制器覆盖：
-./dani train --model-params outputs/measurements/physical.toml \
+./dani train --out outputs/refit --model-params outputs/measurements/physical.toml
+# 然后复评，已另行核对实机控制器时可以指定 CTBR 参数
+CF_DEVICE=cpu ./dani evaluate --model outputs/refit/best.npz --out outputs/recheck \
+  --model-params outputs/measurements/physical.toml \
   --controller-params outputs/measurements/controller.toml
 ```
 
 
-两种命令择一使用。归档训练时用到的两份 TOML 和辨识报告，便于复核实测、拟合和继承的字段。应重新训练并复评修改后的机体。
+评测时新模型对应 JAX BPTT 列，其他策略使用发布权重，全部在新机体上飞行。归档训练时用到的两份 TOML 和辨识报告，便于复核实测、拟合和继承的字段。应重新训练并复评修改后的机体。
 
 ## 5. 闭环阻力/姿态诊断：另一套日志和另一种输出
 

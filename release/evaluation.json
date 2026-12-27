@@ -1,0 +1,27 @@
+{
+  "device": "cpu:0",
+  "jax": "0.12.0.1",
+  "worlds_per_method": 1191,
+  "physics": 2000,
+  "tuned_gains": [
+    59.13700485229492,
+    14.290657997131348,
+    52.55472946166992,
+    10.764237403869629,
+    -0.062293194234371185,
+    11.647998809814453,
+    8.48671817779541,
+    2.1967601776123047
+  ],
+  "models": {
+    "RAPTOR": "d627b31374cbe2afe165a9275305e21be5861992c610ff99aecbf886ce7fb285",
+    "CTBR": null,
+    "JAX BPTT": "937c0c87818bf2ee923a666af165ba1feccef3489daa77cf27c2934f5498a6ec",
+    "CTBR tuned": null,
+    "Fine-tune": "e429608a2ddf888dd231fd1f6351fb4c6961be97d91d83f6cbc894340d57ea1c",
+    "Distill": "f3e147cec11fff2c51da99031c2850860bb8bae7eefdbac7565a4e20b84f5dee",
+    "Lag BPTT": "3a312d678ed83e16103739e661f669e164a163d3d36d11c985d5353be252ba1c",
+    "Rate BPTT": "05ee2d2458f8f860d52e79a211d1a9c4a4811a35ed65c4c43fd2d81bcb773a34",
+    "HF BPTT": "ba27ee23bfc2384e105922b2ad7e5ea3bc051c90cd214f766985deb89c492334"
+  }
+}

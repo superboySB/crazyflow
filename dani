@@ -3,29 +3,23 @@ set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 source scripts/common.sh
 case "${1:-help}" in
- reference)
-    mkdir -p outputs
-    docker build -f .devcontainer/reference.Dockerfile -t crazyflow:thu-reference .
-    docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work:ro" -v "$PWD/outputs:/work/outputs" crazyflow:thu-reference
-    CF_DEVICE_REQUEST=cpu
-    cf_runtime
-    cf_container_cpu python -m pytest -p no:cacheprovider -q -s tests/test_pilot_reference.py --override-ini="addopts="
-    cf_container_cpu python -c 'import numpy as np
-with np.load("outputs/reference.npz") as new, np.load("tests/reference.npz") as ref:
-    assert set(new.files) == set(ref.files)
-    for name in ref.files:
-        np.testing.assert_allclose(new[name], ref[name], atol=5.e-6)
-print("Verified regenerated fixture")'
-    ;;
  help|-h|--help)
    cat <<HELP
 Usage  ./dani COMMAND [options]
   setup                 Build the pinned Docker environment and verify the device
-  reference             Regenerate optional upstream checks in PyTorch
+  reference             Compare the original RAPTOR policy with JAX
+  export                Export a standalone C++ header
+  check-export          Compile and test a header after the SITL build
+  tune                  Fit CTBR gains independently
+  benchmark             Time single-flight synchronous inference
+  response              Measure motor step times at 2 kHz
+  highrate              Sweep between-update motor commands
+  stabilize             Fine-tune with real 500 Hz intermediate actions
   identify --help       Crazyflie system identification
   train                 Train a policy in vectorized Crazyflow
   suite                 Repeat the published training configurations
   evaluate              Test released actors on held-out flights
+  replicates            Re-evaluate every seed at 100 Hz
   movie                 Render synchronized MuJoCo replays
   charts                Rebuild plots and metrics
   tensorboard [root]    Inspect recorded events at http://127.0.0.1:6006
@@ -56,12 +50,15 @@ print("cf21B_500", load_calibration()[0]["mass"], "kg")'
     CF_DEVICE_REQUEST=cpu
     cf_runtime
     if [[ $# == 0 ]]; then
-      set -- tests/test_pilot*.py tests/test_calibration.py tests/test_identify*.py
+      set -- tests/test_raptor*.py tests/test_calibration.py tests/test_identify*.py firmware/test_sitl.py
     fi
     cf_container_cpu python -m pytest -q -p no:cacheprovider "$@"
     ;;
  python) cf_runtime; cf_container "$@" ;;
- suite) cf_runtime; cf_container python -m pilot.suite "${@:2}" ;;
- movie|charts) CF_DEVICE_REQUEST=cpu; cf_runtime; cf_container_cpu python -m "pilot.$1" "${@:2}" ;;
- *) cf_runtime; cf_container python -m pilot "$@" ;;
+ reference) exec bash raptor/official/reference.sh ;;
+ movie) CF_DEVICE_REQUEST=cpu; cf_runtime; cf_container_cpu python -m raptor.media "${@:2}" ;;
+ check-export) exec bash raptor/official/check_export.sh "${@:2}" ;;
+ charts) CF_DEVICE_REQUEST=cpu; cf_runtime; cf_container_cpu python -m "raptor.$1" "${@:2}" ;;
+ tune|train|suite|evaluate|export|benchmark|replicates|response|highrate|stabilize) cf_runtime; cf_container python -m "raptor.$1" "${@:2}" ;;
+ *) cf_die "Unknown command. See ./dani help." ;;
 esac

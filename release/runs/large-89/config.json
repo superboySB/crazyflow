@@ -1,0 +1,18 @@
+{
+  "out": "outputs/large-89",
+  "model_params": "config/vehicle.toml",
+  "seed": 89,
+  "envs": 32768,
+  "steps": 4096,
+  "windows": 24,
+  "horizon": 50,
+  "physics": 500,
+  "lr": 0.0002,
+  "log": 32,
+  "validate": 256,
+  "validation_horizon": 1800,
+  "vertical": 0.6,
+  "regime": "mixed",
+  "init": "official",
+  "imitate": 0
+}

@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Rebuild all four binaries and compare the two main 100 Hz traces.
+set -euo pipefail
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+export CF_DEVICE=cpu PX4_BUILD="$PWD/outputs/px4" PX4_SLOT=trained
+
+for variant in official trained; do
+    where=outputs/px4/$variant
+    if [[ "$variant" == official ]]; then
+        model=release/official/raptor.npz
+        ./firmware/build
+    else
+        model=release/selected.npz
+        ./firmware/build "$model"
+    fi
+    check=(./dani python -m firmware.verify --binary "$where/px4" --model "$model")
+    "${check[@]}"
+    for rate in 400 500; do
+        "${check[@]}" --hz "$rate" --summary-only --out "$where/test$rate.json"
+    done
+    "${check[@]}" --period 4 --radius 1.28 --summary-only --out "$where/fast.json"
+    for factor in 0.5 1.6; do
+        "${check[@]}" --response "$factor" --summary-only --out "$where/motor-$factor.json"
+    done
+done
+./dani python -m firmware.chart --root outputs/px4 --rates outputs/px4/rates.png
+
+# Keep the same fast and nominal tracks for the lag specialist.
+model=release/lag.npz
+where=outputs/px4/lag
+PX4_SLOT=lag ./firmware/build "$model"
+check=(./dani python -m firmware.verify --binary "$where/px4" --model "$model" --summary-only)
+"${check[@]}"
+"${check[@]}" --period 4 --radius 1.28 --out "$where/fast.json"
+
+# The high-rate specialist has its own binary and summary-only comparisons.
+model=release/stability/actor.npz
+where=outputs/px4/hf
+PX4_SLOT=hf ./firmware/build "$model"
+check=(./dani python -m firmware.verify --binary "$where/px4" --model "$model" --summary-only)
+"${check[@]}"
+for rate in 400 500; do
+    "${check[@]}" --hz "$rate" --out "$where/test$rate.json"
+done
