@@ -8,6 +8,22 @@ case "${1:-help}" in
   help|-h|--help) cat <<'HELP'
 Usage  ./swarm COMMAND [options]
   setup              build the pinned CPU image (or use CF_DEVICE=gpu)
+  arena all          train the six paired methods including five single-drone models
+  arena extended     train three matched 32k-update runs using those models
+  arena phases       test randomized windows with and without a terminal value
+  arena long_phases  repeat both randomized-window runs with 32k updates
+  trials test        evaluate all held-out flights and budget comparisons
+  trials audit       verify checkpoints individually and in batches
+  trials individual  cross-check one actor at a time against saved outcomes
+  gradients          compare learned derivatives with the 500 Hz physical gradient
+  sensitivity        compare forward and reverse gradients with perturbation sweeps
+  robustness         repeat wind sweeps with separate failure counts
+  charts             plot the paired results, wind sweep and gradient diagnostics
+  duel               render synchronized four-method MuJoCo movies
+  viewer             generate the offline interactive viewer
+  pairview           inspect success and failure on the same test scenes
+
+Earlier 800-update study
   fit                collect single-vehicle trajectories and fit the world model
   train              paired training of MAPPO, MA-BPTT and MAPPO in the world model
   time-trial         separate MA-BPTT run with a MAPPO wall-clock ceiling
@@ -16,22 +32,24 @@ Usage  ./swarm COMMAND [options]
   movie              render side-by-side MuJoCo replays from recorded positions
   audit              replay validation for each actor alone and in the full batch
   plot               generate plots from history and evaluation
+
+Shared commands
   test               test mechanisms and the release
   tensorboard [dir]  inspect event files at http://127.0.0.1:6006
   python ...         Python inside this same image
-Use --out outputs/path for custom runs. See docs/ma_swarm/README.md.
+Use --out outputs/path for custom runs. See docs/super/README.md and docs/ma_swarm/README.md.
 HELP
     exit 0;;
 esac
 cmd=$1; shift
-case "$cmd" in movie|plot|tensorboard|test) mode=cpu;; esac
+case "$cmd" in movie|plot|tensorboard|test|viewer|pairview|duel|charts) mode=cpu;; esac
 image=crazyflow:ma-swarm-$mode
 if [[ $cmd == setup ]] || ! docker image inspect "$image" >/dev/null 2>&1; then
   docker build --build-arg BACKEND="$mode" -t "$image" ma_swarm/docker
 fi
 mkdir -p outputs
 opts=(--rm --init --user "$(id -u):$(id -g)" --shm-size=2g -v "$PWD:/work:ro"
-      -v "$PWD/outputs:/work/outputs" -w /work -e OMP_NUM_THREADS=1 -e OPENBLAS_NUM_THREADS=1
+      -v "$PWD/outputs:/work/outputs" -w /work -e PYTHONPATH=/work -e OMP_NUM_THREADS=1 -e OPENBLAS_NUM_THREADS=1
       -e "JAX_COMPILATION_CACHE_DIR=/work/outputs/.cache/jax-$(id -u)")
 if [[ $mode == gpu ]]; then
   opts+=(--gpus "${CF_GPUS:-device=0}" -e JAX_PLATFORMS=cuda)
@@ -47,7 +65,7 @@ fi
 case "$cmd" in
   setup) set -- python -c 'import jax, mujoco, tensorboard; from ma_swarm import plant; print(jax.devices(), jax.numpy.ones(1), plant.DRONE, mujoco.__version__, tensorboard.__version__)';;
   fit|train|time-trial|wm-trial|evaluate) set -- python -m ma_swarm "$cmd" "$@";;
-  movie|plot|audit) set -- python -m "ma_swarm.$cmd" "$@";;
+  movie|plot|audit|arena|trials|gradients|sensitivity|robustness|charts|duel|viewer|pairview) set -- python -m "ma_swarm.$cmd" "$@";;
   test) set -- python -m pytest -q -p no:cacheprovider ma_swarm/tests "$@";;
   python) set -- python "$@";;
   *) echo "Unknown swarm command $cmd" >&2; exit 2;;

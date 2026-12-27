@@ -4,3 +4,9 @@ docs/ma_swarm/release/**/events.out.tfevents.* binary
 docs/ma_swarm/release/**/*.npz binary
 docs/ma_swarm/media/*.mp4 binary
 docs/ma_swarm/media/*.gif binary
+docs/super/release/**/events.out.tfevents.* binary
+docs/super/release/**/*.npz binary
+docs/super/release/*.npz binary
+docs/super/media/*.mp4 binary
+docs/super/media/*.gif binary
+docs/super/media/*.html linguist-generated=true

@@ -14,7 +14,15 @@
 - `dani-juggle` 是一机颠球，`dani_aerial_cinematography` 由摄影机决策，拍摄目标按已有运动规则运行。
 - `dani`、`dani-appo`、`dani-crazyrl`、`dani-jepa`、`dani-rgb-yopo`、`dani-yopo`、`dani-zuanfeng`、`aer-jepa`、`aer-pear`、`scale-nav`、`vs-ndm-gym` 的现有主任务没有多个策略执行者协作得分的规则。并行采样量和团队规模分别统计。
 
-## 为什么要看三个对照
+## 更新的对照实验
+
+新实验直接比较原生 MAPPO、Crazyflow 物理反传、在线 SuperMimic 和 MA-BPTT，另列同一冻结模型上改变反传方式的对照。三个任务都报告了训练预算和额外采样或建模的开销。控制周期、样本量、策略和成功标准不同，各任务应分别解读。
+
+- [三机追逃的长训练和回放](https://github.com/superboySB/crazyflow/blob/dani-pursuit/docs/extended.md)
+- [三对三排球的长训练和回放](https://github.com/superboySB/crazyflow/blob/dani-hcsp/docs/bptt.md)
+- [四机换位的长训练和回放](../super/README.md)
+
+## 早期实验中的采样环境消融
 
 [MA-BPTT](https://mabptt.github.io/) 先学习单个智能体的转移，再组合成可以对整个团队求导的模型。本次把这个想法移植到以上任务，保持各分支的 Crazyflow 底层。论文中的大规模人形机器人实验涉及不同的团队规模、碰撞和任务，下面的比较只回答这些无人机任务上的问题。
 

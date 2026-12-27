@@ -1,4 +1,31 @@
-# 四机交叉换位的 MA-BPTT 与 MAPPO 对照实验
+# 四架 Crazyflie 换位，比较 MAPPO 与三种反传
+
+[完整结果与逐种子数据](docs/super/README.md) · [Docker 从零复现](docs/super/docker.md) · [算法结构和采样预算](docs/super/method.md) · [权重与 TensorBoard](docs/super/release) · [参数辨识教程](docs/user-guide/dynamics/system-identification.md) · [三个多机任务](docs/ma_swarm/branches.md)
+
+四架飞机各自飞向对角目标。必须在 9 秒内全部到达，绕开五根方柱，始终与队友相隔至少 0.48 m。每种方法用五个配对种子训练，在同一套 500 Hz Crazyflow 仿真中独立测试 3,840 局。
+
+**主实验 1,200 轮的全队安全到达率**　MA-BPTT 99.17%，直接物理 BPTT 99.09%，原生 MAPPO 98.75%，在线 SuperMimic 95.00%。MA-BPTT 比 MAPPO 多通过 16 局，五个种子中四胜一平。两者的平均差为 0.42 个百分点。
+
+**长训和强风给出了不同的排序。** 在同一冻结模型上把训练延长到 32,000 轮，整段 MA-BPTT 达到 99.74%，固定短窗加末端价值为 99.32%。把每轴风加速度上限提高到 1.50 m/s² 后，两者分别只有 25.94% 和 85.16%。[对照失败原因](docs/super/media/failures.png)
+
+[![在同一初态下同步回放四种策略](docs/super/media/nominal.gif)](docs/super/media/nominal.mp4)
+
+**同场 MuJoCo 回放**　[标准场地](docs/super/media/nominal.mp4) · [横风](docs/super/media/wind.mp4) · [压力场景](docs/super/media/stress.mp4) · [32,000 轮长训](docs/super/media/extended.mp4)
+
+**下载后离线查看**　[逐局对照](docs/super/media/paired.html) · [主实验交互回放](docs/super/media/replay.html) · [长训交互回放](docs/super/media/extended.html) · [风强扫描](docs/super/media/wind.png) · [反传窗口对照](docs/super/media/phase.png) · [动作梯度核对](docs/super/media/alignment.png)
+
+已在分支根目录时，用 Docker 运行以下命令即可从发布权重生成视频和交互页。完整重训和查看 TensorBoard 见[复现手册](docs/super/docker.md)。
+
+```bash
+./swarm setup
+./swarm test
+./swarm trials films
+./swarm duel
+./swarm viewer
+./swarm pairview
+```
+
+## 早期 800 轮实验与 MAPPO-WM 采样环境消融
 
 [中文复现手册](docs/ma_swarm/README.md) · [对照设计与奖励公式](docs/ma_swarm/method.md) · [三个多智能体任务](docs/ma_swarm/branches.md) · [权重和 TensorBoard](docs/ma_swarm/release) · [原有 A* 示例](peibiao_assets/swarm_planning.py)
 

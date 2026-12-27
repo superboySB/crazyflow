@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>四机交叉换位 · 同局成败对照</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#0a111d; --panel:#142132; --line:#2b3f54; --muted:#a1b5ca; --left:#64e7d5; --right:#c6adff;
+}
+* {box-sizing:border-box;min-width:0}
+body {
+  margin:0;background:var(--bg);color:#f0f6fe;
+  font:15px/1.5 "Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+}
+main {max-width:1160px;margin:auto;padding:22px 18px;font-variant-numeric:tabular-nums}
+h1,h2,p {margin:0}
+h1 {font-size:clamp(23px,2.4vw,30px)}
+h2 {font-size:18px}
+small,p,label {font-size:13px;color:var(--muted)}
+header,.row {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand {font:600 12px/1.5 system-ui,sans-serif;letter-spacing:1.5px;color:var(--left)}
+button,select {
+  font:inherit;color:inherit;background:#0e1929;border:1px solid var(--line);border-radius:8px;
+  padding:7px 11px;cursor:pointer;touch-action:manipulation
+}
+select {max-width:100%;color:#f0f6fe}
+button:hover,select:hover {border-color:var(--left)}
+button:focus-visible,select:focus-visible {outline:2px solid white;outline-offset:2px}
+button:disabled {opacity:.35;cursor:default}
+button[aria-pressed=true] {border-color:white;box-shadow:0 0 0 1px white}
+section {background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px}
+#options,#compare,#cards,#explore {display:grid;gap:12px;margin-top:14px}
+#options {grid-template-columns:repeat(3,1fr);margin:0}
+label select {display:block;width:100%;font-size:15px;margin-top:3px}
+#compare {grid-template-columns:1fr auto 1fr;align-items:center}
+.method {display:flex;align-items:center;gap:12px}
+.method select {font-weight:600;font-size:17px;color:inherit;flex:1}
+option {color:#f0f6fe;background:#0e1929}
+.left {color:var(--left)}
+.right {color:var(--right)}
+#swap {font-size:20px;padding:4px 13px}
+#summary {text-align:center;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;margin:14px 0}
+#summary div+div {border-left:1px solid var(--line)}
+#summary b {display:block;font-size:clamp(21px,3vw,34px);line-height:1.25}
+#summary small {display:block}
+#bar {display:flex;height:9px;gap:0;border-radius:6px;overflow:hidden}
+.c0 {--color:#81a6ca}
+.c1 {--color:var(--left)}
+.c2 {--color:var(--right)}
+.c3 {--color:#ff9c80}
+#bar div,#cells button,.dot {background:var(--color)}
+#cards {grid-template-columns:repeat(4,1fr)}
+#cards button {text-align:left;color:var(--color)}
+.dot {display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+#cards b {display:block;font-size:22px}
+#cards small {font-weight:400;float:right;line-height:33px}
+#explore {grid-template-columns:1.95fr 1fr}
+#filters {display:flex;gap:7px}
+#filters button {font-size:13px;padding:6px 10px}
+#filters button[aria-pressed=true] {background:var(--left);color:var(--bg);border-color:transparent;box-shadow:none}
+#pages {flex:1;text-align:center}
+#pageMenu {margin:12px 0}
+#pageMenu[hidden] {display:none}
+#cells {display:grid;gap:5px;grid-template-columns:repeat(16,1fr);margin:10px 0}
+#cells button {font:bold 13px/30px monospace;padding:0;border:none;border-radius:5px;color:#0d1b2b}
+#cells button[aria-pressed=true] {background:#0a111d;color:var(--color);outline:2px solid var(--color);outline-offset:-1px}
+#cells button:hover {filter:brightness(1.2)}
+#detail {background:var(--bg);border-radius:9px;padding:12px;margin-top:8px}
+#result {color:var(--color);margin:4px 0;font-weight:600}
+#detail article {border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+#detail article div {font-size:14px}
+table {border-collapse:collapse;width:100%;margin:6px 0;text-align:right;font-size:14px}
+th,td {padding:5px 0;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child {text-align:left}
+details {margin-top:14px}
+summary {font-size:14px;cursor:pointer;color:var(--muted)}
+#cross {table-layout:fixed}
+#cross td,#cross th {text-align:center}
+#cross button {width:96%;padding:5px 0;font-size:14px}
+footer {margin-top:15px}
+footer p {margin-top:5px}
+@media(max-width:950px){
+  #explore {grid-template-columns:1fr}
+  #inspect {display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  header {align-items:start;flex-direction:column}
+  #options {width:100%}
+}
+@media(max-width:650px){
+  main {padding:14px 10px}
+  h1 {font-size:min(23px,6.4vw)}
+  section {padding:12px}
+  #options,#compare,#cards,#explore {gap:7px}
+  #options {grid-template-columns:1fr 1fr}
+  #options label:first-child {grid-column:1/-1}
+  #cards {grid-template-columns:1fr 1fr}
+  #summary b {font-size:clamp(17px,5vw,22px)}
+  #summary small,small,p {font-size:12px}
+  .method {font-size:14px}
+  #compare {grid-template-columns:1fr auto}
+  #compare .method {display:grid;grid-template-columns:3em 1fr;align-items:center;grid-column:1}
+  #compare #swap {grid-row:1/3;grid-column:2;height:100%;margin-top:0;width:42px}
+  .method select {display:block;width:100%;font-size:13px;padding:6px 1px}
+  #swap {padding:3px}
+  #cells {grid-template-columns:repeat(8,1fr)}
+  #cells button {line-height:32px}
+  #cross button {font-size:12px}
+  #inspect {display:flex;flex-direction:column}
+  #inspect>div:first-child {order:2}
+  #pages {font-size:13px;padding:7px 0}
+  #cards button {padding:5px 8px;font-size:14px}
+  .row {gap:5px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><div class="brand">CRAZYFLOW · CF21B_500</div><h1>四机交叉换位 · 同局成败对照</h1></div>
+  <div id="options">
+    <label>训练预算<select id="budget"></select></label>
+    <label>训练种子<select id="seed"><option value="">全部种子</option></select></label>
+    <label>测试场景<select id="suite"><option value="">三组汇总</option></select></label>
+  </div>
+</header>
+<div id="compare">
+  <div class="method left">左方<select id="left" aria-label="左方方法"></select></div>
+  <button id="swap" aria-label="交换左右方法" title="交换左右方法">⇄</button>
+  <div class="method right">右方<select id="right" aria-label="右方方法"></select></div>
+</div>
+<section style="margin-top:14px">
+  <div class="row"><h2>安全成功率</h2><small id="total"></small></div>
+  <div id="summary">
+    <div><b id="leftRate" class="left"></b><small id="leftWins"></small></div>
+    <div><small>左减右 · 百分点</small><b id="diff"></b><small id="splits"></small></div>
+    <div><b id="rightRate" class="right"></b><small id="rightWins"></small></div>
+  </div>
+  <div id="bar"></div>
+  <div id="cards"></div>
+  <details id="breakdown">
+    <summary>按训练种子和扰动组查看分歧</summary>
+    <p>每格显示 <span class="left">仅左成功</span> / <span class="right">仅右成功</span> 的局数。点格子跳到该组的首个分歧样本。</p>
+    <table id="cross"></table>
+  </details>
+</section>
+<div id="explore">
+  <section>
+    <div class="row">
+      <h2>逐局查看</h2>
+      <div id="filters">
+        <button id="all">全部</button>
+        <button id="split">只看分歧</button>
+      </div>
+    </div>
+    <div class="row" id="pageMenu">
+      <button id="prev" aria-label="上一页">‹</button>
+      <select id="pages" aria-label="种子、场景和页码"></select>
+      <button id="next" aria-label="下一页">›</button>
+    </div>
+    <p id="status" aria-live="polite"></p>
+    <div id="cells"></div>
+    <p>点上方结果卡片筛选格子，汇总不变。点格子查看双方详情，样本编号从 0 开始。</p>
+  </section>
+  <section id="inspect">
+    <div>
+      <h2>失败原因汇总</h2>
+      <table>
+        <thead><tr><th>失败局数</th><th class="left">左方</th><th class="right">右方</th></tr></thead>
+        <tbody id="causes"></tbody>
+      </table>
+      <p>每局可触发多项，同一项只计一次。</p>
+    </div>
+    <div style="margin-top:12px">
+      <h2>单局详情</h2>
+      <div id="detail" aria-live="polite"></div>
+    </div>
+  </section>
+</div>
+<footer>
+  <p>每对结果共用训练种子、测试场景组和样本编号。不同训练种子复用同一批场景，汇总局数不代表独立训练次数。完整日程包含不同时长的训练。</p>
+  <p>每 2 ms 检查水平机间距 ≥ 0.48 m、机心到柱面水平距离 ≥ 0.12 m、两轴位置各在 ±2.7 m 内、高度在 0.7–1.3 m 内。第 9 秒四机到各自目标的水平距离都要 ≤ 0.25 m。</p>
+  <p>位置扰动组每轴 ±0.18 m，无风。有风组另加每轴 ±0.38 m/s² 的水平风加速度。强扰动组为每轴 ±0.25 m 和 ±0.50 m/s²。此处不计标准场地及额外风强扫描。</p>
+</footer>
+</main>
+<script type="application/json" id="data">__SNAPSHOT__</script>
+<script>
+'use strict';
+const by = id => document.getElementById(id);
+const {groups, seeds, suites, n, codes} = JSON.parse(by('data').textContent);
+const names = {
+  mappo:'MAPPO', physical:'Physical BPTT', supermimic:'SuperMimic', mabptt:'MA-BPTT',
+  sm_frozen:'Frozen SM', truncated:'Truncated', long_mabptt:'MA-BPTT · 长训',
+  long_sm_frozen:'Frozen SM · 长训', long_truncated:'Truncated · 长训',
+  long_phase_value:'随机切窗 + 末端价值 · 长训', long_phase_cut:'随机切窗 − 末端价值 · 长训',
+  phase_value:'随机切窗 + 末端价值', phase_cut:'随机切窗 − 末端价值'
+};
+const budgets = {full:'完整日程', samples:'总采样上限', wall:'MAPPO 用时上限', short:'最短用时上限', data:'实仿采集上限'};
+const scenes = ['位置扰动','有风扰动','强扰动'];
+const causes = ['机间距不足','距柱过近','位置或高度越界','末帧未全部到达'];
+const kinds = ['双方成功','仅左成功','仅右成功','双方失败'];
+const sides = ['left','right'];
+const mobile = matchMedia('(max-width:650px)');
+let methods, pair = ['supermimic','mappo'], rows, pages, filter = -2, chosen;
+function tag(type, parent, text, cls) {
+  const el = document.createElement(type);
+  el.textContent = text;
+  if (cls) el.className = cls;
+  parent.append(el);
+  return el;
+}
+function options(id, labels) {
+  for (const [key, label] of Object.entries(labels)) by(id).add(new Option(label, key));
+}
+for (const key of Object.keys(groups)) {
+  by('budget').add(new Option(budgets[key] || key, key));
+}
+if (groups.full) by('budget').value = 'full';
+options('seed', seeds);
+options('suite', scenes);
+const filters = [by('all'), by('split')];
+kinds.forEach((name, i) => {
+  tag('div', by('bar'), '', 'c'+i);
+  const btn = tag('button', by('cards'), '', 'c'+i);
+  tag('span',btn,'','dot');
+  tag('span',btn,name);
+  tag('b',btn,'');
+  filters.push(btn);
+});
+filters.forEach((btn,i) => btn.onclick = () => show(i-2 === filter ? -2 : i-2));
+function budget() {
+  methods = groups[by('budget').value];
+  const keys = Object.keys(methods);
+  for (let j = 0; j < 2; j++) {
+    if (!(pair[j] in methods)) pair[j] = keys.find(key => key !== pair[1-j]);
+    by(sides[j]).replaceChildren();
+    options(sides[j],Object.fromEntries(keys.map(k=>[k,names[k] || k])));
+  }
+  count();
+}
+function count() {
+  sides.forEach((side,j) => by(side).value = pair[j]);
+  const [a,b] = pair.map(k=>codes[methods[k].id]);
+  const sums = [0,0,0,0];
+  rows = [];
+  seeds.forEach((seed,s) => suites.forEach((suite,g) => {
+    if ((by('seed').value && +by('seed').value !== s) || (by('suite').value && +by('suite').value !== g)) return;
+    const start = (s*suites.length + g)*n;
+    for (let i=0; i<n; i++) {
+      const id = start+i, flags = [parseInt(a[id],16),parseInt(b[id],16)];
+      const kind = (flags[0]?2:0) + (flags[1]?1:0);
+      sums[kind]++;
+      rows.push({id,s,g,i,flags,kind});
+    }
+  }));
+  const total = rows.length;
+  const pct = x => (100*x/total).toFixed(2);
+  by('total').textContent = total+' 局配对';
+  sides.forEach((side,j) => {
+    const wins = sums[0]+sums[1+j];
+    by(side+'Rate').textContent = pct(wins)+'%';
+    by(side+'Wins').textContent = wins+' / '+total+' 局';
+  });
+  const diff = sums[1]-sums[2];
+  by('diff').textContent = (diff>0?'+':'')+pct(diff);
+  by('diff').className = diff>0 ? 'left' : diff<0 ? 'right' : '';
+  by('splits').textContent = '分歧 '+(sums[1]+sums[2])+' 局';
+  sums.forEach((v,i) => {
+    by('bar').children[i].style.flexGrow = v;
+    const b = filters[i+2].querySelector('b');
+    b.replaceChildren(v);
+    tag('small', b, pct(v)+'%');
+  });
+  by('causes').replaceChildren();
+  causes.forEach((label,bit) => {
+    const tr = tag('tr',by('causes'),'');
+    tag('td',tr,label);
+    sides.forEach((side,j)=>tag('td',tr,rows.filter(r=>r.flags[j] & (1<<bit)).length,side));
+  });
+  breakdown();
+  show(filter);
+}
+function breakdown() {
+  const table = by('cross');
+  table.replaceChildren();
+  const head = tag('tr',table,'');
+  tag('th',head,'训练种子');
+  const columns = scenes.map((_,g)=>g).filter(g=>rows.some(r=>r.g===g));
+  columns.forEach(g=>tag('th',head,scenes[g]));
+  seeds.forEach((seed,s)=>{
+    if (!rows.some(r=>r.s===s)) return;
+    const tr = tag('tr',table,'');
+    tag('td',tr,seed);
+    for (const g of columns) {
+      const split = rows.filter(r=>r.s===s && r.g===g && (r.kind===1 || r.kind===2));
+      const left = split.filter(r=>r.kind===1).length;
+      const btn = tag('button',tag('td',tr,''),'');
+      tag('span',btn,left,'left');
+      tag('small',btn,' / ');
+      tag('span',btn,split.length-left,'right');
+      btn.disabled = !split.length;
+      btn.onclick = () => {
+        chosen = split[0].id;
+        show(-1);
+        by('explore').scrollIntoView();
+      };
+    }
+  });
+}
+function locationOf(r) {return '种子 '+seeds[r.s]+' · '+scenes[r.g]}
+function show(mode) {
+  filter = mode;
+  filters.forEach((btn,i) => btn.setAttribute('aria-pressed',mode===i-2));
+  const matches = rows.filter(r=>mode===-2 || (mode===-1 ? r.kind===1 || r.kind===2 : r.kind===mode));
+  pages = [];
+  for (const row of matches) {
+    const page = pages.at(-1);
+    if (!page || page.length >= (mobile.matches?64:128) || row.s!==page[0].s || row.g!==page[0].g) pages.push([row]);
+    else page.push(row);
+  }
+  by('pageMenu').hidden = pages.length===0;
+  by('pages').replaceChildren();
+  options('pages',pages.map(p=>seeds[p[0].s]+' · '+scenes[p[0].g]+' · '+p[0].i+'–'+p.at(-1).i));
+  const label = mode===-2 ? '全部' : mode===-1 ? '分歧' : kinds[mode];
+  by('status').textContent = label+' · 共 '+matches.length+' 局'+(pages.length?'，从下方选择样本。':'，可切换筛选条件。');
+  const first = matches.find(r=>r.id===chosen) || matches.find(r=>r.kind===1 || r.kind===2) || matches[0];
+  pageAt(pages.findIndex(p=>p.includes(first)),first);
+}
+function pageAt(index,pick) {
+  const page = pages[index];
+  by('cells').replaceChildren();
+  if (!page) {
+    by('detail').textContent = '当前没有匹配的场景';
+    return;
+  }
+  by('prev').disabled = index===0;
+  by('next').disabled = index===pages.length-1;
+  by('pages').selectedIndex = index;
+  page.forEach(r=>{
+    const btn = tag('button',by('cells'),r.i,'c'+r.kind);
+    btn.title = '样本 '+r.i+' · '+kinds[r.kind];
+    btn.setAttribute('aria-label',btn.title);
+    btn.onclick = () => {
+      detail(r,btn);
+      by('detail').scrollIntoView({block:'nearest'});
+    };
+    if (r===(pick||page[0])) detail(r,btn);
+  });
+}
+function detail(r,btn) {
+  chosen = r.id;
+  by('cells').querySelector('[aria-pressed=true]')?.removeAttribute('aria-pressed');
+  btn.setAttribute('aria-pressed','true');
+  const box = by('detail');
+  box.replaceChildren();
+  tag('p',box,locationOf(r)+' · 样本 '+r.i);
+  tag('div',box,kinds[r.kind],'c'+r.kind).id = 'result';
+  pair.forEach((key,j)=>{
+    const block = tag('article',box,'');
+    const model = methods[key];
+    tag('strong',block,names[key]||key,sides[j]);
+    tag('div',block,causes.filter((_,bit)=>r.flags[j] & (1<<bit)).join('、') || '安全到达');
+    tag('small',block,'选中第 '+model.steps[r.s]+' 轮 · 预算内截至第 '+model.last+' 轮');
+  });
+}
+by('budget').onchange = budget;
+by('seed').onchange = by('suite').onchange = count;
+by('swap').onclick = () => {pair.reverse(); count()};
+sides.forEach((side,j)=>by(side).onchange = () => {
+  const key = by(side).value;
+  if (key===pair[1-j]) pair.reverse();
+  else pair[j] = key;
+  count();
+});
+by('pages').onchange = e => pageAt(e.target.selectedIndex);
+by('prev').onclick = () => pageAt(by('pages').selectedIndex-1);
+by('next').onclick = () => pageAt(by('pages').selectedIndex+1);
+mobile.addEventListener('change',()=>show(filter));
+budget();
+</script>
+</body>
+</html>

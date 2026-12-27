@@ -1,0 +1,124 @@
+{
+  "backend": "cpu",
+  "seed": 13147,
+  "n": 256,
+  "results": {
+    "mappo": {
+      "success": 0,
+      "pair": 0,
+      "obstacle": 0,
+      "bounds": 0,
+      "reached": 0,
+      "mean_absolute": 0.0004471441206987947,
+      "max_absolute": 0.0052337646484375
+    },
+    "physical": {
+      "success": 0,
+      "pair": 0,
+      "obstacle": 0,
+      "bounds": 0,
+      "reached": 0,
+      "mean_absolute": 0.0007214273209683597,
+      "max_absolute": 0.008419036865234375
+    },
+    "supermimic": {
+      "success": 0,
+      "pair": 0,
+      "obstacle": 0,
+      "bounds": 0,
+      "reached": 0,
+      "mean_absolute": 0.00063398975180462,
+      "max_absolute": 0.005741119384765625
+    },
+    "mabptt": {
+      "success": 0,
+      "pair": 0,
+      "obstacle": 0,
+      "bounds": 0,
+      "reached": 0,
+      "mean_absolute": 0.0007168675656430423,
+      "max_absolute": 0.0071468353271484375
+    },
+    "sm_frozen": {
+      "success": 0,
+      "pair": 0,
+      "obstacle": 0,
+      "bounds": 0,
+      "reached": 0,
+      "mean_absolute": 0.0007371951942332089,
+      "max_absolute": 0.0037670135498046875
+    },
+    "truncated": {
+      "success": 0,
+      "pair": 0,
+      "obstacle": 0,
+      "bounds": 0,
+      "reached": 0,
+      "mean_absolute": 0.0017000759253278375,
+      "max_absolute": 0.0075511932373046875
+    },
+    "long_mabptt": {
+      "success": 0,
+      "pair": 0,
+      "obstacle": 0,
+      "bounds": 0,
+      "reached": 0,
+      "mean_absolute": 0.0005630602245219052,
+      "max_absolute": 0.031494140625
+    },
+    "long_sm_frozen": {
+      "success": 0,
+      "pair": 0,
+      "obstacle": 0,
+      "bounds": 0,
+      "reached": 0,
+      "mean_absolute": 0.0004759902658406645,
+      "max_absolute": 0.00884246826171875
+    },
+    "long_truncated": {
+      "success": 0,
+      "pair": 0,
+      "obstacle": 0,
+      "bounds": 0,
+      "reached": 0,
+      "mean_absolute": 0.0011593574890866876,
+      "max_absolute": 0.00595855712890625
+    },
+    "phase_value": {
+      "success": 0,
+      "pair": 0,
+      "obstacle": 0,
+      "bounds": 0,
+      "reached": 0,
+      "mean_absolute": 0.0010460963239893317,
+      "max_absolute": 0.021055221557617188
+    },
+    "phase_cut": {
+      "success": 0,
+      "pair": 0,
+      "obstacle": 0,
+      "bounds": 0,
+      "reached": 0,
+      "mean_absolute": 0.0008621563320048153,
+      "max_absolute": 0.0074825286865234375
+    },
+    "long_phase_value": {
+      "success": 0,
+      "pair": 0,
+      "obstacle": 0,
+      "bounds": 0,
+      "reached": 0,
+      "mean_absolute": 0.0010718604316934943,
+      "max_absolute": 0.015811920166015625
+    },
+    "long_phase_cut": {
+      "success": 0,
+      "pair": 0,
+      "obstacle": 0,
+      "bounds": 0,
+      "reached": 0,
+      "mean_absolute": 0.0009682998061180115,
+      "max_absolute": 0.008453369140625
+    }
+  }
+}
