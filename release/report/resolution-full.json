@@ -1,0 +1,122 @@
+{
+  "count": 1024,
+  "rows": [
+    {
+      "seed": 31,
+      "step": 200,
+      "cases": {
+        "mixed": {
+          "standard": 1017,
+          "fine": 1017,
+          "extra": [],
+          "flags": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "dense": {
+          "standard": 1019,
+          "fine": 1019,
+          "extra": [],
+          "flags": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "fastest": {
+          "standard": 1019,
+          "fine": 1019,
+          "extra": [],
+          "flags": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "seed": 73,
+      "step": 70,
+      "cases": {
+        "mixed": {
+          "standard": 1017,
+          "fine": 1017,
+          "extra": [],
+          "flags": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "dense": {
+          "standard": 1018,
+          "fine": 1018,
+          "extra": [],
+          "flags": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "fastest": {
+          "standard": 1020,
+          "fine": 1020,
+          "extra": [],
+          "flags": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "seed": 211,
+      "step": 160,
+      "cases": {
+        "mixed": {
+          "standard": 1016,
+          "fine": 1016,
+          "extra": [],
+          "flags": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "dense": {
+          "standard": 1020,
+          "fine": 1020,
+          "extra": [],
+          "flags": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "fastest": {
+          "standard": 1021,
+          "fine": 1021,
+          "extra": [],
+          "flags": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  ]
+}

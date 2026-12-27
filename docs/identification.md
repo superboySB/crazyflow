@@ -10,7 +10,7 @@
 
 ## 2. 机体物理与控制器
 
-V 为 [vehicle.toml](../config/vehicle.toml) 的 `[cf21B_500]` 表，包含 12 项物理字段。C 为 [controller.toml](../config/controller.toml)，包含姿态和分配两张表。追逃任务通过姿态指令驱动 Crazyflow 的姿态环和电机分配，分别使用 C 的 `[attitude]` 与 `[force_torque]`。
+V 为 [vehicle.toml](../config/vehicle.toml) 的 `[cf21B_500]` 表，包含 12 项物理字段。C 为 [controller.toml](../config/controller.toml)，包含姿态和分配两张表。编队任务通过姿态指令驱动 Crazyflow 的姿态环和电机分配，分别使用 C 的 `[attitude]` 与 `[force_torque]`。
 
 物理参数沿用 `Dynamics.first_principles / Drone.cf21B_500` 和全局重力。基准表在 `config/dynamics/first_principles/params.toml` 和 `config/dynamics/params.toml`，由惯量 J 计算逆矩阵。控制器默认值来自 `config/control/mellinger/params.toml`。见[参数校验](../crazyflow/calibration.py)及[底层控制](../crazyflow/control/mellinger/control.py)。
 

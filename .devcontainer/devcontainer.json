@@ -1,5 +1,5 @@
 {
-  "name": "Crazyflow pursuit",
+  "name": "Crazyflow formation",
   "build": {
     "dockerfile": "Dockerfile",
     "context": ".."

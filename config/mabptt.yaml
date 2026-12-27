@@ -1,0 +1,31 @@
+shape: triangle
+batch: 4096
+updates: 240
+validation: 1024
+validate_every: 10
+log_every: 5
+sensor: full
+curriculum: [4, 16]
+randomization: 0.7
+epochs: 3
+minibatches: 16
+actor_lr: 0.002
+critic_lr: 0.002
+entropy: 0.008
+clip: 0.15
+gamma: 0.95111013
+lambda: 0.93
+aux: true
+world:
+  seed: 27593
+  worlds: 2048
+  validation: 256
+  updates: 16000
+  batch: 512
+  horizon: 5
+  lr: 0.001
+  validate_every: 400
+bptt:
+  lr: 0.025
+  truncation: 5
+  temperature: 0.65

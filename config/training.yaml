@@ -1,18 +1,18 @@
-tracking:
-  seed: 101
-  batch: 512
-  updates: 2000
-  horizon: 40
-  lr: 0.002
-  log_every: 20
-  validate_every: 100
-
-guidance:
-  seed: 307
-  pairs: 64
-  updates: 400
-  lr: 0.065
-  sigma: .24
-  log_every: 10
-  validate_every: 20
-  validation: 256
+shape: triangle
+batch: 4096
+updates: 240
+validation: 1024
+validate_every: 10
+log_every: 5
+sensor: full
+curriculum: [4, 16]
+randomization: 0.7
+epochs: 3
+minibatches: 16
+actor_lr: 0.002
+critic_lr: 0.002
+entropy: 0.008
+clip: 0.15
+gamma: 0.95111013
+lambda: 0.93
+aux: true

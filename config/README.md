@@ -1,6 +1,6 @@
 # cf21B_500 机体与控制器参数
 
-[机体物理表](vehicle.toml) 下文记为 V，[控制器表](controller.toml) 记为 C。追逃任务通过姿态指令驱动 Crazyflow 的姿态环和电机分配，分别使用 C 的 `[attitude]` 与 `[force_torque]`。训练与评测入口见[任务手册](../README.md)。
+[机体物理表](vehicle.toml) 下文记为 V，[控制器表](controller.toml) 记为 C。编队任务通过姿态指令驱动 Crazyflow 的姿态环和电机分配，分别使用 C 的 `[attitude]` 与 `[force_torque]`。训练与评测入口见[任务手册](../README.md)。
 
 `vehicle.toml` 的 `[cf21B_500]` 包含 12 个官方物理字段；`J_inv` 由 J 计算，不单独配置。质量用 kg，J 用 kg·m²，L 用 m，推力边界为**单电机** N。`rpm2thrust`、`rpm2torque` 系数依次为常数、一次、二次项，输入为机械 RPM，不能用 PWM 或电气 eRPM 代替。
 

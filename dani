@@ -2,18 +2,25 @@
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 source scripts/common.sh
-task=pursuit
+task=formation
 case "${1:-help}" in
   help|-h|--help)
     cat <<HELP
 用法  ./dani 命令 [参数]
   setup                   构建镜像并检查 JAX、机体参数与 MuJoCo
   identify --help         查看机体测量和辨识步骤
-  compare --help          MA-BPTT 和 MAPPO 配对训练、评测与回放
-  long --help             640 轮长训，物理 BPTT、在线模型 BPTT、MA-BPTT 与 MAPPO
+  benchmark --help        测试不同并行环境数的实测吞吐
+  search --help           第一阶段权重搜索
+  world --help            从 Crazyflow 数据拟合单机闭环转移
+  mabptt --help           冻结模型后训练团队策略
   train --help            查看训练参数
   evaluate --help         查看评测参数
-  curves --help           从 TensorBoard 日志绘制训练曲线
+  curves --help           从验证记录和评测报告重绘对照图
+  explorer --help         生成离线同步飞行对比页
+  diagnose --help         复查模型误差和额外采样成本
+  stress --help           重放延迟、扰动和高速球压力测试
+  visibility --help       定位九点测距遇到立柱时的观测时刻
+  resolution --help       以 500 Hz 积分位置重新核对碰撞
   video --help            查看回放参数
   tensorboard [日志目录]   在 http://127.0.0.1:6006 查看曲线
   reference               可选，在独立的 PyTorch 容器中重建上游对照并测试
@@ -58,8 +65,6 @@ print("cf21B_500", load_calibration()[0]["mass"], "kg")'
     fi
     cf_container_cpu python -m pytest -q -p no:cacheprovider "$@"
     ;;
-  compare) shift; cf_runtime; cf_container python -m pursuit.marl "$@" ;;
-  long) shift; cf_runtime; cf_container python -m pursuit.marl.extended "$@" ;;
   python) cf_runtime; cf_container "$@" ;;
   *) cf_runtime; cf_container python -m "$task" "$@" ;;
 esac

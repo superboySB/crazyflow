@@ -1,0 +1,127 @@
+{
+  "count": 1024,
+  "rows": [
+    {
+      "seed": 31,
+      "step": 50,
+      "cases": {
+        "mixed": {
+          "standard": 1010,
+          "fine": 1010,
+          "extra": [],
+          "flags": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "dense": {
+          "standard": 1005,
+          "fine": 1005,
+          "extra": [],
+          "flags": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "fastest": {
+          "standard": 1004,
+          "fine": 1003,
+          "extra": [
+            460
+          ],
+          "flags": [
+            0,
+            1,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "seed": 73,
+      "step": 60,
+      "cases": {
+        "mixed": {
+          "standard": 1014,
+          "fine": 1014,
+          "extra": [],
+          "flags": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "dense": {
+          "standard": 1001,
+          "fine": 1001,
+          "extra": [],
+          "flags": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "fastest": {
+          "standard": 995,
+          "fine": 993,
+          "extra": [
+            622,
+            921
+          ],
+          "flags": [
+            0,
+            2,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "seed": 211,
+      "step": 110,
+      "cases": {
+        "mixed": {
+          "standard": 1004,
+          "fine": 1004,
+          "extra": [],
+          "flags": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "dense": {
+          "standard": 1008,
+          "fine": 1008,
+          "extra": [],
+          "flags": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "fastest": {
+          "standard": 1011,
+          "fine": 1011,
+          "extra": [],
+          "flags": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  ]
+}

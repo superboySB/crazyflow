@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 582" role="img" aria-labelledby="title desc">
+<title id="title">Crazyflow 编队训练与真实动力学验证</title>
+<desc id="desc">共享策略根据局部观测选择位移，MAPPO 直接在 Crazyflow 中训练，MA-BPTT 在冻结的单机模型上进行可微展开。两种方法都以相同的 Crazyflow 实机理验证和评测。</desc>
+<defs>
+<style>
+text{font-family:Inter,"Segoe UI",Arial,Helvetica,sans-serif;fill:#203850}
+.h{font-weight:700;font-size:22px}.t{font-size:18px}.s{font-size:16px;fill:#4b657b}.cap{font-weight:700;font-size:14px;letter-spacing:1.3px}
+.edge{stroke:#557485;stroke-width:2.4;fill:none;marker-end:url(#arr);stroke-linejoin:round}
+.card{fill:white;stroke:#c0d2df;stroke-width:1.5}.teal{fill:#087267}.rust{fill:#a24525}.white{fill:white}.soft{fill:#b9d3e5}
+</style>
+<marker id="arr" viewBox="0 0 9 9" refX="8" refY="4.5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#557485"/></marker>
+</defs>
+<rect width="1220" height="582" rx="17" fill="#eff4f8"/>
+<g transform="translate(27,36)">
+<text class="cap" fill="#365973">01   /   SHARED FLIGHT INTERFACE</text>
+<rect y="17" width="339" height="106" rx="11" class="card"/>
+<path d="M56 43L77 82H35Z" stroke="#8fa7bc" stroke-dasharray="3 3" stroke-width="2" fill="none"/>
+<circle cx="56" cy="43" r="8" fill="#137a81"/><circle cx="77" cy="82" r="8" fill="#bc8a32"/><circle cx="35" cy="82" r="8" fill="#7468af"/>
+<text class="h" x="104" y="51">3 Crazyflies</text><text class="s" x="104" y="77">Team offset, self state,</text><text class="s" x="104" y="99">visible columns and balls</text>
+<path d="M170 124V150" class="edge"/>
+<rect y="154" width="339" height="111" rx="11" class="card"/>
+<text class="h" x="21" y="189">Shared actor   /   5 Hz</text>
+<text class="s" x="21" y="217">19 inputs per candidate motion</text><text class="s" x="21" y="241">MLP  19 → 16 → 16 → 1</text>
+<path d="M170 266V292" class="edge"/>
+<rect y="296" width="339" height="115" rx="11" class="card"/>
+<text class="h" x="21" y="331">11 discrete choices</text>
+<text class="s" x="21" y="358">Lateral / vertical displacement</text><text class="s" x="21" y="383">Group speed feedback along Y</text>
+</g>
+<g transform="translate(421,36)">
+<text class="cap">02   /   TWO TRAINING PATHS</text>
+<rect y="17" width="398" height="172" rx="11" fill="#e2f5ef" stroke="#99cec0" stroke-width="1.5"/>
+<text class="h teal" x="21" y="51">MAPPO</text>
+<text class="t" x="21" y="83">Crazyflow   /   cf21B_500</text>
+<text class="s" x="21" y="110">50 Hz servo + 500 Hz motor dynamics</text>
+<text class="s" x="21" y="135">Centralized value, GAE, clipped PPO</text>
+<text class="s" x="21" y="160">3 epochs, 16 minibatches</text>
+<rect y="232" width="398" height="179" rx="11" fill="#fbeae2" stroke="#debaa7" stroke-width="1.5"/>
+<text class="h rust" x="21" y="268">MA-BPTT</text>
+<text class="t" x="21" y="299">One learned transition per vehicle</text>
+<text class="s" x="21" y="327">Frozen weights, coupled team reward</text>
+<text class="s" x="21" y="353">Hard choices, straight-through gradient</text>
+<text class="s" x="21" y="379">1 s windows, 18 s imagined flights</text>
+<path d="M40 190V228" class="edge"/>
+<text class="cap" x="57" y="216" style="font-size:13px">FIT SEPARATELY ON RANDOM FLIGHTS</text>
+</g>
+<path d="M366 389H391V139H417" class="edge"/><path d="M391 389H417" class="edge"/>
+<g transform="translate(874,36)">
+<text class="cap">03   /   SAME TASK</text>
+<rect y="17" width="319" height="394" rx="11" class="card"/>
+<text class="h" x="21" y="52">FormationUnified</text>
+<text class="s" x="21" y="81">Staggered grid, 10 columns</text>
+<text class="s" x="21" y="106">2 adaptive ballistic throws</text>
+<text class="s" x="21" y="131">900 task frames per flight</text>
+<path d="M21 159H297" stroke="#d5e2ed" stroke-width="2"/>
+<text class="h" x="21" y="199">Four objectives</text>
+<text class="s" x="21" y="229">Shape, clearance, progress,</text><text class="s" x="21" y="253">control smoothness</text>
+<text class="s" x="21" y="286">Extra penalties in main pair</text>
+<path d="M21 314H297" stroke="#d5e2ed" stroke-width="2"/>
+<text class="t" x="21" y="349" font-weight="bold">4,096 worlds × 240 updates</text>
+<text class="s" x="21" y="379">Training seeds 31, 73 and 211</text>
+</g>
+<path d="M820 139H870" class="edge"/><path d="M820 389H870" class="edge"/>
+<path d="M1034 448V475" class="edge"/>
+<rect x="27" y="479" rx="11" width="1166" height="79" fill="#16354e"/>
+<text class="cap soft" x="50" y="510">04   /   CRAZYFLOW ONLY</text>
+<text class="t white" x="50" y="535">Validation every 10 updates</text>
+<text class="t white" x="410" y="526">→</text>
+<text class="t white" x="481" y="525">Paired independent tests</text>
+<text class="t white" x="774" y="526">→</text>
+<text class="t white" x="840" y="525">MuJoCo replay and telemetry</text>
+</svg>

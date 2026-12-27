@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>编队过障 · 同场飞行记录</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#152e46;font:15px/1.5 -apple-system,system-ui,sans-serif}
+main{max-width:1340px;padding:26px 24px;margin:auto}header,.row,.ctrl,.selection{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,.selection{justify-content:space-between}header{margin:5px 0 21px}.tag{font:600 12px monospace;letter-spacing:.14em;color:#007368}
+h1,h2,p{margin:0}h1{font-size:29px}button,select{font:inherit;border:1px solid #c8d6de;background:#f7fafc;color:inherit;padding:6px 12px;border-radius:7px;cursor:pointer}
+button:hover{background:#e4eef3}.ctrl{background:white;border-radius:14px;border:1px solid #d7e3eb;padding:15px 17px}
+#play{background:#086f64;color:white;width:80px;border:0}#time{flex:1;min-width:140px;accent-color:#096d66}
+#clock{font:600 17px/1.3 monospace;color:#143c4c}#cases{font-weight:600}#pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+section{background:white;border:1px solid #d7e3eb;border-radius:15px;overflow:hidden}.selection{padding:16px 18px}
+canvas{display:block;width:100%;background:#0f2034}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px 18px}
+strong{display:block;font-size:19px}.note,small{font-size:13px;color:#536c82}.selection span{font-size:14px;font-weight:700}
+.legend{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:16px 0}.legend b{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-1px;margin-right:6px}
+footer{font-size:14px;color:#466177}.bad{color:#ae382b}.good{color:#00776a}
+@media(max-width:880px){#pair{grid-template-columns:1fr}main{padding:15px}h1{font-size:23px}.ctrl{gap:10px}.selection{padding:12px 14px}.metrics{font-size:13px}strong{font-size:16px}}
+</style>
+<main>
+<div class="tag">CF21B_500 &nbsp;·&nbsp; 50 HZ &nbsp;/&nbsp; FLIGHT RECORD</div>
+<header><h1>三机编队 · 同场飞行记录</h1><div class="row"><select id="cases" aria-label="场景"></select><span class="note" id="number"></span></div></header>
+<div class="ctrl">
+<button id="play">播放</button>
+<output id="clock"></output><input id="time" type="range" min="0" max="899" step="1" aria-label="时间">
+<select id="speed" aria-label="倍速"><option value=".25">0.25 倍</option><option value=".5">0.5 倍</option><option value="1" selected>原速</option><option value="2">2 倍</option></select>
+<button id="before">前一帧</button><button id="after">后一帧</button>
+</div>
+<div id="pair"></div>
+<div class="legend"><span><b style="background:#49bbc8"></b>无人机 1</span><span><b style="background:#edb850"></b>无人机 2</span><span><b style="background:#b093eb"></b>无人机 3</span><span><b style="background:#418894"></b>立柱</span><span><b style="background:#ff626e"></b>抛射球</span></div>
+<footer>上图为俯视，下图为侧视，编队向右飞行。两组选择共用起点、柱阵和抛射参数，球的落点随实际机群状态变化。点“最近时刻”可跳到当前方法的最小中心距。距离小于 0.15 米触发碰撞，状态标记保留到回合结束。每帧取自 20 毫秒任务记录，坐标显示精度 2 毫米，状态使用原始浮点判据。这里只供查阅所选案例，统计请查阅完整报告。</footer>
+</main>
+<script>
+const db=/*FLIGHT*/;
+const $=id=>document.getElementById(id),palette=['#63e2ed','#fdd171','#c199ff','#ff6574','#ff6574'];
+let tick=0,playing=false,start=0,since=0,cards=[];
+for(const [j,item] of db.entries())$("cases").add(new Option(item.name,j));
+function scene(){return db[Number($("cases").value)]}
+function row(obj,t){
+ if(!obj.raw)obj.raw=new DataView(Uint8Array.from(atob(obj.data),s=>s.charCodeAt(0)).buffer);
+ return Array.from({length:25},(_,j)=>obj.raw.getInt16((t*25+j)*2,true));
+}
+function pos(values,k){return values.slice(3*k,3*k+3).map(x=>x/500)}
+function draw(card){
+ const entry=scene().methods[card.select.selectedIndex],r=row(entry,tick),ctx=card.ctx;
+ const point=Array.from({length:5},(_,i)=>pos(r,i)),center=point.slice(0,3).reduce((a,v)=>a+v[1]/3,0)+1;
+ function text(x,y,str,c="#9cb5cc",size=13){ctx.font=size+'px system-ui,sans-serif';ctx.fillStyle=c;ctx.fillText(str,x,y)}
+ function line(a,b,c,w=1){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke()}
+ function dot(a,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(a[0],a[1],r,0,Math.PI*2);ctx.fill()}
+ ctx.setTransform(2,0,0,2,0,0);ctx.fillStyle="#0f2034";ctx.fillRect(0,0,640,447);
+ for(const top of [true,false]){
+  ctx.save();const y0=top?0:294,height=top?292:153,y1=y0+height;
+  ctx.beginPath();ctx.rect(0,y0,640,height);ctx.clip();
+  function plot(p){return [320+(p[1]-center)*52,top?146+p[0]*52:439-p[2]*43]}
+  for(let i=Math.floor(center-7);i<=center+7;i++){
+   let x=plot([0,i,0])[0];line([x,y0],[x,y1],i==40?"#5edab1":"#223950",i==40?3:1)
+   if(top&&i%2==0)text(x+4,282,i+' m');
+  }
+  if(top){for(const u of [-2,-1,0,1,2])line([0,146+52*u],[640,146+52*u],"#263e55")}
+  else{for(const u of [0,1,2,3]){const y=439-43*u;line([0,y],[640,y],"#263e55");text(4,y-3,u+' m','#899eb2',11)}}
+  for(const obstacle of scene().columns){
+   const p=plot([...obstacle,0]);
+   if(top){dot(p,8,'#347f92');dot(p,5.5,'#1e485c')}
+   else{ctx.fillStyle='#28627488';ctx.fillRect(p[0]-8,p[1]-108,16,108)}
+  }
+  if(top){ctx.setLineDash([6,6]);for(let k=0;k<3;k++)line(plot(point[k]),plot(point[(k+1)%3]),'#9aaec9',1);ctx.setLineDash([])}
+  for(let k=0;k<5;k++){
+   if(k>=3&&!r[15+k-3])continue;
+   const at=plot(point[k]);ctx.beginPath();
+   for(let j=Math.max(0,tick-(k<3?65:15));j<=tick;j++){
+    const prev=row(entry,j);
+    if(k>=3&&!prev[15+k-3])continue;
+    ctx.lineTo(...plot(pos(prev,k)));
+   }
+   ctx.lineWidth=k<3?2:1.5;ctx.strokeStyle=palette[k];ctx.stroke();
+   if(k<3){dot(at,6,palette[k]);dot(at,3.4,"#0f2034");for(let z=0;z<4;z++)dot([at[0]+(z%2?5:-5),at[1]+(z>1?5:-5)],2,palette[k])}
+   else dot(at,7.8,palette[k]);
+  }
+  text(top?14:40,y0+21,top?'俯视   /   前向  →':'侧视   /   高度','#d8e8fa');
+  ctx.restore();
+ }
+ line([0,293],[640,293],"#45637f",2);
+ const h=r.slice(20,24).findIndex(x=>x>0),cross=point.slice(0,3).every(p=>p[1]>40);
+ card.status.className=h<0&&(tick<899||entry.success)?'good':'bad';
+ card.status.textContent=h>=0?['碰柱','撞球','机间接触','高度越界'][h]:tick===899?(entry.success?'任务成功':'未达终值要求'):cross?'已过线':'无接触';
+ const vals=[point.slice(0,3).reduce((a,v)=>Math.min(a,v[1]),Infinity).toFixed(2)+' m',(Math.min(...r.slice(17,20))/1000).toFixed(3)+' m',(r[24]/10).toFixed(1)+' cm'];
+ card.metrics.innerHTML=['末机进度','当前最近中心距','平均队形误差'].map((s,j)=>'<div><small>'+s+'</small><strong>'+vals[j]+'</strong></div>').join('');
+}
+function seek(t){tick=Math.max(0,Math.min(899,Math.floor(t)));$("clock").textContent=((tick+1)*.02).toFixed(2)+' s';$("time").value=tick;$("number").textContent='样本 '+scene().index+'  ·  种子 31';cards.forEach(draw)}
+function stop(){playing=false;$("play").textContent="播放"}
+function move(t){stop();seek(t)}
+for(let k=0;k<2;k++){
+ const elem=document.createElement("section");
+ elem.innerHTML='<div class="selection"><select aria-label="控制方法"></select><span></span><button>最近时刻</button></div><canvas width="1280" height="894"></canvas><div class="metrics"></div>';
+ $("pair").append(elem);
+ const select=elem.querySelector('select'),card={select,status:elem.querySelector('span'),ctx:elem.querySelector('canvas').getContext('2d'),metrics:elem.querySelector('.metrics')};
+ for(const [j,m] of scene().methods.entries())select.add(new Option(m.label,j));
+ select.selectedIndex=k;
+ select.onchange=()=>draw(card);
+ elem.querySelector('button').onclick=()=>move(scene().methods[select.selectedIndex].closest);
+ cards.push(card);
+}
+$("time").oninput=()=>move(+$("time").value);$("cases").onchange=()=>move(scene().methods[0].closest);
+$("before").onclick=()=>move(tick-1);$("after").onclick=()=>move(tick+1);
+function animate(t){
+ if(!playing)return;
+ seek(start+(t-since)*Number($("speed").value)/20);
+ if(tick>=899)stop();else requestAnimationFrame(animate)
+}
+$("speed").onchange=()=>{start=tick;since=performance.now()};
+$("play").onclick=()=>{if(playing)return stop();if(tick>=899)seek(0);playing=true;start=tick;since=performance.now();$("play").textContent='暂停';requestAnimationFrame(animate)};
+seek(scene().methods[0].closest);
+</script>
+</html>

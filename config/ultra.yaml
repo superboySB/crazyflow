@@ -1,0 +1,18 @@
+shape: triangle
+batch: 16384
+updates: 60
+validation: 1024
+validate_every: 2.5
+log_every: 5
+sensor: full
+curriculum: [1, 4]
+randomization: 0.7
+epochs: 3
+minibatches: 16
+actor_lr: 0.002
+critic_lr: 0.002
+entropy: 0.008
+clip: 0.15
+gamma: 0.95111013
+lambda: 0.93
+aux: true

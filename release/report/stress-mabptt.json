@@ -1,0 +1,343 @@
+{
+  "name": "mabptt",
+  "suite": "dense",
+  "count": 1024,
+  "seed": 680411,
+  "conditions": {
+    "base": [
+      0,
+      1.0,
+      1.0
+    ],
+    "lag20": [
+      1,
+      1.0,
+      1.0
+    ],
+    "lag60": [
+      3,
+      1.0,
+      1.0
+    ],
+    "lag100": [
+      5,
+      1.0,
+      1.0
+    ],
+    "lag200": [
+      10,
+      1.0,
+      1.0
+    ],
+    "twice": [
+      0,
+      2.0,
+      1.0
+    ],
+    "triple": [
+      0,
+      3.0,
+      1.0
+    ],
+    "faster": [
+      0,
+      1.0,
+      1.5
+    ],
+    "fastest": [
+      0,
+      1.0,
+      2.0
+    ]
+  },
+  "rows": [
+    {
+      "seed": 31,
+      "step": 50,
+      "cases": {
+        "base": {
+          "success": 1005,
+          "clean": 1005,
+          "slot_error": 0.06341079567573615,
+          "column": 15,
+          "ball": 4,
+          "crash": 0,
+          "pair": 0,
+          "min_y": 42.75131081417203
+        },
+        "lag20": {
+          "success": 1004,
+          "clean": 1004,
+          "slot_error": 0.06344327788610826,
+          "column": 17,
+          "ball": 3,
+          "crash": 0,
+          "pair": 0,
+          "min_y": 42.75140670314431
+        },
+        "lag60": {
+          "success": 996,
+          "clean": 996,
+          "slot_error": 0.06304690279830538,
+          "column": 25,
+          "ball": 3,
+          "crash": 0,
+          "pair": 0,
+          "min_y": 42.75170411914587
+        },
+        "lag100": {
+          "success": 965,
+          "clean": 965,
+          "slot_error": 0.06287886943027843,
+          "column": 54,
+          "ball": 5,
+          "crash": 0,
+          "pair": 0,
+          "min_y": 42.751685835421085
+        },
+        "lag200": {
+          "success": 929,
+          "clean": 929,
+          "slot_error": 0.0629280026860215,
+          "column": 89,
+          "ball": 6,
+          "crash": 0,
+          "pair": 0,
+          "min_y": 42.7525439709425
+        },
+        "twice": {
+          "success": 1004,
+          "clean": 1005,
+          "slot_error": 0.10410701101500308,
+          "column": 18,
+          "ball": 1,
+          "crash": 0,
+          "pair": 0,
+          "min_y": 42.732167568057775
+        },
+        "triple": {
+          "success": 984,
+          "clean": 1005,
+          "slot_error": 0.14697809277640772,
+          "column": 17,
+          "ball": 2,
+          "crash": 0,
+          "pair": 0,
+          "min_y": 42.7008468657732
+        },
+        "faster": {
+          "success": 1004,
+          "clean": 1004,
+          "slot_error": 0.06382161756300775,
+          "column": 18,
+          "ball": 2,
+          "crash": 0,
+          "pair": 0,
+          "min_y": 42.751310128718615
+        },
+        "fastest": {
+          "success": 1004,
+          "clean": 1004,
+          "slot_error": 0.06393077755819832,
+          "column": 18,
+          "ball": 2,
+          "crash": 0,
+          "pair": 0,
+          "min_y": 42.75127536058426
+        }
+      }
+    },
+    {
+      "seed": 73,
+      "step": 60,
+      "cases": {
+        "base": {
+          "success": 1001,
+          "clean": 1001,
+          "slot_error": 0.06132099836577254,
+          "column": 22,
+          "ball": 1,
+          "crash": 0,
+          "pair": 0,
+          "min_y": 42.75162873789668
+        },
+        "lag20": {
+          "success": 998,
+          "clean": 998,
+          "slot_error": 0.061335554917604895,
+          "column": 26,
+          "ball": 0,
+          "crash": 0,
+          "pair": 0,
+          "min_y": 42.75176411122084
+        },
+        "lag60": {
+          "success": 976,
+          "clean": 976,
+          "slot_error": 0.061384696235109004,
+          "column": 47,
+          "ball": 1,
+          "crash": 0,
+          "pair": 0,
+          "min_y": 42.752035442739725
+        },
+        "lag100": {
+          "success": 931,
+          "clean": 931,
+          "slot_error": 0.06135411586910777,
+          "column": 92,
+          "ball": 2,
+          "crash": 0,
+          "pair": 0,
+          "min_y": 42.752008996903896
+        },
+        "lag200": {
+          "success": 875,
+          "clean": 875,
+          "slot_error": 0.0622804353643005,
+          "column": 147,
+          "ball": 4,
+          "crash": 0,
+          "pair": 0,
+          "min_y": 42.753172267228365
+        },
+        "twice": {
+          "success": 995,
+          "clean": 999,
+          "slot_error": 0.10217540503981581,
+          "column": 25,
+          "ball": 0,
+          "crash": 0,
+          "pair": 0,
+          "min_y": 42.732264295220375
+        },
+        "triple": {
+          "success": 973,
+          "clean": 998,
+          "slot_error": 0.1450970754121954,
+          "column": 26,
+          "ball": 0,
+          "crash": 0,
+          "pair": 0,
+          "min_y": 42.700527008622885
+        },
+        "faster": {
+          "success": 1001,
+          "clean": 1001,
+          "slot_error": 0.061584215003676945,
+          "column": 22,
+          "ball": 1,
+          "crash": 0,
+          "pair": 0,
+          "min_y": 42.75164723023772
+        },
+        "fastest": {
+          "success": 995,
+          "clean": 995,
+          "slot_error": 0.06179402538873546,
+          "column": 23,
+          "ball": 6,
+          "crash": 0,
+          "pair": 0,
+          "min_y": 42.75163160637021
+        }
+      }
+    },
+    {
+      "seed": 211,
+      "step": 110,
+      "cases": {
+        "base": {
+          "success": 1008,
+          "clean": 1008,
+          "slot_error": 0.060095984848885564,
+          "column": 13,
+          "ball": 3,
+          "crash": 0,
+          "pair": 0,
+          "min_y": 42.75425910949707
+        },
+        "lag20": {
+          "success": 1006,
+          "clean": 1006,
+          "slot_error": 0.0605792124679283,
+          "column": 15,
+          "ball": 3,
+          "crash": 0,
+          "pair": 0,
+          "min_y": 42.75445408001542
+        },
+        "lag60": {
+          "success": 998,
+          "clean": 998,
+          "slot_error": 0.06153877603355795,
+          "column": 20,
+          "ball": 6,
+          "crash": 0,
+          "pair": 0,
+          "min_y": 42.754946541041136
+        },
+        "lag100": {
+          "success": 984,
+          "clean": 984,
+          "slot_error": 0.06258056495244091,
+          "column": 32,
+          "ball": 8,
+          "crash": 0,
+          "pair": 0,
+          "min_y": 42.75517074763775
+        },
+        "lag200": {
+          "success": 913,
+          "clean": 913,
+          "slot_error": 0.06605630983540323,
+          "column": 102,
+          "ball": 11,
+          "crash": 0,
+          "pair": 0,
+          "min_y": 42.75518522411585
+        },
+        "twice": {
+          "success": 1005,
+          "clean": 1006,
+          "slot_error": 0.1000727772279788,
+          "column": 10,
+          "ball": 9,
+          "crash": 0,
+          "pair": 0,
+          "min_y": 42.73512076586485
+        },
+        "triple": {
+          "success": 982,
+          "clean": 1003,
+          "slot_error": 0.14230583438256872,
+          "column": 12,
+          "ball": 9,
+          "crash": 0,
+          "pair": 0,
+          "min_y": 42.70351356267929
+        },
+        "faster": {
+          "success": 1009,
+          "clean": 1009,
+          "slot_error": 0.06103659289328789,
+          "column": 12,
+          "ball": 3,
+          "crash": 0,
+          "pair": 0,
+          "min_y": 42.75413781777024
+        },
+        "fastest": {
+          "success": 1011,
+          "clean": 1011,
+          "slot_error": 0.06152538547576114,
+          "column": 12,
+          "ball": 1,
+          "crash": 0,
+          "pair": 0,
+          "min_y": 42.75398539751768
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "compile_s": 0.0008033923804759979,
+  "train_s": 37.39808917231858,
+  "validate_s": 12.35018983669579,
+  "frames": 884736000,
+  "effective_decisions": 76966703,
+  "world": {
+    "total_s": 22.80664045549929,
+    "collect_s": 7.060371700674295,
+    "frames": 2073600,
+    "sha256": "dea50e15eb6218c125a0c4b4bc5b58acd307f6e917d7ffc17f97e873cbf051d8"
+  }
+}
