@@ -1,0 +1,9 @@
+{
+  "envs": 32768,
+  "steps": 1024,
+  "seed": 89,
+  "nominal": false,
+  "out": "outputs/fit-32768-89",
+  "device": "NVIDIA RTX PRO 5000 72GB Blackwell",
+  "horizon": 112
+}

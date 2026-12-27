@@ -1,0 +1,11 @@
+{
+  "task": "valve",
+  "caption": "Learned compensation    /    Gusts    /    Seed 7291",
+  "steps": [
+    1216
+  ],
+  "success": true,
+  "duration": 24.32,
+  "upstream_rmse": 0.0022163381720489645,
+  "mean_after_action_mm": 3.7468566845808424
+}

@@ -1,0 +1,9 @@
+{
+  "envs": 8192,
+  "steps": 4096,
+  "seed": 89,
+  "nominal": false,
+  "out": "outputs/fit-8192-89",
+  "device": "NVIDIA GeForce RTX 4070 Ti SUPER",
+  "horizon": 112
+}

@@ -1,0 +1,11 @@
+{
+  "task": "cabinet",
+  "caption": "Learned compensation    /    Gusts    /    Seed 7291",
+  "steps": [
+    1061
+  ],
+  "success": true,
+  "duration": 21.22,
+  "upstream_rmse": 0.0028574146908876565,
+  "mean_after_action_mm": 5.43272678188022
+}

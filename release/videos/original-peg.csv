@@ -1,0 +1,2 @@
+episode_id,success,crashed,episode_return,highest_reward,episode_duration,avg_position_rmse,avg_orientation_distance,avg_ref_vs_actual_pos_rmse,avg_ref_vs_mpc_pos_rmse,avg_mpc_vs_actual_pos_rmse,avg_ref_vs_actual_orient_dist,avg_ref_vs_mpc_orient_dist,avg_mpc_vs_actual_orient_dist,avg_vanilla_ref_vs_mpc_pos_rmse,avg_vanilla_ref_vs_mpc_orient_dist,avg_main_mpc_tracking_cost
+0,True,False,4.0,1.0,22.38,0.0009064417540229955,0.0036679393739146777,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0

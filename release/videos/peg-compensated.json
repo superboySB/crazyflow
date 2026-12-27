@@ -1,0 +1,12 @@
+{
+  "task": "peg",
+  "caption": "Diffusion and learned compensation    /    Gusts    /    Seed 7291",
+  "steps": [
+    0,
+    790
+  ],
+  "success": true,
+  "duration": 15.8,
+  "upstream_rmse": 0.0010739697301255153,
+  "mean_after_action_mm": 1.956782602506734
+}

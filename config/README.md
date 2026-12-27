@@ -1,6 +1,7 @@
 # cf21B_500 机体与控制器参数
 
-[机体物理表](vehicle.toml) 下文记为 V，[控制器表](controller.toml) 记为 C。颠球任务使用总推力与机体系角速度指令。Crazyflow 的 `body_rate2force_torque` 使用 C 的 `[attitude]` 参数表，`force_torque2rotor_vel` 使用 `[force_torque]`。训练与评测入口见[任务手册](../README.md)。
+> 本文只介绍独立的 Crazyflie 参数辨识。用 `./dani setup-jax` 准备此工具，其结果只由 `./dani calibrate` 校验；本分支研究对象仍使用上游原装机体与动力学。
+[机体物理表](vehicle.toml) 下文记为 V，[控制器表](controller.toml) 记为 C。Crazyflie 校准示例使用总推力与机体系角速度指令。Crazyflow 的 `body_rate2force_torque` 使用 C 的 `[attitude]` 参数表，`force_torque2rotor_vel` 使用 `[force_torque]`。训练与评测入口见[任务手册](../README.md)。
 
 `vehicle.toml` 的 `[cf21B_500]` 包含 12 个官方物理字段；`J_inv` 由 J 计算，不单独配置。质量用 kg，J 用 kg·m²，L 用 m，推力边界为**单电机** N。`rpm2thrust`、`rpm2torque` 系数依次为常数、一次、二次项，输入为机械 RPM，不能用 PWM 或电气 eRPM 代替。
 
@@ -9,8 +10,8 @@
 显式替换物理导出表或控制器表：
 
 ```bash
-./dani train --model-params outputs/measurements/physical.toml
-./dani train --controller-params config/controller.toml
+./dani calibrate --model-params outputs/measurements/physical.toml
+./dani calibrate --controller-params config/controller.toml
 ```
 
 默认两份表由官方加载函数导出，逐字段值相同。以后填写实测值时保留独立验证与来源，流程见[实物参数辨识](../docs/identification.md)。不能只按质量比例缩放 J，也不能把 `so_rpy` 闭环系数放进第一性原理表。
