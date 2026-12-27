@@ -1,0 +1,16 @@
+{
+  "name": "upstream",
+  "sha256": "b0d09610c5f0e3c8a4b9224ed469ad69b1014759fb6bfe415392487888110e8a",
+  "scene": "normal",
+  "key": 557321,
+  "route": 0,
+  "device": "cpu",
+  "steps": 1500,
+  "completed": true,
+  "passes": 24,
+  "unsafe": 26,
+  "peak_deg": 87.95974303712532,
+  "speed": 2.900618832966934,
+  "frames": 375,
+  "fps": 25
+}

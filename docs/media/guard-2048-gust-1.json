@@ -1,0 +1,16 @@
+{
+  "name": "guard-2048",
+  "sha256": "d4a5bfb66c4403bc5bd9d412efd7f33e95cafd7d2ec6b9ed1be2fe1177f9e71b",
+  "scene": "gust",
+  "key": 557321,
+  "route": 1,
+  "device": "cpu",
+  "steps": 1500,
+  "completed": true,
+  "passes": 25,
+  "unsafe": 18,
+  "peak_deg": 89.03614669937348,
+  "speed": 2.9310044395128885,
+  "frames": 375,
+  "fps": 25
+}

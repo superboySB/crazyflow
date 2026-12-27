@@ -1,0 +1,16 @@
+{
+  "name": "base-2048",
+  "sha256": "67e94f93d3982373722a2f809cbb00ff7267981f5ac64218a21c9b9f4ab8731f",
+  "scene": "normal",
+  "key": 557321,
+  "route": 0,
+  "device": "cpu",
+  "steps": 1500,
+  "completed": true,
+  "passes": 24,
+  "unsafe": 35,
+  "peak_deg": 81.34077063700605,
+  "speed": 2.9386321647862594,
+  "frames": 375,
+  "fps": 25
+}

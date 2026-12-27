@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+sub=${1:-help}
+if (($#)); then shift; fi
+case "$sub" in
+help|-h|--help)
+    cat <<'TEXT'
+./flare setup                 构建 Docker 镜像并检查导入
+./flare official [--record]   原版 Genesis GUI 和预训练推理
+./flare view --help           用 Genesis 窗口查看训练策略，支持 JAX 推理
+./flare train --help          多环境 PPO
+./flare evaluate --help       固定航线、扰动和留出集
+./flare record --help         使用 Genesis 相机录制
+./flare parity --help         用 JAX 单独复核策略推理
+./flare twin --help           同航线并行运行 RSL 与 JAX 飞行闭环
+./flare plot --help           重建曲线
+./flare tensorboard           查看训练数据
+./flare test                  验证归档和算法
+./flare python ...            在容器中运行 Python
+默认使用首张 GPU。可通过 CF_GPUS=device=1 改选另一张 GPU。
+默认生成虚拟屏幕。桌面 X11 用户可设 FLARE_GUI=1。
+TEXT
+    exit 0 ;;
+esac
+
+mkdir -p outputs/.cache
+backend=${CF_DEVICE:-gpu}
+case "$sub" in parity|twin|plot|test|tensorboard) use_cpu=true;; *) use_cpu=false;; esac
+case "$backend" in
+    cpu) index=https://download.pytorch.org/whl/cpu; use_cpu=true ;;
+    gpu) index=https://download.pytorch.org/whl/cu128 ;;
+    *) echo "CF_DEVICE must be cpu or gpu" >&2; exit 2;;
+esac
+image=crazyflow:flare-$backend
+if [[ $sub == setup ]] || ! docker image inspect "$image" >/dev/null 2>&1; then
+    docker build --build-arg TORCH_INDEX="$index" -t "$image" .
+fi
+args=(--rm --init --read-only --shm-size 3g --user "$(id -u):$(id -g)"
+  --tmpfs /tmp:exec,mode=1777 -v "$PWD:/work:ro" -v "$PWD/outputs:/outputs"
+  -v "$PWD/outputs:/work/outputs" -v "$PWD/outputs/.cache:/cache"
+  -e TI_CPU_MAX_NUM_THREADS=4 -e TI_OFFLINE_CACHE_FILE_PATH=/cache/taichi
+  -e FLARE_SHADOW_SIZE -e FLARE_VIEW_HZ -e JAX_PLATFORMS=cpu -e PYTHONDONTWRITEBYTECODE=1 -w /work)
+if ! $use_cpu; then args+=(--gpus "${CF_GPUS:-device=0}"); fi
+if [[ ${FLARE_GUI:-0} == 1 ]]; then
+    args+=(-e NVIDIA_DRIVER_CAPABILITIES=compute,utility,display,graphics -e "DISPLAY=${DISPLAY:?请确认桌面的 DISPLAY}" -v /tmp/.X11-unix:/tmp/.X11-unix:ro)
+    auth=${XAUTHORITY:-$HOME/.Xauthority}
+    if [[ -f "$auth" ]]; then
+        args+=(-e XAUTHORITY=/tmp/xauth -v "$auth:/tmp/xauth:ro" --hostname "$(hostname)")
+    fi
+fi
+cmd=()
+case "$sub" in
+    setup) cmd=(python -c 'import genesis,torch,jax,rsl_rl
+print("Torch",torch.__version__,"JAX",jax.devices())
+if torch.version.cuda: print(torch.cuda.get_device_name(0))');;
+    official) cmd=(scripts/x11 scripts/official);;
+    train|evaluate|view|twin) cmd=(scripts/x11 python -m "flarelab.$sub");;
+    record) cmd=(scripts/x11 env GALLIUM_DRIVER=llvmpipe LP_NUM_THREADS=4 python -m flarelab.record);;
+    parity|plot) cmd=(python -m "flarelab.$sub");;
+    test) cmd=(python -m pytest -q -p no:cacheprovider);;
+    tensorboard)
+        args+=(-p "127.0.0.1:${TB_PORT:-6006}:6006")
+        cmd=(tensorboard --host 0.0.0.0 --port 6006 --logdir "${1:-release}")
+        if (($#)); then shift; fi;;
+    python) cmd=(python);;
+    *) echo "Unknown command. Run ./flare help." >&2; exit 2;;
+esac
+exec docker run "${args[@]}" "$image" "${cmd[@]}" "$@"

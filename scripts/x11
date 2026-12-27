@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# Taichi 1.7 opens libcuda.so directly. Some container runtimes expose only libcuda.so.1.
+driver=$(ldconfig -p | awk '/libcuda\.so\.1 / { print $NF; exit }') || true
+if [[ -f "${driver:-}" ]]; then
+    mkdir -p /tmp/flare-driver
+    ln -sfn "$driver" /tmp/flare-driver/libcuda.so
+    export LD_LIBRARY_PATH="/tmp/flare-driver:${LD_LIBRARY_PATH:-}"
+fi
+if [[ -z ${DISPLAY:-} ]]; then
+    export GALLIUM_DRIVER=softpipe MESA_GL_VERSION_OVERRIDE=4.5 MESA_GLSL_VERSION_OVERRIDE=450
+    exec xvfb-run -a -s "-screen 0 800x600x24 -nolisten tcp" "$@"
+fi
+exec "$@"

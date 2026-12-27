@@ -1,0 +1,19 @@
+{
+  "profile": "steady",
+  "envs": 3200,
+  "steps": 64,
+  "iterations": 800,
+  "interval": 50,
+  "output": "outputs/steady-3200",
+  "seed": 1,
+  "seconds_to_build": 32.13917485810816,
+  "device": "NVIDIA RTX PRO 5000 72GB Blackwell",
+  "revisions": {
+    "flare": "41f03b94f2f724205e5e24617010467aae2a3f98",
+    "genesis": "382cf4ca12c0c142adcf2fa7675eef65caf0c661",
+    "rsl_rl": "5f1c312ee9c676ed7b33affb7730b2a5379c0888"
+  },
+  "torch": "2.7.0+cu128",
+  "training_steps": 163840000,
+  "seconds": 1885.4644447583705
+}

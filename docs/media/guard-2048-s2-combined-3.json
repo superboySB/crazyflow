@@ -1,0 +1,16 @@
+{
+  "name": "guard-2048-s2",
+  "sha256": "d292dc7015c4c11a178780890baafeb38e1392fedb48b5d46dd26dcff1704867",
+  "scene": "combined",
+  "key": 557321,
+  "route": 3,
+  "device": "cpu",
+  "steps": 1500,
+  "completed": true,
+  "passes": 24,
+  "unsafe": 14,
+  "peak_deg": 79.23695625942622,
+  "speed": 2.874760768910249,
+  "frames": 375,
+  "fps": 25
+}

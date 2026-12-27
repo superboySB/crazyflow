@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Run Flare's pinned scenario I entry point with its original simulation and mixer.
+set -euo pipefail
+source_dir=/deps/Flare
+cd /outputs
+mkdir -p reference/logs/s1_waypoint_passing
+cd reference
+ln -sfn "$source_dir/assets" assets
+for f in cfgs.pkl model_800.pt; do
+    ln -sfn "$source_dir/logs/s1_waypoint_passing/$f" "logs/s1_waypoint_passing/$f"
+done
+echo "Starting upstream FLARE 41f03b9 in the Genesis viewer"
+if [[ -n ${FLARE_SHADOW_SIZE:-} || ${GALLIUM_DRIVER:-} == softpipe ]]; then
+    python -m flarelab.viewer "$@"
+else
+    python "$source_dir/waypoint_passing_eval.py" "$@"
+fi
+echo "Upstream evaluation completed"
