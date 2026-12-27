@@ -1,146 +1,137 @@
-"""Generate the optional PyTorch comparison set. Never imported during training."""
+"""Build optional parity fixtures with a few verified upstream PyTorch functions."""
+
+from __future__ import annotations
 
 import ast
 import hashlib
 from pathlib import Path
-from types import SimpleNamespace
+from types import SimpleNamespace as NS
 from urllib.request import urlopen
 
 import numpy as np
 import torch
 
-SOURCE = "https://raw.githubusercontent.com/thu-uav/JuggleRL_train/7ff6efb499e53b16dbaa024f2397f1101c7614ad/"
 N = 1024
-RNG = np.random.default_rng(20261227)
+torch.manual_seed(20261227)
+SOURCE = "NeuralIMC/28b205d511089fbb402f9b0ee78c8931692195b5"
+TRAJ = "torch_control/tasks/trajectory/"
+MATH = "torch_control/utils/math_utils"
+RADIUS = 2.0
+POLY = "7b3163503b21ab3926fd11422380963913eeab34806c1684bff9369f8eee8cb4"
+STAR = "b170c5562009876111c54377c7f9bbc599fcf5f60ed49ccc2b71890026450d36"
 
 
-def functions(path, digest, names):
-    """Only load selected definitions from a verified, pinned upstream source."""
-    with urlopen(SOURCE + path, timeout=60) as response:
-        raw = response.read()
-    if hashlib.sha256(raw).hexdigest() != digest:
-        raise ValueError(f"Unexpected source: {path}")
-    nodes = {f.name: f for f in ast.walk(ast.parse(raw)) if isinstance(f, ast.FunctionDef)}
-    return [nodes[name] for name in names]
-
-
-def compile_functions(nodes):
-    namespace = {"torch": torch, "vmap": torch.vmap}
-    code = ast.Module(body=nodes, type_ignores=[])
-    exec(compile(ast.fix_missing_locations(code), "<verified upstream>", "exec"), namespace)
-    return namespace
-
-
-def save(**arrays):
-    out = Path("outputs/reference.npz")
-    np.savez_compressed(out, **{name: np.asarray(x) for name, x in arrays.items()})
-    print(f"{N} cases, PyTorch {torch.__version__}, {out}")
-
-
-def extract_scorer():
-    rotate, near, hit, score = functions(
-        "omni_drones/envs/pinball/single_juggle.py",
-        "71e4f49cfb8c3f0adb5dd185582a77d7c4c3676e81302a4454ebd2a1b78cdb89",
-        ["quat_rotate", "check_ball_near_racket", "check_hit", "_compute_reward_and_done"],
+def nodes(path, checksum, name):
+    url = f"https://raw.githubusercontent.com/thu-uav/{SOURCE}/{path}.py"
+    with urlopen(url, timeout=50) as stream:
+        content = stream.read()
+    if hashlib.sha256(content).hexdigest() != checksum:
+        raise RuntimeError(path)
+    return next(
+        f for f in ast.walk(ast.parse(content)) if isinstance(f, ast.FunctionDef) and f.name == name
     )
-    # Keep the original tensor operations up to termination. Drop statistics / TensorDict code.
-    idx = next(
-        i
-        for i, node in enumerate(score.body)
-        if isinstance(node, ast.Assign) and ast.unparse(node.targets[0]) == "terminated"
-    )
-    score.body = (
-        score.body[: idx + 1]
-        + ast.parse("return hit, true_hit, reward_new_high > 0, wrong_hit, reward, terminated").body
-    )
-    return compile_functions([rotate, near, hit, score])
 
 
-def main():
-    funcs = extract_scorer()
-    # Two independent adjacent states exercise discrete conditions on both sides of a hit.
-    pos = torch.tensor(
-        RNG.uniform([-0.2, -0.2, 0.8], [0.2, 0.2, 1.2], (N, 1, 3)), dtype=torch.float32
+def function(node, **values):
+    node.decorator_list = []
+    env = dict(torch=torch, np=np, **values)
+    exec(compile(ast.Module(body=[node], type_ignores=[]), "<verified>", "exec"), env)
+    return env[node.name]
+
+
+def statements(node, lo, hi, env):
+    block = [s for s in node.body if lo <= s.lineno <= hi]
+    exec(compile(ast.Module(body=block, type_ignores=[]), "<verified>", "exec"), env)
+
+
+def paths():
+    polyder = function(
+        nodes(MATH, "17bdd03006bce49fddcb87055f12be29da98b2a8f1f5f574b58a6516213d3400", "polyder")
     )
-    pos[::23, :, 2] = 0.29
-    pos[1::23, :, 2] = 3.51
-    q = torch.tensor(RNG.normal(size=(N, 1, 4)), dtype=torch.float32)
-    q[..., 0] += 10
-    q = torch.nn.functional.normalize(q, dim=-1)
-    axis = funcs["quat_rotate"](q, torch.tensor([0.0, 0.0, 1.0]))
-    ball = (
-        pos[None]
-        + 0.095 * axis[None]
-        + torch.tensor(RNG.uniform(-0.065, 0.065, (2, N, 1, 3)), dtype=torch.float32)
+    matrix = function(
+        nodes(TRAJ + "chained_polynomial", POLY, "deriv_fitting_matrix"), mu=NS(polyder=polyder)
     )
-    ball[1, ::9, :, 2] = 1.7
-    ball[1, 2::23, :, 0] = 2.01
-    ball[1, 3::23, :, 2] = 4.1
-    ball[1, 4::23, :, 2] = 0.19
-    speed = torch.tensor(RNG.normal(size=ball.shape), dtype=torch.float32)
-    speed[1, ::5, :, :] = speed[0, ::5, :, :] - torch.tensor([0.0, 0.0, 0.1962])
-    cmd = torch.tensor(RNG.uniform(-1, 1, (2, N, 1, 4)), dtype=torch.float32)
-    physical = cmd * torch.tensor([10.0, 10.0, 10.0, 0.4]) + torch.tensor([0.0, 0.0, 0.0, 0.4])
-    last = 100 - torch.tensor(RNG.choice([3, 4, 15, 16, 30, 31, 35, 36, 90, 1099], N))
-    forward = funcs["quat_rotate"](q, torch.tensor([1.0, 0.0, 0.0]))
-    zeros = torch.zeros(N, 1)
-    env = SimpleNamespace(
+    a = NS(num_trajs=N, degree=5, device="cpu")
+    h = 1.5 + torch.rand(N) * 2.5
+    b = torch.rand(N, 6) * 4.0 - 2.0
+    b[:, [0, 3]] = 0.0
+    c = torch.linalg.solve(matrix(a, h).double(), b.double()[..., None]).squeeze(-1)
+    t = h * torch.rand(N)
+    poly = (c * t.double()[:, None] ** torch.arange(6)).sum(-1).float()
+    rad = RADIUS
+    theta = torch.arange(5) * 2 * torch.pi / 5
+    p = rad * torch.stack((torch.cos(theta), torch.sin(theta)), -1)
+    dt = 2 * rad * np.sin(2 * np.pi / 5) / 1.4
+    a = NS(
+        num_trajs=N,
+        points=p.expand(N, 5, 2),
+        n_points=5,
+        time_to_start=1,
+        origin=torch.zeros(3),
+        total_time=torch.full((N,), 5 * dt),
+        dT=torch.full((N,), dt),
+    )
+    star = function(nodes(TRAJ + "pointed_star", STAR, "pos"))
+    u = torch.rand(N) * 10
+    return dict(h=h, knots=b, t=t, poly=poly, u=u, star=star(a, u)[:, :2])
+
+
+def scorer():
+    pos = torch.randn(N, 3)
+    vel = torch.randn(N, 3)
+    rate = torch.randn(N, 3)
+    ref = torch.randn(N, 6)
+    action = torch.rand(N, 4) * 2 - 1
+    before = torch.rand(N, 4) * 2 - 1
+    angle = torch.randn(N).clamp(-3.0, 3.0)
+    tilt = torch.rand(N)
+    index = torch.arange(N) % 20
+    arrays = dict(
+        pos=pos,
+        vel=vel,
+        rate=rate,
+        ref=ref,
+        action=action,
+        before=before,
+        index=index,
+        angle=angle,
+        tilt=tilt,
+    )
+    state = NS(pos=pos, vel=vel, quat=torch.stack((angle, angle, angle), 1))
+    refs = NS(pos=lambda t: ref[:, :3], vel=lambda t: ref[:, 3:], yaw=lambda t: torch.zeros(N))
+    obj = NS(
+        num_envs=N,
+        ref=refs,
+        time=index,
+        reward_cfg=NS(smooth=dict(cmd=0.5), min=dict(cmd=0.5), alive=0.0),
         device="cpu",
-        dt=0.02,
-        drone_rot=q,
-        drone=SimpleNamespace(pos=pos, vel_b=speed[0]),
-        racket_radius=0.05,
-        ball_radius=0.04,
-        ball_pos=ball[0],
-        ball_linear_vel=speed[1],
-        ball_last_vel=speed[0],
-        last_hit_t=last.clone(),
-        last_hit_step=last[:, None].clone(),
-        progress_buf=torch.full((N,), 100),
-        rpos=ball[1] - pos,
-        rpos_ball=ball[1] - pos,
-        drone_near_ball=torch.zeros_like(zeros).bool(),
-        roll=zeros,
-        pitch=zeros,
-        yaw=torch.atan2(forward[..., 1], forward[..., 0]),
-        true_hit_step_gap=35,
-        use_spin_reward=False,
-        use_attitude_penalty=False,
-        use_ball_height_reward=True,
-        ball_height_max=zeros.clone(),
-        target_ball_height=1.6,
-        use_distance_clip=False,
-        use_pos_xy_penalty=True,
-        pos_xy_penalty_weight=1.0,
-        use_velocity_penalty=False,
-        use_pos_z_penalty=True,
-        pos_z_penalty_weight=0.2,
-        use_yaw_penalty=True,
-        yaw_penalty_weight=10.0,
-        use_center_hit_reward=True,
-        center_hit_reward_weight=10.0,
-        center_hit_reward_scale=5.0,
-        use_hit_distance_penalty=False,
-        last_hit_xy=pos[..., :2],
-        reward_action_smoothness_weight=2.0,
-        action_error_order1=torch.norm(cmd[1] - cmd[0], dim=-1),
+        distance_threshold=5.0,
     )
-    for name in ("check_ball_near_racket", "check_hit"):
-        setattr(env, name, funcs[name].__get__(env))
-    env.racket_near_ball = env.check_ball_near_racket(0.05, 2.0)
-    env.ball_pos = ball[1]
-    hit, true, apex, wrong, reward, terminated = funcs["_compute_reward_and_done"](env)
-    save(
-        pos=pos[:, 0],
-        quat=q[:, 0, [1, 2, 3, 0]],
-        ball=ball[:, :, 0],
-        speed=speed[:, :, 0],
-        cmd=physical[:, :, 0],
-        last=last,
-        reward=reward[:, 0],
-        flags=torch.cat([hit, true, apex, wrong, terminated], dim=1),
+    node = nodes(
+        "torch_control/tasks/base",
+        "0ae3cba40019371837580edaa2f94004e467b04d3a05e323e682bc8356847f14",
+        "get_reward",
     )
+    scales = torch.tensor([8.0, 8.0, 2.0, 7.0])
+    ctx = dict(
+        torch=torch,
+        self=obj,
+        cmd=action * scales,
+        last_cmd=before * scales,
+        state=state,
+        QuadrotorState=NS(full_state=[]),
+        ru=NS(quat2euler=lambda q: q),
+    )
+    statements(node, 318, 347, ctx)
+    ctx["base_rewards"] = ctx["rewards"]
+    digest = "f2dabddd25249ce1ec2f1e736e68e92802ae4db8a791cf116f53726313ccd1db"
+    node = nodes("torch_control/tasks/track", digest, "get_reward")
+    statements(node, 155, 172, ctx)
+    safe = function(nodes("torch_control/tasks/track", digest, "check_safety_constraints"))
+    return dict(**arrays, reward=sum(ctx["base_rewards"].values()), done=~safe(obj, state))
 
 
 if __name__ == "__main__":
-    main()
+    x = {**scorer(), **paths()}
+    np.savez_compressed(Path("outputs/reference.npz"), **{k: np.asarray(t) for k, t in x.items()})
+    print(torch.__version__, N, "cases")

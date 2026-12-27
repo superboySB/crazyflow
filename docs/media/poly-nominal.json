@@ -1,0 +1,14 @@
+{
+  "name": "poly",
+  "level": "nominal",
+  "actor": "bptt-8192-89",
+  "forecast": false,
+  "seed": 86214,
+  "n": 256,
+  "index": 9,
+  "wind": 0.0,
+  "delay": 0,
+  "mass": 43.400001525878906,
+  "error": 0.013935855589807034,
+  "baseline_error": 0.019223550334572792
+}

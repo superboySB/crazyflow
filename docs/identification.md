@@ -5,12 +5,12 @@
 在仓库根目录执行 `./dani setup`。复现[任务手册](../README.md)里的仿真结果可直接使用默认表。以下步骤都通过 Docker 在 CPU 上执行。
 
 - 没有硬件时，先到第 6 节跑两套合成数据检查。
-- 更换电池、电机、桨或安装附件后，按第 4 节记录装机质量、惯量和机械 RPM。飞行日志必须排除击球、碰撞等外部冲量。
+- 更换电池、电机、桨或安装附件后，按第 4 节记录装机质量、惯量和机械 RPM。飞行日志必须排除碰撞等外部冲量。
 - 需要闭环姿态和阻力诊断时，按第 5 节另采位置、姿态和指令。闭环模型与第一性原理动力学的参数含义不同。
 
 ## 2. 机体物理与控制器
 
-V 为 [vehicle.toml](../config/vehicle.toml) 的 `[cf21B_500]` 表，包含 12 项物理字段。C 为 [controller.toml](../config/controller.toml)，包含姿态和分配两张表。颠球任务使用总推力与机体系角速度指令。Crazyflow 的 `body_rate2force_torque` 使用 C 的 `[attitude]` 参数表，`force_torque2rotor_vel` 使用 `[force_torque]`。
+V 为 [vehicle.toml](../config/vehicle.toml) 的 `[cf21B_500]` 表，包含 12 项物理字段。C 为 [controller.toml](../config/controller.toml)，包含姿态和分配两张表。轨迹跟踪任务使用总推力与机体系角速度指令。Crazyflow 的 `body_rate2force_torque` 使用 C 的 `[attitude]` 参数表，`force_torque2rotor_vel` 使用 `[force_torque]`。
 
 物理参数沿用 `Dynamics.first_principles / Drone.cf21B_500` 和全局重力。基准表在 `config/dynamics/first_principles/params.toml` 和 `config/dynamics/params.toml`，由惯量 J 计算逆矩阵。控制器默认值来自 `config/control/mellinger/params.toml`。见[参数校验](../crazyflow/calibration.py)及[底层控制](../crazyflow/control/mellinger/control.py)。
 

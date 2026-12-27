@@ -1,0 +1,14 @@
+{
+  "name": "star",
+  "level": "stress",
+  "actor": "bptt-8192-89",
+  "forecast": false,
+  "seed": 86214,
+  "n": 256,
+  "index": 245,
+  "wind": 3.739908501997478,
+  "delay": 40,
+  "mass": 45.08366775512695,
+  "error": 0.06554228067398071,
+  "baseline_error": 0.18382129073143005
+}

@@ -1,0 +1,21 @@
+{
+  "verb": "train",
+  "method": "imc",
+  "level": "mixed",
+  "aim": 2.0,
+  "lag_ms": null,
+  "envs": 8192,
+  "steps": 2048,
+  "seed": 17,
+  "lr": null,
+  "check": 128,
+  "init": null,
+  "out": "outputs/imc-8192-17aim",
+  "model_params": "config/vehicle.toml",
+  "controller_params": "config/controller.toml",
+  "device": "NVIDIA GeForce RTX 4070 Ti SUPER",
+  "jax": "0.12.0.1",
+  "task": "NeuralIMC",
+  "samples": 838860800,
+  "window": 50
+}
