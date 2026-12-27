@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>FlightBench · Crazyflow 飞行对照</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#091321;--panel:#112338;--line:#29435b;--ink:#ecf5fb;--sub:#9db7cd;--a:#51e1c1;--b:#ffc666;--fail:#ff866b}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,"PingFang SC","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1170px;padding:24px;margin:auto}
+header,.row,.control,.toolbar,.readouts,.keys,footer{display:flex;align-items:center;gap:12px}
+header{margin-bottom:22px}.logo{display:grid;place-items:center;background:var(--a);color:var(--bg);font-size:22px;font-weight:800;width:46px;height:46px;border-radius:13px}
+h1,h2,p{margin:0}h1{font-size:22px}h2{font-size:17px}small,p,footer{color:var(--sub);font-size:13px}
+select,button{font:inherit;border:1px solid var(--line);border-radius:8px;color:inherit;background:#0b1d2f;padding:7px 12px;min-height:38px;cursor:pointer}
+button:hover,select:hover{border-color:var(--a)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid white}
+.toolbar{margin:16px 0;flex-wrap:wrap}.toolbar label{display:flex;align-items:center;gap:10px}
+.toolbar p{margin-left:auto}#tip{margin:0 0 12px}
+.panel{background:var(--panel);border:1px solid var(--line);padding:16px;border-radius:14px;min-width:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#left{--accent:var(--a)}#right{--accent:var(--b)}
+.row{justify-content:space-between;flex-wrap:wrap;gap:7px}
+.row select{font-weight:700;border-color:var(--accent);color:var(--accent);max-width:100%}
+.status{color:var(--accent);font-size:14px;font-weight:700}.status.fail{color:var(--fail)}
+canvas{width:100%;height:auto;display:block}.map{aspect-ratio:1.15;margin:10px auto 4px;max-height:445px;border-radius:8px}
+.readouts{justify-content:space-between;gap:4px;margin:10px 0}
+.readouts span{font-size:12px;color:var(--sub)}.readouts b{display:block;font-size:19px;color:var(--ink);font-weight:640}
+.rates{padding:8px 0 0;border-top:1px solid var(--line)}
+.rates b{color:var(--accent)}
+.control{padding:12px 16px;gap:10px;margin:14px 0;position:sticky;top:6px;z-index:1;box-shadow:0 8px 15px #09132166}
+#play{font-weight:bold;background:var(--a);color:var(--bg);min-width:90px}
+#scrub{flex:1;min-width:30px;accent-color:var(--a);cursor:pointer}
+#clock{font:15px ui-monospace,monospace;white-space:nowrap}
+#speed{aspect-ratio:7;margin-top:10px;cursor:crosshair}
+.stack{margin-top:14px}.keys{gap:15px;flex-wrap:wrap}
+.a{color:var(--a)}.b{color:var(--b)}.keys b{font-size:13px}
+.scroll{overflow-x:auto;margin-top:14px}
+table{border-collapse:collapse;text-align:center;width:100%;white-space:nowrap;font-size:13px}
+th,td{padding:4px}
+th:first-child{background:var(--panel);position:sticky;left:0;text-align:left;min-width:126px}
+td button{min-width:55px;width:100%;border-color:transparent;font-size:13px;padding:3px 6px;min-height:32px}
+td.picked button{border-color:var(--ink)}
+td button:hover{box-shadow:inset 0 0 0 1px white}
+footer{margin-top:14px}
+@media(max-width:740px){
+main{padding:12px}.panel{padding:10px}.grid,.control{gap:8px}.row select{font-size:14px}.toolbar p{margin-left:0}
+.toolbar label{gap:5px;flex:1;font-size:13px}.toolbar select{padding:6px;font-size:13px;flex:1}
+h1{font-size:19px}.control{flex-wrap:wrap}.control button,.control select{padding:5px 8px;font-size:14px}
+#play{min-width:68px}#clock{margin-left:auto;font-size:14px}#scrub{order:5;flex-basis:100%}
+.readouts{display:grid;grid-template-columns:1fr 1fr;gap:5px 2px}.readouts b{font-size:16px}
+.rates{font-size:12px}.map{aspect-ratio:.97}.status{font-size:13px}
+#speed{aspect-ratio:3.3}.keys{gap:8px}
+}
+@media(max-width:430px){main{padding:9px}.grid{gap:6px}.panel{padding:8px}.row select{padding:3px;font-size:12px}.readouts span{font-size:11px}.readouts b{font-size:15px}.toolbar{gap:6px}.toolbar label{gap:4px}.toolbar select{max-width:126px}}
+</style>
+<main>
+<header><div class="logo">FB</div><div><h1>FlightBench 飞行对照</h1><small>Crazyflow · Crazyflie CF21B · 500 Hz</small></div></header>
+<div class="toolbar">
+<label>航线<select id="course"></select></label>
+<label>扰动<select id="domain"></select></label>
+<p id="sample"></p>
+</div>
+<p id="tip"></p>
+<div class="control panel">
+<button id="play">▶ 播放</button>
+<button id="reset" title="回到起飞时刻">归零</button>
+<input id="scrub" type="range" min="0" step="1" value="0" aria-label="飞行时间">
+<span id="clock"></span>
+<select id="rate" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
+</div>
+<div class="grid">
+<section class="panel" id="left"></section>
+<section class="panel" id="right"></section>
+</div>
+<section class="panel stack">
+<div class="row"><h2>速度 · m/s</h2><div class="keys"><b class="a" id="labelA"></b><b class="b" id="labelB"></b></div></div>
+<canvas id="speed" aria-label="速度随时间变化，点击可跳转"></canvas>
+<p>点击图中任意时刻跳转。两架次共用起飞时刻，先结束的一侧停在末帧。</p>
+</section>
+<section class="panel stack">
+<div class="row"><h2 id="head"></h2><p>点击任一格切换左侧方法与航线</p></div>
+<div class="scroll"><table id="table"></table></div>
+<p id="note"></p>
+</section>
+<footer>俯视图将 0.20 m 以上的表面点投影至地面，障碍与航线重叠时可能存在高度差。金色编号为顺序航点，网格间隔 5 m。轨迹按 25 Hz 和结束帧抽样，末帧向上取整至 10 ms。点距指机体中心至最近三维表面点，低于 0.15 m 判为触碰。最终判定使用 500 Hz 轨迹。</footer>
+</main>
+<script>
+"use strict";
+const data=__PAYLOAD__;
+const $=id=>document.getElementById(id), names=Object.keys(data.runs), scenarios={"nominal":"标称","launch":"起飞偏差","gust":"阵风","storm":"强扰动"};
+const descriptions={"nominal":"标称机体和初态，无风。","launch":"起点各轴 ±0.15 m，滚转与俯仰 ±0.09 rad，偏航 ±0.10 rad。","gust":"起飞偏差叠加水平稳态风 ±0.55、阵风 ±0.30 m/s² 和质量 ±2.5%。","storm":"起点各轴 ±0.22 m，水平稳态风 ±1.05、阵风 ±0.65 m/s² 和质量 ±5.5%。"};
+const palette=["#51e1c1","#ffc666"];
+const images=data.maps.map(m=>{const img=new Image();img.src="data:image/png;base64,"+m.image;return img});
+const options=(node,items,initial)=>{for(const [k,label] of items)node.add(new Option(label,k));node.value=initial};
+options($("course"),data.cases.map((c,i)=>[i,c.name]),7);
+options($("domain"),Object.entries(scenarios),"gust");
+$("sample").textContent="第 1 架次 · 学习方法用种子 "+data.seed;
+const sides=["left","right"].map((id,i)=>{
+ const el=$(id);
+ el.innerHTML='<div class="row"><select aria-label="'+(i?"右侧":"左侧")+'方法"></select><span class="status"></span></div><canvas class="map" aria-label="航线俯视图"></canvas><div class="readouts">'+["速度 m/s","高度 m","点距 m","已过航点"].map(x=>'<span>'+x+'<b>—</b></span>').join("")+'</div><p class="rates"></p>';
+ const select=el.querySelector("select"),want=names.includes("center_guard")?(i?"transfer":"center_guard"):(i?"fixed5":"robust");
+ options(select,names.map(k=>[k,data.runs[k].label]),names.includes(want)?want:names[i%names.length]);
+ return {select,status:el.querySelector(".status"),values:el.querySelectorAll(".readouts b"),rates:el.querySelector(".rates"),canvas:el.querySelector("canvas"),color:palette[i]};
+});
+const course=() => +$("course").value, domain=()=>$("domain").value;
+const sum=v=>v.reduce((a,b)=>a+b,0);
+const ratio=v=>sum(v)/(v.length*data.domains[domain()]);
+const percentage=x=>(100*x).toFixed(x===1||x===0?0:1)+"%";
+const integer=n=>Math.round(n);
+function decode(b64){
+ const raw=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)),view=new DataView(raw.buffer),rows=[];
+ for(let n=0;n<raw.length;n+=12){
+  const row=[];for(let i=0;i<6;i++)row.push(view.getInt16(n+2*i,true)/(i?1000:1));
+  rows.push(row);
+ }
+ return rows;
+}
+function context(canvas){
+ const rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height,d=window.devicePixelRatio||1;
+ const W=integer(w*d),H=integer(h*d);
+ if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
+ const g=canvas.getContext("2d");
+ g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+ return {g,w,h};
+}
+function path(g,x,y,a,b,color,width){
+ g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(x,y);g.lineTo(a,b);g.stroke();
+}
+function dot(g,x,y,r,fill,stroke,width=1){
+ g.fillStyle=fill;g.strokeStyle=stroke;g.lineWidth=width;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();g.stroke();
+}
+function map(s,tick){
+ const {g,w,h}=context(s.canvas),c=data.cases[course()],im=images[c.map];
+ const [[x0,y0],[x1,y1]]=data.maps[c.map].bounds;
+ const factor=Math.min((w-12)/(x1-x0),(h-12)/(y1-y0));
+ const X=x=>w*.5+(x-(x1+x0)*.5)*factor,Y=y=>h*.5-(y-(y1+y0)*.5)*factor;
+ const idx=Math.min(s.rows.length-1,Math.floor(tick/20));
+ const end=tick>=s.flight.time,j=end?s.rows.length-1:idx,r=s.rows[j];
+ if(im.complete&&im.naturalWidth)g.drawImage(im,X(x0),Y(y1),X(x1)-X(x0),Y(y0)-Y(y1));
+ for(let v=-15;v<=15;v+=5){
+  if(v>x0&&v<x1)path(g,X(v),Y(y0),X(v),Y(y1),"#7194ac2d",1);
+  if(v>y0&&v<y1)path(g,X(x0),Y(v),X(x1),Y(v),"#7194ac2d",1);
+ }
+ const count=s.flight.ticks.filter(t=>t<=tick).length;
+ c.gates.forEach(([x,y],i)=>{
+  const rad=Math.max(6,Math.min(10,factor*.58)),color=count>i?"#51e1c1":"#ffc666";
+  dot(g,X(x),Y(y),rad,"#091321",color,1.7);
+  g.font="bold "+(rad+2)+"px system-ui";g.textAlign="center";g.textBaseline="middle";g.fillStyle=color;g.fillText(i+1,X(x),Y(y));
+ });
+ g.strokeStyle=s.color;g.lineWidth=w<270?1.8:2.8;g.lineJoin="round";g.beginPath();
+ for(let i=0;i<=j;i++){const p=s.rows[i];g.lineTo(X(p[1]),Y(p[2]))}
+ g.stroke();
+ const failed=end&&s.flight.status!=="逐门完成";
+ dot(g,X(s.rows[0][1]),Y(s.rows[0][2]),3,"#091321","#a6c6db");
+ dot(g,X(r[1]),Y(r[2]),w<270?3.6:5.2,failed?"#ff866b":s.color,"white",1.5);
+ const stats=[r[4].toFixed(2),r[3].toFixed(2),r[5].toFixed(2),count+" / "+c.gates.length];
+ s.values.forEach((el,k)=>el.textContent=stats[k]);
+ s.status.textContent=end?s.flight.status+" · "+(s.flight.time/500).toFixed(2)+" s":tick?"飞行中":"准备起飞";
+ s.status.classList.toggle("fail",failed);
+}
+let total=0,tick=0,running=false,last=0,frame=0;
+function plot(){
+ const {g,w,h}=context($("speed")),X=t=>32+(w-46)*t/total,Y=v=>h-22-(h-34)*v/8;
+ g.font="11px system-ui";g.fillStyle="#9db7cd";g.textAlign="right";g.textBaseline="middle";
+ for(let y=0;y<=8;y+=2){path(g,32,Y(y),w-14,Y(y),"#29435b",1);g.fillText(y,23,Y(y))}
+ g.textAlign="center";
+ const interval=w<500?Math.ceil(total/2000):Math.ceil(total/4200);
+ for(let x=0;x<total/500;x+=interval)g.fillText(x+"s",X(x*500),h-9);
+ for(const s of sides){
+  g.beginPath();g.strokeStyle=s.color;g.lineWidth=2.2;
+  for(const r of s.rows){const t=Math.min(r[0]*5,s.flight.time);if(t>tick)break;g.lineTo(X(t),Y(r[4]))}
+  g.stroke();
+ }
+ path(g,X(tick),9,X(tick),h-20,"#ecf5fb",1.1);
+}
+function draw(){
+ $("scrub").value=tick;$("clock").textContent=(tick/500).toFixed(2)+" / "+(total/500).toFixed(2)+" s";
+ for(const s of sides)map(s,tick);
+ plot();
+}
+function compare(){
+ const n=data.domains[domain()];
+ $("head").textContent=scenarios[domain()]+" · 逐门成功率";
+ $("note").textContent="每条航线每种子 "+n+" 架次。学习方法合并种子 "+data.seeds.join("、")+"，固定算法仅运行一组。页面上方展示每组的首架次。";
+ const table=$("table");table.replaceChildren();
+ const header=table.insertRow();
+ for(const name of ["方法",...data.cases.map(c=>c.name),"合计"]){const th=document.createElement("th");th.textContent=name;header.append(th)}
+ for(const k of names){
+  const row=table.insertRow(),th=document.createElement("th"),d=data.runs[k];
+  th.textContent=d.label;
+  if(sides[0].select.value===k)th.className="a";else if(sides[1].select.value===k)th.className="b";
+  row.append(th);
+  const cells=d.domains[domain()].map(f=>f.wins);
+  cells.forEach((wins,i)=>{
+   const td=row.insertCell(),btn=document.createElement("button"),r=ratio(wins);
+   btn.textContent=percentage(r);
+   btn.title=d.label+" · "+data.cases[i].name+" · "+sum(wins)+"/"+(n*wins.length);
+   btn.style.background=r>=.99?"#185049":r>=.8?"#294359":r>=.5?"#68482f":"#703a3d";
+   if(sides.some(s=>s.select.value===k)&&i===course())td.className="picked";
+   btn.onclick=()=>{sides[0].select.value=k;$("course").value=i;init();window.scrollTo({top:0,behavior:"smooth"})};
+   td.append(btn);
+  });
+  row.insertCell().textContent=percentage(sum(cells.map(ratio))/cells.length);
+ }
+}
+function pause(){cancelAnimationFrame(frame);running=false;$("play").textContent="▶ 播放"}
+function advance(now){
+ if(!running)return;
+ tick=Math.min(total,tick+(now-last)*.5*+$("rate").value);last=now;
+ draw();if(tick>=total)pause();else frame=requestAnimationFrame(advance);
+}
+function toggle(){
+ if(running){pause();return}
+ if(tick>=total)tick=0;
+ running=true;last=performance.now();$("play").textContent="Ⅱ 暂停";frame=requestAnimationFrame(advance);
+}
+function init(){
+ pause();tick=0;$("tip").textContent=descriptions[domain()];
+ sides.forEach((s,i)=>{
+  const run=data.runs[s.select.value];s.flight=run.domains[domain()][course()];
+  s.rows=decode(s.flight.frames);
+  const v=s.flight.wins,n=data.domains[domain()];
+  s.rates.replaceChildren("逐门 ");
+  const b=document.createElement("b");b.textContent=percentage(ratio(v))+" · "+sum(v)+"/"+(n*v.length);s.rates.append(b);
+  if(run.trained)s.rates.append("　各种子 "+v.map(x=>x+"/"+n).join(" · "));
+  $(i?"labelB":"labelA").textContent=run.label;
+ });
+ total=Math.max(...sides.map(s=>s.flight.time));$("scrub").max=total;compare();draw();
+}
+for(const e of [$("course"),$("domain"),...sides.map(s=>s.select)])e.onchange=init;
+$("play").onclick=toggle;
+$("reset").onclick=()=>{pause();tick=0;draw()};
+$("scrub").oninput=e=>{pause();tick=+e.target.value;draw()};
+$("speed").onclick=e=>{pause();const rect=e.target.getBoundingClientRect();tick=total*Math.max(0,Math.min(1,(e.clientX-rect.left-32)/(rect.width-46)));draw()};
+document.onkeydown=e=>{if(e.code==="Space"&&!["SELECT","BUTTON","INPUT"].includes(e.target.tagName)){e.preventDefault();toggle()}};
+window.onresize=draw;
+init();
+images.forEach(im=>im.onload=draw);
+</script>
+</html>

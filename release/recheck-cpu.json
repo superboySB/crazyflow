@@ -1,0 +1,621 @@
+{
+  "jax": "0.12.0.1",
+  "device": "cpu",
+  "results": {
+    "route_11_best": {
+      "step": 550,
+      "samples": 512,
+      "stored": 35.14430618286133,
+      "quality": 35.14385223388672,
+      "stored_successes": 512,
+      "successes": 512,
+      "cases": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "quality_delta": -0.000453948974609375
+    },
+    "route_29_best": {
+      "step": 150,
+      "samples": 512,
+      "stored": 34.49397277832031,
+      "quality": 34.49363327026367,
+      "stored_successes": 512,
+      "successes": 512,
+      "cases": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "quality_delta": -0.000339508056640625
+    },
+    "route_47_best": {
+      "step": 1050,
+      "samples": 512,
+      "stored": 35.196712493896484,
+      "quality": 35.19642639160156,
+      "stored_successes": 512,
+      "successes": 512,
+      "cases": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "quality_delta": -0.000286102294921875
+    },
+    "small_11_best": {
+      "step": 450,
+      "samples": 512,
+      "stored": 35.15106964111328,
+      "quality": 35.150997161865234,
+      "stored_successes": 512,
+      "successes": 512,
+      "cases": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "quality_delta": -7.2479248046875e-05
+    },
+    "small_29_best": {
+      "step": 150,
+      "samples": 512,
+      "stored": 33.92536163330078,
+      "quality": 33.925357818603516,
+      "stored_successes": 497,
+      "successes": 497,
+      "cases": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.765625
+      ],
+      "quality_delta": -3.814697265625e-06
+    },
+    "small_47_best": {
+      "step": 450,
+      "samples": 512,
+      "stored": 35.15000915527344,
+      "quality": 35.15000915527344,
+      "stored_successes": 512,
+      "successes": 512,
+      "cases": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "quality_delta": 0.0
+    },
+    "robust_11_best": {
+      "step": 1150,
+      "samples": 512,
+      "stored": 35.1374397277832,
+      "quality": 35.13735580444336,
+      "stored_successes": 512,
+      "successes": 512,
+      "cases": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "quality_delta": -8.392333984375e-05
+    },
+    "robust_29_best": {
+      "step": 1000,
+      "samples": 512,
+      "stored": 35.15914535522461,
+      "quality": 35.15914535522461,
+      "stored_successes": 512,
+      "successes": 512,
+      "cases": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "quality_delta": 0.0
+    },
+    "robust_47_best": {
+      "step": 850,
+      "samples": 512,
+      "stored": 35.147335052490234,
+      "quality": 35.14741897583008,
+      "stored_successes": 512,
+      "successes": 512,
+      "cases": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "quality_delta": 8.392333984375e-05
+    },
+    "depth_11_best": {
+      "step": 1000,
+      "samples": 512,
+      "stored": 35.001644134521484,
+      "quality": 35.001434326171875,
+      "stored_successes": 510,
+      "successes": 510,
+      "cases": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.96875
+      ],
+      "quality_delta": -0.000209808349609375
+    },
+    "depth_29_best": {
+      "step": 450,
+      "samples": 512,
+      "stored": 35.09424591064453,
+      "quality": 35.09424591064453,
+      "stored_successes": 512,
+      "successes": 512,
+      "cases": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "quality_delta": 0.0
+    },
+    "depth_47_best": {
+      "step": 1200,
+      "samples": 512,
+      "stored": 35.167510986328125,
+      "quality": 35.16722106933594,
+      "stored_successes": 512,
+      "successes": 512,
+      "cases": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "quality_delta": -0.0002899169921875
+    },
+    "transfer_11_best": {
+      "step": 1200,
+      "samples": 512,
+      "stored": 35.35611343383789,
+      "quality": 35.35594940185547,
+      "stored_successes": 512,
+      "successes": 512,
+      "cases": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "quality_delta": -0.000164031982421875
+    },
+    "transfer_29_best": {
+      "step": 700,
+      "samples": 512,
+      "stored": 35.34302520751953,
+      "quality": 35.3428955078125,
+      "stored_successes": 512,
+      "successes": 512,
+      "cases": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "quality_delta": -0.00012969970703125
+    },
+    "transfer_47_best": {
+      "step": 1200,
+      "samples": 512,
+      "stored": 35.33811569213867,
+      "quality": 35.33796310424805,
+      "stored_successes": 512,
+      "successes": 512,
+      "cases": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "quality_delta": -0.000152587890625
+    },
+    "vision_rl_11_best": {
+      "step": 1200,
+      "samples": 512,
+      "stored": 35.602012634277344,
+      "quality": 35.601619720458984,
+      "stored_successes": 512,
+      "successes": 512,
+      "cases": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "quality_delta": -0.000392913818359375
+    },
+    "vision_rl_29_best": {
+      "step": 1050,
+      "samples": 512,
+      "stored": 35.590511322021484,
+      "quality": 35.59050369262695,
+      "stored_successes": 512,
+      "successes": 512,
+      "cases": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "quality_delta": -7.62939453125e-06
+    },
+    "vision_rl_47_best": {
+      "step": 1200,
+      "samples": 512,
+      "stored": 35.57483673095703,
+      "quality": 35.57497787475586,
+      "stored_successes": 512,
+      "successes": 512,
+      "cases": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "quality_delta": 0.000141143798828125
+    },
+    "imu_rl_11_best": {
+      "step": 1100,
+      "samples": 512,
+      "stored": 35.63810729980469,
+      "quality": 35.63841247558594,
+      "stored_successes": 512,
+      "successes": 512,
+      "cases": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "quality_delta": 0.00030517578125
+    },
+    "imu_rl_29_best": {
+      "step": 850,
+      "samples": 512,
+      "stored": 35.64041519165039,
+      "quality": 35.640472412109375,
+      "stored_successes": 512,
+      "successes": 512,
+      "cases": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "quality_delta": 5.7220458984375e-05
+    },
+    "imu_rl_47_best": {
+      "step": 700,
+      "samples": 512,
+      "stored": 35.6178092956543,
+      "quality": 35.617584228515625,
+      "stored_successes": 512,
+      "successes": 512,
+      "cases": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "quality_delta": -0.000225067138671875
+    },
+    "vision_11_best": {
+      "step": 400,
+      "samples": 512,
+      "stored": 35.135536193847656,
+      "quality": 35.135169982910156,
+      "stored_successes": 512,
+      "successes": 512,
+      "cases": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "quality_delta": -0.0003662109375
+    },
+    "vision_11_bc": {
+      "step": 100,
+      "samples": 512,
+      "stored": 30.196863174438477,
+      "quality": 29.99188995361328,
+      "stored_successes": 441,
+      "successes": 438,
+      "cases": [
+        0.828125,
+        0.875,
+        0.5,
+        1.0,
+        0.8125,
+        1.0,
+        1.0,
+        0.828125
+      ],
+      "quality_delta": -0.2049732208251953
+    },
+    "vision_29_best": {
+      "step": 450,
+      "samples": 512,
+      "stored": 35.151702880859375,
+      "quality": 35.151031494140625,
+      "stored_successes": 512,
+      "successes": 512,
+      "cases": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "quality_delta": -0.00067138671875
+    },
+    "vision_29_bc": {
+      "step": 100,
+      "samples": 512,
+      "stored": 24.183609008789062,
+      "quality": 23.71154022216797,
+      "stored_successes": 352,
+      "successes": 345,
+      "cases": [
+        1.0,
+        0.6875,
+        0.046875,
+        1.0,
+        0.671875,
+        0.78125,
+        1.0,
+        0.203125
+      ],
+      "quality_delta": -0.47206878662109375
+    },
+    "vision_47_best": {
+      "step": 500,
+      "samples": 512,
+      "stored": 35.139320373535156,
+      "quality": 35.13925552368164,
+      "stored_successes": 512,
+      "successes": 512,
+      "cases": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "quality_delta": -6.4849853515625e-05
+    },
+    "vision_47_bc": {
+      "step": 50,
+      "samples": 512,
+      "stored": 22.747325897216797,
+      "quality": 22.750749588012695,
+      "stored_successes": 330,
+      "successes": 330,
+      "cases": [
+        1.0,
+        0.78125,
+        0.3125,
+        1.0,
+        0.953125,
+        0.3125,
+        0.765625,
+        0.03125
+      ],
+      "quality_delta": 0.0034236907958984375
+    },
+    "imu_11_best": {
+      "step": 250,
+      "samples": 512,
+      "stored": 35.140411376953125,
+      "quality": 35.1409912109375,
+      "stored_successes": 512,
+      "successes": 512,
+      "cases": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "quality_delta": 0.000579833984375
+    },
+    "imu_11_bc": {
+      "step": 50,
+      "samples": 512,
+      "stored": 25.070253372192383,
+      "quality": 25.003873825073242,
+      "stored_successes": 366,
+      "successes": 365,
+      "cases": [
+        0.984375,
+        0.734375,
+        0.28125,
+        1.0,
+        0.09375,
+        0.984375,
+        1.0,
+        0.625
+      ],
+      "quality_delta": -0.06637954711914062
+    },
+    "imu_29_best": {
+      "step": 275,
+      "samples": 512,
+      "stored": 35.15602111816406,
+      "quality": 35.15602111816406,
+      "stored_successes": 512,
+      "successes": 512,
+      "cases": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "quality_delta": 0.0
+    },
+    "imu_29_bc": {
+      "step": 100,
+      "samples": 512,
+      "stored": 28.663532257080078,
+      "quality": 28.666179656982422,
+      "stored_successes": 418,
+      "successes": 418,
+      "cases": [
+        0.9375,
+        0.625,
+        0.453125,
+        1.0,
+        0.984375,
+        0.9375,
+        1.0,
+        0.59375
+      ],
+      "quality_delta": 0.00264739990234375
+    },
+    "imu_47_best": {
+      "step": 475,
+      "samples": 512,
+      "stored": 35.144813537597656,
+      "quality": 35.145057678222656,
+      "stored_successes": 512,
+      "successes": 512,
+      "cases": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "quality_delta": 0.000244140625
+    },
+    "imu_47_bc": {
+      "step": 100,
+      "samples": 512,
+      "stored": 29.30831527709961,
+      "quality": 29.379371643066406,
+      "stored_successes": 427,
+      "successes": 428,
+      "cases": [
+        0.96875,
+        0.84375,
+        0.546875,
+        0.890625,
+        0.96875,
+        0.84375,
+        1.0,
+        0.625
+      ],
+      "quality_delta": 0.07105636596679688
+    }
+  }
+}

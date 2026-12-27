@@ -1,0 +1,75 @@
+{
+  "source": "https://raw.githubusercontent.com/thu-uav/FlightBench/af88801836c4a21c3e80f8a3e2182961afcb73a1/flightbench/script/bag_parser.py",
+  "sha256": "e35648e927bceea9c8f63b4f220460c68689ab0f771ffa977c4a44e8e40ac0c9",
+  "test_key": 1916477524,
+  "step": 550,
+  "route": {
+    "trials": 32,
+    "finishers": 31,
+    "finish_mismatches": 0,
+    "upstream_undefined_curvature": [],
+    "max_abs_error": {
+      "speed": 8.881784197001252e-15,
+      "length": 3.552713678800501e-14,
+      "curvature": 1.0400014183176154e-13,
+      "acc": 7.105427357601002e-15,
+      "jerk": 1.5631940186722204e-13
+    }
+  },
+  "fixed5": {
+    "trials": 32,
+    "finishers": 28,
+    "finish_mismatches": 0,
+    "upstream_undefined_curvature": [
+      {
+        "domain": "nominal",
+        "course": "forest-low",
+        "collinear": 7,
+        "port_curvature": 0.01287859944612201
+      },
+      {
+        "domain": "nominal",
+        "course": "forest-mid",
+        "collinear": 4,
+        "port_curvature": 0.017296430120760462
+      },
+      {
+        "domain": "nominal",
+        "course": "forest-high",
+        "collinear": 1,
+        "port_curvature": 0.02614871041709508
+      },
+      {
+        "domain": "launch",
+        "course": "forest-low",
+        "collinear": 8,
+        "port_curvature": 0.013200614739597178
+      },
+      {
+        "domain": "launch",
+        "course": "forest-mid",
+        "collinear": 3,
+        "port_curvature": 0.01830064540116805
+      },
+      {
+        "domain": "launch",
+        "course": "forest-high",
+        "collinear": 1,
+        "port_curvature": 0.02492875782487675
+      },
+      {
+        "domain": "gust",
+        "course": "forest-high",
+        "collinear": 1,
+        "port_curvature": 0.02848767210360623
+      }
+    ],
+    "max_abs_error": {
+      "speed": 9.769962616701378e-15,
+      "length": 7.105427357601002e-14,
+      "curvature": 5.890427035026846e-14,
+      "acc": 2.6645352591003757e-15,
+      "jerk": 3.552713678800501e-14
+    }
+  }
+}

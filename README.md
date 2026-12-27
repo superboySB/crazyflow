@@ -1,129 +1,178 @@
-# Crazyflow · 单机连续颠球
+# FlightBench × Crazyflow
 
-[**看完整回合**](docs/media/nominal.mp4) · [变向风](docs/media/gust.mp4) · [速度延迟](docs/media/lag.mp4) · [最终权重](release/tune/best.npz) · [TensorBoard](release/tune/tensorboard) · [参数辨识](docs/identification.md)
+**一架 Crazyflie，八条航线。** 用 [THU-UAV FlightBench](https://github.com/thu-uav/FlightBench/tree/af88801836c4a21c3e80f8a3e2182961afcb73a1) 发布的森林、迷宫和多航点场景，比较按参考路线飞行、从教师学习和预先规划轨迹三种做法。飞行由 Crazyflow 原生 `cf21B_500` 机体和姿态控制器以 500 Hz 仿真，MuJoCo 离屏回放。
 
-Crazyflie 在空中用机背的圆拍接住下落的球，调整落点和反弹高度，持续颠球 10 秒。使用官方 **cf21B_500** 第一性原理动力学，4.72 g 轻球在标准组成功 **1,007/1,024**，有变向风时成功 **993/1,024**。
+[下载离线飞行对照页](docs/media/explorer.html) · [Docker 全流程](docs/docker.md) · [方法和评测协议](docs/method.md) · [全部结果](docs/results.md) · [参数辨识](docs/identification.md)
 
-**沿用上游的 47.2 g 球时，连续颠球没有成功，0/1,024。** 机体与原球合计重约 0.889 N，超过默认四电机 0.800 N 的总推力上限。这里把主实验球重改成十分之一，保留球径、接球几何、回合规则、机体参数和碰撞反冲。原球仿真结果和[失败慢放](docs/media/original.mp4)单独保留。所有结果均为仿真。
+![路线 PPO 在阵风下依次通过 racing-mid 的四个航点](docs/media/route_11-gust-racing-mid.gif)
 
-[![机背圆拍颠球，左侧为全景，右侧为随动镜头和实时高度](docs/media/preview.gif)](docs/media/nominal.mp4)
+上图为 `racing-mid` 的首个阵风样本，路线 PPO 在 **7.63 秒**内按顺序通过全部四个航点。同一初态下，[固定 5 m/s](docs/media/fixed5-gust-racing-mid.mp4) 在 4.232 秒触碰障碍。[观看完整成功视频](docs/media/route_11-gust-racing-mid.mp4)。
 
-## 测了哪些情况
+## 先复现一段飞行
 
-下表和视频使用 RTX 4070 Ti SUPER 的 GPU 评测轨迹。每组均从相同测试种子 271828 采样 1,024 个回合。**成功**要求 10 秒内没有提前终止，至少 10 次有效击球，且每次均有对应的实际物理冲量。所有提前失败都进入分母。上游评测要求距前次检出击球严格大于 35 步，即至少 0.72 秒。10 次的汇总门槛由本分支设定。
-
-| 点击看 MuJoCo 回放 | BPTT 成功数 | 整回合微调后 | 微调后飞满 10 s | 平均有效击球 | 录像中有效击球 |
-|---|---:|---:|---:|---:|---:|
-| [标准落球](docs/media/nominal.mp4) | 1,000 | **1,007 · 98.34%** | 1,007 | 12.28 | 13 |
-| [恢复系数随机](docs/media/elastic.mp4) | 982 | **994 · 97.07%** | 1,010 | 12.21 | 12 |
-| [变向风、抛球和机重扰动](docs/media/gust.mp4) | 975 | **993 · 96.97%** | 1,007 | 12.15 | 12 |
-| [速度晚到 20 ms](docs/media/lag.mp4) | 878 | **983 · 96.00%** | 1,011 | 11.05 | 11 |
-| [47.2 g 原球](docs/media/original.mp4) | 0 | **0 · 0%** | 0 | 1.00 | 1 |
-
-表中记录的是生成录像的那次评测。同一 GPU、同一权重和种子下，重新编译后延迟组出现过 **983 和 987** 两种成功计数，另外四组成功数一致。三次 CPU 复测按表中顺序分别有 **1,006、991、995、987、0** 局成功。浮点运算的细微差异会在连续接触中累积，可能改变击球间隔是否达标。
-
-[微调前数据](release/scores.json)和[微调后数据及质量扫描](release/tune/scores.json)保存了计数直方图、得分、提前失败情况和顶点达标次数。五组录像统一取各自的第 0 号回合。标准速度回放逐帧对应 50 Hz 策略轨迹。原球回合在约 0.6 秒后结束，按 0.2 倍速回放并停留 1 秒。左侧绿色高度带标出球心目标顶点区间 1.60–1.85 m，右侧橙线为球高，青线为机体高度，短竖线标记有效击球。
-
-- 标准组球的恢复系数为 0.80。随机组按回合在 0.70–1.00 均匀采样，策略从观测估计恢复系数。
-- 变向风组叠加随机恢复系数、机重 ±1%、球的两轴初速度各 ±0.08 m/s。机体受额外加速度，水平每轴 ±0.25 m/s²，竖直 ±0.12 m/s²，在第 160、325 步反向。延迟组使用标准球，机体与球速晚一帧到达。
-- 名义场景下将球重依次改成 1、2.7、4.72、5、7、10、15、47.2 g，成功数依次为 1,024、1,024、1,007、1,004、988、0、0、0。10 g 组仍有 943 次飞满时限，但反弹过密，平均只计 1.05 次有效击球。质量扫描只改变已知球重和相应的质量比，网络保持冻结。
-
-## 1 · 用 Docker 配置
-
-在 Linux x86_64 主机上使用已有 Docker 和 Bash。自动模式优先尝试 NVIDIA GPU，需要宿主已有可供 Docker 访问的显卡。纯 CPU 可以运行全部流程，长训耗时更长。Python、CUDA 用户态库、JAX、MuJoCo、FFmpeg 与 TensorBoard 均在容器内。无需宿主 Python 环境、显示器、Isaac Sim、Isaac Lab 或外部训练账号。
-
-以下命令从空目录开始，用 Docker 获取本分支。宿主无需安装 Git。已有代码时直接在仓库根目录执行 `./dani setup` 和 `./dani test`。
+选择 `thu-flightbench` 分支并下载 ZIP，在仓库根目录执行。宿主需要可用的 Docker 和 Bash，CPU 可完成下列步骤。Python、仿真器、渲染库、训练和评测工具随镜像安装。初次构建和下载官方地图需要网络。
 
 ```bash
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" -w /work alpine/git@sha256:9715cfe170c5ace9f686bf65e325bca30296b8ad7ba20a910e4db2df17a224d5 \
-  clone --depth 1 --single-branch --branch dani-juggle https://github.com/superboySB/crazyflow.git dani-juggle
-cd dani-juggle
-./dani setup
+CF_DEVICE=cpu ./dani setup
+CF_DEVICE=cpu ./dani maps
 ./dani test
+
+CF_DEVICE=cpu ./dani evaluate --policies route fixed5 --seeds 11 --out outputs/pair
+CF_DEVICE=cpu ./dani play --scores outputs/pair --run route_11 --cases racing-mid --gif
+CF_DEVICE=cpu ./dani explore --scores outputs/pair --out outputs/pair.html
 ```
 
-如需只构建 CPU 镜像，在上述命令前和后续操作中使用 `export CF_DEVICE=cpu`。指定 GPU 可用 `export CF_DEVICE=gpu CF_GPUS=device=0`。容器只写项目里的 `outputs/`，代码、机体表、随附权重和日志都以只读方式挂载。首次下载依赖需要联网。
+打开 `outputs/movies/route_11-gust-racing-mid.mp4` 或 `outputs/pair.html`。如果只想对照结果，直接下载本页的离线 HTML，保存为文件后在桌面或手机浏览器打开。可选两种方法、八条航线和四组扰动，拖动共用时间轴或点击速度图，查看过门、点距与失败时间。网页顶部显示第一架次，底部表格汇总全部种子和架次。
 
-## 2 · 用随附权重评测和录制
+## 主要结果
+
+**八条已知航线中，深度残差 PPO 在 3336 架次正式测试中全部逐门完成，阵风条件下平均飞行速度为 6.06 m/s。** 状态残差 PPO 稍快，强扰动下有一次触碰。两者都不读取预先规划的参考路线，但训练时由可读取路线的鲁棒 PPO 提供教师标签。
+
+| 方法 | 阵风逐门 | 强扰动逐门 | 阵风速度 m/s | 阵风加加速度代价 m/s⁵ | 四组合计逐门 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 定速 3 m/s | 99.61% | 97.46% | 2.98 | 7.9 | 1097/1112 |
+| 定速 5 m/s | 87.11% | 85.55% | 4.75 | 9.1 | 961/1112 |
+| 曲率限速 | 100.00% | 100.00% | 5.00 | 21.4 | 1112/1112 |
+| B 样条 + 反馈 | 100.00% | 100.00% | 2.28 | 1.2 | 1112/1112 |
+| B 样条 + MPC | 100.00% | 100.00% | 2.26 | 2.8 | 1112/1112 |
+| 路线 PPO · 2048 环境 | 98.76% | 93.88% | 5.47 | 27.6 | 3223/3336 |
+| 路线 PPO · 8192 环境 | 99.93% | 95.38% | 5.32 | 37.7 | 3264/3336 |
+| 路线 + 深度 PPO | 99.67% | 93.75% | 5.54 | 37.7 | 3235/3336 |
+| 鲁棒 PPO | 100.00% | 99.87% | 5.55 | 35.2 | 3334/3336 |
+| 半数航线 PPO | 75.59% | 76.50% | 5.77 | 36.6 | 2534/3336 |
+| 深度 BC | 73.05% | 57.49% | 5.61 | 32.0 | 2219/3336 |
+| 深度 DAgger | 100.00% | 99.02% | 5.54 | 34.7 | 3321/3336 |
+| **深度残差 PPO** | **100.00%** | **100.00%** | **6.06** | **31.2** | **3336/3336** |
+| 状态 BC | 76.17% | 59.57% | 5.57 | 34.7 | 2330/3336 |
+| 状态 DAgger | 100.00% | 98.63% | 5.55 | 34.1 | 3315/3336 |
+| 状态残差 PPO | 100.00% | 99.93% | 6.11 | 33.1 | 3335/3336 |
+
+- **速度和运动平滑度有取舍。** 曲率限速和两种 B 样条方案也全程成功。B 样条的飞行速度低，单位路径长度上的加加速度平方积分小得多。只凭成功率无法区分这些方案。
+- **采集方式影响表现。** 相同训练预算下，路线 PPO 的 8192 环境组比 2048 环境组多完成 41 架次，但平均速度低 0.15 m/s。两组都在强扰动下出现失败。加大训练扰动、加强安全代价的鲁棒 PPO 只剩两次越界。
+- **学生需要在自己的轨迹上训练。** 只用教师轨迹做 BC，强扰动成功率不到 60%。加入学生偏离路线后的教师纠正，两组 DAgger 都达到 98% 以上。再以 PPO 修正动作后，两组速度都超过 6 m/s。最终两组只差一架次，不能据此认定增加深度传感器能普遍提高可靠性。
+
+正式测试使用与训练、选权和开发样本分离的随机种子。每个模型有 1112 架次，分别覆盖 8 个标称、80 个起点偏差、512 个阵风和 512 个强扰动样本。各方法使用相同的起点、风向、阵风相位和质量随机量。学习方法各用三个训练种子，固定算法各跑一组。16 种方法共 38 个模型或固定算法，合计 42,256 架次。相同样本用于配对比较，不能当成独立地图样本。
+
+**逐门成功**要求在 25.6 秒内按顺序进入每个 0.4 m 航点球，期间不越界，机体中心与原始三维点云的距离始终至少 0.15 m。每 2 ms 检查一次。另按上游解析器的 **1.5 m 终点**判定计算速度和运动代价。只到终点可能漏过中间航点，两套数据单独保留。
+
+![配对测试和九档风力扫描](docs/media/wind.png)
+
+**风更强时，给定路线的鲁棒 PPO 比深度残差 PPO 更可靠。** 另用 43,776 架次扫描九档风力。起点和质量使用强扰动分布，各档复用同一批起点，将恒定风和阵风幅度同时缩放。风力为强扰动的 2 倍时，鲁棒 PPO、深度残差 PPO、路线 PPO 的逐门成功率分别为 93.49%、89.97%、78.39%。增加到 3 倍时，三者分别降至 83.20%、61.20%、54.43%。这批样本独立于上表，1 倍风的结果也会略有差异。
+
+![运动代价与速度](docs/media/motion.png)
+
+[逐航线和逐种子结果](docs/results.md)还列出误差、配对双赢/双败、失败原因、在线耗时和离线规划开销。原版 `bag_parser.py` 在 64 架次上与本实现的终点判定完全一致。原脚本在 7 架次的共线三点处产生未定义曲率，其他可比指标的最大绝对误差小于 2 × 10⁻¹³。[查看核对记录](release/parity.json)。
+
+## 换一条没训练过的路线
+
+只用 0、1、3、6 号路线训练并选权，**已见四条在阵风中全部完成，留出的四条只完成 51.17%**。下表是正式测试中每条留出路线的失败率，三种子共 192 架次/路线/工况。
+
+| 留出路线 | 阵风失败率 | 强扰动失败率 |
+| --- | ---: | ---: |
+| forest-high | 0% | 0% |
+| maze-mid | 0% | 0% |
+| maze-high | 95.83% | 89.06% |
+| racing-mid | 99.48% | 98.96% |
+
+问题集中在两个需要连续过门的任务。随后做了一组**独立的事后诊断**。保持训练权重不变，使用另一批样本，分别限制目标速度和关闭横向、垂向偏移。单独改变其中一项都没有解决问题，两项同时使用时，四条留出路线在阵风下从 390/768 提升到 768/768，强扰动下从 420/768 提升到 768/768。
+
+纯手工曲率限速在同两组中也达到 256/256 和 255/256。两项干预已把动作约束得接近这个基线，不能把恢复效果解释为策略独立学会了陌生地图规划。[完整诊断表](docs/method.md#迁移失败后的独立诊断) · [离线并排回放](docs/media/guard.html) · [原策略](docs/media/transfer_11-gust-racing-mid.mp4) · [关闭偏移并限速](docs/media/center_guard_11-gust-racing-mid.mp4)
+
+## 延迟会改变结论
+
+![同一条迷宫路线，左侧高层指令延迟 80 ms，右侧增加一步预测](docs/media/delay.gif)
+
+两边都用同一条 B 样条、同一个 MPC 和 80 ms 的额外命令延迟。左侧在 4.28 秒撞上障碍。右侧用已经发出的命令和标称模型向前预测一个控制周期，13.624 秒完成两门。GIF 以 2.4 倍速播放，底部数字是八条航线合计结果。[原速无补偿](docs/media/mpc-lag80-maze-high.mp4) · [原速加预测](docs/media/mpc-lag80pred-maze-high.mp4)
+
+| 方法 | 无额外延迟 | 80 ms 延迟 | 80 ms 延迟和预测 |
+| --- | ---: | ---: | ---: |
+| B 样条 + 线性时变 MPC | 100% | 0.39% | 100% |
+| 曲率限速 | 100% | 100% | 100% |
+| 路线 PPO | 99.74% | 83.46% | 99.35% |
+| 鲁棒 PPO | 100% | 87.50% | 100% |
+| 深度 DAgger | 100% | 67.32% | 98.18% |
+
+该表采用另一批阵风样本，每模型每工况 256 架次。预测器可用当前电机转速和控制器历史，假定延迟已知，不读取真实风、质量偏差或未来深度。补偿还需额外的模型积分。[查看阻力、惯量与混合偏差测试](docs/shift.md)。
+
+## 多场景视频
+
+这些视频均使用每组的第一架次，学习方法取训练种子 11。黄色圆环标记航点，右上角显示点云投影和实际轨迹。背景障碍用点云柱体和盒体近似，计分直接查询三维原始点集。全部录像为仿真回放。
+
+| 航线 | 路线 PPO · 阵风 | 鲁棒 PPO · 强扰动 | 其他方法 |
+| --- | --- | --- | --- |
+| forest-low | [穿越稀疏林](docs/media/route_11-gust-forest-low.mp4) | | |
+| forest-mid | [斜穿林区](docs/media/route_11-gust-forest-mid.mp4) | | |
+| forest-high | [密林绕障](docs/media/route_11-gust-forest-high.mp4) | [强扰动](docs/media/robust_11-storm-forest-high.mp4) | |
+| maze-low | [单目标通道](docs/media/route_11-gust-maze-low.mp4) | | |
+| maze-mid | [复杂通道](docs/media/route_11-gust-maze-mid.mp4) | | |
+| maze-high | [双航点转向](docs/media/route_11-gust-maze-high.mp4) | [强扰动](docs/media/robust_11-storm-maze-high.mp4) | [B 样条 + MPC](docs/media/mpc-gust-maze-high.mp4) |
+| racing-low | [双门爬升](docs/media/route_11-gust-racing-low.mp4) | | |
+| racing-mid | [四门越墙](docs/media/route_11-gust-racing-mid.mp4) | [强扰动](docs/media/robust_11-storm-racing-mid.mp4) | [深度 DAgger](docs/media/vision_11-gust-racing-mid.mp4) · [深度残差 PPO](docs/media/vision_rl_11-storm-racing-mid.mp4) |
+
+## 结构与复现范围
+
+![地图、训练、控制器与物理层](docs/media/architecture.png)
+
+- **给定路线**。从上游拓扑生成平滑参考。比较定速、曲率限速、路线 PPO、增加深度的 PPO 和训练时加强安全代价与扰动的鲁棒 PPO。留出实验只用四条路线训练与验证，其余四条在测试时才提供给策略。
+- **不提供路线**。鲁棒 PPO 教师给学生标注指令。先做行为克隆，再用 DAgger 补充学生实际飞到的状态。学生可用完整状态估计、当前航点、终点和可选的 45 条深度射线。最后冻结学生，另训 PPO 修正加速度与航向。学生知道绝对坐标，并见过八条训练航线，其结果无法证明陌生地图自主避障。
+- **离线规划**。重建 [Fast-Planner 的 B 样条代价](https://github.com/thu-uav/benchmark_fast-planner/tree/6bcb4852131d93a35619a19ecb77c7a64d063e14)，比较反馈跟踪和参考 [bench_mpc](https://github.com/thu-uav/bench_mpc/tree/d09e8a9df17df5c30d50c998beb7392b39cc05b6) 的线性时变 MPC。两者都使用完整地图，离线规划耗时另列。
+
+上游任务、地图、顺序航点和主要指标都保留。这里重新实现了适配 Crazyflie 的控制算法，未移植整套 ROS 在线规划、原版 CTBR 控制、密集视觉或 Unity 碰撞系统。[协议对照](docs/method.md)列出八条路线坐标、TO/VO/AOL 难度、奖励与碰撞差异。不同机体和传感器的成绩不能直接与论文排行榜对比。
+
+## 长训、选权和并行规模
+
+![训练与验证曲线](docs/media/training.png)
+
+训练种子为 11、29、47。PPO 每种子用 1200 次更新、每次 262,144 个决策。主组同时推进 8192 架 × 32 步，低并行组同时推进 2048 架，在相同策略下连续收集四个 32 步片段。两组 GAE 窗长、样本量和优化次数一致，时间相关性不同。学生每种子用 4096 环境 × 32 步 × 500 轮。残差 PPO 在学生完成后单独训练，算总成本时还需计入教师和学生阶段。
+
+全部训练含七组 PPO 和两组 BC → DAgger，每组各跑三个训练种子，共收集 **6,999,244,800 次控制决策**。每次决策包含 40 步动力学积分。BC 的数据已计入学生训练，重复使用的教师权重不重复计算训练量。
+
+验证集固定 512 架次，选取 `30 × 逐门成功率 + 平均有效进度速度` 最高的检查点。BC 另在最初 100 次迭代内选权。验证碰撞采样为 50 Hz，正式测试按 500 Hz 复查原始点云。图中实线是三种子均值，阴影是极值范围。留出组的验证航线和其余组不同。
+
+我们重新加载了 27 份最佳权重和 6 份 BC 权重。[训练卡复测](release/recheck-gpu.json)的成功架次和验证分数与选权记录完全一致。[CPU 复测](release/recheck-cpu.json)中，27 份最佳权重的成功架次数都一致，分数最大绝对差为 0.000672。6 份 BC 权重中有 4 份的成功架次数发生变化，最大差异是深度 BC 种子 29 从 352/512 变为 345/512。正式测试和图表采用同一 CPU 的配对成绩，跨设备重新计算时应保留这项数值差异。
+
+![并行吞吐与相同预算的训练耗时](docs/media/scale.png)
+
+在单张 NVIDIA RTX PRO 5000 72GB Blackwell 上，8192 环境组每种子累计训练更新时间的中位数为 **91.47 秒**，2048 环境组为 **314.13 秒**，前者完成相同样本量约快 3.43 倍。这个时间含当次即时编译，不含验证和容器启动。完整流程还要依次训练教师、学生和残差策略。
+
+另一组[吞吐微基准](release/scale.json)从 128 扩到 32,768 个并行世界，每组预热三次，再同步计时 20 次 PPO 完整更新。每秒决策数从约 8.5 万增到 727 万，包含飞行动力学与 4 轮优化。这项测试随并行度一起增大每次更新的批量，不能据此推出训练效果更好。
+
+### 用发布权重完整复测
 
 ```bash
-./dani evaluate --sweep
-./dani play --preview
-```
+# CPU 运行正式评测、风力扫描、机体偏差、网页和报告
+./dani compare
+./dani gallery
 
-第一条命令读取[微调权重](release/tune/best.npz)，重跑五组回合及质量扫描，写入 `outputs/evaluation/scores.json`，另存每组第 0 号轨迹。第二条在容器里用 MuJoCo 离屏重放轨迹，写入 `outputs/videos/*.mp4` 和 `preview.gif`。飞行和冲量由 Crazyflow 与 JAX 求解，MuJoCo 负责双机位显示，不做第二次物理积分。只需看一个小批量样例时可运行以下命令。
-
-```bash
-./dani evaluate --suite gust --episodes 32 --episode 3 --out outputs/my-eval
-./dani play --suite gust --from-run outputs/my-eval --out outputs/my-video
-```
-
-要在 CPU 独立复核，可用以下命令对照上面的五组 CPU 计数。在本次 Linux x86-64 测试机上，两份干净的提交副本和一份 GitHub 下载副本生成的完整评分文件逐字节一致。其他硬件上优先对比每组计数和分布。
-
-```bash
-CF_DEVICE=cpu ./dani evaluate --sweep --out outputs/cpu
-CF_DEVICE=cpu ./dani python -c 'import json; print({k:v["success"] for k,v in json.load(open("outputs/cpu/scores.json"))["suites"].items()})'
-```
-
-按同一协议复核表中第一列基线。
-
-```bash
-./dani evaluate --weights release/best.npz --out outputs/baseline
-```
-
-## 3 · 核对机体和辨识参数
-
-复现表中默认值时保留 [vehicle.toml](config/vehicle.toml) 和 [controller.toml](config/controller.toml)。换电池、加装拍面后，参照[实物测量与辨识手册](docs/identification.md)及[参数字段表](config/README.md)更新装机质量、质心、惯量、力臂、电机推力与扭矩曲线。剔除触球和其他外力冲量片段，使用独立日志验证。
-
-```bash
-./dani identify check
-./dani identify drag-check
-./dani identify init
-```
-
-前两条执行合成数据检查。最后一条在 `outputs/measurements/` 创建测量模板。完成真实采集并确认所选片段阻力可忽略后，可使用 `./dani identify rotor --negligible-drag` 导出物理表，在下一节训练命令上增加 `--model-params outputs/measurements/physical.toml`。控制器如需覆盖，另加 `--controller-params outputs/measurements/controller.toml`。合成输出、简化闭环阻力模型与真实第一性原理物理表须区分使用。
-
-## 4 · 从头训练，再微调
-
-![从 24 维观测到 50 Hz 控制、500 Hz 物理、单段训练和整回合验证](docs/media/architecture.svg)
-
-[训练与选模方法](docs/method.md)解释了状态输入、反馈网络、双向碰撞及评分。运行完整流程使用以下命令。训练与微调会拒绝复用已有的结果目录，第二次实验可改用 `--out` 并同步更新下游路径。
-
-```bash
-./dani train
-./dani tune
-./dani evaluate --weights outputs/tune/best.npz --sweep --out outputs/retrained
-./dani play --from-run outputs/retrained --out outputs/retrained-video
-```
-
-| 阶段 | 训练量 | 验证与权重 |
-|---|---|---|
-| [BPTT 配置](release/config.json) | 5,000 次更新 × 1,024 个接近段 × 46 步 × 10 个物理子步 | [每 100 次在 512 个变向风回合验证](release/selection.json)，选择[第 700 次](release/best.npz) |
-| [整回合微调配置](release/tune/config.json) | 50 轮 × 24 个候选 × 2 种扰动 × 48 个回合 | [每 5 轮验证](release/tune/selection.json)，选择[第 35 轮](release/tune/best.npz) |
-
-BPTT 通过电机、刚体和角速率环反传。虽然单段损失继续下降，变向风验证成功率从第 700 次的 96.09% 降至第 5,000 次的 64.45%，因此按完整回合选模。接下来冻结网络，仅用成对扰动的进化策略更新最后 12 个偏置。微调使速度延迟组额外成功 105 次，提升 10.25 个百分点。两阶段均用种子 11111 验证。不同 GPU、XLA 编译和批次可能改变临界碰撞的结果。建议对比多回合统计和验证趋势。
-
-该次训练在 RTX 4070 Ti SUPER 上运行。BPTT 用时约 552 秒，微调用时约 65 秒，两者使用相同的 JAX 0.12.0.1 和 Optax 0.2.9。BPTT 长训使用已缓存的 Docker 训练环境，使用本分支锁定镜像复核了短训、微调、正式评测和回放。
-
-快速检查命令只跑两个小批次，用独立目录，不改动正式结果。
-
-```bash
-./dani train --iterations 2 --batch-size 32 --validation-size 16 --out outputs/smoke
-./dani tune --weights outputs/smoke/best.npz --iterations 2 --pairs 2 \
-  --episodes 8 --validation-size 16 --out outputs/smoke-tune
-```
-
-## 5 · 查看曲线和数值验证
-
-![BPTT 损失、整回合成功率与两阶段选模](docs/media/learning.svg)
-
-```bash
-./dani curves
+# 查看已发布权重的训练记录
 ./dani tensorboard
 ```
 
-`curves` 从[训练事件](release/tensorboard)和[微调事件](release/tune/tensorboard)生成 `outputs/learning.svg`。在浏览器打开 [TensorBoard](http://127.0.0.1:6006)，按 Ctrl+C 停止服务。重训后可分别使用 `./dani tensorboard outputs/train`、`./dani tensorboard outputs/tune`，或运行 `./dani curves --run outputs/train --tune-run outputs/tune`。
+### 单卡重新训练全部方法
 
-[评分一致性报告](docs/parity.md)给出与上游 PyTorch 函数的 1,024 组逐样本对照。五项布尔判据完全吻合，奖励最大绝对差 7.63 × 10⁻⁶。默认测试包含冻结的参考输入和输出。需要重新下载上游函数并生成参考值时，执行 `./dani reference`，它使用单独的 CPU 容器。对照范围不包括 PhysX 碰撞。理想拍面没有附加质量，球只受重力及法向冲量，未模拟空气阻力、摩擦、自转和桨叶下洗，未验证实机效果。
+```bash
+# 仅在目标卡空闲且显存充足时使用，下例选宿主第 0 卡
+CF_DEVICE=gpu CF_GPUS=device=0 ./dani setup
+CF_DEVICE=gpu CF_GPUS=device=0 ./dani train-all outputs/runs
+./dani compare outputs/runs outputs/retrained
+./dani gallery outputs/retrained/test outputs/retrained/movies
+./dani tensorboard outputs/runs
+```
 
-任务来自 [THU-UAV JuggleRL_train](https://github.com/thu-uav/JuggleRL_train/tree/7ff6efb499e53b16dbaa024f2397f1101c7614ad) 的 SingleJuggle，参考 [Ji 等，JuggleRL](https://arxiv.org/abs/2509.24892)。遵循[上游许可](docs/THU-LICENSE)。机体、控制和辨识基于 [dani 的 7285978](https://github.com/superboySB/crazyflow/tree/7285978c51ff9bb16c3796e8ea6fb4beef07c5ea)，保留 [Crazyflow 许可](LICENSE)。
+可直接检查[鲁棒 PPO 种子 11 的权重](release/robust/11/best.npz)、[验证选择](release/robust/11/selection.json)与 [TensorBoard 原始事件](release/robust/11/tensorboard/)。默认 TensorBoard 仅监听 [127.0.0.1:6006](http://127.0.0.1:6006)。[Docker 手册](docs/docker.md)包含地图校验、离线包、阶段命令、指标复核、查看失败样本和小规模 CPU 验证。
+
+## 文件索引
+
+| 位置 | 用途 |
+| --- | --- |
+| [flightbench](flightbench/) | 转换地图、物理步进、训练、评测和回放工具 |
+| [release](release/) | 各方法的最佳推理权重、完整配置、选权记录和 TensorBoard 事件 |
+| [逐架次结果](release/test/) · [风力扫描](release/stress/) · [延迟及参数偏差](release/shifts/) | 配对统计和可重新汇总的压缩数组 |
+| [机体与控制器参数](config/README.md) | 质量、惯量、电机、阻力、混控及姿态控制器配置 |
+| [Crazyflie 参数辨识教程](docs/identification.md) | 硬件测量、日志格式、独立验证、合成示例和导出后的训练用法 |
+
+全部结果来自仿真。默认物理表与已辨识的实体机参数应分开验证，视频中的成功率不能直接推断为实机安全性。
+
+## 参考工作
+
+Shu-Ang Yu、Chao Yu、Feng Gao、Yi Wu 与 Yu Wang 的 [FlightBench 论文](https://arxiv.org/abs/2406.05687)给出了任务和指标背景。若在研究中使用这些场景，请按[原项目建议](https://github.com/thu-uav/FlightBench/blob/af88801836c4a21c3e80f8a3e2182961afcb73a1/docs/README.md#citation)引用。Crazyflow 原许可见 [LICENSE](LICENSE)。外部场景与可选指标核对脚本通过用户运行命令从上游取得，参考仓库和版本见[复现边界](docs/method.md#复现边界)。

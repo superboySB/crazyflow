@@ -1,0 +1,29 @@
+{
+  "maps": "outputs/maps.npz",
+  "teachers": "outputs/robust",
+  "out": "outputs/imu",
+  "mode": "imu",
+  "seeds": [
+    11,
+    29,
+    47
+  ],
+  "envs": 4096,
+  "horizon": 32,
+  "iterations": 500,
+  "validate_every": 25,
+  "validation_size": 512,
+  "bc": 100,
+  "decay": 140,
+  "lr": 0.001,
+  "batch": 4096,
+  "updates": 32,
+  "window": 8,
+  "teacher_mode": "route",
+  "seed": 47,
+  "teacher_step": 850,
+  "width": 51,
+  "device": "NVIDIA RTX PRO 5000 72GB Blackwell",
+  "jax": "0.12.0.1",
+  "validation_key": 200911
+}

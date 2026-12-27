@@ -2,20 +2,31 @@
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 source scripts/common.sh
-task=juggle
+task=flightbench
 case "${1:-help}" in
   help|-h|--help)
     cat <<HELP
 用法  ./dani 命令 [参数]
   setup                   构建镜像并检查 JAX、机体参数与 MuJoCo
   identify --help         查看机体测量和辨识步骤
-  train --help            查看训练参数
-  tune --help             查看整回合策略微调参数
+  train --help            路线 PPO、留出迁移或学生残差 PPO
+  distill --help          用 PPO 教师训练 BC 与 DAgger 学生
+  scale --help            并行规模吞吐测试
+  train-all [目录]         完整长训与消融，默认 outputs/runs
+  maps --help             校验下载并转换八条航线和五组表面点云
+  difficulty --help       计算 TO、VO 和 AOL 难度指标
+  parity --help           逐项对照上游 bag_parser 公式
+  recheck --help          用当前设备重放全部检查点的原验证集
   curves --help           从 TensorBoard 重画训练曲线
   evaluate --help         查看评测参数
-  play --help            查看回放参数
+  stress --help           独立的九档风力扫描
+  shifts --help           控制延迟、阻力和惯量偏差的配对测试
+  delay --help            合成延迟补偿的并排 GIF
+  explore --help          生成离线双机回放网页
+  compare [模型] [目录]    CPU 全量评测、风力扫描和图表
+  play --help             MuJoCo 离屏回放
+  gallery [评测] [目录]    复现 README 中的示例视频
   tensorboard [日志目录]   在 http://127.0.0.1:6006 查看曲线
-  reference               可选，在独立的 PyTorch 容器中重建上游对照并测试
   test [pytest 参数]       运行任务与辨识测试
   python ...              在相同容器中运行 Python
 可指定 CF_DEVICE=cpu 或 CF_DEVICE=gpu，自动模式优先尝试可用的 NVIDIA GPU。
@@ -30,6 +41,7 @@ assert (jax.numpy.ones(4) + 1).sum().item() == 8
 print(jax.devices(), "MuJoCo", mujoco.__version__, "TensorBoard", tensorboard.__version__)
 print("cf21B_500", load_calibration()[0]["mass"], "kg")'
     ;;
+  train-all|compare|gallery) exec ./scripts/flightbench.sh "$@" ;;
   identify) shift; exec ./scripts/identify.sh "$@" ;;
   tensorboard)
     CF_DEVICE_REQUEST=cpu
@@ -39,21 +51,12 @@ print("cf21B_500", load_calibration()[0]["mass"], "kg")'
     docker run "${CF_RUN_ARGS[@]}" -p "127.0.0.1:${TB_PORT:-6006}:6006" \
       -e JAX_PLATFORMS=cpu "$CF_IMAGE" tensorboard --host 0.0.0.0 --port 6006 --logdir "$logdir"
     ;;
-  reference)
-    CF_DEVICE_REQUEST=cpu
-    cf_image
-    docker build -t crazyflow:thu-reference -f .devcontainer/reference.Dockerfile .
-    docker run --rm --user "$(id -u):$(id -g)" -v "$CF_ROOT:/work:ro" \
-      -v "$CF_OUTPUTS:/work/outputs" crazyflow:thu-reference
-    cf_container_cpu env CF_REFERENCE=outputs/reference.npz python -m pytest \
-      -q -s -p no:cacheprovider tests/test_upstream.py
-    ;;
   test)
     shift
     CF_DEVICE_REQUEST=cpu
     cf_runtime
     if [[ $# == 0 ]]; then
-      set -- tests/test_"${task}"*.py tests/test_calibration.py tests/test_release.py tests/test_identify*.py tests/test_upstream.py
+      set -- tests/test_"${task}"*.py tests/test_calibration.py tests/test_identify*.py
     fi
     cf_container_cpu python -m pytest -q -p no:cacheprovider "$@"
     ;;
