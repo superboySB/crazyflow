@@ -20,3 +20,5 @@ saves/
 .github/
 references/
 MUJOCO_LOG.TXT
+
+!release/logs/

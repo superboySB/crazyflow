@@ -10,3 +10,4 @@ docs/crazyflow_experiments_sysid/README.md whitespace=-blank-at-eol
 *.mp4 binary
 *.gif binary
 events.out.tfevents.* binary
+*.pt binary

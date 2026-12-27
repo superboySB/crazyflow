@@ -1,8 +1,9 @@
 # cf21B_500 机体测量和参数辨识
 
+> 本文只介绍独立的 Crazyflie 参数辨识。用 `./dani setup-jax` 准备此工具，其结果只由 `./dani calibrate` 校验。本分支研究对象仍使用上游原装机体与动力学。
 ## 1. 先选择流程
 
-在仓库根目录执行 `./dani setup`。复现[任务手册](../README.md)里的仿真结果可直接使用默认表。以下步骤都通过 Docker 在 CPU 上执行。
+在仓库根目录执行 `./dani setup-jax`。复现[任务手册](../README.md)里的原版仿真请遵照上游配置，以下默认表仅对应 Crazyflie。以下步骤都通过 Docker 在 CPU 上执行。
 
 - 没有硬件时，先到第 6 节跑两套合成数据检查。
 - 更换电池、电机、桨或安装附件后，按第 4 节记录装机质量、惯量和机械 RPM。飞行日志必须排除击球、碰撞等外部冲量。
@@ -10,7 +11,7 @@
 
 ## 2. 机体物理与控制器
 
-V 为 [vehicle.toml](../config/vehicle.toml) 的 `[cf21B_500]` 表，包含 12 项物理字段。C 为 [controller.toml](../config/controller.toml)，包含姿态和分配两张表。颠球任务使用总推力与机体系角速度指令。Crazyflow 的 `body_rate2force_torque` 使用 C 的 `[attitude]` 参数表，`force_torque2rotor_vel` 使用 `[force_torque]`。
+V 为 [vehicle.toml](../config/vehicle.toml) 的 `[cf21B_500]` 表，包含 12 项物理字段。C 为 [controller.toml](../config/controller.toml)，包含姿态和分配两张表。Crazyflie 校准示例使用总推力与机体系角速度指令。Crazyflow 的 `body_rate2force_torque` 使用 C 的 `[attitude]` 参数表，`force_torque2rotor_vel` 使用 `[force_torque]`。
 
 物理参数沿用 `Dynamics.first_principles / Drone.cf21B_500` 和全局重力。基准表在 `config/dynamics/first_principles/params.toml` 和 `config/dynamics/params.toml`，由惯量 J 计算逆矩阵。控制器默认值来自 `config/control/mellinger/params.toml`。见[参数校验](../crazyflow/calibration.py)及[底层控制](../crazyflow/control/mellinger/control.py)。
 
@@ -64,7 +65,7 @@ V 为 [vehicle.toml](../config/vehicle.toml) 的 `[cf21B_500]` 表，包含 12 �
 
 ## 4. 按顺序测量并导出第一性原理物理表
 
-在项目根目录、完成 `./dani setup` 后执行。所有辨识在容器 CPU 运行，不连接飞机或自动采集数据；默认目录 `outputs/measurements`，可用 `--directory outputs/另一目录` 指定，文件必须位于项目 outputs 内。
+在项目根目录、完成 `./dani setup-jax` 后执行。所有辨识在容器 CPU 运行，不连接飞机或自动采集数据；默认目录 `outputs/measurements`，可用 `--directory outputs/另一目录` 指定，文件必须位于项目 outputs 内。
 
 ### 4.1 建模板，测装机与 IMU
 
@@ -156,9 +157,9 @@ motor,rpm,thrust_n,torque_nm
 保留原配置，优先用显式覆盖文件训练：
 
 ```bash
-./dani train --model-params outputs/measurements/physical.toml
+./dani calibrate --model-params outputs/measurements/physical.toml
 # 已另行核对实机控制器后，才使用控制器覆盖：
-./dani train --model-params outputs/measurements/physical.toml \
+./dani calibrate --model-params outputs/measurements/physical.toml \
   --controller-params outputs/measurements/controller.toml
 ```
 
