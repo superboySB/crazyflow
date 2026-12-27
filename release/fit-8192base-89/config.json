@@ -1,0 +1,10 @@
+{
+  "envs": 8192,
+  "steps": 4096,
+  "seed": 89,
+  "nominal": true,
+  "out": "outputs/fit-8192base-89",
+  "dock_range": 0.9125000000000001,
+  "device": "NVIDIA GeForce RTX 4070 Ti SUPER",
+  "horizon": 48
+}

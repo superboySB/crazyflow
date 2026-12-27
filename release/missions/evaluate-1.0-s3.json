@@ -1,0 +1,79 @@
+{
+  "args": {
+    "strategy": "proposed",
+    "vision": "render",
+    "start": "home",
+    "env": "industrial",
+    "seed": 3,
+    "wind": 1.0,
+    "turns": 2.0,
+    "valve_torque": null,
+    "tmax": 90.0,
+    "stop_after": "done",
+    "mu": null,
+    "kslot": null
+  },
+  "result": {
+    "td_err_x": 0.0008172565139830112,
+    "td_err_y": -0.011587755754590034,
+    "td_yaw_err": -0.0020194124950357714,
+    "final_err": [
+      0.0011069249594584107,
+      -0.012628300115466118,
+      0.025913745403289723
+    ],
+    "failed_attempts": 3,
+    "locked": false
+  },
+  "events": [
+    [
+      2.7,
+      "TRANSIT"
+    ],
+    [
+      5.31,
+      "ACQUIRE"
+    ],
+    [
+      6.113,
+      "DESCEND"
+    ],
+    [
+      11.367,
+      "TOUCHDOWN"
+    ],
+    [
+      14.87,
+      "GOAROUND"
+    ],
+    [
+      17.372,
+      "DESCEND"
+    ],
+    [
+      21.745,
+      "TOUCHDOWN"
+    ],
+    [
+      25.248,
+      "GOAROUND"
+    ],
+    [
+      27.75,
+      "DESCEND"
+    ],
+    [
+      32.338,
+      "TOUCHDOWN"
+    ],
+    [
+      35.84,
+      "FAILED"
+    ]
+  ],
+  "sim_time": 35.84000000000365,
+  "wall": 70.22123217582703,
+  "energy_J": 7424.213223459715,
+  "frames": 523,
+  "fixes": 381
+}

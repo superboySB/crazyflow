@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "crazyflow"
 dynamic = ["version"]
-description = "Crazyflow cf21B_500 flight dynamics and juggle experiments."
+description = "Crazyflow cf21B_500 flight dynamics and AVM-Twin experiments."
 authors = [{ name = "Martin Schuck" }, { name = "Marcel Rath" }]
 readme = "README.md"
 license = { file = "LICENSE" }

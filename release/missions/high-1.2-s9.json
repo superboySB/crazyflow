@@ -1,0 +1,86 @@
+{
+  "args": {
+    "strategy": "proposed",
+    "vision": "render",
+    "start": "home",
+    "env": "industrial",
+    "seed": 9,
+    "wind": 1.2,
+    "turns": 2.0,
+    "valve_torque": null,
+    "tmax": 90.0,
+    "stop_after": "done",
+    "mu": null,
+    "kslot": null
+  },
+  "result": {
+    "locked": true,
+    "t_lock": 12.292499999999697,
+    "td_err_x": 0.0009204645757563412,
+    "td_err_y": -0.00025741729768924415,
+    "td_yaw_err": -0.0013106695123473035,
+    "final_err": [
+      0.008679003454744816,
+      0.0006229751743376255,
+      -0.002913623809814525
+    ],
+    "valve_turned_rad": 12.571532682070526,
+    "turn_time": 1.9899999999999687,
+    "released": true
+  },
+  "events": [
+    [
+      2.727,
+      "TRANSIT"
+    ],
+    [
+      5.605,
+      "ACQUIRE"
+    ],
+    [
+      6.408,
+      "DESCEND"
+    ],
+    [
+      11.57,
+      "TOUCHDOWN"
+    ],
+    [
+      12.292,
+      "DOCKED"
+    ],
+    [
+      13.095,
+      "ENGAGE"
+    ],
+    [
+      13.897,
+      "TURN"
+    ],
+    [
+      15.887,
+      "DISENGAGE"
+    ],
+    [
+      16.69,
+      "RELEASE"
+    ],
+    [
+      18.408,
+      "CLIMB"
+    ],
+    [
+      21.41,
+      "RETURN"
+    ],
+    [
+      24.298,
+      "DONE"
+    ]
+  ],
+  "sim_time": 24.297500000003204,
+  "wall": 54.75390386581421,
+  "energy_J": 4996.605772384744,
+  "frames": 352,
+  "fixes": 243
+}
