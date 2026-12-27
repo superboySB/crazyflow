@@ -1,0 +1,39 @@
+train:
+  scenario: train
+  title: Mixed team size
+  episode: 193
+  preview: true
+three:
+  scenario: three
+  title: Triangular payload
+  episode: 644
+five:
+  scenario: five
+  title: Pentagonal payload
+  episode: 420
+six:
+  scenario: six
+  title: Unseen team size
+  episode: 165
+failure:
+  scenario: train
+  title: Missed delivery
+  episode: 347
+stiff:
+  scenario: stiff
+  title: Stiffer links
+  episode: 233
+dense:
+  scenario: dense
+  title: Eight obstacles
+  episode: 482
+collision:
+  scenario: dense
+  title: Obstacle contact
+  episode: 875
+guard:
+  scenario: six
+  title: Local feedback
+  episode: 489
+  guard: true
+  preview: true

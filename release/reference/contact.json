@@ -1,0 +1,9 @@
+{
+  "episode": 207,
+  "test_seed": 993208,
+  "step": 26,
+  "payload_gap_mm": -0.4868478562033707,
+  "lidar_gap_mm": 1.1432942937690747,
+  "max_cost": -0.5022866129875183,
+  "active_hits": 11
+}

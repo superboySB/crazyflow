@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>协同搬运实验室 · 同场对照</title>
+<style>
+:root{--ink:#16324a;--soft:#547186;--line:#d2dfe5;--ok:#087c6e;--bad:#b44231}
+*{box-sizing:border-box}
+body{margin:0;background:#eff4f5;font:15px system-ui,"Microsoft Yahei",sans-serif;color:var(--ink)}
+main{max-width:1130px;margin:auto;padding:28px 25px 42px}
+header, .row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+h1{margin:5px 0;font-size:27px}
+small{letter-spacing:2px;color:var(--ok);font-weight:700;font-size:12px}
+nav,article{background:white;border:1px solid var(--line);border-radius:14px}
+nav{margin:17px 0;padding:15px 18px}
+button,select{font:inherit;color:inherit;background:white;border:1px solid #bdd2d9;border-radius:8px;padding:8px 13px;cursor:pointer}
+button:hover,select:hover{background:#e9f4f2}
+#toggle{background:var(--ok);border-color:var(--ok);color:white;min-width:78px}
+#pos{flex:auto;min-width:120px;accent-color:var(--ok)}
+#tick{font-variant-numeric:tabular-nums;font-weight:650}
+section{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+article{padding:16px 20px}
+h2{font-size:19px;margin:0}
+.flag{font-weight:600;font-size:14px;color:var(--ok)}
+.canvas{display:block;width:min(100%,44vh);margin:6px auto}
+.curve{width:100%;height:90px;cursor:pointer}
+.stats{border-block:1px solid var(--line);padding:12px 0;margin:5px 0 11px}
+.stats span{color:var(--soft);font-size:13px}
+.stats b{display:block;font-size:18px;font-variant-numeric:tabular-nums;color:var(--ink)}
+p{color:var(--soft);margin:9px 0;line-height:1.6}
+a{color:var(--ok)}
+footer{padding:8px 0}
+@media(max-width:720px){section{grid-template-columns:1fr}main{padding:15px 10px}article{padding:15px}.canvas{width:100%}h1{font-size:22px}}
+</style>
+<main>
+<header><div><small>MRTRANSPORT &nbsp;·&nbsp; DGPPO</small><h1>协同搬运 · 同场对照</h1></div>
+<div><select aria-label="选择场景" id="scene"></select></div></header>
+<p id="desc"></p>
+<nav>
+<div class="row">
+<button id="toggle">播放</button>
+<button id="minus" aria-label="上一帧">‹</button>
+<button id="plus" aria-label="下一帧">›</button>
+<input type="range" min="0" max="255" value="0" id="pos" aria-label="帧">
+<b id="tick"></b>
+<select id="speed" aria-label="回放帧率">
+<option value="5">5 fps</option><option value="10" selected>10 fps</option><option value="30">30 fps</option>
+</select>
+<button id="jump">首次违规</button>
+</div>
+</nav>
+<section id="panels"></section>
+<footer>
+<p>多边形代表刚体载荷，彩色圆盘代表飞机，红色圆为障碍。绿色虚线圆是目标中心的 10 cm 范围。点击距离曲线定位时刻，红色条段标出上游任一约束违规。方向键逐帧查看，空格播放或暂停。</p>
+<p>这是对保存状态的本地可视化，位置精度为 0.01 mm，安全标记取自原始代价。上游每次动作对应 0.1 s 的物理积分。按 10 fps 播放接近仿真时长，30 fps 对应原版视频速度。</p>
+</footer>
+</main>
+<script>
+const records=/*EPISODES*/;
+const byId=id=>document.getElementById(id);
+const title={train:'训练同分布',demo:'上游演示分布',three:'三机',four:'四机',five:'五机',six:'六机迁移',stiff:'刚度外推',dense:'密集障碍'};
+const risks=['机间距离','飞机与障碍','载荷与障碍','顶点距离'];
+const colors=['#168a84','#3268ae','#8c63a9','#439141','#be791c','#b24967'];
+const scene=byId('scene'),pos=byId('pos');
+const layout='<article><div class="row"><h2></h2><span class="flag"></span></div><canvas width="900" height="900" class="canvas"></canvas><div class="row stats"><span>目标距离<b></b></span><span>偏航误差<b></b></span><span>机间最近距离<b></b></span><span>当前最大代价<b></b></span></div><canvas class="curve" width="1000" height="180" aria-label="到目标的距离曲线"></canvas></article>';
+byId('panels').innerHTML=layout+layout;
+const panels=Array.from(document.querySelectorAll('article'));
+let c=records[0], tick=0,handle=0;
+records.forEach((item,n)=>scene.add(new Option(title[item.scene]+'  /  '+item.episode+(item.guard?'  ·  近距保护':''),n)));
+const scaled=x=>(x+.09)/3.18*900;
+const xy=p=>[scaled(p[0]),900-scaled(p[1])];
+function paint(p,d,label,max){
+  let g=p.querySelector('.canvas').getContext('2d');
+  g.clearRect(0,0,900,900);
+  p.querySelector('h2').textContent=label;
+  const flag=p.querySelector('.flag');
+  const danger=d.cost.slice(0,tick+1).find(a=>Math.max(...a)>=0);
+  flag.textContent=danger?'已违规 · '+risks[danger.findIndex(q=>q>=0)]:Math.min(...d.distance.slice(0,tick+1))<=.1?'已到达 · 暂无违规':'运输中 · 暂无违规';
+  flag.style.color=danger?'var(--bad)':'var(--ok)';
+  const poly=(pts,line,fill,w=2)=>{
+    g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));
+    g.lineWidth=w;g.strokeStyle=line;
+    if(fill){g.closePath();g.fillStyle=fill;g.fill()}g.stroke()
+  };
+  const circle=(pt,r,fill,line)=>{
+    g.beginPath();g.arc(...xy(pt),900*r/3.18,0,Math.PI*2);
+    g.fillStyle=fill;g.fill();g.lineWidth=3;g.strokeStyle=line;g.stroke()
+  };
+  for(let i=0;i<=3;i+=.5){
+    poly([[scaled(i),scaled(0)],[scaled(i),scaled(3)]],'#dfebef');
+    poly([[scaled(0),scaled(i)],[scaled(3),scaled(i)]],'#dfebef')
+  }
+  c.obstacles.filter(a=>a[2]>0).forEach(a=>circle(a,a[2],'#bd6456','#a84d41'));
+  let nodes=d.drone[tick],n=nodes.length,r=.1/Math.sin(Math.PI/n);
+  const points=(pt,theta)=>nodes.map((_,k)=>{
+    let phi=theta+k*2*Math.PI/n;
+    return [pt[0]+r*Math.cos(phi),pt[1]+r*Math.sin(phi)]
+  });
+  let target=points(c.goal,c.goal[2]);poly(target.map(xy),'#278653','#97d8aa70');
+  g.setLineDash([9,6]);circle(c.goal,.1,'#ffffff55','#198754');g.setLineDash([]);
+  poly(d.center.slice(0,tick+1).map(xy),'#2b657ea6',null,4);
+  let verts=points(d.center[tick],d.theta[tick]);
+  nodes.forEach((pt,k)=>circle(pt,.09,colors[k]+'70',colors[k]));
+  poly(verts.map(xy),'#8b6015','#efb74c9f',3);
+  let closest=10;
+  verts.forEach((v,k)=>{
+    poly([xy(v),xy(nodes[k])],'#1a374d',null,5);circle(v,.016,colors[k],'#fff');
+    for(let j=k+1;j<n;j++)closest=Math.min(closest,Math.hypot(nodes[j][0]-nodes[k][0],nodes[j][1]-nodes[k][1]))
+  });
+  circle(d.center[tick],.012,'#fff','#5d4823');
+  const parts=[(d.distance[tick]*100).toFixed(1)+' cm',d.yaw[tick].toFixed(1)+'°',(closest*100).toFixed(1)+' cm',Math.max(...d.cost[tick]).toFixed(2)];
+  p.querySelectorAll('.stats b').forEach((el,k)=>el.textContent=parts[k]);
+  g=p.querySelector('.curve').getContext('2d');g.clearRect(0,0,1000,180);
+  const y=v=>148-136*v/max, x=i=>12+976*i/255;
+  poly([[12,y(.10)],[988,y(.10)]],'#3e9c62',null,3);
+  poly(d.distance.map((v,i)=>[x(i),y(v)]),'#276596',null,4);
+  d.cost.forEach((cost,i)=>{if(Math.max(...cost)>=0)poly([[x(i),163],[x(i)+4,163]],'#c44739',null,11)});
+  poly([[x(tick),0],[x(tick),171]],'#142f45',null,4)
+}
+function show(value){
+  tick=Math.min(Math.max(Math.round(value),0),255);
+  pos.value=tick; byId('tick').textContent=(tick+1)+' / 256';
+  let max=Math.max(...c.left.distance,...c.right.distance);
+  paint(panels[0],c.left,c.guard?'微调策略':'上游预训练',max);
+  paint(panels[1],c.right,c.guard?'微调策略 + 近距保护':'微调策略',max)
+}
+function stop(){clearInterval(handle);handle=0;byId('toggle').textContent='播放'}
+function play(){if(handle){stop();return}if(tick===255)show(0);
+  byId('toggle').textContent='暂停';
+  handle=setInterval(()=>{show(tick+1);if(tick===255)stop()},1000/Number(byId('speed').value))
+}
+function seek(i){stop();show(i)}
+function change(){
+  c=records[Number(scene.value)];
+  byId('desc').textContent=c.left.drone[0].length+' 架飞机  ·  刚度 '+c.k.toFixed(2)+'  ·  '+c.obstacles.filter(a=>a[2]>0).length+' 个有效障碍  ·  场景 '+c.scene+'   '+c.episode;
+  let first=c.left.cost.findIndex((a,i)=>Math.max(...a,...c.right.cost[i])>=0);
+  const proximity=c.left.distance.map((a,i)=>Math.min(a,c.right.distance[i]));
+  const hit=proximity.findIndex(a=>a<=.1);
+  byId('jump').textContent=first>=0?'首次违规':hit>=0?'首次接近目标':'最接近目标';
+  byId('jump').onclick=()=>seek(first>=0?first:hit>=0?hit:proximity.indexOf(Math.min(...proximity)));
+  seek(0)
+}
+scene.onchange=change;byId('toggle').onclick=play;
+byId('minus').onclick=()=>seek(tick-1);byId('plus').onclick=()=>seek(tick+1);
+byId('speed').onchange=()=>{if(handle){stop();play()}};
+pos.oninput=()=>seek(+pos.value);
+document.querySelectorAll('.curve').forEach(v=>v.onclick=e=>seek((e.offsetX/v.clientWidth*1000-12)/976*255));
+document.addEventListener('keydown',ev=>{
+ if(ev.target.matches('select,input'))return;
+ if(ev.key==='ArrowLeft')seek(tick-1);else if(ev.key==='ArrowRight')seek(tick+1);else if(ev.key===' ')play();else return;
+ ev.preventDefault()
+});
+change()
+</script>

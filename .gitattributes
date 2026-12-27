@@ -1,2 +1,7 @@
-# SCM syntax highlighting & preventing 3-way merges
-pixi.lock merge=binary linguist-language=YAML linguist-generated=true
+# Preserve the precise bytes and upstream whitespace of the archived release.
+upstream/** -text -whitespace
+*.mp4 binary
+*.gif binary
+*.npz binary
+*.pkl binary
+*.tfevents.* binary

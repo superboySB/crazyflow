@@ -1,0 +1,26 @@
+{
+  "config": {
+    "initialize": "published",
+    "worlds": 128,
+    "minibatch": 16384,
+    "updates": 800,
+    "validation": 256,
+    "check_every": 20,
+    "actor_lr": 1.5e-05,
+    "critic_lr": 0.0002,
+    "entropy": 0.00025,
+    "clip": 0.2,
+    "cbf_weight": 2.0,
+    "schedule": false,
+    "reward": {
+      "reward_dist2goal": 0.09,
+      "reward_dist2goal_theta": 0.055,
+      "reward_dist2goal_threshold": 0.012,
+      "reward_action_norm": 0.06,
+      "reward_action_diff": 0.06
+    }
+  },
+  "seed": 31,
+  "device": "NVIDIA RTX PRO 5000 72GB Blackwell",
+  "horizon": 256
+}

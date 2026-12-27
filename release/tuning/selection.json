@@ -1,0 +1,32 @@
+{
+  "winner": "focus",
+  "ranking": [
+    {
+      "name": "focus-pilot",
+      "variant": "focus",
+      "step": 50,
+      "score": 1.834243499628042,
+      "delivered": 0.6875,
+      "settled": 0.5703125,
+      "team_safe": 0.83203125
+    },
+    {
+      "name": "pilot",
+      "variant": "warm",
+      "step": 50,
+      "score": 1.8313173022593903,
+      "delivered": 0.67578125,
+      "settled": 0.58984375,
+      "team_safe": 0.8359375
+    },
+    {
+      "name": "direct-pilot",
+      "variant": "direct",
+      "step": 50,
+      "score": 1.828631389508769,
+      "delivered": 0.6953125,
+      "settled": 0.55078125,
+      "team_safe": 0.81640625
+    }
+  ]
+}

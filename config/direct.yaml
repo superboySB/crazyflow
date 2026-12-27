@@ -1,0 +1,12 @@
+initialize: published
+worlds: 128
+minibatch: 16384
+updates: 800
+validation: 256
+check_every: 20
+actor_lr: 0.00030
+critic_lr: 0.001
+entropy: 0.01
+clip: 0.25
+cbf_weight: 1.0
+schedule: true

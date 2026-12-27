@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+cmd=${1:-help}
+if [[ $# != 0 ]];then shift;fi
+case "$cmd" in
+  help|--help|-h)
+    cat <<'DOC'
+./dgp setup           构建容器并核对设备
+./dgp original        按原版 test.py 运行预训练模型
+./dgp train           使用官方 DGPPO 训练
+./dgp select          由三次试验选择超参数
+./dgp evaluate        在独立场景上复测
+./dgp guard           调试可选的近距保护
+./dgp contact         放大复核载荷顶点和雷达回波
+./dgp benchmark       完整回合的并行评测吞吐
+./dgp video           原版 GUI 视频
+./dgp figures         从验证日志和评测数据重绘图表
+./dgp test            本地测试
+./dgp tensorboard     默认读取 release
+DOC
+    exit 0;;
+  original|test|tensorboard|video|figures|select|guard|contact) device=cpu;;
+  *) device=${DGP_DEVICE:-cpu};;
+esac
+[[ $device == cpu || $device == gpu ]] || { echo 'DGP_DEVICE=cpu 或 gpu';exit 2; }
+image="crazyflow:mrtransport-$device"
+if [[ $cmd == setup ]] || ! docker image inspect "$image" >/dev/null 2>&1; then
+ docker build --build-arg BACKEND="$device" -t "$image" .
+fi
+mkdir -p outputs
+opts=(--rm --init --read-only --shm-size=3g --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,exec -e IMAGEIO_FFMPEG_NO_PREVENT_SIGINT=1
+ -v "$PWD:/work:ro" -v "$PWD/outputs:/work/outputs" -e JAX_COMPILATION_CACHE_DIR=/work/outputs/.cache)
+if [[ $device == gpu ]];then opts+=(--gpus "${DGP_GPUS:-device=0}" -e JAX_PLATFORMS=cuda)
+else opts+=(-e JAX_PLATFORMS=cpu);fi
+if [[ $cmd != tensorboard ]];then opts+=(--network none);fi
+case "$cmd" in
+  setup) action=(python -c 'import jax,flax,tensorboard;print(jax.devices(),jax.__version__,flax.__version__);print(jax.numpy.ones((3,)).sum())');;
+  original)
+    model=VMASCollaborativeTransportLidar_dgppo_seed0
+    mkdir -p outputs/original
+    run=$(mktemp -d outputs/original/dgp-XXXXXXXX)
+    echo "Original test.py files in $run"
+    cp -a "upstream/pretrained/$model/." "$run/"
+    action=(/bin/sh -ec 'sha256sum --quiet -c upstream.sha256 && exec python upstream/test.py "$@"' _ --path "$run" --epi 5 -n 5 "$@");;
+  python) action=(python "$@");;
+  test) action=(python -m pytest -q -p no:cacheprovider tests "$@");;
+  tensorboard)
+    opts+=(-p "127.0.0.1:${TB_PORT:-6006}:6006")
+    action=(tensorboard --logdir "${1:-release}" --host 0.0.0.0 --port 6006);;
+  *) action=(python -m transport "$cmd" "$@");;
+esac
+exec docker run "${opts[@]}" "$image" "${action[@]}"

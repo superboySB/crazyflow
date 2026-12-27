@@ -1,0 +1,19 @@
+{
+  "config": {
+    "initialize": "published",
+    "worlds": 128,
+    "minibatch": 16384,
+    "updates": 60,
+    "validation": 256,
+    "check_every": 10,
+    "actor_lr": 0.0003,
+    "critic_lr": 0.001,
+    "entropy": 0.01,
+    "clip": 0.25,
+    "cbf_weight": 1.0,
+    "schedule": true
+  },
+  "seed": 31,
+  "device": "NVIDIA RTX PRO 5000 72GB Blackwell",
+  "horizon": 256
+}

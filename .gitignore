@@ -1,31 +1,9 @@
-**.egg-info/
-**/__pycache__/
-logs
-secrets
-**/*.secret
-saves
-.pytest_cache
-*.json
-**/*.csv
-.vscode
-build
-.venv
-!/.devcontainer/devcontainer.json
-!/.devcontainer/devcontainer.linux.json
-!/.devcontainer/devcontainer.wsl2.json
-**/*.pt
-tutorials/ppo/wandb
-dist
-benchmark/data
-# pixi environments
-.pixi
-*.egg-info
-
-# uv (lockfile intentionally not committed; pixi.lock is the reproducible env)
-uv.lock
-
-# ProperDocs build output
-site/
-# Temporary files
+outputs/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+*.env
+*.log
+.venv/
 .DS_Store
-Thumbs.db

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="585" viewBox="0 0 1120 585" role="img" aria-labelledby="t d">
+<title id="t">Cooperative transport with DGPPO</title>
+<desc id="d">The official pretrained graph actor supplies stochastic and deterministic rollouts. The two critics estimate delivery cost and constraint risks. DGPPO updates the actor and validation selects the checkpoint.</desc>
+<defs>
+<pattern id="grid" width="27" height="27" patternUnits="userSpaceOnUse"><path d="M27 0H0V27" fill="none" stroke="#D7E4E5"/></pattern>
+<marker id="arr" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse" viewBox="0 0 10 10"><path d="M0 0 L10 5 L0 10Z" fill="#426579"/></marker>
+<style>
+text{font-family:system-ui,sans-serif;fill:#132f47} .tag{font-size:13px;letter-spacing:1.4px;font-weight:bold;fill:#19796e} .heading{font-weight:700;font-size:20px} .body{font-size:15px;fill:#38556a} .wire{fill:none;stroke:#426579;stroke-width:2;marker-end:url(#arr)} .panel{fill:#fff;stroke:#c9d9de;stroke-width:1.5}
+</style>
+</defs>
+<rect width="1120" height="585" rx="20" fill="#f3f7f7"/>
+<text x="30" y="40" class="tag">MRTRANSPORT   /   DGPPO</text>
+<text x="30" y="78" font-size="28" font-weight="700">Learning to transport a shared payload</text>
+<text x="1090" y="74" text-anchor="end" class="body">One policy   ·   3–5 active drones   ·   256 decisions</text>
+<rect x="30" y="112" width="278" height="310" rx="14" class="panel"/>
+<text x="50" y="146" class="heading">Official environment</text>
+<text x="50" y="171" class="body">5 physical substeps / action</text>
+<rect x="50" y="190" width="238" height="158" rx="8" fill="url(#grid)" stroke="#c9d9de"/>
+<g fill="#c6755e" stroke="#92432f" stroke-width="2"><circle cx="166" cy="238" r="23"/><circle cx="205" cy="315" r="16"/><circle cx="90" cy="216" r="11"/></g>
+<path d="M232 210l24 0 0 24-24 0Z" fill="#a2e4b8" stroke="#31866a" stroke-width="2"/>
+<path d="M128 283Q177 302 241 222" fill="none" stroke="#347a66" stroke-width="2.75" stroke-dasharray="5 4"/>
+<g transform="translate(110 290) rotate(-16)">
+<rect x="-21" y="-21" width="42" height="42" fill="#f3bb63" stroke="#8b6022" stroke-width="2"/>
+<path d="M-21-21L-32-32 M21-21L32-32 M21 21L32 32 M-21 21L-32 32" stroke="#38556a" stroke-width="2"/>
+<g fill="#13867e" stroke="#0e5b57" stroke-width="2"><circle cx="-32" cy="-32" r="10"/><circle cx="32" cy="-32" r="10"/><circle cx="32" cy="32" r="10"/><circle cx="-32" cy="32" r="10"/></g></g>
+<text x="50" y="378" class="body">32 rays → 8 nearest returns</text>
+<text x="50" y="401" class="body">Elastic links and rigid payload</text>
+<rect x="356" y="112" width="225" height="143" rx="14" class="panel"/>
+<text x="373" y="141" class="tag">SHARED ACTOR</text>
+<text x="373" y="172" class="heading">Graph + GRU</text>
+<text x="373" y="202" class="body">Two message layers</text>
+<text x="373" y="225" class="body">2D acceleration per drone</text>
+<path d="M308 194H356" class="wire"/>
+<path d="M356 230H330V314H308" class="wire"/>
+<rect x="356" y="288" width="225" height="134" rx="14" fill="#e1f3ee" stroke="#a4cdbf"/>
+<text x="373" y="317" class="tag">PPO UPDATE</text>
+<text x="373" y="348" class="heading">CBF constraint</text>
+<text x="373" y="377" class="body">Risk and cost advantages</text>
+<text x="373" y="399" class="body">16-step GRU chunks</text>
+<path d="M467 288V255" class="wire"/>
+<rect x="647" y="112" width="443" height="143" rx="14" class="panel"/>
+<text x="665" y="141" class="tag">STOCHASTIC ROLLOUT</text>
+<text x="665" y="172" class="heading">Task critic   Vₗ</text>
+<text x="665" y="202" class="body">Position, yaw, effort, action change</text>
+<text x="665" y="225" class="body">Estimated cost to reach the goal</text>
+<rect x="647" y="288" width="443" height="134" rx="14" class="panel"/>
+<text x="665" y="317" class="tag">DETERMINISTIC ROLLOUT</text>
+<text x="665" y="348" class="heading">Safety critic   Vₕ</text>
+<text x="665" y="377" class="body">Pair, drone–obstacle, load–obstacle, link stretch</text>
+<text x="665" y="400" class="body">Four risk values per drone</text>
+<path d="M581 152H647" class="wire"/>
+<path d="M581 177H607V314H647" class="wire"/>
+<path d="M647 208H628V352H581" class="wire"/>
+<path d="M647 386H581" class="wire"/>
+<path d="M474 422V456" class="wire"/>
+<rect x="30" y="456" width="1060" height="98" rx="14" fill="#14384c"/>
+<g font-size="17" font-weight="bold"><text x="52" y="494" style="fill:#fff">Validate</text><text x="392" y="494" style="fill:#fff">Select</text><text x="725" y="494" style="fill:#fff">Test</text></g>
+<g font-size="15"><text x="52" y="523" style="fill:#daebec">Fixed scenes with official rewards</text><text x="392" y="523" style="fill:#daebec">Best score, including the initial policy</text><text x="725" y="523" style="fill:#daebec">New worlds + independent geometry</text></g>
+<path d="M358 480V534 M691 480V534" stroke="#77959f"/>
+</svg>
