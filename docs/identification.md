@@ -153,17 +153,17 @@ motor,rpm,thrust_n,torque_nm
 
 再核对控制器 C 的全部字段与真实固件、执行器饱和和姿态阶跃响应。当前工具不自动调姿态增益、不测全部 J、不自动辨识转子惯量/风，也不校准 N→固件驱动。换电机后的曲线、Q/F、力臂和混控应分别核对 V 与 C，不能只改物理质量。
 
-保留原配置，优先用显式覆盖文件训练：
+保留原配置，先用实测文件重新训练击球策略。
 
 ```bash
-./dani train --model-params outputs/measurements/physical.toml
+./dani skill --output outputs/recalibrated --model-params outputs/measurements/physical.toml
 # 已另行核对实机控制器后，才使用控制器覆盖：
-./dani train --model-params outputs/measurements/physical.toml \
+./dani skill --output outputs/recalibrated --model-params outputs/measurements/physical.toml \
   --controller-params outputs/measurements/controller.toml
 ```
 
 
-两种命令择一使用。归档训练时用到的两份 TOML 和辨识报告，便于复核实测、拟合和继承的字段。应重新训练并复评修改后的机体。
+以上两条命令择一使用。完成后运行 `./dani train attack --skill outputs/recalibrated --output outputs/new-team`，按需将 `attack` 换成 `juggle` 或 `duel`。高层训练直接读取底层权重旁的机体表和控制器表。归档训练时用到的两份 TOML 和辨识报告，便于复核实测、拟合和继承的字段。应重新训练并复评修改后的机体。
 
 ## 5. 闭环阻力/姿态诊断：另一套日志和另一种输出
 

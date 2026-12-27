@@ -1,0 +1,23 @@
+{
+  "task": "duel",
+  "skill": "outputs/low",
+  "output": "outputs/small",
+  "seed": 33,
+  "batch": 4096,
+  "steps": 768,
+  "epochs": 5,
+  "interval": 48,
+  "validate": 512,
+  "refresh": 48,
+  "variation": 1.0,
+  "lr": 0.0015,
+  "frames": 536,
+  "noise": 0.32,
+  "validation_key": 51473,
+  "low": "eecc3f0ab61fac66361a9acca16551b8c5952202fba6c1fa97f3795884529ccc",
+  "env_frames": 1686110208,
+  "drone_steps": 16861102080,
+  "seconds": 119.5469212718308,
+  "device": "NVIDIA RTX PRO 5000 72GB Blackwell",
+  "sha256": "e781a604f76f60c99aacd2f217c491fd6582b1c52688981bace3aa3551c3da02"
+}

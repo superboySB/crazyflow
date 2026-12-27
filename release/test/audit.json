@@ -1,0 +1,146 @@
+{
+  "platform": "cpu",
+  "key": 812609,
+  "rows": [
+    {
+      "seed": 11,
+      "task": "attack",
+      "method": "large",
+      "condition": "nominal",
+      "episodes": 2048,
+      "mean_reward_delta": 0.0002072337083518505,
+      "reward_mae": 0.0014423797838389874,
+      "different": {
+        "code": 0,
+        "hits": 0,
+        "target": 0
+      }
+    },
+    {
+      "seed": 11,
+      "task": "attack",
+      "method": "large",
+      "condition": "gust",
+      "episodes": 2048,
+      "mean_reward_delta": 0.005301143042743206,
+      "reward_mae": 0.012009693309664726,
+      "different": {
+        "code": 1,
+        "hits": 1,
+        "target": 3
+      }
+    },
+    {
+      "seed": 11,
+      "task": "attack",
+      "method": "ma",
+      "condition": "nominal",
+      "episodes": 2048,
+      "mean_reward_delta": -0.007767785806208849,
+      "reward_mae": 0.025777479633688927,
+      "different": {
+        "code": 4,
+        "hits": 3,
+        "target": 2
+      }
+    },
+    {
+      "seed": 11,
+      "task": "attack",
+      "method": "ma",
+      "condition": "gust",
+      "episodes": 2048,
+      "mean_reward_delta": 0.019629770889878273,
+      "reward_mae": 0.04163339361548424,
+      "different": {
+        "code": 7,
+        "hits": 4,
+        "target": 2
+      }
+    },
+    {
+      "seed": 11,
+      "task": "attack",
+      "method": "cut",
+      "condition": "nominal",
+      "episodes": 2048,
+      "mean_reward_delta": 0.00621277280151844,
+      "reward_mae": 0.05502227693796158,
+      "different": {
+        "code": 8,
+        "hits": 2,
+        "target": 12
+      }
+    },
+    {
+      "seed": 11,
+      "task": "attack",
+      "method": "cut",
+      "condition": "gust",
+      "episodes": 2048,
+      "mean_reward_delta": 0.006551453843712807,
+      "reward_mae": 0.022120976820588112,
+      "different": {
+        "code": 3,
+        "hits": 0,
+        "target": 3
+      }
+    },
+    {
+      "seed": 11,
+      "task": "juggle",
+      "method": "large",
+      "condition": "nominal",
+      "episodes": 2048,
+      "mean_reward_delta": -0.0022095059975981712,
+      "reward_mae": 0.013725723139941692,
+      "different": {
+        "code": 0,
+        "hits": 0,
+        "high": 0
+      }
+    },
+    {
+      "seed": 11,
+      "task": "juggle",
+      "method": "large",
+      "condition": "gust",
+      "episodes": 2048,
+      "mean_reward_delta": -0.0017393166199326515,
+      "reward_mae": 0.05138469114899635,
+      "different": {
+        "code": 0,
+        "hits": 0,
+        "high": 72
+      }
+    },
+    {
+      "seed": 11,
+      "task": "duel",
+      "method": "large",
+      "condition": "nominal",
+      "episodes": 2048,
+      "mean_reward_delta": 0.04483657702803612,
+      "reward_mae": 0.16536876559257507,
+      "different": {
+        "code": 4,
+        "hits": 1,
+        "net": 2
+      }
+    },
+    {
+      "seed": 11,
+      "task": "duel",
+      "method": "large",
+      "condition": "gust",
+      "episodes": 2048,
+      "mean_reward_delta": 0.011376902461051941,
+      "reward_mae": 1.2933626174926758,
+      "different": {
+        "code": 11,
+        "hits": 14,
+        "net": 14
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "task": "attack",
+  "skill": "outputs/low",
+  "output": "outputs/limited",
+  "seed": 11,
+  "batch": 8192,
+  "steps": 16,
+  "epochs": 5,
+  "interval": 1,
+  "validate": 512,
+  "refresh": 24,
+  "variation": 1.0,
+  "lr": 0.0015,
+  "frames": 400,
+  "noise": 0.32,
+  "validation_key": 51473,
+  "low": "eecc3f0ab61fac66361a9acca16551b8c5952202fba6c1fa97f3795884529ccc",
+  "env_frames": 52428800,
+  "drone_steps": 524288000,
+  "seconds": 15.837721155956388,
+  "device": "NVIDIA RTX PRO 5000 72GB Blackwell",
+  "sha256": "4caad8b8d85c908562b7aeae47653599aa98a84bb6a098d04999a6c40fcde795"
+}

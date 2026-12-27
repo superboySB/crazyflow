@@ -1,0 +1,17 @@
+{
+  "model_params": "config/vehicle.toml",
+  "controller_params": "config/controller.toml",
+  "output": "outputs/court",
+  "court": true,
+  "seed": 7,
+  "batch": 16384,
+  "steps": 6144,
+  "interval": 128,
+  "epochs": 4,
+  "lr": 0.001,
+  "max_steps_per_trial": 60,
+  "validation_key": 825351,
+  "seconds": 214.9802083875984,
+  "device": "NVIDIA RTX PRO 5000 72GB Blackwell",
+  "sha256": "9be5fdb5d9a5fc449ab72fe43822bccd2f5830bae91d7b3b1fd68b6c4da82965"
+}

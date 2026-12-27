@@ -1,0 +1,23 @@
+{
+  "task": "juggle",
+  "skill": "outputs/low",
+  "output": "outputs/large",
+  "seed": 22,
+  "batch": 8192,
+  "steps": 384,
+  "epochs": 5,
+  "interval": 24,
+  "validate": 512,
+  "refresh": 24,
+  "variation": 1.0,
+  "lr": 0.0015,
+  "frames": 744,
+  "noise": 0.32,
+  "validation_key": 51473,
+  "low": "eecc3f0ab61fac66361a9acca16551b8c5952202fba6c1fa97f3795884529ccc",
+  "env_frames": 2340421632,
+  "drone_steps": 23404216320,
+  "seconds": 115.12335993722081,
+  "device": "NVIDIA RTX PRO 5000 72GB Blackwell",
+  "sha256": "42a33e79b78f0c23dcba36f3517b4e996e4c5d8cb8bcf091bc5579e1df0939f1"
+}

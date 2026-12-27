@@ -1,0 +1,49 @@
+{
+  "key": 807408,
+  "rows": [
+    {
+      "model": "skill",
+      "profile": "generic",
+      "episodes": 8192,
+      "weight": "eecc3f0ab61fac66361a9acca16551b8c5952202fba6c1fa97f3795884529ccc",
+      "close": 0.7261962890625,
+      "position": 0.020255353301763535,
+      "score": -0.3407064974308014,
+      "speed": 0.20554573833942413,
+      "tilt": 0.0033883992582559586
+    },
+    {
+      "model": "court",
+      "profile": "generic",
+      "episodes": 8192,
+      "weight": "9be5fdb5d9a5fc449ab72fe43822bccd2f5830bae91d7b3b1fd68b6c4da82965",
+      "close": 0.66455078125,
+      "position": 0.023682959377765656,
+      "score": -0.44051551818847656,
+      "speed": 0.21186619997024536,
+      "tilt": 0.011023452505469322
+    },
+    {
+      "model": "skill",
+      "profile": "court",
+      "episodes": 8192,
+      "weight": "eecc3f0ab61fac66361a9acca16551b8c5952202fba6c1fa97f3795884529ccc",
+      "close": 0.6497802734375,
+      "position": 0.025539953261613846,
+      "score": -0.5257787704467773,
+      "speed": 0.35165587067604065,
+      "tilt": 0.004642312880605459
+    },
+    {
+      "model": "court",
+      "profile": "court",
+      "episodes": 8192,
+      "weight": "9be5fdb5d9a5fc449ab72fe43822bccd2f5830bae91d7b3b1fd68b6c4da82965",
+      "close": 0.6656494140625,
+      "position": 0.02603086456656456,
+      "score": -0.42900776863098145,
+      "speed": 0.26919832825660706,
+      "tilt": 0.0029655122198164463
+    }
+  ]
+}

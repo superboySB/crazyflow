@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "crazyflow"
 dynamic = ["version"]
-description = "Crazyflow cf21B_500 flight dynamics and hcsp experiments."
+description = "Crazyflow cf21B_500 flight dynamics and VolleyBots experiments."
 authors = [{ name = "Martin Schuck" }, { name = "Marcel Rath" }]
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -42,7 +42,7 @@ Homepage = "https://github.com/learnsyslab/crazyflow"
 Repository = "https://github.com/learnsyslab/crazyflow"
 
 [tool.setuptools.packages]
-find = { include = ["crazyflow*", "hcsp*"] }
+find = { include = ["crazyflow*", "volley*"] }
 
 [tool.setuptools.dynamic]
 version = { attr = "crazyflow.__version__" }

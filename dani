@@ -2,19 +2,21 @@
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 source scripts/common.sh
-task=hcsp
+task=volley
 case "${1:-help}" in
   help|-h|--help)
     cat <<HELP
 用法  ./dani 命令 [参数]
   setup                   构建镜像并检查 JAX、机体参数与 MuJoCo
   identify --help         查看机体测量和辨识步骤
-  compare --help          查看物理 BPTT、MA-BPTT、SuperMimic 和 MAPPO 选项
-  train --help            查看训练参数
-  solve --help            查看攻防策略求解参数
+  skill --help            训练底层 PPO 挥拍控制器
+  train --help            双机颠球、二次进攻和 1 对 1 的多智能体 PPO
+  imagine --help          二次进攻的 MA-BPTT 对照
+  opening --help          训练或验证双机颠球首拍 PPO
+  audit --help            用 CPU 对照归档测试结果
   plot --help             查看训练曲线绘制参数
   evaluate --help         查看评测参数
-  record --help            查看回放参数
+  record --help           在 MuJoCo 录制多场景回放
   tensorboard [日志目录]   在 http://127.0.0.1:6006 查看曲线
   reference               可选，在独立的 PyTorch 容器中重建上游对照并测试
   test [pytest 参数]       运行任务与辨识测试
@@ -35,7 +37,7 @@ print("cf21B_500", load_calibration()[0]["mass"], "kg")'
   tensorboard)
     CF_DEVICE_REQUEST=cpu
     cf_image
-    logdir=${2:-release/tensorboard}
+    logdir=${2:-release}
     [[ -d "$logdir" ]] || cf_die "找不到日志目录 $logdir，请指定相对于项目根目录的目录。"
     docker run "${CF_RUN_ARGS[@]}" -p "127.0.0.1:${TB_PORT:-6006}:6006" \
       -e JAX_PLATFORMS=cpu "$CF_IMAGE" tensorboard --host 0.0.0.0 --port 6006 --logdir "$logdir"
@@ -54,11 +56,12 @@ print("cf21B_500", load_calibration()[0]["mass"], "kg")'
     CF_DEVICE_REQUEST=cpu
     cf_runtime
     if [[ $# == 0 ]]; then
-      set -- tests/test_"${task}"*.py tests/test_calibration.py tests/test_release.py tests/test_identify*.py tests/test_upstream.py
+      set -- tests/test_"${task}"*.py tests/test_calibration.py tests/test_identify*.py tests/test_upstream.py
     fi
     cf_container_cpu python -m pytest -q -p no:cacheprovider "$@"
     ;;
-  compare) shift; cf_runtime; cf_container python -m hcsp.compare "$@" ;;
   python) cf_runtime; cf_container "$@" ;;
-  *) cf_runtime; cf_container python -m "$task" "$@" ;;
+  skill|train|imagine|evaluate|record|plot|audit|opening)
+    subcommand="$1"; shift; cf_runtime; cf_container python -m "$task.$subcommand" "$@" ;;
+  *) cf_die "未知命令 $1，请运行 ./dani help" ;;
 esac
