@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双机吊载 · CrazyMARL</title>
+<style>
+:root{color-scheme:dark;--mint:#52e8c1;--sky:#8acbff;--red:#ff8874;--muted:#9eb6cf}
+*{box-sizing:border-box}
+body{margin:0;background:#0a1625;color:#eef5fc;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1220px;margin:auto;padding:35px 24px}
+h1{font-size:clamp(24px,3.4vw,38px);margin:.12em 0}h2{margin:0 0 .5em;font-size:21px}
+.kicker{font-size:12px;letter-spacing:2px;color:var(--mint);font-weight:700}
+p{margin:.45em 0 1em;color:var(--muted);font-size:14px}
+button,select{min-height:41px;color:inherit;border-radius:9px;font:inherit;background:#18334c;border:1px solid #2b4864;padding:5px 12px;cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:var(--mint)}button.active,#play{background:var(--mint);color:#082335;font-weight:bold}
+.controls,.player,.legend,.stats,.pairs{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.player{background:#0a1625;padding:16px 0;position:sticky;top:0;z-index:4}.player input{flex:1;min-width:60px;accent-color:var(--mint)}
+.legend,.stats{justify-content:space-between;color:var(--muted);font-size:14px}
+#stage{display:grid;grid-template-columns:1fr 1fr;gap:16px}.view,section{border:1px solid #253f59;background:#102238;padding:16px;border-radius:15px;min-width:0}
+.view select{font-size:18px;font-weight:bold;color:var(--mint);max-width:74%}#right select{color:var(--sky)}
+canvas{width:100%;display:block;margin:8px 0;border-radius:8px}
+.stats span{font-size:14px}.stats b{font-size:19px;color:#fff;display:block}
+section{margin:18px 0}#pair{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+#pair div{font-size:14px;color:var(--muted);border-top:2px solid var(--mint);padding:8px 0}
+#pair strong{display:block;color:white;font-size:24px}
+#pair div:nth-child(3){border-color:var(--sky)}#pair div:last-child{border-color:var(--red)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(15px,1fr));gap:4px}
+#grid span{height:14px;border-radius:3px;cursor:help}
+#hover{min-height:2.8em}#grid [data-chosen]{outline:2px solid white;outline-offset:1px}
+#jumps{margin:8px 0}#jumps button{font-size:13px;min-height:32px}
+#grid button{border:2px solid white;border-radius:4px;padding:0;min-height:14px}
+#grid .focus{outline:2px solid var(--mint);outline-offset:2px}
+#fields{display:grid;grid-template-columns:minmax(140px,1fr) repeat(3,1fr);align-items:center;gap:8px;font-size:14px}
+#fields button{text-align:left;min-height:34px;font-size:14px}
+#fields span{text-align:right}
+#fields .h{color:var(--muted)}
+#fields button:nth-of-type(1){border-color:var(--mint)}
+.fine{font-size:13px;color:var(--muted)}
+@media(max-width:850px){
+main{padding:16px 12px}#stage{gap:10px}.view,section{padding:10px}
+.view select{font-size:15px;max-width:100%}
+#stage{grid-template-columns:1fr}.controls{gap:6px}
+button,select{font-size:14px;padding:4px 8px}.legend,.stats{font-size:12px;gap:5px}
+.player{gap:6px;flex-wrap:nowrap;font-size:12px}.player select{max-width:66px}
+#pair{gap:7px}#pair div{font-size:12px}#pair strong{font-size:20px}
+#fields{grid-template-columns:minmax(96px,1.4fr) repeat(3,1fr);font-size:12px;gap:4px}
+#fields button{font-size:12px}#grid{gap:3px}
+}
+</style></head>
+<body><main>
+<div class="kicker">CRAZYMARL &nbsp; / &nbsp; MJX &nbsp; · &nbsp; 250 Hz</div>
+<h1>双机协作吊载</h1>
+<p>同一批起点，两套控制策略。选择场景和架次，沿共用时间轴查看飞行器与载荷的位置。</p>
+<div class="controls"><div id="tabs" class="controls"></div><select id="run" aria-label="架次"></select><span class="fine" id="context"></span></div>
+<div class="player"><button id="play">播放</button><input id="time" type="range" min="0" value="0" step="1" aria-label="时间"><span id="clock"></span>
+<select id="speed" aria-label="播放倍速"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
+<div class="legend"><span>左图为俯视，右图为侧视</span><span><b style="color:#ffc767">◎</b> 目标　● 载荷　<b style="color:#ff8874">●</b> 1 号机　<b style="color:#8acbff">●</b> 2 号机</span></div>
+<div id="stage"></div><div id="jumps" class="controls"></div>
+<section><h2 id="summary"></h2><p id="criterion"></p><div id="pair"></div><div id="grid"></div><p class="fine" id="hover"></p></section>
+<section><h2>全部测试方法</h2><p>点击方法名切换左侧策略。完整飞行指全程没有触发原始终止条件。误差在终止后按 3 m 计，其他时间封顶 3 m。</p><div id="fields"></div></section>
+<p id="footer"></p>
+</main><script>
+const data=__DATA__, $=id=>document.getElementById(id);
+const labels={recovery:"恢复定点",figure_eight:"八字跟踪","recovery-heavy":"加重载荷","recovery-noisy":"观测噪声"};
+const caps={residual:"残差 PPO",geometric:"几何反馈",ippo:"IPPO",compact:"小并行 PPO",tuned:"增益校准",plain:"直接 PPO"};
+function caption(k){let [m,s]=k.split("_");return (caps[m]||m)+(s?" · "+s:"")}
+const methods=Object.keys(Object.values(data.scenes)[0].methods),cases=Object.keys(data.scenes);
+let scene=cases.includes("figure_eight")?"figure_eight":cases[0],runs=[],playing=false,t=0,last=0,range=1.3,vertical=3.1;
+let cols=["#53e0bb","#f8c76d","#8acbff","#d67871"],pairTags=["共同达标","仅左达标","仅右达标","都未达标"];
+const reason=["精度不足","机距过近","低于载荷","触地","倾角超限","数值异常"];
+function verdict(m,k){
+ const code=Number(m.code[k]);
+ return m.success[k]==="1"?"达标":(code?((m.first[k]+1)/250).toFixed(2)+" s "+reason[code]:reason[0]);
+}
+const selected=()=>[$("left").value,$("right").value],row=()=>data.scenes[scene];
+function pct(num){return (100*num).toFixed(1)+"%"}
+function success(m){return [...m.success].filter(c=>c==="1").length/data.count}
+for(let name of cases){
+ const b=document.createElement("button");b.textContent=labels[name]||name;b.dataset.name=name;
+ b.onclick=()=>{scene=name;load()};$("tabs").appendChild(b);
+}
+for(let [i,id] of ["left","right"].entries()){
+ let node=document.createElement("div");node.className="view";node.innerHTML=`<div class="legend"><select id="${id}" aria-label="策略 ${i+1}"></select><span id="status${i}"></span></div><canvas width="900" height="442" id="graph${i}"></canvas><div class="stats" id="stat${i}"></div>`;
+ $("stage").appendChild(node);
+ for(let k of methods)$(id).add(new Option(caption(k),k));
+ $(id).value=i?(methods.includes("geometric")?"geometric":methods[0]):(data.left||["tuned_11","residual_11"].find(k=>methods.includes(k))||methods.at(-1));
+ $(id).onchange=()=>load(false);
+}
+function parse(run){
+ const v=new Int16Array(Uint8Array.from(atob(run.data),c=>c.charCodeAt(0)).buffer),w=3*(data.n+2)+data.n;
+ return {...run,v,w,size:v.length/w};
+}
+function vec(r,k,q){
+ const off=k*r.w+3*q;return [r.v[off]/1000,r.v[off+1]/1000,r.v[off+2]/1000]
+}
+function load(reset=true){
+ if(reset){t=0;pause()}
+ const d=row(),m=d.methods,idx=+$("run").value||0;
+ for(let b of $("tabs").children)b.classList.toggle("active",b.dataset.name===scene);
+ $("run").innerHTML="";
+ for(let [i] of m[methods[0]].runs.entries())$("run").add(new Option("第 "+(i+1)+" 架次",i));
+ $("run").value=Math.min(idx,$("run").options.length-1);
+ $("context").textContent=`${d.mass} g 载荷　${d.cable} cm 缆绳`;
+ $("time").max=d.steps-1;
+ runs=selected().map(tag=>parse(m[tag].runs[+$("run").value]));
+ range=1.15;vertical=2.1;
+ for(let r of runs)for(let k=0;k<r.size;k++)for(let q=0;q<=data.n+1;q++){
+   const [x,y,z]=vec(r,k,q);range=Math.max(range,Math.abs(x)+.12,Math.abs(y)+.12);vertical=Math.max(vertical,z+.15)
+ }
+ $("summary").textContent=`${data.count} 个配对起点`;
+ $("criterion").textContent="全程无终止，且"+(scene==="figure_eight"?"从第 2 秒起，载荷三维位置的均方根误差小于 35 cm。":"最后一秒的载荷三维距离平均小于 20 cm。");
+ let [a,b]=selected().map(k=>m[k].success),nums=[0,0,0,0];
+ $("jumps").innerHTML="";
+ for(let [i,r] of runs.entries())if(r.code){
+  const b=document.createElement("button");
+  b.textContent="跳至"+(i?"右":"左")+"侧终止 · "+(r.length/250).toFixed(2)+" s";
+  b.onclick=()=>{pause();t=r.length-1;draw()};$("jumps").appendChild(b);
+ }
+ $("grid").innerHTML="";
+ const panels=selected().map(tag=>m[tag]);
+ for(let k=0;k<data.count;k++){
+   const code=2*(1-Number(a[k]))+(1-Number(b[k])),ok=k<$("run").options.length;
+   nums[code]++;
+   const cell=document.createElement(ok?"button":"span");cell.style.background=cols[code];
+   cell.title=`第 ${k+1} 架次 · ${pairTags[code]}`;cell.setAttribute("aria-label",cell.title);
+   const detail=cell.title+"　左侧 "+verdict(panels[0],k)+"　右侧 "+verdict(panels[1],k);
+   cell.onpointerenter=()=>$("hover").textContent=detail;
+   if(!ok)cell.onclick=()=>{const old=$("grid").querySelector("[data-chosen]");
+       if(old)old.removeAttribute("data-chosen");cell.dataset.chosen="yes";
+       hint=detail;$("hover").textContent=hint};
+   if(ok){cell.onclick=()=>{$("run").value=k;load()};if(k===+$("run").value)cell.className="focus"}
+   $("grid").appendChild(cell);
+ }
+ $("pair").innerHTML=nums.map((n,i)=>`<div style="border-color:${cols[i]}">${pairTags[i]}<strong>${n}</strong>${pct(n/data.count)}</div>`).join("");
+ let hint=`每格代表同一起点。白框为保存轨迹的前 ${$("run").options.length} 架次，点击即可跳转。点其他格子查看终止原因。`;
+ $("hover").textContent=hint;$("grid").onpointerleave=()=>$("hover").textContent=hint;
+ $("fields").innerHTML='<div class="h">策略 · 种子</div><span class="h">达标</span><span class="h">完整飞行</span><span class="h">误差 / m</span>';
+ for(const k of [...methods].sort((a,b)=>success(m[b])-success(m[a]))){
+  let item=document.createElement("button");item.textContent=caption(k);item.onclick=()=>{$("left").value=k;load(false);$("stage").scrollIntoView({block:"center"})};
+  $("fields").appendChild(item);
+  for(let z of [pct(success(m[k])),pct(m[k].survive),m[k].error.toFixed(3)]){
+   const cell=document.createElement("span");cell.textContent=z;$("fields").appendChild(cell);
+  }
+ }
+ draw();
+}
+function draw(){
+ $("time").value=Math.floor(t);$("clock").textContent=`${(t/250).toFixed(2)} / ${(row().steps/250).toFixed(0)} s`;
+ for(let [i,r] of runs.entries()){
+  const ctx=$("graph"+i).getContext("2d"),k=t>=r.length-1?r.size-1:Math.min(Math.floor(t/10),r.size-1),c=i?"#8acbff":"#52e8c1";
+  const point=(xy,rad,color,stroke=false)=>{ctx.beginPath();ctx.arc(xy[0],xy[1],rad,0,2*Math.PI);ctx.fillStyle=ctx.strokeStyle=color;ctx.lineWidth=4;stroke?ctx.stroke():ctx.fill()};
+  function plot(xy,tint,width){ctx.beginPath();for(let [x,y] of xy)ctx.lineTo(x,y);ctx.lineWidth=width;ctx.strokeStyle=tint;ctx.stroke()}
+  ctx.fillStyle="#0a1828";ctx.fillRect(0,0,900,442);
+  const pos=vec(r,k,0),target=vec(r,k,data.n+1),d=Math.hypot(...pos.map((x,j)=>x-target[j]));
+  for(let side=0;side<2;side++){
+    const cx=side?678:222;
+    const project=([x,y,z])=>[cx+x*188/range,side?396-z*352/vertical:221-y*188/range];
+    for(let q=-2;q<=2;q++){
+      plot([[cx+q*96,29],[cx+q*96,413]],"#1e354d",2);
+      plot([[cx-192,221+q*96],[cx+192,221+q*96]],"#1e354d",2)
+    }
+    if(!side && scene==="figure_eight")plot(Array.from({length:201},(_,j)=>project([Math.sin(j*Math.PI/100),Math.sin(j*Math.PI/50),1.5])),"#5b5036",3);
+    if(side)plot([[cx-196,396],[cx+196,396]],"#58738a",3);
+    plot(Array.from({length:k+1},(_,q)=>project(vec(r,q,0))),c,4);
+    const p=project(pos);point(project(target),14,"#ffc767",true);
+    for(let q=1;q<=data.n;q++){
+      const v=project(vec(r,k,q)),hue=["#ff8874","#8acbff","#ded0ff"][q-1];
+      plot([p,v],"#98b4ce",2);
+      plot([[v[0]-16,v[1]],[v[0]+16,v[1]]],hue,5);
+      for(let sign of [-1,1])point([v[0]+sign*14,v[1]],6,hue,true);
+    }
+    point(p,9,"#f3f5fa");ctx.fillStyle="#9eb6cf";ctx.font="22px sans-serif";ctx.fillText(side?`XZ · ${vertical.toFixed(1)} m`:`XY · ±${range.toFixed(1)} m`,cx-190,26);
+  }
+  const status=$("status"+i),stopped=t>=r.length-1&&r.code;
+  status.style.color=stopped?"#ff8874":"#9eb6cf";
+  status.textContent=stopped?`${(r.length/250).toFixed(2)} s ${reason[r.code]}`:(k===r.size-1?(row().methods[selected()[i]].success[+$("run").value]==="1"?"达标":"精度不足"):"飞行中");
+  $("stat"+i).innerHTML=`<span>目标距离<b>${(100*d).toFixed(1)} cm</b></span><span>载荷高度<b>${pos[2].toFixed(2)} m</b></span><span>电机指令均值<b>${(r.v[k*r.w+r.w-2]/10).toFixed(0)}% · ${(r.v[k*r.w+r.w-1]/10).toFixed(0)}%</b></span>`;
+ }
+}
+function pause(){playing=false;$("play").textContent="播放"}
+function animate(now){
+ if(!playing)return;
+ t=Math.min(row().steps-1,t+(now-last)*.25*Number($("speed").value));last=now;draw();
+ if(t>=row().steps-1)pause();else requestAnimationFrame(animate)
+}
+$("play").onclick=()=>{if(playing){pause();return}if(t>=row().steps-1)t=0;playing=true;last=performance.now();$("play").textContent="暂停";requestAnimationFrame(animate)};
+$("run").onchange=()=>load();$("time").oninput=e=>{pause();t=+e.target.value;draw()};
+$("footer").textContent=`CrazyMARL ${data.version} · 25 Hz 轨迹回放，按毫米存储。暗色参考图形表示预设目标路径，亮色轨迹仅绘制到当前时刻。扰动取决于飞行状态，分叉后不同策略遇到的冲击可能不同。`;
+load();
+</script></body></html>

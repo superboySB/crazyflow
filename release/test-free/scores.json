@@ -1,0 +1,99 @@
+{
+  "source": "fca7b6e05f3b5e816be7c982c91d69eb92925f91",
+  "jax": "0.5.2",
+  "device": "NVIDIA RTX PRO 5000 72GB Blackwell",
+  "key": 7463021,
+  "count": 256,
+  "keep": 16,
+  "seeds": [
+    11
+  ],
+  "quads": 1,
+  "methods": [
+    "geometric",
+    "transfer",
+    "free"
+  ],
+  "single": [
+    "ippo",
+    "compact"
+  ],
+  "selected": {
+    "geometric": 0,
+    "transfer_11": 1000,
+    "free_11": 500
+  },
+  "inference_mode": {
+    "geometric": "geometric",
+    "transfer_11": "free",
+    "free_11": "free"
+  },
+  "scenarios": {
+    "recovery-no-payload": {
+      "policy_freq": 250.0,
+      "sim_steps_per_action": 1,
+      "obs_noise": 1.0,
+      "act_noise": 0.1,
+      "max_thrust_range": 0.15,
+      "cable_length": 0.0,
+      "trajectory": null,
+      "target_start_ratio": 0.0,
+      "payload_mass": 0.0,
+      "episode_length": 2500,
+      "payload": false,
+      "initial_sha256": "71cfafa00e89489c82362da0419bae1e4f29e34c940dad4c234c335e2513e15b"
+    }
+  },
+  "results": {
+    "recovery-no-payload": {
+      "geometric": {
+        "count": 256,
+        "success": 0.546875,
+        "strict": 0.0625,
+        "survived": 0.9609375,
+        "final": 0.19741594791412354,
+        "rmse": 0.20797325670719147,
+        "penalized": 0.3805578351020813,
+        "failures": [
+          0,
+          0,
+          10,
+          0,
+          0
+        ]
+      },
+      "transfer_11": {
+        "count": 256,
+        "success": 0.08203125,
+        "strict": 0.0,
+        "survived": 0.984375,
+        "final": 0.27621492743492126,
+        "rmse": 0.2807791829109192,
+        "penalized": 0.3905174732208252,
+        "failures": [
+          0,
+          0,
+          4,
+          0,
+          0
+        ]
+      },
+      "free_11": {
+        "count": 256,
+        "success": 0.94140625,
+        "strict": 0.921875,
+        "survived": 0.95703125,
+        "final": 0.028130756691098213,
+        "rmse": 0.04998619481921196,
+        "penalized": 0.251717209815979,
+        "failures": [
+          0,
+          0,
+          11,
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

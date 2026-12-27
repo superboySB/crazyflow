@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 760">
+<title>CrazyMARL 双机吊载的训练与部署</title>
+<defs>
+  <marker id="tip" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#66dfc0"/></marker>
+  <marker id="ice" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#80c4fa"/></marker>
+  <g id="quad" stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none">
+    <path d="M-39 2H39M-29-10V5M29-10V5"/>
+    <ellipse cx="-29" cy="-11" rx="17" ry="4"/><ellipse cx="29" cy="-11" rx="17" ry="4"/>
+    <rect x="-16" y="-7" width="32" height="19" rx="6" fill="#142d44"/>
+  </g>
+</defs>
+<style>
+text{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;fill:#f4fbff;font-size:23px}
+.head{font-size:35px;font-weight:bold}.small{font-size:19px;fill:#aac5d9}
+.title{font-size:26px;font-weight:bold}.mint{fill:#66dfc0}.gold{fill:#ffce78}.blue{fill:#80c4fa}
+.card{fill:#10283e;stroke:#264159;stroke-width:2}.teal{fill:none;stroke:#66dfc0;stroke-width:3;marker-end:url(#tip)}.dash{fill:none;stroke:#80c4fa;stroke-width:3;stroke-dasharray:10 6;marker-end:url(#ice)}
+</style>
+<rect width="1440" height="760" rx="24" fill="#091726"/>
+<text x="48" y="62" class="head">CrazyMARL　/　两机协作吊载</text>
+<text x="1392" y="59" text-anchor="end" class="small">原生 MJX 动力学　·　每 4 ms 更新一次</text>
+<rect x="48" y="108" width="364" height="364" rx="20" class="card"/>
+<text x="78" y="152" class="title mint">双机与公共载荷</text>
+<g stroke-width="2" fill="none"><path d="M127 228L231 320" stroke="#ff907c"/><path d="M334 228L231 320" stroke="#80c4fa"/></g>
+<use href="#quad" x="127" y="220" color="#ff907c"/><use href="#quad" x="334" y="220" color="#80c4fa"/>
+<circle cx="231" cy="321" r="11" fill="#f2fbff"/>
+<path d="M242 321L286 304" class="teal"/>
+<circle cx="299" cy="298" r="9" stroke="#66dfc0" stroke-width="3" fill="none"/>
+<text x="315" y="306" class="small mint">目标</text>
+<text x="78" y="383">33.5 g × 2　+　10 g</text>
+<text x="78" y="419" class="small">空间缆绳、接触与电机滞后</text>
+<text x="78" y="449" class="small">状态相关冲击、转速跳变</text>
+<rect x="463" y="108" width="384" height="364" rx="20" class="card"/>
+<text x="493" y="152" class="title mint">分散执行　/　共享策略</text>
+<text x="493" y="197">每架 31 维局部观测</text>
+<text x="493" y="231" class="small">载荷误差、速度、相对位置</text>
+<text x="493" y="261" class="small">姿态、角速度和上次指令</text>
+<rect x="493" y="292" width="325" height="56" rx="11" fill="#173c4d"/>
+<text x="655" y="329" text-anchor="middle" class="mint">几何反馈　+　PPO 修正</text>
+<text x="493" y="388">四个电机指令</text>
+<text x="493" y="425" class="small">每机独立推理，无需价值网络</text>
+<path d="M412 204H461" class="teal"/><path d="M463 383H414" class="teal"/>
+<rect x="900" y="108" width="492" height="364" rx="20" class="card"/>
+<text x="930" y="152" class="title blue">集中训练　/　MAPPO</text>
+<text x="930" y="199">8192 环境 × 128 步</text>
+<text x="930" y="236" class="small">集中价值网络读取两机与电机状态</text>
+<text x="930" y="287">GAE 与 PPO 截断目标</text>
+<text x="930" y="324" class="small">三个独立训练种子，共用固定验证集</text>
+<text x="930" y="376">冻结网络后搜索控制增益</text>
+<text x="930" y="413" class="small">候选集包含未改动的原始增益</text>
+<path d="M847 205H898" class="dash"/><path d="M900 320H849" class="dash"/>
+<path d="M1146 473V518" class="dash"/>
+<rect x="48" y="520" width="1360" height="181" rx="20" class="card"/>
+<text x="78" y="566" class="title gold">原版 TFLite 推理</text>
+<text x="78" y="611">31 维输入 → 4 维输出</text>
+<text x="78" y="651" class="small">fly.py 生成 ASDF 和视频</text>
+<path d="M417 553V667M859 553V667" stroke="#30506d" stroke-width="2"/>
+<text x="451" y="566" class="title gold">独立配对测试</text>
+<text x="451" y="611">定点恢复、八字、重载、噪声</text>
+<text x="451" y="651" class="small">同时报告存活、精度与失败原因</text>
+<text x="895" y="566" class="title gold">模型选择与复核</text>
+<text x="895" y="611">验证最优权重 + TensorBoard</text>
+<text x="895" y="651" class="small">原版调用对照、离线回放与逐局数据</text>
+</svg>

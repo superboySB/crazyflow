@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+device="${CF_DEVICE:-cpu}"
+cmd="${1:-help}"
+shift || true
+case "$cmd" in
+  help|-h|--help)
+    cat <<'HELP'
+./marl setup                    构建 Docker 镜像，下载并核对官方源码
+./marl fetch                    只下载和校验固定版本的官方文件
+./marl original --help          原版 fly.py，使用本地 TFLite
+./marl reference                用原版推理核对泛化统计
+./marl reference-all [源] [目标] 逐一核对八个双机模型
+./marl parity                   原始 GUI、状态和终止条件核对
+./marl train --help             JAX 多机 PPO 训练
+./marl tune --help              冻结网络后校准增益
+./marl campaign [目录]          双机三种子训练、调参与两组长训对照
+./marl fleet [目录]             单机带载、三机带载和单机空载长训
+./marl compare [源] [目标]      双机全量测试
+./marl transfer [源] [目标]     机数迁移与专训测试
+./marl evaluate --help          自选方法或情景评测
+./marl scale --help             并行吞吐测量
+./marl viewer --help            生成离线双机回放页
+./marl movie --help             MuJoCo 多场景回放
+./marl export --help            转换为原版推理接口
+./marl plots --help             训练和评测图表
+./marl tensorboard [目录]       查看训练曲线
+./marl python ...               容器内 Python
+./marl test                     本地 CPU 测试
+默认 CPU。指定 CF_DEVICE=gpu CF_GPUS=device=0 可在宿主第 0 卡运行。
+HELP
+    exit 0;;
+  reference-all)
+    root="${1:-release}"
+    out="${2:-outputs/official}"
+    for who in residual/{11,29,47} tuned/{11,29,47} ippo/11 compact/11; do
+      target="$out/$who"
+      ./marl export --model "$root/$who/best.npz" --out "$target/actor.tflite"
+      ./marl reference --model "$target/actor.tflite" --out "$target"
+    done
+    exit 0;;
+  campaign)
+    root="${1:-outputs/runs}"
+    ./marl train --out "$root/residual"
+    ./marl tune --root "$root/residual" --out "$root/tuned"
+    ./marl train --mode ippo --seeds 11 --out "$root/ippo"
+    exec ./marl train --envs 4096 --chunks 2 --seeds 11 --out "$root/compact";;
+  fleet)
+    root="${1:-outputs/runs}"
+    common=(--envs 4096 --iterations 600 --minibatches 64 --seeds 11)
+    ./marl train --quads 1 "${common[@]}" --out "$root/single"
+    ./marl train --quads 3 "${common[@]}" --out "$root/trio"
+    exec ./marl train --quads 1 --mode free --horizon 64 "${common[@]}" --out "$root/free";;
+  compare)
+    exec ./marl evaluate --root "${1:-release}" --methods geometric residual tuned ippo compact \
+      --out "${2:-outputs/test}";;
+  transfer)
+    common=(--root "${1:-release}" --seeds 11 --count 256)
+    out="${2:-outputs}"
+    ./marl evaluate "${common[@]}" --quads 1 --methods geometric transfer single \
+      --suites recovery figure_eight --out "$out/test-single"
+    ./marl evaluate "${common[@]}" --quads 3 --methods geometric transfer trio \
+      --suites recovery figure_eight --out "$out/test-trio"
+    exec ./marl evaluate "${common[@]}" --quads 1 --methods geometric transfer free \
+      --suites recovery-no-payload --out "$out/test-free";;
+  test|tensorboard|movie|original|reference|export|plots|viewer) device=cpu;;
+esac
+[[ "$device" == cpu || "$device" == gpu ]] || { echo "CF_DEVICE=cpu or gpu" >&2; exit 2; }
+img="crazymarl:official-$device"
+mkdir -p outputs
+opts=(--rm --init --read-only -u "$(id -u):$(id -g)" -v "$PWD:/work:ro" -v "$PWD/outputs:/work/outputs" \
+  --tmpfs /tmp:rw,exec,size=2g -e PYTHONFAULTHANDLER=1 -e HOME=/tmp -e JAX_COMPILATION_CACHE_DIR=/work/outputs/cache \
+  -e TF_CPP_MIN_LOG_LEVEL=2 -e MPLCONFIGDIR=/tmp/mpl --shm-size=2g)
+if [[ "$device" == gpu ]]; then
+  opts+=(--gpus "${CF_GPUS:-device=0}" -e JAX_PLATFORMS=cuda)
+else
+  opts+=(-e JAX_PLATFORMS=cpu)
+fi
+if [[ "$cmd" == setup ]]; then
+  docker build --network=host --build-arg DEVICE="$device" --build-arg \
+    PIP_INDEX_URL="${MARL_INDEX:-https://pypi.org/simple}" -t "$img" .
+fi
+case "$cmd" in
+  setup|fetch)
+    docker run "${opts[@]}" "$img" python -m lift.source "$@"
+    exec docker run "${opts[@]}" --network none "$img" python -c \
+      'import jax, mujoco, brax; print(jax.devices(), jax.__version__, mujoco.__version__, brax.__version__, float(jax.numpy.ones(2).sum()))';;
+  tensorboard) exec docker run "${opts[@]}" -p "127.0.0.1:${TB_PORT:-6006}:6006" "$img" \
+    tensorboard --host 0.0.0.0 --logdir "${1:-release}";;
+  test) set -- python -m pytest -q -p no:cacheprovider tests "$@";;
+  python) set -- python "$@";;
+  original) opts+=(-e GALLIUM_DRIVER=softpipe); set -- python -m lift.original "$@";;
+  *) set -- python -m "lift.$cmd" "$@";;
+esac
+exec docker run "${opts[@]}" --network none "$img" "$@"

@@ -1,0 +1,22 @@
+{
+  "root": "outputs/residual",
+  "out": "outputs/tuned",
+  "seeds": [
+    11,
+    29,
+    47
+  ],
+  "quads": 2,
+  "groups": 48,
+  "batch": 128,
+  "horizon": 1250,
+  "iterations": 12,
+  "elite": 8,
+  "validation": 512,
+  "duration": 2000,
+  "seed": 11,
+  "parent_step": 1000,
+  "validation_key": 172978,
+  "jax": "0.5.2",
+  "device": "NVIDIA RTX PRO 5000 72GB Blackwell"
+}

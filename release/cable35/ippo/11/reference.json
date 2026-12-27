@@ -1,0 +1,24 @@
+{
+  "source": "fca7b6e05f3b5e816be7c982c91d69eb92925f91",
+  "seed": 0,
+  "episode": {
+    "num_quads": 2,
+    "episode_length": 2500,
+    "target_start_ratio": 0.0,
+    "obs_noise": 0.0,
+    "policy_freq": 250.0,
+    "sim_steps_per_action": 1,
+    "act_noise": 0.0,
+    "max_thrust_range": 0.15,
+    "cable_length": 0.35,
+    "trajectory": null,
+    "payload_mass": 0.01,
+    "auto_reset": false
+  },
+  "number": 1000,
+  "model_sha256": "30e88a7e59c952befe22097798d4a3b3d260581f1b565307376b7e8fc95c9b43",
+  "first_done_after_batch": 717,
+  "no_early_done": 616,
+  "recovery": 608,
+  "wall_s": 203.00000039790757
+}

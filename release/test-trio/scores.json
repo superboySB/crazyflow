@@ -1,0 +1,161 @@
+{
+  "source": "fca7b6e05f3b5e816be7c982c91d69eb92925f91",
+  "jax": "0.5.2",
+  "device": "NVIDIA RTX PRO 5000 72GB Blackwell",
+  "key": 7463021,
+  "count": 256,
+  "keep": 16,
+  "seeds": [
+    11
+  ],
+  "quads": 3,
+  "methods": [
+    "geometric",
+    "transfer",
+    "trio"
+  ],
+  "single": [
+    "ippo",
+    "compact"
+  ],
+  "selected": {
+    "geometric": 0,
+    "transfer_11": 1000,
+    "trio_11": 550
+  },
+  "inference_mode": {
+    "geometric": "geometric",
+    "transfer_11": "tuned",
+    "trio_11": "tuned"
+  },
+  "scenarios": {
+    "recovery": {
+      "policy_freq": 250.0,
+      "sim_steps_per_action": 1,
+      "obs_noise": 0.0,
+      "act_noise": 0.0,
+      "max_thrust_range": 0.15,
+      "cable_length": 0.3,
+      "trajectory": null,
+      "target_start_ratio": 0.0,
+      "payload_mass": 0.01,
+      "episode_length": 5000,
+      "initial_sha256": "00f1a793ba8598ba2f1701cee7cd363aedb2f2be50d9c5b1d29e48c50ecfd162"
+    },
+    "figure_eight": {
+      "policy_freq": 250.0,
+      "sim_steps_per_action": 1,
+      "obs_noise": 0.0,
+      "act_noise": 0.0,
+      "max_thrust_range": 0.15,
+      "cable_length": 0.3,
+      "trajectory": "figure_eight",
+      "target_start_ratio": 1.0,
+      "payload_mass": 0.01,
+      "episode_length": 5000,
+      "initial_sha256": "670a19f2b024827e2861f0e5794d0aeb330eaf32d426e7dce356e1d5c66d6aad"
+    }
+  },
+  "results": {
+    "recovery": {
+      "geometric": {
+        "count": 256,
+        "success": 0.140625,
+        "strict": 0.0234375,
+        "survived": 0.25,
+        "final": 0.18612748384475708,
+        "rmse": 0.19075936079025269,
+        "penalized": 1.9959135055541992,
+        "failures": [
+          84,
+          78,
+          30,
+          0,
+          0
+        ]
+      },
+      "transfer_11": {
+        "count": 256,
+        "success": 0.40625,
+        "strict": 0.36328125,
+        "survived": 0.40625,
+        "final": 0.08494497835636139,
+        "rmse": 0.08682548254728317,
+        "penalized": 1.5933551788330078,
+        "failures": [
+          102,
+          25,
+          25,
+          0,
+          0
+        ]
+      },
+      "trio_11": {
+        "count": 256,
+        "success": 0.4609375,
+        "strict": 0.015625,
+        "survived": 0.46484375,
+        "final": 0.1438424289226532,
+        "rmse": 0.14463146030902863,
+        "penalized": 1.5197898149490356,
+        "failures": [
+          83,
+          27,
+          27,
+          0,
+          0
+        ]
+      }
+    },
+    "figure_eight": {
+      "geometric": {
+        "count": 256,
+        "success": 0.0,
+        "strict": 0.0,
+        "survived": 0.3203125,
+        "final": 0.4617270529270172,
+        "rmse": 0.41490042209625244,
+        "penalized": 1.7230305671691895,
+        "failures": [
+          76,
+          98,
+          0,
+          0,
+          0
+        ]
+      },
+      "transfer_11": {
+        "count": 256,
+        "success": 0.49609375,
+        "strict": 0.0,
+        "survived": 0.49609375,
+        "final": 0.3094465732574463,
+        "rmse": 0.2539996802806854,
+        "penalized": 1.3340957164764404,
+        "failures": [
+          110,
+          19,
+          0,
+          0,
+          0
+        ]
+      },
+      "trio_11": {
+        "count": 256,
+        "success": 0.59375,
+        "strict": 0.0,
+        "survived": 0.59375,
+        "final": 0.36468449234962463,
+        "rmse": 0.3050091862678528,
+        "penalized": 1.1255056858062744,
+        "failures": [
+          76,
+          28,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

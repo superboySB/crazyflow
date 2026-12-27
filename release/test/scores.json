@@ -1,0 +1,687 @@
+{
+  "source": "fca7b6e05f3b5e816be7c982c91d69eb92925f91",
+  "jax": "0.5.2",
+  "device": "NVIDIA RTX PRO 5000 72GB Blackwell",
+  "key": 7463021,
+  "count": 512,
+  "keep": 16,
+  "seeds": [
+    11,
+    29,
+    47
+  ],
+  "quads": 2,
+  "methods": [
+    "geometric",
+    "residual",
+    "tuned",
+    "ippo",
+    "compact"
+  ],
+  "single": [
+    "ippo",
+    "compact"
+  ],
+  "selected": {
+    "geometric": 0,
+    "residual_11": 1000,
+    "residual_29": 1000,
+    "residual_47": 850,
+    "tuned_11": 5,
+    "tuned_29": 7,
+    "tuned_47": 11,
+    "ippo_11": 950,
+    "compact_11": 1000
+  },
+  "inference_mode": {
+    "geometric": "geometric",
+    "residual_11": "tuned",
+    "residual_29": "tuned",
+    "residual_47": "tuned",
+    "tuned_11": "tuned",
+    "tuned_29": "tuned",
+    "tuned_47": "tuned",
+    "ippo_11": "ippo",
+    "compact_11": "tuned"
+  },
+  "scenarios": {
+    "recovery": {
+      "policy_freq": 250.0,
+      "sim_steps_per_action": 1,
+      "obs_noise": 0.0,
+      "act_noise": 0.0,
+      "max_thrust_range": 0.15,
+      "cable_length": 0.45,
+      "trajectory": null,
+      "target_start_ratio": 0.0,
+      "payload_mass": 0.01,
+      "episode_length": 5000,
+      "initial_sha256": "88c37fe0f663c62cbc2c9785c2d77bf2317485a4087240962b7d1177fe7f0a4d"
+    },
+    "figure_eight": {
+      "policy_freq": 250.0,
+      "sim_steps_per_action": 1,
+      "obs_noise": 0.0,
+      "act_noise": 0.0,
+      "max_thrust_range": 0.15,
+      "cable_length": 0.45,
+      "trajectory": "figure_eight",
+      "target_start_ratio": 1.0,
+      "payload_mass": 0.01,
+      "episode_length": 5000,
+      "initial_sha256": "4093cf3484698f2ff0ec43d4c20e2e36de26d7d26f5a57e367e0680e185b1adf"
+    },
+    "recovery-heavy": {
+      "policy_freq": 250.0,
+      "sim_steps_per_action": 1,
+      "obs_noise": 0.0,
+      "act_noise": 0.0,
+      "max_thrust_range": 0.0,
+      "cable_length": 0.45,
+      "trajectory": null,
+      "target_start_ratio": 0.0,
+      "payload_mass": 0.02,
+      "episode_length": 2500,
+      "initial_sha256": "88c37fe0f663c62cbc2c9785c2d77bf2317485a4087240962b7d1177fe7f0a4d"
+    },
+    "recovery-noisy": {
+      "policy_freq": 250.0,
+      "sim_steps_per_action": 1,
+      "obs_noise": 1.0,
+      "act_noise": 0.0,
+      "max_thrust_range": 0.15,
+      "cable_length": 0.45,
+      "trajectory": null,
+      "target_start_ratio": 0.0,
+      "payload_mass": 0.01,
+      "episode_length": 2500,
+      "initial_sha256": "88c37fe0f663c62cbc2c9785c2d77bf2317485a4087240962b7d1177fe7f0a4d"
+    }
+  },
+  "results": {
+    "recovery": {
+      "geometric": {
+        "count": 512,
+        "success": 0.37890625,
+        "strict": 0.083984375,
+        "survived": 0.646484375,
+        "final": 0.19749657809734344,
+        "rmse": 0.2118801325559616,
+        "penalized": 1.0946664810180664,
+        "failures": [
+          6,
+          87,
+          88,
+          0,
+          0
+        ]
+      },
+      "residual_11": {
+        "count": 512,
+        "success": 0.73046875,
+        "strict": 0.2890625,
+        "survived": 0.751953125,
+        "final": 0.11183612048625946,
+        "rmse": 0.12155811488628387,
+        "penalized": 0.8150584697723389,
+        "failures": [
+          19,
+          47,
+          61,
+          0,
+          0
+        ]
+      },
+      "residual_29": {
+        "count": 512,
+        "success": 0.705078125,
+        "strict": 0.529296875,
+        "survived": 0.7265625,
+        "final": 0.09902608394622803,
+        "rmse": 0.1091204434633255,
+        "penalized": 0.8336306810379028,
+        "failures": [
+          17,
+          52,
+          71,
+          0,
+          0
+        ]
+      },
+      "residual_47": {
+        "count": 512,
+        "success": 0.7265625,
+        "strict": 0.580078125,
+        "survived": 0.75,
+        "final": 0.09577574580907822,
+        "rmse": 0.10550513863563538,
+        "penalized": 0.7944886088371277,
+        "failures": [
+          18,
+          44,
+          66,
+          0,
+          0
+        ]
+      },
+      "tuned_11": {
+        "count": 512,
+        "success": 0.779296875,
+        "strict": 0.318359375,
+        "survived": 0.810546875,
+        "final": 0.11435787379741669,
+        "rmse": 0.12027417868375778,
+        "penalized": 0.6734110713005066,
+        "failures": [
+          14,
+          27,
+          56,
+          0,
+          0
+        ]
+      },
+      "tuned_29": {
+        "count": 512,
+        "success": 0.794921875,
+        "strict": 0.509765625,
+        "survived": 0.814453125,
+        "final": 0.1002747043967247,
+        "rmse": 0.1112748458981514,
+        "penalized": 0.6467149257659912,
+        "failures": [
+          16,
+          22,
+          57,
+          0,
+          0
+        ]
+      },
+      "tuned_47": {
+        "count": 512,
+        "success": 0.798828125,
+        "strict": 0.498046875,
+        "survived": 0.82421875,
+        "final": 0.09886492043733597,
+        "rmse": 0.10887216776609421,
+        "penalized": 0.6293962001800537,
+        "failures": [
+          9,
+          21,
+          60,
+          0,
+          0
+        ]
+      },
+      "ippo_11": {
+        "count": 512,
+        "success": 0.69140625,
+        "strict": 0.6328125,
+        "survived": 0.705078125,
+        "final": 0.05779511108994484,
+        "rmse": 0.0743057131767273,
+        "penalized": 0.8250554203987122,
+        "failures": [
+          22,
+          79,
+          50,
+          0,
+          0
+        ]
+      },
+      "compact_11": {
+        "count": 512,
+        "success": 0.693359375,
+        "strict": 0.353515625,
+        "survived": 0.7109375,
+        "final": 0.10987216979265213,
+        "rmse": 0.11828409880399704,
+        "penalized": 0.8759766221046448,
+        "failures": [
+          26,
+          56,
+          66,
+          0,
+          0
+        ]
+      }
+    },
+    "figure_eight": {
+      "geometric": {
+        "count": 512,
+        "success": 0.00390625,
+        "strict": 0.0,
+        "survived": 0.708984375,
+        "final": 0.5057768821716309,
+        "rmse": 0.42908424139022827,
+        "penalized": 0.9369964599609375,
+        "failures": [
+          9,
+          105,
+          35,
+          0,
+          0
+        ]
+      },
+      "residual_11": {
+        "count": 512,
+        "success": 0.841796875,
+        "strict": 0.0,
+        "survived": 0.861328125,
+        "final": 0.33346521854400635,
+        "rmse": 0.2705056965351105,
+        "penalized": 0.5300866365432739,
+        "failures": [
+          15,
+          45,
+          11,
+          0,
+          0
+        ]
+      },
+      "residual_29": {
+        "count": 512,
+        "success": 0.83984375,
+        "strict": 0.0,
+        "survived": 0.857421875,
+        "final": 0.3174312710762024,
+        "rmse": 0.2564893066883087,
+        "penalized": 0.5063353776931763,
+        "failures": [
+          18,
+          45,
+          10,
+          0,
+          0
+        ]
+      },
+      "residual_47": {
+        "count": 512,
+        "success": 0.83203125,
+        "strict": 0.0,
+        "survived": 0.8515625,
+        "final": 0.31865110993385315,
+        "rmse": 0.2605036497116089,
+        "penalized": 0.5451146364212036,
+        "failures": [
+          20,
+          49,
+          7,
+          0,
+          0
+        ]
+      },
+      "tuned_11": {
+        "count": 512,
+        "success": 0.810546875,
+        "strict": 0.0,
+        "survived": 0.8984375,
+        "final": 0.36728182435035706,
+        "rmse": 0.3153102695941925,
+        "penalized": 0.4979662299156189,
+        "failures": [
+          16,
+          28,
+          8,
+          0,
+          0
+        ]
+      },
+      "tuned_29": {
+        "count": 512,
+        "success": 0.87109375,
+        "strict": 0.0,
+        "survived": 0.91796875,
+        "final": 0.3509500026702881,
+        "rmse": 0.2908955216407776,
+        "penalized": 0.4355581998825073,
+        "failures": [
+          10,
+          26,
+          6,
+          0,
+          0
+        ]
+      },
+      "tuned_47": {
+        "count": 512,
+        "success": 0.76171875,
+        "strict": 0.0,
+        "survived": 0.919921875,
+        "final": 0.3759929835796356,
+        "rmse": 0.3206557631492615,
+        "penalized": 0.4526677131652832,
+        "failures": [
+          5,
+          30,
+          6,
+          0,
+          0
+        ]
+      },
+      "ippo_11": {
+        "count": 512,
+        "success": 0.75390625,
+        "strict": 0.0,
+        "survived": 0.76953125,
+        "final": 0.27734047174453735,
+        "rmse": 0.26611119508743286,
+        "penalized": 0.6627515554428101,
+        "failures": [
+          22,
+          91,
+          5,
+          0,
+          0
+        ]
+      },
+      "compact_11": {
+        "count": 512,
+        "success": 0.82421875,
+        "strict": 0.0,
+        "survived": 0.83984375,
+        "final": 0.33106285333633423,
+        "rmse": 0.2723918557167053,
+        "penalized": 0.5579050183296204,
+        "failures": [
+          18,
+          51,
+          13,
+          0,
+          0
+        ]
+      }
+    },
+    "recovery-heavy": {
+      "geometric": {
+        "count": 512,
+        "success": 0.244140625,
+        "strict": 0.07421875,
+        "survived": 0.37890625,
+        "final": 0.1866704374551773,
+        "rmse": 0.2600061595439911,
+        "penalized": 1.8170838356018066,
+        "failures": [
+          45,
+          15,
+          258,
+          0,
+          0
+        ]
+      },
+      "residual_11": {
+        "count": 512,
+        "success": 0.40234375,
+        "strict": 0.005859375,
+        "survived": 0.43359375,
+        "final": 0.14538700878620148,
+        "rmse": 0.19332414865493774,
+        "penalized": 1.6706104278564453,
+        "failures": [
+          61,
+          22,
+          206,
+          1,
+          0
+        ]
+      },
+      "residual_29": {
+        "count": 512,
+        "success": 0.39453125,
+        "strict": 0.140625,
+        "survived": 0.435546875,
+        "final": 0.1480053961277008,
+        "rmse": 0.18824708461761475,
+        "penalized": 1.6685012578964233,
+        "failures": [
+          65,
+          16,
+          208,
+          0,
+          0
+        ]
+      },
+      "residual_47": {
+        "count": 512,
+        "success": 0.400390625,
+        "strict": 0.201171875,
+        "survived": 0.419921875,
+        "final": 0.11935559660196304,
+        "rmse": 0.17109419405460358,
+        "penalized": 1.6910128593444824,
+        "failures": [
+          72,
+          25,
+          200,
+          0,
+          0
+        ]
+      },
+      "tuned_11": {
+        "count": 512,
+        "success": 0.470703125,
+        "strict": 0.0078125,
+        "survived": 0.51953125,
+        "final": 0.16946947574615479,
+        "rmse": 0.21181072294712067,
+        "penalized": 1.4899802207946777,
+        "failures": [
+          54,
+          9,
+          183,
+          0,
+          0
+        ]
+      },
+      "tuned_29": {
+        "count": 512,
+        "success": 0.47265625,
+        "strict": 0.044921875,
+        "survived": 0.521484375,
+        "final": 0.14475084841251373,
+        "rmse": 0.18859919905662537,
+        "penalized": 1.4674785137176514,
+        "failures": [
+          44,
+          9,
+          192,
+          0,
+          0
+        ]
+      },
+      "tuned_47": {
+        "count": 512,
+        "success": 0.48828125,
+        "strict": 0.10546875,
+        "survived": 0.55859375,
+        "final": 0.15121722221374512,
+        "rmse": 0.19390366971492767,
+        "penalized": 1.3988736867904663,
+        "failures": [
+          37,
+          8,
+          181,
+          0,
+          0
+        ]
+      },
+      "ippo_11": {
+        "count": 512,
+        "success": 0.4140625,
+        "strict": 0.341796875,
+        "survived": 0.435546875,
+        "final": 0.07968363910913467,
+        "rmse": 0.10298343002796173,
+        "penalized": 1.6153481006622314,
+        "failures": [
+          73,
+          94,
+          115,
+          7,
+          0
+        ]
+      },
+      "compact_11": {
+        "count": 512,
+        "success": 0.3984375,
+        "strict": 0.072265625,
+        "survived": 0.41796875,
+        "final": 0.13302725553512573,
+        "rmse": 0.18657028675079346,
+        "penalized": 1.7099878787994385,
+        "failures": [
+          74,
+          16,
+          208,
+          0,
+          0
+        ]
+      }
+    },
+    "recovery-noisy": {
+      "geometric": {
+        "count": 512,
+        "success": 0.375,
+        "strict": 0.09375,
+        "survived": 0.669921875,
+        "final": 0.20237299799919128,
+        "rmse": 0.21734118461608887,
+        "penalized": 1.0603904724121094,
+        "failures": [
+          4,
+          74,
+          91,
+          0,
+          0
+        ]
+      },
+      "residual_11": {
+        "count": 512,
+        "success": 0.744140625,
+        "strict": 0.33984375,
+        "survived": 0.767578125,
+        "final": 0.1111217588186264,
+        "rmse": 0.12504036724567413,
+        "penalized": 0.8052042722702026,
+        "failures": [
+          20,
+          41,
+          58,
+          0,
+          0
+        ]
+      },
+      "residual_29": {
+        "count": 512,
+        "success": 0.72265625,
+        "strict": 0.54296875,
+        "survived": 0.748046875,
+        "final": 0.10121960192918777,
+        "rmse": 0.11371592432260513,
+        "penalized": 0.8521866798400879,
+        "failures": [
+          20,
+          44,
+          65,
+          0,
+          0
+        ]
+      },
+      "residual_47": {
+        "count": 512,
+        "success": 0.71875,
+        "strict": 0.5625,
+        "survived": 0.75390625,
+        "final": 0.09508650749921799,
+        "rmse": 0.11063738167285919,
+        "penalized": 0.8344619870185852,
+        "failures": [
+          18,
+          41,
+          67,
+          0,
+          0
+        ]
+      },
+      "tuned_11": {
+        "count": 512,
+        "success": 0.78515625,
+        "strict": 0.345703125,
+        "survived": 0.822265625,
+        "final": 0.11165754497051239,
+        "rmse": 0.12523601949214935,
+        "penalized": 0.714235782623291,
+        "failures": [
+          8,
+          23,
+          60,
+          0,
+          0
+        ]
+      },
+      "tuned_29": {
+        "count": 512,
+        "success": 0.802734375,
+        "strict": 0.541015625,
+        "survived": 0.8203125,
+        "final": 0.10198787599802017,
+        "rmse": 0.11339116096496582,
+        "penalized": 0.7023983001708984,
+        "failures": [
+          12,
+          25,
+          55,
+          0,
+          0
+        ]
+      },
+      "tuned_47": {
+        "count": 512,
+        "success": 0.798828125,
+        "strict": 0.49609375,
+        "survived": 0.837890625,
+        "final": 0.09929101914167404,
+        "rmse": 0.11368031054735184,
+        "penalized": 0.6609010100364685,
+        "failures": [
+          4,
+          21,
+          58,
+          0,
+          0
+        ]
+      },
+      "ippo_11": {
+        "count": 512,
+        "success": 0.734375,
+        "strict": 0.662109375,
+        "survived": 0.7421875,
+        "final": 0.05652438849210739,
+        "rmse": 0.0804227814078331,
+        "penalized": 0.8328757882118225,
+        "failures": [
+          16,
+          64,
+          52,
+          0,
+          0
+        ]
+      },
+      "compact_11": {
+        "count": 512,
+        "success": 0.716796875,
+        "strict": 0.3984375,
+        "survived": 0.748046875,
+        "final": 0.10587096959352493,
+        "rmse": 0.11991531401872635,
+        "penalized": 0.8538062572479248,
+        "failures": [
+          18,
+          48,
+          63,
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

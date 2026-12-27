@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+if [ "${JAX_PLATFORMS:-cpu}" = cuda ]; then
+    root=/usr/local/lib/python3.12/site-packages/nvidia
+    for lib in "$root"/*/lib; do
+        export LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$lib"
+    done
+    export PATH="$root/cuda_nvcc/bin:$PATH"
+    export XLA_FLAGS="${XLA_FLAGS:-} --xla_gpu_cuda_data_dir=$root/cuda_nvcc"
+fi
+exec "$@"

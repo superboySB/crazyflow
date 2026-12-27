@@ -1,0 +1,13 @@
+{
+  "source": "release/residual/47/best.npz",
+  "step": 850,
+  "mode": "residual",
+  "quads": 2,
+  "dimension": 31,
+  "max_absolute_error": {
+    "1": 2.9802322387695312e-08,
+    "16": 1.7881393432617188e-07,
+    "257": 1.7881393432617188e-07,
+    "1024": 2.384185791015625e-07
+  }
+}

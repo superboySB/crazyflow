@@ -1,2 +1,9 @@
-# SCM syntax highlighting & preventing 3-way merges
-pixi.lock merge=binary linguist-language=YAML linguist-generated=true
+*.py text eol=lf
+*.md text eol=lf
+*.sh text eol=lf
+*.tflite binary
+*.mp4 binary
+*.png binary
+*.gif binary
+*.npz binary
+events.out.tfevents.* binary
