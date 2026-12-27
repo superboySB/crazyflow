@@ -9,7 +9,8 @@ COPY scripts/fetch.py /opt/fetch.py
 RUN python /opt/fetch.py
 ARG TORCH_INDEX=https://download.pytorch.org/whl/cu128
 RUN --mount=type=cache,target=/root/.cache/pip \
-    python -m pip install --index-url "${TORCH_INDEX}" torch==2.7.0
+    python -m pip download --no-deps --dest /tmp/wheels --index-url "${TORCH_INDEX}" torch==2.7.0 \
+    && python -m pip install /tmp/wheels/torch-*.whl && rm -rf /tmp/wheels
 COPY requirements.txt /opt/requirements.txt
 RUN --mount=type=cache,target=/root/.cache/pip \
     python -m pip install -r /opt/requirements.txt && python -m pip check \
