@@ -1,0 +1,110 @@
+{
+  "test_seed": 868223,
+  "seed": 73,
+  "cases": {
+    "stress": {
+      "index": 0,
+      "layout": "wall",
+      "results": {
+        "mappo": {
+          "first_tick": 176,
+          "violations": 0,
+          "in_range": 33
+        },
+        "direct": {
+          "first_tick": 721,
+          "violations": 0,
+          "in_range": 3
+        },
+        "supermimic": {
+          "first_tick": 193,
+          "violations": 0,
+          "in_range": 29
+        },
+        "mabptt": {
+          "first_tick": 768,
+          "violations": 0,
+          "in_range": 23
+        }
+      }
+    },
+    "rotated": {
+      "index": 3,
+      "layout": "passage",
+      "results": {
+        "mappo": {
+          "first_tick": 219,
+          "violations": 0,
+          "in_range": 76
+        },
+        "direct": {
+          "first_tick": 215,
+          "violations": 0,
+          "in_range": 41
+        },
+        "supermimic": {
+          "first_tick": 502,
+          "violations": 0,
+          "in_range": 13
+        },
+        "mabptt": {
+          "first_tick": 564,
+          "violations": 0,
+          "in_range": 14
+        }
+      }
+    },
+    "grid": {
+      "index": 2,
+      "layout": "random",
+      "results": {
+        "mappo": {
+          "first_tick": 769,
+          "violations": 38,
+          "in_range": 19
+        },
+        "direct": {
+          "first_tick": null,
+          "violations": 92,
+          "in_range": 0
+        },
+        "supermimic": {
+          "first_tick": 377,
+          "violations": 88,
+          "in_range": 2
+        },
+        "mabptt": {
+          "first_tick": null,
+          "violations": 11,
+          "in_range": 0
+        }
+      }
+    },
+    "mixed": {
+      "index": 1,
+      "layout": "narrow_gap",
+      "results": {
+        "mappo": {
+          "first_tick": 290,
+          "violations": 13,
+          "in_range": 39
+        },
+        "direct": {
+          "first_tick": 790,
+          "violations": 0,
+          "in_range": 7
+        },
+        "supermimic": {
+          "first_tick": 368,
+          "violations": 8,
+          "in_range": 19
+        },
+        "mabptt": {
+          "first_tick": null,
+          "violations": 8,
+          "in_range": 0
+        }
+      }
+    }
+  }
+}

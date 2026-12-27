@@ -5,7 +5,7 @@ from pathlib import Path
 
 import yaml
 
-ALGORITHMS = ("mappo", "mabptt", "mappo-wm", "mabptt-full")
+ALGORITHMS = ("mappo", "mabptt", "mappo-wm", "mabptt-full", "supermimic", "direct")
 
 
 def main():
@@ -65,6 +65,11 @@ def main():
 
         if H % cfg["mabptt"]["horizon"] or H * cfg["batch"] % cfg["mappo"]["minibatches"]:
             parser.error("Use whole gradient windows and minibatches")
+        if args.stage in ("supermimic", "direct"):
+            if "online" not in cfg:
+                parser.error("Use --config config/extended.yaml with the online methods")
+            if cfg["online"]["warmup"] >= cfg["updates"] or not 1 <= cfg["online"]["horizon"] <= H:
+                parser.error("Invalid warmup or window length")
         train(args, cfg)
     elif args.stage in ("evaluate", "evaluate-full"):
         from .report import holdout

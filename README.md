@@ -19,29 +19,44 @@
 
 ## 多智能体对比
 
-在相同的 50 Hz 速度内环上重训三套 10 Hz 导航策略，检验 [MA-BPTT](https://mabptt.github.io/) 的模型内反向传播对三机围捕的影响。三组都从同一套初始引导规则起步，不使用上面的 ES 引导权重。
+**640 轮追逃长训。** 这次比较原生 MAPPO、直接通过 Crazyflow 机体动力学反传的 BPTT、SuperMimic 风格的在线模型 BPTT，以及复用冻结单机模型的 [MA-BPTT](https://mabptt.github.io/)。五个配对训练种子沿用同一套速度内环、观测、动作和团队奖励，均未加载上文 ES 引导权重。每种子每种方法用 13,107,200 次联合决策做训练采样或想象。单列模型采集、短窗反传、物理重算与用时，并在不同预算上限下重新选模复飞。
 
-**在这组追逃实验中，MAPPO 的平均全程无违规捕获率更高。** 五个配对训练种子各用同一组 768 个独立测试初态，MA-BPTT 比 MAPPO 低 2.89 个百分点，在一个种子上领先。按场景拆开，MA-BPTT 在随机网格领先 4.61 个百分点，在强扰动组落后 10.78 个百分点。每次训练的策略决策数均为 6,553,600，计时包含验证和一次世界模型采集与拟合，另计策略预编译。
+**完整预算下，MAPPO 平均全程无违规捕获率最高。** 直接物理 BPTT 和 MA-BPTT 与它相差不到 0.6 个百分点，配对种子的差异更大。在线模型 BPTT 捕获率最高，但把捕获前后的违规也计入后，它在五个种子上都落后于 MAPPO 和 MA-BPTT。
 
-| 导航训练方法 | 全程无违规捕获率，均值 ± 样本标准差 | 捕获率 | 平均首捕 | 平均耗时 |
+| 每种子独立复飞 768 局 | 全程无违规捕获，均值 ± 样本标准差 | 捕获率 | 平均首捕 | 平均耗时 |
 |---|---:|---:|---:|---:|
-| MAPPO，Crazyflow 采样 | 68.20 ± 2.34% | 89.97% | 3.72 s | 56.57 s |
-| MA-BPTT，冻结单机模型中的团队反传 | 65.31 ± 1.21% | 81.67% | 4.21 s | 35.25 s |
-| MAPPO-WM，同一冻结模型中采样 | 67.27 ± 1.84% | 88.75% | 3.80 s | 21.91 s |
+| MAPPO | 69.06 ± 2.53% | 91.72% | 3.57 s | 112.35 s |
+| 直接物理 BPTT | 68.67 ± 2.19% | 91.12% | 3.80 s | 195.27 s |
+| 在线模型 BPTT | 66.09 ± 1.39% | 91.95% | 3.66 s | 121.02 s |
+| MA-BPTT | 68.49 ± 1.18% | 88.28% | 3.66 s | 54.69 s |
 
-三组测试均回到 Crazyflow 完整动力学。在相同模型中，PPO 采样更新本次更快，平均全程无违规捕获率也高于 MA-BPTT。保持其他参数不变，把 MA-BPTT 的梯度窗口从 1 秒延长到 8 秒后，捕获率升至 84.40%，全程无违规捕获率降至 63.31%。三机任务和有限种子不足以推断大规模多智能体任务的排序。
+每种子耗时包含采样、训练、验证和冻结模型成本，排除策略预编译。按共同时间上限约 55 秒重新选模后，MAPPO 与 MA-BPTT 的全程无违规捕获率分别为 69.09% 和 68.49%。MA-BPTT 在随机网格为 51.80%，高于 MAPPO 的 48.36%，在强扰动组则低 6.25 个百分点。在冻结模型上只增加末端价值，捕获率从 88.28% 增至 93.05%，全程无违规捕获率从 68.49% 降至 67.86%。五个训练种子和一种三机任务不足以确定普遍排名。
 
-![五个配对训练种子的验证曲线与独立测试](docs/media/marl/curves.png)
+![四个策略在相同旋转场景里的同步对照](docs/media/extended/rotated-passage.gif)
 
-[完整实验与 Docker 命令](docs/marl.md) · [完整 8 秒反传的追加实验](docs/marl.md#改变反传窗口) · [模型、20 组策略权重和 TensorBoard](release/marl) · [柱墙同场回放](docs/media/marl/stress-wall.mp4) · [窄缝](docs/media/marl/stress-narrow_gap.mp4) · [随机网格](docs/media/marl/grid-random.mp4)
+[实验方法与 Docker 复现](docs/extended.md) · [同一冻结模型的末端价值消融](docs/extended.md#frozen-value) · [离线交互式逐局对照](docs/media/extended/explorer.html) · [完整权重与 TensorBoard](release/extended) · [配对评测数据](release/extended/results.json)
 
-完成下一节的 Docker 配置后，用以下命令单独复算对比结果。
+| 强扰动 | 随机旋转 | 随机网格 | 混合压力测试 |
+|---|---|---|---|
+| [柱墙](docs/media/extended/stress-wall.mp4) | [双排通道](docs/media/extended/rotated-passage.mp4) | [散柱初态](docs/media/extended/grid-random.mp4) | [窄缝初态](docs/media/extended/mixed-narrow_gap.mp4) |
+
+视频使用第一个训练种子 73 的验证最优策略，每个面板的红球对本组机群独立反应。图中 Online BPTT 指 SuperMimic 风格的方法。下载交互页后可直接在浏览器离线打开，切换预算、种子和测试组，再点击同一局核对首捕与违规次数。
+
+![独立测试和按预算选模的表现](docs/media/extended/outcomes.png)
+
+完成下方 Docker 配置后，在仓库根目录运行即可重建报告。输出目录为 `outputs/extended-report`。
 
 ```bash
-CF_DEVICE=cpu ./dani compare evaluate --root release/marl
-CF_DEVICE=cpu ./dani compare curves --root release/marl
-CF_DEVICE=cpu ./dani compare video --root release/marl
+CF_DEVICE=cpu ./dani long evaluate --root release/extended
+CF_DEVICE=cpu ./dani long evaluate-value --root release/extended
+CF_DEVICE=cpu ./dani long diagnostics --root release/extended
+CF_DEVICE=cpu ./dani long curves --root release/extended
+CF_DEVICE=cpu ./dani long video --root release/extended
 ```
+
+### 保留的 320 轮实验
+
+[原实验与复现命令](docs/marl.md)保留了 320 轮 MAPPO、截断窗口 1 秒与 8 秒的 MA-BPTT，以及用于分析模型影响的 MAPPO-WM 消融。MAPPO-WM 不进入上面的四方法长训排名。[权重与事件文件](release/marl) · [首次对照视频](docs/media/marl/stress-wall.mp4)
 
 <a id="复飞"></a>
 
@@ -73,7 +88,7 @@ CF_DEVICE=cpu ./dani video
 
 ## 2　理解策略与动力学
 
-任务来自 [THU-UAV 的 Multi-UAV Pursuit-Evasion](https://github.com/thu-uav/Multi-UAV-pursuit-evasion/tree/c1041e822e3e0fafbaad687de4e5093db0742e0b)。本分支复现其三机追捕、柱体遮挡、目标反应与四种布局，沿用 [dani](https://github.com/superboySB/crazyflow/tree/dani) 的 43.4 g `cf21B_500`、完整旋翼动力学、Mellinger 姿态控制和辨识流程。下图所示的主策略从零训练，使用 BPTT 和进化策略搜索。独立对比实验另行实现了 JAX MAPPO 与 MA-BPTT，未移植上游预测网络、Isaac 环境和实机部署。
+任务来自 [THU-UAV 的 Multi-UAV Pursuit-Evasion](https://github.com/thu-uav/Multi-UAV-pursuit-evasion/tree/c1041e822e3e0fafbaad687de4e5093db0742e0b)。本分支复现其三机追捕、柱体遮挡、目标反应与四种布局，沿用 [dani](https://github.com/superboySB/crazyflow/tree/dani) 的 43.4 g `cf21B_500`、完整旋翼动力学、Mellinger 姿态控制和辨识流程。下图所示的主策略从零训练，使用 BPTT 和进化策略搜索。独立对比实验另行实现了 JAX MAPPO、直接物理 BPTT、在线模型 BPTT 与 MA-BPTT，未移植上游预测网络、Isaac 环境和实机部署。
 
 ```mermaid
 flowchart TB

@@ -40,10 +40,19 @@ def train(args, cfg):
     tables = meta["tables"]
     model_s = 0.0
     model = None
-    if args.stage != "mappo":
+    online = args.stage in ("supermimic", "direct")
+    if args.stage != "mappo" and not online:
         model = c.read(args.world / "best.npz")
         model_s = json.loads((args.world / "timing.json").read_text())["total_s"]
-    if args.stage in ("mabptt", "mabptt-full"):
+    if online:
+        from .online import build
+
+        init, update = build(cfg, low, tables, physical=args.stage == "direct")
+    elif args.stage == "mabptt-value":
+        from .bootstrap import build
+
+        init, update = build(cfg, model, tables)
+    elif args.stage in ("mabptt", "mabptt-full"):
         from .imagine import build
 
         init, update = build(cfg, model, tables)
@@ -86,6 +95,17 @@ def train(args, cfg):
                 if score > best:
                     best = score
                     c.save(directory / "best.npz", params[0], result=best, step=step, seed=seed)
+                    if "online" in cfg:
+                        # Only improvements can be selected under a shorter resource budget.
+                        snapshots = directory / "snapshots"
+                        snapshots.mkdir(exist_ok=True)
+                        c.save(
+                            snapshots / f"{step}.npz", params[0], result=best, step=step, seed=seed
+                        )
+                    if online or args.stage == "mabptt-value":
+                        c.save(directory / "critic.npz", params[2], step=step)
+                        if online and params[4] is not None:
+                            c.save(directory / "online.npz", params[4], step=step)
                 metrics.update(vals)
                 history.append(
                     dict(

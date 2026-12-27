@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三机追逃 · 配对复飞记录</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f5f7;color:#17334b;font:15px/1.55 system-ui,"Noto Sans CJK SC",sans-serif}
+main{max-width:1220px;margin:auto;padding:28px 24px}h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:.04em;font-weight:750}h2{font-size:20px}
+small,.hint{color:#557083;font-size:13px}.tag{font:600 12px/1.4 monospace;color:#167d70;letter-spacing:.1em}
+.head,.row,.filters,.keys{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.head{margin:8px 0 20px}.filters{background:white;border:1px solid #dce6ed;border-radius:12px;padding:15px 18px}
+select,input,button{font:inherit;color:#18334b;background:#f7fafc;border:1px solid #ccd7df;border-radius:6px;padding:5px 9px}
+select,input{margin-left:8px}button{cursor:pointer}button:hover{background:#ebf6fa}
+.keys{justify-content:start;padding:14px 0 9px;gap:22px;color:#455d73;font-size:14px}
+.keys i{display:inline-block;margin-right:6px;width:11px;height:11px}
+#cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+section{background:#fff;padding:15px 16px;border:1px solid #dde7ec;border-radius:12px}
+.grid{margin:13px 0 14px;display:grid;grid-template-columns:repeat(16,1fr);gap:2px}
+.grid button{padding:0;border:none;border-radius:2px;aspect-ratio:1;min-width:0}
+.grid button[data-current]{outline:2px solid #111b38;outline-offset:1px;z-index:1}
+.clean{background:#178678!important}.fault{background:#dd7948!important}.limit{background:#d4dee4!important}
+.grid button.fault{border-radius:50%}.metric{font-weight:700;font-size:25px;line-height:1.7}
+#detail{padding-top:22px}#detail h2{margin-bottom:8px}#times{background:#fff;border:1px solid #dce6ed;border-radius:12px;padding:16px}
+.entry{display:grid;align-items:center;grid-template-columns:145px auto 68px 94px;gap:18px;margin:5px 0}
+.rail{height:11px;border-radius:5px;background:#edf1f4;overflow:hidden}.bar{height:100%}
+#foot{margin:14px 0}#num{width:75px}#step{min-width:65px}
+@media(max-width:920px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}.entry{grid-template-columns:114px auto 56px 72px;gap:7px;font-size:13px}}
+@media(max-width:520px){main{padding:14px 10px}h1{font-size:23px}#cards{grid-template-columns:1fr}.entry{grid-template-columns:auto 56px 72px}.rail{display:none}}
+</style>
+<main>
+<div class="tag">CRAZYFLOW / CF21B_500 &nbsp; · &nbsp; 3 VS 1</div>
+<div class="head"><h1>三机追逃 · 配对复飞记录</h1><span class="hint" id="key"></span></div>
+<div class="filters">
+<label>选择预算<select id="budget"><option value="full">完整 640 轮</option><option value="half">前 320 轮</option><option value="all_steps">含重算与想象步</option><option value="clock">共同时间上限</option></select></label>
+<label>训练种子<select id="seed"></select></label>
+<label>测试组<select id="suite"><option value="0">强扰动</option><option value="1">整场旋转</option><option value="2">随机柱阵</option><option value="3">混合压力测试</option></select></label>
+<div><button id="back" aria-label="上一局">‹</button><label> 第<input id="num" type="number" min="1" value="1"> 局 </label><button id="next" aria-label="下一局">›</button></div>
+</div>
+<div class="keys"><span><i class="clean"></i>全程无违规捕获</span><span><i class="fault" style="border-radius:50%"></i>捕获但违规</span><span><i class="limit"></i>超时</span><span class="hint">每格对应一局。点击同一格可比较四个策略。</span></div>
+<div id="cards"></div>
+<div id="detail"><h2 id="selected"></h2><div id="times"></div></div>
+<p id="foot" class="hint">每局持续 8 秒。条形长度为首捕用时，超时时完整显示为灰色。违规数是 800 个判定步中发生违规的步数。蓝绿色方块要求捕获后也一直没有违规。四张图的同一格使用相同初态，逃逸目标会随各队实际动作反应。</p>
+</main>
+<script>
+const db=/*RECORDS*/;
+const $=id=>document.getElementById(id);
+let active=[];
+for(const s of db.seeds) $("seed").add(new Option(s,s));
+$("num").max=db.count;
+$("key").textContent="独立测试种子 "+db.key+" · 每组 "+db.count+" 局";
+function measure(k,entry){
+ const start=4*(Number($("suite").value)*db.count+k);
+ const bits=entry.view.getUint16(start,true),violations=entry.view.getUint16(start+2,true);
+ return {first:bits&1023,found:!!(bits&1024),safe:!!(bits&2048),violations};
+}
+function cls(r){return r.safe?"clean":r.found?"fault":"limit"}
+function focusAt(k){
+ const id=Math.max(0,Math.min(db.count-1,Math.trunc(k)||0));
+ $("num").value=id+1;
+ document.querySelectorAll("[data-current]").forEach(x=>x.removeAttribute("data-current"));
+ document.querySelectorAll('[data-id="'+id+'"]').forEach(x=>x.dataset.current=1);
+ const mode=$("suite").value==="2"||$("suite").value==="3"?"起点分组":"场景";
+ $("selected").textContent="第 "+(id+1)+" 局 · "+mode+" "+["柱墙","窄缝","散柱","双排通道"][id%4];
+ $("times").replaceChildren();
+ for(const [idx,r] of active.entries()){
+  const s=measure(id,r), line=document.createElement("div");
+  line.className="entry";
+  line.innerHTML='<b>'+db.labels[idx]+'</b><div class="rail"><div class="bar '+cls(s)+'" style="width:'+s.first/8+'%"></div></div><span>'+(s.found?(s.first/100).toFixed(2)+' s':'超时')+'</span><span>'+s.violations+' 步违规</span>';
+  $("times").append(line);
+ }
+}
+function update(){
+ $("cards").replaceChildren();
+ active=db.labels.map((_,i)=>db.rows.find(r=>r.method===i&&r.seed===Number($("seed").value)&&r.budgets.includes($("budget").value)));
+ for(const [idx,r] of active.entries()){
+  if(!r.view)r.view=new DataView(Uint8Array.from(atob(r.data),c=>c.charCodeAt(0)).buffer);
+  const card=document.createElement("section"),grid=document.createElement("div");
+  grid.className="grid";
+  let clean=0,hit=0;
+  for(let i=0;i<db.count;i++){
+   const s=measure(i,r),cell=document.createElement("button");
+   clean+=s.safe;hit+=s.found;
+   cell.className=cls(s);cell.dataset.id=i;cell.title="第 "+(i+1)+" 局 · "+(s.found?(s.first/100).toFixed(2)+" s":"超时")+" · "+s.violations+" 步违规";
+   cell.setAttribute("aria-label",cell.title);cell.onclick=()=>focusAt(i);
+   grid.append(cell);
+  }
+  card.innerHTML='<div class="row"><h2>'+db.labels[idx]+'</h2><small>第 '+r.step+' 轮</small></div><div class="metric">'+(100*clean/db.count).toFixed(1)+'%</div><small>全程无违规捕获率</small>';
+  card.append(grid);
+  const p=document.createElement("p");p.textContent="捕获 "+hit+" 局，其中无违规 "+clean+" 局";card.append(p);
+  $("cards").append(card);
+ }
+ focusAt(Number($("num").value)-1);
+}
+for(const id of ["suite","seed","budget"])$(id).onchange=update;
+$("num").onchange=()=>focusAt(Number($("num").value)-1);
+$("next").onclick=()=>focusAt(Number($("num").value));
+$("back").onclick=()=>focusAt(Number($("num").value)-2);
+update();
+</script>
+</html>
