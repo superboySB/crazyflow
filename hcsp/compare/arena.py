@@ -133,7 +133,18 @@ def summarize(frames):
 
 
 def simulate(
-    p, low, actor, key, eps, *, noise=game.CASES["duel"], spread=1.0, full=False, interpolate=False
+    p,
+    low,
+    actor,
+    key,
+    eps,
+    *,
+    noise=game.CASES["duel"],
+    spread=1.0,
+    full=False,
+    interpolate=False,
+    remat=False,
+    trace=False,
 ):
     """Physical matches in the original JAX game; one network decision after each first touch."""
     n = eps.shape[1]
@@ -159,8 +170,12 @@ def simulate(
         out = out._replace(goal=j.where(choose[:, None], goal, out.goal))
         return out, ((d, ball, events, raw), x[..., :7] if full else None)
 
+    if remat:
+        one_step = jax.checkpoint(one_step)
     _, (frames, poses) = jax.lax.scan(one_step, rally, j.arange(game.LIMIT if full else HORIZON))
     transition = summarize(frames)
+    if trace:
+        return transition, frames[2]
     if full:
         return transition, (poses, frames[1][..., :3], frames[1][..., 3:], frames[2])
     return transition, Context(anchors, domain, rest)

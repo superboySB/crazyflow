@@ -1,10 +1,16 @@
 # 六架 Crazyflie 打排球
 
-**[MA-BPTT 对比 MAPPO，五组配对实验](docs/comparison.md)**
+**[三种 BPTT 与原生 MAPPO，五个配对种子](docs/bptt.md)**
 
-同样的总训练样本数下，标准实战都全胜。阵风与连续站位测试中 MAPPO 胜率 82.85%，MA-BPTT 为 76.76%。MA-BPTT 训练平均用时 20.39 秒，直接仿真 MAPPO 为 152.12 秒，共享世界模型的 MAPPO 为 19.98 秒。只对齐真实仿真采集量、允许额外想象训练时，MA-BPTT 表现更好。
+每种方法、每个种子训练 524,288 个球权。标准防守下四种方法全部获胜。加入阵风与连续变化的防守站位后，**在线 SuperMimic 风格 BPTT 赢 78.63%，原生 MAPPO 赢 78.59%，MA-BPTT 赢 76.91%，直接物理 BPTT 赢 75.74%**。五个训练种子之间的波动大于这些均值差。MA-BPTT 训练最快，每个种子平均 16 秒，包含世界模型采集与拟合。
 
-[训练曲线](docs/media/ma/comparison.png) · [标准防守](docs/media/ma/duel.mp4) · [阵风与站位变化](docs/media/ma/shift.mp4) · [胜负分歧实例](docs/media/ma/shift-22.mp4) · [权重和事件文件](release/compare)
+[四屏回放 · 标准防守](docs/media/bptt/serve.mp4) · [反向阵风](docs/media/bptt/gust.mp4) · [不同结局](docs/media/bptt/contrast.mp4) · [训练曲线](docs/media/bptt/learning.png) · [触球后预测落点](docs/media/bptt/placement.png) · [权重和 TensorBoard](release/bptt)
+
+[![四种策略在同一初态下的第一回合](docs/media/bptt/replay.png)](docs/media/bptt/contrast.mp4)
+
+[上一版实验](docs/comparison.md)保留了 262,144 次训练球权的结果。MAPPO-WM 用来观察在同一个冻结模型上改用 PPO 会出现什么变化，独立于本次四种主方法的排名。
+
+## 六机对打演示
 
 在 12 × 6 m 球场，蓝橙两队各用一架飞机接发、一架二传、一架进攻。每局从端线高处放球开始，最长 15 秒。使用发布权重，三个配合场景各 256 局都完成了双方三触回击。加快扣球、允许提前选边防守后，256 局中有 139 局分出胜负。
 
@@ -40,13 +46,13 @@ cd dani-hcsp
 
 [镜像定义](.devcontainer/Dockerfile)与 [CPU](requirements-cpu.lock) / [GPU](requirements-gpu.lock) 依赖锁定在仓库里。测试覆盖模型参数、碰撞反冲、先后手、第一终止帧、判分、策略混合与发布权重选择。还可运行 `./dani reference` 在线重建 PyTorch 基准。已核验的 1,024 组输入中，JAX 与原函数的近侧胜、远侧胜和同时犯规标志逐项一致。[判罚核对](docs/parity.md)说明了检验边界。
 
-想复测五种子多智能体对照，可直接运行以下四条。默认输出在 `outputs/comparison/`。复训各算法、核对等时间和等采集量结果见[对照实验手册](docs/comparison.md#docker-复现)。
+复测多智能体高层策略用下面的命令。完整训练、短窗消融、物理梯度检查和各预算的定义见[四方实验手册](docs/bptt.md#三在-docker-中复现)。
 
 ```bash
-./dani compare test --source release/compare
-CF_DEVICE=cpu ./dani compare movies
-CF_DEVICE=cpu ./dani compare report --source release/compare
-./dani tensorboard release/compare
+./dani compare study --source release/bptt --output outputs/recheck
+CF_DEVICE=cpu ./dani compare film --output outputs/recheck
+CF_DEVICE=cpu ./dani compare overview --source release/bptt --output outputs/recheck
+./dani tensorboard release/bptt
 ```
 
 ## 2. 先飞一次发布权重

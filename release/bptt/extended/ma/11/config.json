@@ -1,0 +1,22 @@
+{
+  "command": "ma",
+  "output": "outputs/extended",
+  "seed": 11,
+  "steps": 2048,
+  "batch": 256,
+  "validate": 256,
+  "interval": 128,
+  "epochs": 5,
+  "ppo_lr": 0.001,
+  "ma_lr": 0.002,
+  "collect": 32,
+  "fit_steps": 4096,
+  "low_hash": "c19671eb7e81f4b76f135a100f902d6b80708e1222069726d893721f286eb9fe",
+  "device": "NVIDIA RTX PRO 5000 72GB Blackwell",
+  "validation_key": 35217,
+  "simulated": 8192,
+  "imagined": 516096,
+  "updates": 2016,
+  "seconds": 48.020982809364796,
+  "actor_hash": "b58fb53e877e5e2367ba7e9ec3794c7c5e9ea8c964f2332de0bd9a5563591d11"
+}

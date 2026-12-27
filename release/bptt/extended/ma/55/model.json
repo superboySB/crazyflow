@@ -1,0 +1,20 @@
+{
+  "attempts": 3072.0,
+  "chain_ball_m": 0.023515842854976654,
+  "chain_ball_mps": 0.035564180463552475,
+  "chain_contact_brier": 2.5658854596599667e-08,
+  "chain_drone_m": 0.011445427313446999,
+  "chain_drone_mps": 0.036214206367731094,
+  "chain_team_mae": 0.00490667624399066,
+  "one_ball_m": 0.01299577672034502,
+  "one_ball_mps": 0.030814599245786667,
+  "one_contact_brier": 2.579289670734397e-08,
+  "one_drone_m": 0.008052968420088291,
+  "one_drone_mps": 0.03609299659729004,
+  "one_team_mae": 0.0047816322185099125,
+  "successful": 3072.0,
+  "train_episodes": 7168,
+  "held_episodes": 1024,
+  "collect_seconds": 4.637900037690997,
+  "fit_seconds": 5.729686142876744
+}
