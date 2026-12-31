@@ -253,4 +253,4 @@ flowchart TD
 
 环境中没有传感器故障、实机风场、机间气流或真实碰撞反弹，三机仿真结果不能外推到大规模接触任务或真实飞行。
 
-[返回首页](../README.md) · [早期 320 轮实验](marl.md) · [参数辨识](identification.md) · [四机实验](https://github.com/superboySB/crazyflow/blob/peibiao/docs/super/README.md) · [三对三排球](https://github.com/superboySB/crazyflow/blob/dani-hcsp/docs/bptt.md)
+[返回首页](../README.md) · [早期 320 轮实验](marl.md) · [参数辨识](identification.md) · [四机实验](https://github.com/superboySB/crazyflow/blob/swarm-diagonal-swap/docs/super/README.md) · [三对三排球](https://github.com/superboySB/crazyflow/blob/dani-hcsp/docs/bptt.md)

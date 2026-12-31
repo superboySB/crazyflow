@@ -184,4 +184,4 @@ CF_DEVICE=cpu ./dani compare evaluate-full --world release/marl/world --output o
 
 五个种子重复使用相同的 768 个测试初态和同一个拟合模型。表格量化的是这些条件下的策略训练差异，不能当作 3,840 个独立场景，也没有覆盖重训世界模型的方差。每种算法固定一套超参数，没有进行大规模搜索。短截断长度、代理奖励、可见区域的突变、闭环误差和控制先验都可能改变排序。三机仿真结论不外推到原论文的大规模接触任务或实机。
 
-其他任务可参阅 [HCSP 排球](https://github.com/superboySB/crazyflow/blob/dani-hcsp/docs/comparison.md) 和 [群飞](https://github.com/superboySB/crazyflow/tree/peibiao/docs/ma_swarm)。
+其他任务可参阅 [HCSP 排球](https://github.com/superboySB/crazyflow/blob/dani-hcsp/docs/comparison.md) 和 [群飞](https://github.com/superboySB/crazyflow/tree/swarm-diagonal-swap/docs/ma_swarm)。
