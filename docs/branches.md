@@ -42,7 +42,7 @@
 | [dani_aerial_cinematography] | 跟拍与特技、推力和机体系角速度控制 | 使用目标状态真值，相机仅辅助回放，不能当作视觉定位基线 |
 | [vs-ndm-gym] | 赛道追踪，对照 PPO、BPTT、SuperTrack、SuperMimic | 区分世界模型训练窗口和策略展开长度 |
 | [research] | JAX、MuJoCo、Gaussian splat、接触、强化学习和八字轨迹重训 | 核对控制器版本，分开报告名义和扰动测试 |
-| [peibiao] | 集群动力学、预约规划、模仿与强化学习、跨仿真技术说明 | 区分仿真结果、部署设计和第三方实飞示例 |
+| [swarm-diagonal-swap] | 集群动力学、预约规划、模仿与强化学习、跨仿真技术说明 | 区分仿真结果、部署设计和第三方实飞示例 |
 | [main] | Crazyflow 0.4.0 的并行可微飞行仿真 | 核心 API 参考，缺少本次语言导航任务 |
 | [upstream/main] | 上游快照，含碰撞修正、渲染和接触示例 | 升级前复核控制器、相机及碰撞判定，避免改变比较条件 |
 
@@ -69,7 +69,7 @@
 [dani-zuanfeng]: https://github.com/superboySB/crazyflow/blob/150ad40cd309af839dcd0a4a8bbf14efb53291f0/README.md
 [dani_aerial_cinematography]: https://github.com/superboySB/crazyflow/blob/c5102aa204776abceb0b78ed1fd5957a9566124b/README.md
 [main]: https://github.com/superboySB/crazyflow/blob/c95f69bc54f830e859fee4ac5734bf571acd81f3/README.md
-[peibiao]: https://github.com/superboySB/crazyflow/blob/a9ac026bd99eb7fbdc6b44d9d093cd3775a3379a/P%E6%A0%87-RL.md
+[swarm-diagonal-swap]: https://github.com/superboySB/crazyflow/blob/8807a52fc4b9828f80d3f085adbc987251f2be3b/%E9%9B%86%E7%BE%A4%E4%BB%BF%E7%9C%9F%E4%B8%8E%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0.md
 [research]: https://github.com/superboySB/crazyflow/blob/595b4260cb8f7aa08e1bda85573639632e05de87/usage.md
 [scale-nav]: https://github.com/superboySB/crazyflow/blob/39ca5980cbe8a19fe6b389bbcc1dbff0d5911886/README.md
 [vs-ndm-gym]: https://github.com/superboySB/crazyflow/blob/24f12ae5c883e8df5d1958896abfb7093a4cc96e/README.md
