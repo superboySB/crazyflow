@@ -12,7 +12,7 @@
 | [VolleyBots](https://github.com/thu-uav/VolleyBots) | [thu-volleybots](https://github.com/superboySB/crazyflow/tree/thu-volleybots) | [dani-hcsp](https://github.com/superboySB/crazyflow/tree/dani-hcsp) | 双机协作颠球、二次进攻与单打对抗 |
 | [FlightBench](https://github.com/thu-uav/FlightBench) | [thu-flightbench](https://github.com/superboySB/crazyflow/tree/thu-flightbench) | dani-juggle | 在官方场景比较通行速度、碰撞与安全裕量，包含 Fast-Planner 的 B 样条优化阶段和 bench_mpc 的线性时变 MPC 对照 |
 
-这里的继承起点指 Git 基线。单机保留 cf21B_500 物理、辨识和离屏回放工作流，移除原来的球与球拍。可微训练延续 [dani](https://github.com/superboySB/crazyflow/tree/dani) 的物理展开思路，向量化 PPO 和导航可对照 [dani-crazyrl](https://github.com/superboySB/crazyflow/tree/dani-crazyrl)、[dani-yopo](https://github.com/superboySB/crazyflow/tree/dani-yopo) 和 [vs-ndm-gym](https://github.com/superboySB/crazyflow/tree/vs-ndm-gym)。多智能体方法可对照 [peibiao](https://github.com/superboySB/crazyflow/tree/peibiao)。不同任务和观测条件下的数字不可直接排名。
+这里的继承起点指 Git 基线。单机保留 cf21B_500 物理、辨识和离屏回放工作流，移除原来的球与球拍。可微训练延续 [dani](https://github.com/superboySB/crazyflow/tree/dani) 的物理展开思路，向量化 PPO 和导航可对照 [dani-crazyrl](https://github.com/superboySB/crazyflow/tree/dani-crazyrl)、[dani-yopo](https://github.com/superboySB/crazyflow/tree/dani-yopo) 和 [vs-ndm-gym](https://github.com/superboySB/crazyflow/tree/vs-ndm-gym)。多智能体方法可对照 [swarm-diagonal-swap](https://github.com/superboySB/crazyflow/tree/swarm-diagonal-swap)。不同任务和观测条件下的数字不可直接排名。
 
 ## 已有三个任务
 
