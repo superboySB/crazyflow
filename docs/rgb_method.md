@@ -26,7 +26,7 @@
 | `research` 595b426、`aer-jepa` 12fc913、`scale-nav` 39ca598 | 参考 3DGS 相机、空间配准与视觉和碰撞分离的设计 |
 | `dani-jepa` fde8967、`dani-zuanfeng` 150ad40、`dani` 7285978 | 对照机载相机安装、刚体积分和实测轨迹检查 |
 | `dani-appo` 8863ec4、`dani-crazyrl` ad34cee、`vs-ndm-gym` 24f12ae | 对照训练容器与复飞协议。当前损失直接优化运动基元，未接入强化学习 |
-| `main` c95f69b、`upstream/main` 9e85b64、`peibiao` a9ac026 | 对照发行版、上游盒碰撞和早期实验树。本分支独立计算障碍净空与终止条件 |
+| `main` c95f69b、`upstream/main` 9e85b64、`swarm-diagonal-swap` a9ac026 | 对照发行版、上游盒碰撞和早期实验树。本分支独立计算障碍净空与终止条件 |
 
 ## 2. 状态与坐标
 
