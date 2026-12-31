@@ -149,4 +149,4 @@ eval/survival_rate=1.000000
 eval/success_rate=1.000000
 eval/mean_episode_steps=500.000000
 eval/evaluation_seed=10007.000000
-plot saved to peibiao_assets/rl_cpu_medium.png
+plot saved to swarm_assets/rl_cpu_medium.png

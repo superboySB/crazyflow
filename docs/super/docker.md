@@ -8,8 +8,8 @@
 
 ```bash
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" -w /work alpine/git@sha256:9715cfe170c5ace9f686bf65e325bca30296b8ad7ba20a910e4db2df17a224d5 \
-  clone --depth 1 --single-branch --branch peibiao https://github.com/superboySB/crazyflow.git peibiao
-cd peibiao
+  clone --depth 1 --single-branch --branch swarm-diagonal-swap https://github.com/superboySB/crazyflow.git swarm-diagonal-swap
+cd swarm-diagonal-swap
 ./swarm setup
 ./swarm test
 ```

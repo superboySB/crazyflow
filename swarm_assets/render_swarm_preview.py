@@ -1,4 +1,4 @@
-"""Render the bid response as an offline local HTML preview.
+"""Render the swarm simulation report as an offline local HTML preview.
 
 The Markdown must contain only prose, tables and embedded images. Known GIFs gain corresponding
 local videos in the HTML preview, keeping HTML tags and media paths out of the document's text.
@@ -27,37 +27,37 @@ if TYPE_CHECKING:
 
 ROOT = Path(__file__).resolve().parents[1]
 VIDEO_FOR_GIF = {
-    "peibiao_assets/aerodynamics/ground_effect.gif": (
-        "peibiao_assets/aerodynamics/ground_effect.mp4",
-        "peibiao_assets/aerodynamics/ground_effect_scene.png",
+    "swarm_assets/aerodynamics/ground_effect.gif": (
+        "swarm_assets/aerodynamics/ground_effect.mp4",
+        "swarm_assets/aerodynamics/ground_effect_scene.png",
     ),
-    "peibiao_assets/aerodynamics/downwash_comparison.gif": (
-        "peibiao_assets/aerodynamics/downwash_comparison.mp4",
-        "peibiao_assets/aerodynamics/downwash_scene.png",
+    "swarm_assets/aerodynamics/downwash_comparison.gif": (
+        "swarm_assets/aerodynamics/downwash_comparison.mp4",
+        "swarm_assets/aerodynamics/downwash_scene.png",
     ),
-    "peibiao_assets/presentation/swarm.gif": (
-        "peibiao_assets/presentation/swarm_zh.mp4",
-        "peibiao_assets/presentation/swarm_replay.png",
+    "swarm_assets/presentation/swarm.gif": (
+        "swarm_assets/presentation/swarm_zh.mp4",
+        "swarm_assets/presentation/swarm_replay.png",
     ),
-    "peibiao_assets/presentation/neural_planner.gif": (
-        "peibiao_assets/presentation/neural_planner_zh.mp4",
-        "peibiao_assets/presentation/neural_planner_replay.png",
+    "swarm_assets/presentation/neural_planner.gif": (
+        "swarm_assets/presentation/neural_planner_zh.mp4",
+        "swarm_assets/presentation/neural_planner_replay.png",
     ),
-    "peibiao_assets/presentation/rl_policy.gif": (
-        "peibiao_assets/presentation/rl_policy_replay.mp4",
-        "peibiao_assets/presentation/rl_policy_replay.png",
+    "swarm_assets/presentation/rl_policy.gif": (
+        "swarm_assets/presentation/rl_policy_replay.mp4",
+        "swarm_assets/presentation/rl_policy_replay.png",
     ),
-    "peibiao_assets/real_flight/tracking_flight.gif": (
-        "peibiao_assets/real_flight/trajectory_tracking.mp4",
-        "peibiao_assets/real_flight/tracking_sequence.png",
+    "swarm_assets/real_flight/tracking_flight.gif": (
+        "swarm_assets/real_flight/trajectory_tracking.mp4",
+        "swarm_assets/real_flight/tracking_sequence.png",
     ),
-    "peibiao_assets/real_flight/deployment_flight.gif": (
-        "peibiao_assets/real_flight/deployment_excerpt.mp4",
-        "peibiao_assets/real_flight/deployment_sequence.png",
+    "swarm_assets/real_flight/deployment_flight.gif": (
+        "swarm_assets/real_flight/deployment_excerpt.mp4",
+        "swarm_assets/real_flight/deployment_sequence.png",
     ),
-    "peibiao_assets/crazyswarm_flight/crazyswarm_flight.gif": (
-        "peibiao_assets/crazyswarm_flight/crazyswarm_flight.mp4",
-        "peibiao_assets/crazyswarm_flight/crazyswarm_sequence.png",
+    "swarm_assets/crazyswarm_flight/crazyswarm_flight.gif": (
+        "swarm_assets/crazyswarm_flight/crazyswarm_flight.mp4",
+        "swarm_assets/crazyswarm_flight/crazyswarm_sequence.png",
     ),
 }
 STYLE = """
@@ -250,11 +250,11 @@ class MediaHTML(HTMLParser):
 
 
 def validate_markdown(tokens: list[Token]) -> None:
-    """Reject code, text hyperlinks and raw HTML in the bid manuscript."""
+    """Reject code, text hyperlinks and raw HTML in the swarm report."""
     forbidden = {"fence", "code_block", "code_inline", "link_open", "html_block", "html_inline"}
     for token in tokens:
         if token.type in forbidden:
-            raise ValueError(f"Bid Markdown must contain no code, links or HTML: {token.type}")
+            raise ValueError(f"Swarm report Markdown must contain no code, links or HTML: {token.type}")
         if token.children:
             validate_markdown(token.children)
 
@@ -266,7 +266,7 @@ def render(source: Path, destination: Path) -> None:
     tokens = parser.parse(manuscript)
     validate_markdown(tokens)
     if re.search(r"https?://", manuscript):
-        raise ValueError("Bid Markdown must contain no external URLs")
+        raise ValueError("Swarm report Markdown must contain no external URLs")
     content = embed_gif_videos(parser.renderer.render(tokens, parser.options, {}))
     media = MediaHTML()
     media.feed(content)
@@ -284,7 +284,7 @@ def verify_browser(destination: Path, report_path: Path) -> dict:
     chrome = shutil.which("google-chrome") or shutil.which("chromium")
     if not chrome:
         raise RuntimeError("Chrome or Chromium is required for --verify-browser")
-    with tempfile.TemporaryDirectory(prefix="bid-preview-chrome-") as profile:
+    with tempfile.TemporaryDirectory(prefix="swarm-preview-chrome-") as profile:
         result = subprocess.run(
             [
                 chrome,
@@ -319,15 +319,15 @@ def verify_browser(destination: Path, report_path: Path) -> dict:
 def main() -> None:
     """Build the preview and optionally run browser asset verification."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=ROOT / "P标-RL.md")
-    parser.add_argument("--output", type=Path, default=ROOT / "P标-RL.html")
+    parser.add_argument("--source", type=Path, default=ROOT / "集群仿真与强化学习.md")
+    parser.add_argument("--output", type=Path, default=ROOT / "集群仿真与强化学习.html")
     parser.add_argument("--verify-browser", action="store_true")
     args = parser.parse_args()
     render(args.source.resolve(), args.output.resolve())
     print(f"Built {args.output}")
     if args.verify_browser:
         report = verify_browser(
-            args.output.resolve(), ROOT / "peibiao_assets/preview-validation.json"
+            args.output.resolve(), ROOT / "swarm_assets/preview-validation.json"
         )
         print(f"Chrome verified {len(report['images'])} images and {len(report['videos'])} videos")
 

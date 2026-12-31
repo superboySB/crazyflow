@@ -1,4 +1,4 @@
-"""Plot Chinese bid figures directly from saved training and simulation records."""
+"""Plot Chinese swarm simulation figures directly from saved training and simulation records."""
 
 from __future__ import annotations
 

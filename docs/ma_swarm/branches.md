@@ -6,7 +6,7 @@
 |---|---|---|---|
 | [dani-pursuit](https://github.com/superboySB/crazyflow/blob/dani-pursuit/docs/marl.md) | 三机围捕同一个会反应的目标 | 每架追击机输出控制参考，跨机、跨时间传递团队梯度 | 全程无违规捕获率，另列普通捕获率 |
 | [dani-hcsp](https://github.com/superboySB/crazyflow/blob/dani-hcsp/docs/comparison.md) | 三对三排球，蓝队一传、二传、扣球，橙队固定 | 蓝队三名队员各自的击球决策 | 团队分与真实仿真胜率，另测阵风和站位变化 |
-| [peibiao](README.md) | 四机同时换到对角位置 | 四机共享局部速度策略，替代原例中的集中规划 | 在规定时间内全部到达且无违规 |
+| [swarm-diagonal-swap](README.md) | 四机同时换到对角位置 | 四机共享局部速度策略，替代原例中的集中规划 | 在规定时间内全部到达且无违规 |
 
 其余 15 个分支保留原样。
 

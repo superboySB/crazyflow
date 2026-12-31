@@ -27,7 +27,7 @@
 
 ## 早期 800 轮实验与 MAPPO-WM 采样环境消融
 
-[中文复现手册](docs/ma_swarm/README.md) · [对照设计与奖励公式](docs/ma_swarm/method.md) · [三个多智能体任务](docs/ma_swarm/branches.md) · [权重和 TensorBoard](docs/ma_swarm/release) · [原有 A* 示例](peibiao_assets/swarm_planning.py)
+[中文复现手册](docs/ma_swarm/README.md) · [对照设计与奖励公式](docs/ma_swarm/method.md) · [三个多智能体任务](docs/ma_swarm/branches.md) · [权重和 TensorBoard](docs/ma_swarm/release) · [原有 A* 示例](swarm_assets/swarm_planning.py)
 
 四架 Crazyflie 各自飞到对角目标。9 秒内必须全部到达，绕开五根柱子，始终与队友相隔至少 0.48 m。用相同的五个训练种子、每种方法 51.2 万个团队回合，统一在 Crazyflow 中复飞。
 

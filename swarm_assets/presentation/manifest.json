@@ -1,18 +1,18 @@
 {
   "swarm": {
-    "source": "peibiao_assets/swarm_simulation.mp4",
+    "source": "swarm_assets/swarm_simulation.mp4",
     "source_sha256": "f9cc42cbf45c87a79a9b07f651eb2ad7281384e6b985fba16d5752062918cc4f",
     "fps": 10.0,
     "source_frames": 311,
     "source_duration_seconds": 31.1,
     "full_chinese_video": {
-      "path": "peibiao_assets/presentation/swarm_zh.mp4",
+      "path": "swarm_assets/presentation/swarm_zh.mp4",
       "sha256": "d0fdf3c54cac660f8d547959a021e6056e8635b3cbbe59b48490fc15137d6a29",
       "fps": 10.0,
       "frames": 311,
       "duration_seconds": 31.1,
       "frame_rule": "every source frame retained in its original order and original fps",
-      "poster": "peibiao_assets/presentation/swarm_replay.png",
+      "poster": "swarm_assets/presentation/swarm_replay.png",
       "poster_frame": 155,
       "poster_video_seconds": 15.5
     },
@@ -33,7 +33,7 @@
     "crop_rectangle_xyxy": null,
     "transform": "CJK label bar and aspect-preserving resize. Neural video: remove only the existing 70-pixel English header. RL: remove existing 76-pixel label header before adding one CJK header. Swarm: measured centre labels only.",
     "swarm_label_projection": {
-      "source_data": "peibiao_assets/swarm_data.npz",
+      "source_data": "swarm_assets/swarm_data.npz",
       "source_data_sha256": "12db35ebe0388b4ea1a28e299f77a4ecdc625ae03a744fddfccd058b3f873455",
       "rule": "actual[::10], 100 Hz states to 10 fps source video",
       "source_frame_size": [
@@ -130,19 +130,19 @@
     }
   },
   "neural_planner": {
-    "source": "peibiao_assets/neural_planner_flight.mp4",
+    "source": "swarm_assets/neural_planner_flight.mp4",
     "source_sha256": "6ee37fac8527c0f033b0d54eff4e2645569c81b637bca62e9ca62c4341b0485d",
     "fps": 20.0,
     "source_frames": 200,
     "source_duration_seconds": 10.0,
     "full_chinese_video": {
-      "path": "peibiao_assets/presentation/neural_planner_zh.mp4",
+      "path": "swarm_assets/presentation/neural_planner_zh.mp4",
       "sha256": "844c240f09e5a6c404abf09d4f38e84dd075e4f21cb206bc27b0d7aa9ae2393c",
       "fps": 20.0,
       "frames": 200,
       "duration_seconds": 10.0,
       "frame_rule": "every source frame retained in its original order and original fps",
-      "poster": "peibiao_assets/presentation/neural_planner_replay.png",
+      "poster": "swarm_assets/presentation/neural_planner_replay.png",
       "poster_frame": 140,
       "poster_video_seconds": 7.0
     },
@@ -170,7 +170,7 @@
     "swarm_label_projection": null
   },
   "rl_replay": {
-    "checkpoint": "peibiao_assets/rl_cpu_medium.pt",
+    "checkpoint": "swarm_assets/rl_cpu_medium.pt",
     "checkpoint_sha256": "23ecf216909a57e5c44efa26a1e9aa1d3fe9bd7bc89dde1db72d0d443a073be0",
     "seed": 10007,
     "worlds": 32,
@@ -204,7 +204,7 @@
     "source": "fresh physics rollout of the saved frozen policy, own observed state feedback"
   },
   "rl_video": {
-    "source": "peibiao_assets/presentation/rl_policy_replay.mp4",
+    "source": "swarm_assets/presentation/rl_policy_replay.mp4",
     "source_sha256": "dcbfddc6deb999bde000b9009b5f0663854420e124c6de4262b838b976892325",
     "fps": 10.0,
     "source_frames": 100,

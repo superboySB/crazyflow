@@ -9,7 +9,7 @@ from numpy.testing import assert_allclose
 from crazyflow.control import Control
 from crazyflow.sim import Sim
 from ma_swarm import evaluate, model, network, plant, task, train
-from peibiao_assets.swarm_planning import BLOCKED, GOALS, STARTS, xy
+from swarm_assets.swarm_planning import BLOCKED, GOALS, STARTS, xy
 
 ROOT = Path("docs/ma_swarm/release")
 

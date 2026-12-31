@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the paired comparison without modifying the original peibiao devcontainer.
+# Runs the paired comparison without modifying the original swarm simulation devcontainer.
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 mode=${CF_DEVICE:-cpu}

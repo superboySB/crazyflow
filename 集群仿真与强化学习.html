@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>P标-RL</title><style>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>集群仿真与强化学习</title><style>
 :root {color-scheme:light;--ink:#182c42;--muted:#526273;--rule:#d8e0e9;--accent:#12558a;}
 * {box-sizing:border-box;}
 body {margin:0;background:#e9eef4;color:var(--ink);font:16px/1.85 "Noto Sans CJK SC",
@@ -98,27 +98,27 @@ table {font-size:9pt;}pre {font-size:8pt;}
 <h2>一、机群动力学建模与物理响应</h2>
 <p>本项目针对真实旋翼无人机集群的动力学建模要求，采用 Crazyflow 六自由度模型，维护每架无人机的位置、姿态、线速度、角速度及四电机状态。本项目的模型包含质量、惯量、重力、电机转速动态、转速—推力映射、阻力及外力矩；可按机型配置参数，并在同一场景中组织多机仿真。</p>
 <p>本项目以 Crazyflie 2.1 Brushless 机型模型开展输入—响应试验：两个并行环境均以 500 Hz 运行，初始高度 1 m；2—3 秒施加 1.1 倍悬停推力对应的电机转速指令，另对受扰组在 1—2 秒施加 0.02 N 水平外力。</p>
-<p><img src="peibiao_assets/dynamics_evidence.png" alt="电机转速跟随、外力输入及无人机运动响应"></img></p>
+<p><img src="swarm_assets/dynamics_evidence.png" alt="电机转速跟随、外力输入及无人机运动响应"></img></p>
 <p><strong>图 1　动力学模型的实际运行与输入—响应关系。</strong> 上方为两组仿真机体近景，下方依次给出指令与电机响应、外力输入、水平位移及高度变化。转速由约 15,899.88 RPM 向 16,658.17 RPM 过渡；5 秒时受扰组水平位移为 0.761132 m，基准组为 0 m。</p>
 <h3>近地增升与机间下洗</h3>
 <p>本项目为验证机群模型中的气动作用，显式启用地效、下洗插件开展独立对照。近地试验从 0.05 m 高度开始，基准与地效组保持相同的 15,899.878 RPM 转速；2 秒后基准高度为 0.050000 m，地效组为 0.244651 m，附加升力峰值为 0.016725 N。</p>
-<p><img src="peibiao_assets/aerodynamics/ground_effect_evidence.png" alt="同初态同转速下的近地增升画面及高度和附加升力记录"></img></p>
+<p><img src="swarm_assets/aerodynamics/ground_effect_evidence.png" alt="同初态同转速下的近地增升画面及高度和附加升力记录"></img></p>
 <p><strong>图 2　地效插件启用前后的实际对照。</strong> 两组初始状态和固定转速相同，画面及曲线显示近地附加升力对高度响应的影响。</p>
 <p><strong>动画演示：同转速下的近地增升</strong></p>
-<figure class="motion-media"><video controls preload="metadata" src="peibiao_assets/aerodynamics/ground_effect.mp4" poster="peibiao_assets/aerodynamics/ground_effect_scene.png"></video><details class="motion"><summary>动画预览</summary><img src="peibiao_assets/aerodynamics/ground_effect.gif" alt="近地增升实际对照动画"></img></details></figure>
+<figure class="motion-media"><video controls preload="metadata" src="swarm_assets/aerodynamics/ground_effect.mp4" poster="swarm_assets/aerodynamics/ground_effect_scene.png"></video><details class="motion"><summary>动画预览</summary><img src="swarm_assets/aerodynamics/ground_effect.gif" alt="近地增升实际对照动画"></img></details></figure>
 <p>本项目的下洗试验中，上机高度指令为 1.2 m，下机为 0.5 m；下机在 4—8 秒以 0.25 m/s 从上机下方穿越。基准与下洗组采用相同初态和位置指令，各自独立反馈；启用下洗后，下机向下附加力峰值为 0.198520 N，与基准组的最大高度差为 0.075791 m。</p>
-<p><img src="peibiao_assets/aerodynamics/downwash_evidence.png" alt="上下双机穿越的实际场景、机体高度及下洗力和力矩"></img></p>
+<p><img src="swarm_assets/aerodynamics/downwash_evidence.png" alt="上下双机穿越的实际场景、机体高度及下洗力和力矩"></img></p>
 <p><strong>图 3　机间下洗引起的受力和闭环高度变化。</strong> 上方为 6.6 秒的实际双机画面，下方为位置、向下外力和附加力矩记录。该图证明已启用的经验下洗模型在本场景中的作用；本节气动对照与第二节基础动力学下的四机规划试验分别计量。</p>
 <p><strong>动画演示：上下双机穿越的下洗对照</strong></p>
-<figure class="motion-media"><video controls preload="metadata" src="peibiao_assets/aerodynamics/downwash_comparison.mp4" poster="peibiao_assets/aerodynamics/downwash_scene.png"></video><details class="motion"><summary>动画预览</summary><img src="peibiao_assets/aerodynamics/downwash_comparison.gif" alt="双机穿越下洗作用实际对照动画"></img></details></figure>
+<figure class="motion-media"><video controls preload="metadata" src="swarm_assets/aerodynamics/downwash_comparison.mp4" poster="swarm_assets/aerodynamics/downwash_scene.png"></video><details class="motion"><summary>动画预览</summary><img src="swarm_assets/aerodynamics/downwash_comparison.gif" alt="双机穿越下洗作用实际对照动画"></img></details></figure>
 <p>本项目通过机型参数配置、执行器动态和气动模型对照完成仿真建模验证；目标实机的一致性评估采用相同控制输入与时间基准，对独立飞行轨迹计算位置和姿态误差。</p>
 <h2>二、多机协同航迹规划与避障执行</h2>
 <p>本项目针对集群路径自主规划要求，实现带时空预约约束的优先级 A* 规划器。输入为已知静态地图、各机起点和目标；规划过程中避开障碍、检查与已规划无人机的同步线段间距，并预约终点占用时段。生成的路径经状态控制器送入四机动力学模型，形成“规划—控制—状态反馈”的闭环。</p>
-<p><img src="peibiao_assets/presentation/swarm_sequence.png" alt="四机从起点出发、交叉绕障并到达目标的连续画面"></img></p>
+<p><img src="swarm_assets/presentation/swarm_sequence.png" alt="四机从起点出发、交叉绕障并到达目标的连续画面"></img></p>
 <p><strong>图 4　四机集群自主规划的执行过程。</strong> 图中标注 1—4 号无人机，取自同一次运行的连续时刻；障碍物、实际机体位置及已飞轨迹均来自仿真画面。</p>
 <p><strong>动画演示：四机交叉飞行全过程</strong></p>
-<figure class="motion-media"><video controls preload="metadata" src="peibiao_assets/presentation/swarm_zh.mp4" poster="peibiao_assets/presentation/swarm_replay.png"></video><details class="motion"><summary>动画预览</summary><img src="peibiao_assets/presentation/swarm.gif" alt="四机协同规划实际运行动画"></img></details></figure>
-<p><img src="peibiao_assets/charts/swarm_metrics_zh.png" alt="四机规划与实际航线、机间及障碍间距"></img></p>
+<figure class="motion-media"><video controls preload="metadata" src="swarm_assets/presentation/swarm_zh.mp4" poster="swarm_assets/presentation/swarm_replay.png"></video><details class="motion"><summary>动画预览</summary><img src="swarm_assets/presentation/swarm.gif" alt="四机协同规划实际运行动画"></img></details></figure>
+<p><img src="swarm_assets/charts/swarm_metrics_zh.png" alt="四机规划与实际航线、机间及障碍间距"></img></p>
 <p><strong>图 5　规划结果与执行效果的量化对照。</strong> 虚线为规划航线，实线为实际航线；右侧为 100 Hz 状态记录计算的距离。</p>
 <table>
 <thead>
@@ -162,26 +162,26 @@ table {font-size:9pt;}pre {font-size:8pt;}
 <h2>三、强化学习与神经网络算法开发环境</h2>
 <p>本项目针对强化学习及其他神经网络算法开发要求，提供向量化环境、固定顺序的观测接口、动作归一化、奖励与终止条件，以及模型保存和加载能力。PPO 使用策略网络和价值网络进行采样与更新；JAX 自动微分与监督学习接口支持直接训练轨迹生成网络。</p>
 <p>本项目实际训练的神经规划网络采用 <strong>3→64→64→31</strong> 结构，以障碍物位置和半径为输入，以整条路径的采样点为输出。训练场景与测试场景采用独立随机种子；损失曲线和测试结果均由训练记录生成。</p>
-<p><img src="peibiao_assets/charts/neural_training_zh.png" alt="神经网络训练损失与独立测试场景的路径间距分布"></img></p>
+<p><img src="swarm_assets/charts/neural_training_zh.png" alt="神经网络训练损失与独立测试场景的路径间距分布"></img></p>
 <p><strong>图 6　神经网络开发与独立测试的实际结果。</strong> 左侧记录 2,048 个合成场景、400 轮训练的路径点损失；右侧为 256 个独立测试场景的规划中心线间距分布。该图对应已知单圆柱障碍、固定起终点的监督学习任务，具体绕障执行见第五节。</p>
 <h2>四、强化学习训练范式与策略闭环飞行</h2>
 <p>本项目针对完整强化学习训练范式要求，已运行“环境构建—并行采样—优势估计—PPO 裁剪更新—验证选模—独立评估—模型保存”的完整流程。支持可选教师初始化、训练预算配置、检查点重载及续训；教师样本与强化学习有效交互分别计量。</p>
 <p>本项目的到点任务使用 Crazyflie 2.x 机型和拟合动力学，内部物理 500 Hz、环境控制 50 Hz。128 个并行环境先使用 38,400 个教师样本初始化，再执行 128 次 PPO 更新，产生 524,288 个交互槽位、523,264 个有效交互。</p>
-<p><img src="peibiao_assets/charts/rl_training_zh.png" alt="PPO训练误差、原始奖励及32个独立环境的末秒误差"></img></p>
+<p><img src="swarm_assets/charts/rl_training_zh.png" alt="PPO训练误差、原始奖励及32个独立环境的末秒误差"></img></p>
 <p><strong>图 7　实际训练与独立测试。</strong> 左、中图来自保存的训练历史，按包含环境重置的采样批次统计；右图来自冻结模型的独立重放。32 个测试环境均完整运行 500 步，且末秒位置 RMSE 小于 0.1 m，<strong>32/32 达标</strong>；末秒聚合 RMSE 为 <strong>0.028730 m</strong>，含初始接近阶段的全程 RMSE 为 <strong>0.319743 m</strong>。</p>
-<p><img src="peibiao_assets/presentation/rl_policy_sequence.png" alt="冻结强化学习策略从随机初态接近并保持目标点"></img></p>
+<p><img src="swarm_assets/presentation/rl_policy_sequence.png" alt="冻结强化学习策略从随机初态接近并保持目标点"></img></p>
 <p><strong>图 8　训练后策略的实际物理闭环重放。</strong> 橙色为目标点，青色为实际飞行轨迹；画面显示无人机逐步接近目标并稳定。该重放读取保存的模型，使用独立种子 10007 和各环境自身状态反馈，测得指标与原评估一致。</p>
 <p><strong>动画演示：冻结策略从初态飞向目标并保持</strong></p>
-<figure class="motion-media"><video controls preload="metadata" src="peibiao_assets/presentation/rl_policy_replay.mp4" poster="peibiao_assets/presentation/rl_policy_replay.png"></video><details class="motion"><summary>动画预览</summary><img src="peibiao_assets/presentation/rl_policy.gif" alt="强化学习策略闭环飞行动画"></img></details></figure>
+<figure class="motion-media"><video controls preload="metadata" src="swarm_assets/presentation/rl_policy_replay.mp4" poster="swarm_assets/presentation/rl_policy_replay.png"></video><details class="motion"><summary>动画预览</summary><img src="swarm_assets/presentation/rl_policy.gif" alt="强化学习策略闭环飞行动画"></img></details></figure>
 <p>该结果为教师初始化与 PPO 的混合训练实例。另一次不使用教师初始化、仅 4,091 个有效交互的小预算试验，8 个独立环境的成功率为 0%；不同初始化方式与预算的结果分别保留，不能据此合并为纯 PPO 性能。</p>
 <h2>五、神经网络端到端轨迹生成与绕障验证</h2>
 <p>本项目针对端到端轨迹规划算法要求，采用从障碍参数直接输出整条路径的神经网络：输入圆柱中心位置与半径，单次前向计算输出 31 个路径点的横向坐标，纵向坐标及起终点固定。输出轨迹经插值后交由独立状态控制器执行，端到端范围为<strong>障碍参数至完整轨迹</strong>。</p>
-<p><img src="peibiao_assets/charts/neural_execution_zh.png" alt="网络规划路径与实际绕障轨迹的中文对照图"></img></p>
+<p><img src="swarm_assets/charts/neural_execution_zh.png" alt="网络规划路径与实际绕障轨迹的中文对照图"></img></p>
 <p><strong>图 9　规划输出与动力学执行结果。</strong> 橙色虚线为网络输出路径，蓝线为实际执行轨迹；圆形区域为障碍横截面。测试场景在执行前指定，不依据飞行结果挑选。</p>
-<p><img src="peibiao_assets/presentation/neural_planner_sequence.png" alt="无人机从障碍左侧绕行并到达右侧目标的连续画面"></img></p>
+<p><img src="swarm_assets/presentation/neural_planner_sequence.png" alt="无人机从障碍左侧绕行并到达右侧目标的连续画面"></img></p>
 <p><strong>图 10　神经规划轨迹的实际绕障飞行。</strong> 连续画面显示无人机由起点出发、绕过圆柱并抵达目标；路径与机体运动均来自仿真运行。</p>
 <p><strong>动画演示：网络输出轨迹的实际绕障执行</strong></p>
-<figure class="motion-media"><video controls preload="metadata" src="peibiao_assets/presentation/neural_planner_zh.mp4" poster="peibiao_assets/presentation/neural_planner_replay.png"></video><details class="motion"><summary>动画预览</summary><img src="peibiao_assets/presentation/neural_planner.gif" alt="神经轨迹规划实际绕障动画"></img></details></figure>
+<figure class="motion-media"><video controls preload="metadata" src="swarm_assets/presentation/neural_planner_zh.mp4" poster="swarm_assets/presentation/neural_planner_replay.png"></video><details class="motion"><summary>动画预览</summary><img src="swarm_assets/presentation/neural_planner.gif" alt="神经轨迹规划实际绕障动画"></img></details></figure>
 <table>
 <thead>
 <tr>
@@ -219,16 +219,16 @@ table {font-size:9pt;}pre {font-size:8pt;}
 <p>预测测试属于几何采样，实际动力学飞行对应其中一个预定场景。场景限定为已知单静态圆柱；中心线距离未扣除机身半径，不能作为连续碰撞安全保证。</p>
 <h2>六、跨仿真器的独立闭环对照</h2>
 <p>本项目针对 Sim2Sim 闭环验证要求，在 Crazyflow 与独立 MuJoCo 刚体动力学中分别部署同一冻结高度控制器。两个引擎各自根据实际位置和速度计算反馈，不共享仿真状态；对齐质量、重力、电机响应、推力与阻力参数，以 500 Hz 物理频率、50 Hz 控制频率执行 8 秒垂直轨迹。</p>
-<p><img src="peibiao_assets/sim2sim_evidence.png" alt="Crazyflow和独立MuJoCo的运行画面及各自闭环轨迹"></img></p>
+<p><img src="swarm_assets/sim2sim_evidence.png" alt="Crazyflow和独立MuJoCo的运行画面及各自闭环轨迹"></img></p>
 <p><strong>图 11　两个动力学引擎的独立闭环与记录轨迹。</strong> 401 个采样点的跨引擎高度差 RMSE 为 <strong>0.000632 m</strong>，最大差为 <strong>0.000930 m</strong>；两引擎相对目标高度的 RMSE 分别为 0.077688 m、0.077078 m。</p>
 <p>该验证覆盖同参数、无接触和外部扰动的单机垂直运动，控制器为固定位置—速度反馈。结果对应上述对照条件，不代表任意三维场景或神经策略的跨引擎迁移性能。</p>
 <h2>七、实机迁移验证方案与自主编队飞行</h2>
 <p>本项目针对 Sim2Real 闭环验证及高保真迁移要求，将机型参数对齐、执行器映射、状态与坐标系转换、冻结策略部署、定位反馈及同轨迹误差评估纳入迁移验证流程。本项目在仿真侧已形成参数化模型、训练模型、闭环控制和状态评估结果，作为目标实机部署前的验证输入。</p>
 <p>本项目将多机升空、高度保持、航迹执行与编队调整作为目标实机验证场景，并将控制频率、通信时延、状态反馈和执行器饱和作为接口适配条件。以下连续画面展示无人场地中真实机群的升空与分层编队效果。</p>
-<p><img src="peibiao_assets/crazyswarm_flight/crazyswarm_sequence.png" alt="无人员入镜的真实无人机集群升空与分层编队连续画面"></img></p>
+<p><img src="swarm_assets/crazyswarm_flight/crazyswarm_sequence.png" alt="无人员入镜的真实无人机集群升空与分层编队连续画面"></img></p>
 <p><strong>图 12　真实机群升空与分层编队。</strong> 四幅画面取自同一连续飞行段，可见真实机体、飞行场地及机群高度分布的变化，画面中无人员。该图为第三方实飞示例，不计入本项目实测。</p>
 <p><strong>动态飞行效果：无人场地中的实物机群编队变化</strong></p>
-<figure class="motion-media"><video controls preload="metadata" src="peibiao_assets/crazyswarm_flight/crazyswarm_flight.mp4" poster="peibiao_assets/crazyswarm_flight/crazyswarm_sequence.png"></video><details class="motion"><summary>动画预览</summary><img src="peibiao_assets/crazyswarm_flight/crazyswarm_flight.gif" alt="无人场地中真实机群升空与编队变化的连续动画"></img></details></figure>
+<figure class="motion-media"><video controls preload="metadata" src="swarm_assets/crazyswarm_flight/crazyswarm_flight.mp4" poster="swarm_assets/crazyswarm_flight/crazyswarm_sequence.png"></video><details class="motion"><summary>动画预览</summary><img src="swarm_assets/crazyswarm_flight/crazyswarm_flight.gif" alt="无人场地中真实机群升空与编队变化的连续动画"></img></details></figure>
 <p>本项目对目标硬件的最终迁移评估，以对应机型的部署记录、独立飞行轨迹及仿真—实机误差统计为验收依据。</p>
 <h2>验证说明</h2>
 <p>本项目的动力学、集群规划、强化学习和神经轨迹规划图表均基于实际程序运行及保存的数据生成；相同条件的动力学和规划试验已重复运行，冻结策略已重新加载并独立评估。图中数值与对应状态记录逐项核对，中文标注仅用于说明时间、对象及测量结果。</p>

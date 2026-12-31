@@ -23,7 +23,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-ASSETS = ROOT / "peibiao_assets"
+ASSETS = ROOT / "swarm_assets"
 FONT = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
 SWARM_COLORS = ("#e63326", "#198cf2", "#19bf59", "#bf4cd9")
 
@@ -228,7 +228,7 @@ def video_evidence(name: str, source: Path, seconds: list[float], title: str) ->
         ),
         "swarm_label_projection": (
             {
-                "source_data": "peibiao_assets/swarm_data.npz",
+                "source_data": "swarm_assets/swarm_data.npz",
                 "source_data_sha256": sha256(ASSETS / "swarm_data.npz"),
                 "rule": "actual[::10], 100 Hz states to 10 fps source video",
                 "source_frame_size": [960, 720],
