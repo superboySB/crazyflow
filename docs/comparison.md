@@ -208,4 +208,4 @@ R      = (r1 + r2 + 2.5 r3) / 4.5
 
 [发布目录](../release/compare)保留了逐种子训练配置、验证历史、完整预算与限时权重、世界模型和 TensorBoard 事件。自动化测试检查每次验证记录与事件、选模步数、权重哈希、真实采集与想象预算、跨拍梯度、首次判罚和 GAE 掩码。只有五个训练种子和一个固定对手分布，且团队分是连续代理目标。结论限于这里的任务定义和训练设置。
 
-[返回排球主页](../README.md) · [四机实验](https://github.com/superboySB/crazyflow/tree/peibiao/docs/ma_swarm) · [多机追逃](https://github.com/superboySB/crazyflow/blob/dani-pursuit/docs/marl.md)
+[返回排球主页](../README.md) · [四机实验](https://github.com/superboySB/crazyflow/tree/swarm-diagonal-swap/docs/ma_swarm) · [多机追逃](https://github.com/superboySB/crazyflow/blob/dani-pursuit/docs/marl.md)
